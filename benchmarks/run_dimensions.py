@@ -97,6 +97,9 @@ OUTPUT = data_profiles.OUTPUT.with_name("dimensions.json")
 ABORTS = CACHE / "dimensions-aborts.json"
 """The runs whose process was aborted by the solver of the master problem."""
 
+SCIP_RUNS = CACHE / "dimensions-scip.jsonl"
+"""The runs aborted by CBC and made again with SCIP as master solver."""
+
 
 def _table(runs: list[dict], targets: dict, dimension: int) -> dict:
     """Return the outcome of every run, keyed by method, problem and seed."""
@@ -164,8 +167,9 @@ def _collect(dimension: int, cache=None) -> list:  # noqa: ANN001
 
     CBC may abort in C++ on the larger master problems, which kills the process
     making the run; each run is therefore made in a process of its own, four at
-    a time, and a run whose process aborts is recorded in :data:`ABORTS` and
-    counted as a failure.
+    a time. A run whose process aborts is made again with SCIP as master solver,
+    by :mod:`benchmarks.rerun_with_scip`, and recorded in :data:`SCIP_RUNS`; if it
+    aborts again, it is recorded in :data:`ABORTS` and counted as a failure.
 
     Args:
         dimension: The number of design variables.
@@ -212,7 +216,29 @@ def _collect(dimension: int, cache=None) -> list:  # noqa: ANN001
         process = subprocess.run(
             [sys.executable, "-c", code], check=False, capture_output=True
         )
-        return None if process.returncode == 0 else (dimension, *task)
+        if process.returncode == 0:
+            return None
+        # The abort of CBC is deterministic: the run is made again with SCIP.
+        process = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "benchmarks.rerun_with_scip",
+                str(dimension),
+                method,
+                problem,
+                str(seed),
+                str(BUDGET),
+                str(cache),
+            ],
+            check=False,
+            capture_output=True,
+        )
+        if process.returncode == 0:
+            with SCIP_RUNS.open("a") as file:
+                file.write(json.dumps([dimension, *task]) + "\n")
+            return None
+        return (dimension, *task)
 
     with ThreadPoolExecutor(4) as executor:
         aborts += [list(a) for a in executor.map(run, tasks) if a is not None]

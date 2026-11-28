@@ -53,9 +53,6 @@ PER_VARIABLE = 500
 
 METHODS = (
     "density_10",
-    "density_10_probes_8",
-    "density_10_probes_16",
-    "swept",
     "multistart",
     "cmaes",
     "ipop_cmaes",
@@ -63,8 +60,12 @@ METHODS = (
     "direct_global",
     "mlsl",
     "tunneling",
+    "density_10_probes_8",
+    "density_10_probes_16",
+    "swept",
 )
-"""The methods, the reference first."""
+"""The methods, in the order they are run: the reference, the baselines, then
+the other settings of the method."""
 
 REFERENCE = "density_10"
 """The method the others are compared with."""
@@ -79,6 +80,7 @@ def main() -> None:
     warnings.simplefilter("ignore")
     run_dimensions.METHODS = METHODS
     run_dimensions.ABORTS = CACHE / "scaled-aborts.json"
+    run_dimensions.SCIP_RUNS = CACHE / "scaled-scip.jsonl"
     output = {}
     for dimension in run_dimensions.DIMENSIONS:
         budget = PER_VARIABLE * dimension
@@ -97,6 +99,13 @@ def main() -> None:
             "summary": run_dimensions._summary(table, METHODS),  # noqa: SLF001
             "tests": compare(table, REFERENCE, others, problems),
             "areas": compare_areas(table, REFERENCE, others, problems),
+            "scip": [
+                run[1:]
+                for run in map(json.loads, run_dimensions.SCIP_RUNS.read_text().splitlines())
+                if run[0] == dimension
+            ]
+            if run_dimensions.SCIP_RUNS.exists()
+            else [],
         }
         run_dimensions._print(output[str(dimension)], dimension)  # noqa: SLF001
         OUTPUT.write_text(json.dumps(output, indent=1) + "\n", encoding="utf-8")
