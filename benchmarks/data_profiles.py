@@ -63,6 +63,7 @@ from itertools import product
 from pathlib import Path
 from statistics import median
 from typing import TYPE_CHECKING
+from typing import Any
 
 from gemseo_benchmark.data_profiles.data_profile import DataProfile
 from gemseo_benchmark.data_profiles.target_values import TargetValues
@@ -225,6 +226,65 @@ def _key(result: Result) -> tuple[str, str, int, int]:
     return result.method, result.problem, result.dimension, result.seed
 
 
+COMPACT_HISTORY = os.environ.get("BENCHMARK_COMPACT_HISTORY") == "1"
+"""Whether the runs written to a cache keep their history as its changes.
+
+A history is the best value after each evaluation, so it is constant over long
+stretches; kept as the evaluations at which it changes and the values it takes
+there, with its length, it is restored exactly by :func:`expand_history`. Set
+by the environment variable ``BENCHMARK_COMPACT_HISTORY=1``, for the studies
+whose histories would otherwise make files too large to keep.
+"""
+
+
+def compact_history(history: Iterable[float]) -> dict[str, Any]:
+    """Return a history as the evaluations at which it changes.
+
+    Args:
+        history: The best value after each evaluation.
+
+    Returns:
+        Its length and, for each change, the evaluation and the new value.
+    """
+    history = list(history)
+    changes = [
+        [index, value]
+        for index, value in enumerate(history)
+        if index == 0 or value != history[index - 1]
+    ]
+    return {"length": len(history), "changes": changes}
+
+
+def expand_history(history: Any) -> tuple[float, ...]:
+    """Return a history, whether kept in full or as its changes.
+
+    Args:
+        history: The history, a sequence of values or a mapping of
+            :func:`compact_history`.
+
+    Returns:
+        The best value after each evaluation.
+    """
+    if not isinstance(history, dict):
+        return tuple(history)
+
+    values = []
+    changes = history["changes"]
+    for (index, value), following in zip(
+        changes, [*changes[1:], [history["length"], None]], strict=True
+    ):
+        values += [value] * (following[0] - index)
+    return tuple(values)
+
+
+def _record(result: Result) -> dict[str, Any]:
+    """Return a run as it is written to a cache."""
+    data = asdict(result)
+    if COMPACT_HISTORY:
+        data["history"] = compact_history(data["history"])
+    return data
+
+
 def _read_cache(path: Path) -> dict[tuple[str, str, int, int], Result]:
     """Return the runs a previous study finished.
 
@@ -240,7 +300,7 @@ def _read_cache(path: Path) -> dict[tuple[str, str, int, int], Result]:
     results = {}
     for line in path.read_text(encoding="utf-8").splitlines():
         data = json.loads(line)
-        data["history"] = tuple(data["history"])
+        data["history"] = expand_history(data["history"])
         result = Result(**data)
         results[_key(result)] = result
 
@@ -291,7 +351,7 @@ def collect(
                 done[_key(result)] = result
                 if cache:
                     with cache.open("a", encoding="utf-8") as file:
-                        file.write(json.dumps(asdict(result)) + "\n")
+                        file.write(json.dumps(_record(result)) + "\n")
 
     return [done[task] for task in tasks]
 

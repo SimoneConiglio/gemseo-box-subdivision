@@ -100,6 +100,10 @@ ABORTS = CACHE / "dimensions-aborts.json"
 SCIP_RUNS = CACHE / "dimensions-scip.jsonl"
 """The runs aborted by CBC and made again with SCIP as master solver."""
 
+RUN_MEMORY: int | None = None
+"""The address space a run may take, in bytes, or ``None`` for no limit; a run
+exceeding it fails and is counted as a failure."""
+
 RUN_TIMEOUT: float | None = None
 """The wall time after which a run is stopped and counted as a failure, in
 seconds, or ``None`` for no limit."""
@@ -109,6 +113,7 @@ def _table(runs: list[dict], targets: dict, dimension: int) -> dict:
     """Return the outcome of every run, keyed by method, problem and seed."""
     table = {}
     for run in runs:
+        run = {**run, "history": data_profiles.expand_history(run["history"])}  # noqa: PLW2901
         problem = run["problem"]
         optimum = PROBLEMS[problem].optimum(dimension)
         gap = run["best"] - optimum
@@ -260,11 +265,18 @@ def _run_capped(command: list[str]) -> int | None:
     import signal  # noqa: PLC0415
     import subprocess  # noqa: PLC0415
 
+    import resource  # noqa: PLC0415
+
+    def limit_memory() -> None:
+        if RUN_MEMORY:
+            resource.setrlimit(resource.RLIMIT_AS, (RUN_MEMORY, RUN_MEMORY))
+
     process = subprocess.Popen(  # noqa: S603
         command,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
         start_new_session=True,
+        preexec_fn=limit_memory,  # noqa: PLW1509
     )
     try:
         return process.wait(timeout=RUN_TIMEOUT)
@@ -279,7 +291,11 @@ def _finished(cache) -> list:  # noqa: ANN001
     """Return the finished runs of a cache as results."""
     from benchmarks.baselines import Result  # noqa: PLC0415
 
-    return [Result(**json.loads(line)) for line in cache.read_text().splitlines()]
+    runs = [json.loads(line) for line in cache.read_text().splitlines()]
+    return [
+        Result(**{**run, "history": data_profiles.expand_history(run["history"])})
+        for run in runs
+    ]
 
 
 def _add_aborts(table: dict, dimension: int) -> None:
