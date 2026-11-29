@@ -766,6 +766,19 @@ class SweptBoxSubdivisionSettings(BaseBoxSubdivisionSettings):
     found, which is then no longer proved optimal for the cut model.
     """
 
+    master_milp_solver: str = "cbc"
+    """The solver of the mixed-integer problems of the master.
+
+    ``"cbc"``, through OR-Tools, or ``"highs"``, through SciPy.
+    """
+
+    master_node_limit: int = 0
+    """The node limit of each mixed-integer solve of the master, or zero for none.
+
+    Unlike a time limit, it gives the same search on any machine. Only HiGHS
+    takes it, so it requires :attr:`.master_milp_solver` to be ``"highs"``.
+    """
+
     def __post_init__(self) -> None:
         """Check the settings.
 
@@ -774,6 +787,23 @@ class SweptBoxSubdivisionSettings(BaseBoxSubdivisionSettings):
                 :meth:`.BaseBoxSubdivisionSettings.__post_init__` refuses.
         """
         super().__post_init__()
+
+        if self.master_milp_solver not in {"cbc", "highs"}:
+            msg = (
+                "The solver of the master must be 'cbc' or 'highs'; "
+                f"got {self.master_milp_solver!r}."
+            )
+            raise ValueError(msg)
+
+        if self.master_node_limit < 0 or (
+            self.master_node_limit and self.master_milp_solver != "highs"
+        ):
+            msg = (
+                "The node limit of the master must be positive, or zero for none, "
+                "and only HiGHS takes one; "
+                f"got {self.master_node_limit} with {self.master_milp_solver!r}."
+            )
+            raise ValueError(msg)
 
         if self.master_time_limit < 0:
             msg = (
@@ -946,6 +976,10 @@ class SweptBoxSubdivisionSettings(BaseBoxSubdivisionSettings):
         settings = self._to_outer_approximation_settings(radius, swept=True)
         if self.master_time_limit:
             settings["time_limit_milliseconds"] = self.master_time_limit
+        if self.master_milp_solver == "highs":
+            settings["scipy"] = True
+        if self.master_node_limit:
+            settings["node_limit"] = self.master_node_limit
         if MASTER_SWEEPS_CONVEXITY:
             settings["convexity_sweep_points"] = self.n_parallel_points
             settings["convexity_sweep_max"] = self.max_value

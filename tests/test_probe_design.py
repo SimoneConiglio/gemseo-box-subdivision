@@ -73,3 +73,18 @@ def test_master_time_limit() -> None:
     )
     settings = SweptBoxSubdivisionSettings(master_time_limit=2000)
     assert settings.to_master_settings()["time_limit_milliseconds"] == 2000
+
+
+def test_highs_node_limit() -> None:
+    """HiGHS and its node limit are passed to the master."""
+    settings = SweptBoxSubdivisionSettings(
+        master_milp_solver="highs", master_node_limit=1000
+    ).to_master_settings()
+    assert settings["scipy"] is True
+    assert settings["node_limit"] == 1000
+
+
+def test_node_limit_needs_highs() -> None:
+    """CBC takes no node limit."""
+    with pytest.raises(ValueError, match="only HiGHS"):
+        SweptBoxSubdivisionSettings(master_node_limit=1000)

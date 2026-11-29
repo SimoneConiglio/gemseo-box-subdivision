@@ -64,7 +64,7 @@ GROUPS = {
     5: ("density_10", "density_10_triangular_10"),
     6: ("cmaes", "ipop_cmaes", "multistart", "mlsl", "tunneling", "direct"),
     7: ("density_10_euclidean_fixed_2", "density_10_euclidean_fixed_4"),
-    8: ("density_10_euclidean_diameter_limit",),
+    8: ("density_10_euclidean_diameter_nodes",),
 }
 """The methods, in groups of similar cost, one group per machine."""
 

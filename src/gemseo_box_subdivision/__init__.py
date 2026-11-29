@@ -39,6 +39,7 @@ across the parallel probes the master already runs.
 
 from __future__ import annotations
 
+from gemseo_box_subdivision import _highs_limit  # noqa: F401
 from gemseo_box_subdivision import _lstsq_fallback  # noqa: F401
 from gemseo_box_subdivision.constraints import RENAMING_SHAPES
 from gemseo_box_subdivision.constraints import check_constraint_names

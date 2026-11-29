@@ -162,7 +162,7 @@ def test_the_swept_entry_point_is_not_offered_what_it_drops() -> None:
     swept run would look for them.
     """
     text = USAGE.read_text(encoding="utf-8")
-    under_swept = text.split("`SweptBoxSubdivisionSettings` adds five settings", 1)[1]
+    under_swept = text.split("`SweptBoxSubdivisionSettings` adds seven settings", 1)[1]
     under_swept = under_swept.split("\n## ", 1)[0]
     rows = set(re.findall(r"^\| `([a-z_]+)` \|", under_swept, re.MULTILINE))
 
