@@ -1519,6 +1519,80 @@ ten runs aborted by CBC are among these, in which the master problems combine
 the most binary variables with the most probes. With a fixed budget, the
 subdivision with more boxes and the larger number of probes both divide the
 evaluations among more sub-problems, and neither makes the method scale.
+
+To separate the effect of the dimension from that of the budget per variable,
+the methods were also run with $500$ equivalent evaluations per variable, as in
+two and five dimensions, i.e.\ $5000$ in ten dimensions and $10000$ in twenty,
+from the same twenty starting points. The method is run with ten subdivisions
+per variable and four, eight and sixteen probes, the four probes being the
+reference of the tests, and with two subdivisions per variable and four probes;
+the targets are generated from the runs of all methods in each dimension. CBC
+aborted in $4$ of the $880$ runs in ten dimensions and in $40$ in twenty, all
+with ten subdivisions per variable, and these runs were made again with SCIP,
+also available through OR-Tools, as solver of the master problems, the other
+settings being unchanged. In twenty dimensions, the singular value decomposition of LAPACK
+used by the least-squares problem of the adaptive repair, whose matrix is the
+Gram matrix of differences of one-hot encodings, failed to converge in some
+runs; the minimum-norm solution is then computed with the standard singular
+value decomposition instead of the divide-and-conquer one. The results are given
+in Table~\ref{tab:dimensions-scaled}.
+
+\begin{table}[t]
+  \centering
+  \caption{Methods with a budget of $500$ evaluations per variable in ten and
+    twenty dimensions, twenty starting points: area under the data profile and
+    number of starting points from which the optimum of the Rastrigin, Ackley,
+    Styblinski--Tang and Griewank functions is reached. The areas are computed
+    against the targets of each dimension.}
+  \label{tab:dimensions-scaled}
+  \scriptsize
+  \setlength{\tabcolsep}{2.5pt}
+  \begin{tabular}{lrcrc}
+    \toprule
+    & \multicolumn{2}{c}{$n = 10$, $5000$ evaluations} & \multicolumn{2}{c}{$n = 20$, $10000$ evaluations} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    method & area & R, A, S, G & area & R, A, S, G \\
+    \midrule
+    box subdivision, 10 per variable  & 0.41 & 9, 2, 19, 0 & 0.43 & 0, 0, 16, 0 \\
+    \quad 8 probes                    & 0.34 & 0, 2, 14, 0 & 0.39 & 0, 0, 20, 0 \\
+    \quad 16 probes                   & 0.32 & 0, 0, 14, 0 & 0.33 & 0, 0, 13, 0 \\
+    box subdivision, 2 per variable   & 0.35 & 0, 0, 19, 0 & 0.57 & 0, 0, 10, 0 \\
+    multistart                        & 0.51 & 0, 0, 3, 20 & 0.49 & 0, 0, 0, 20 \\
+    CMA-ES                            & 0.59 & 0, 20, 1, 7 & 0.67 & 0, 20, 0, 12 \\
+    IPOP-CMA-ES                       & 0.61 & 0, 20, 3, 15 & 0.68 & 0, 20, 0, 20 \\
+    DIRECT                            & 0.44 & 0, 0, 0, 0 & 0.36 & 0, 0, 0, 0 \\
+    DIRECT, not locally biased        & 0.36 & 0, 0, 0, 0 & 0.22 & 0, 0, 0, 0 \\
+    MLSL                              & 0.55 & 0, 0, 0, 20 & 0.50 & 0, 0, 0, 20 \\
+    tunneling                         & 0.44 & 0, 2, 1, 3 & 0.59 & 0, 0, 0, 15 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+With this budget, the method with ten subdivisions per variable is the only one
+to reach the optimum of the Rastrigin function in ten dimensions, from nine
+starting points, a difference which is not significant after the correction,
+and it reaches the optimum of the Styblinski--Tang function from nineteen
+starting points, against at most three for the baselines, a significant
+difference against every baseline. Its area, $0.41$, remains smaller than
+those of the multistart algorithm, CMA-ES, IPOP-CMA-ES, DIRECT, MLSL and
+tunneling, which reach the optima of the Ackley and Griewank functions that the
+method does not reach. In twenty dimensions, no method reaches the optimum of
+the Rastrigin function; the method reaches that of the Styblinski--Tang function
+from sixteen starting points, and from twenty with eight probes, whereas no
+baseline reaches it, a significant difference against every baseline. Its area,
+$0.43$, is smaller than those of all baselines but DIRECT with and without its
+local bias, by $0.24$ [$0.22$, $0.26$] against CMA-ES and $0.25$ [$0.23$,
+$0.27$] against IPOP-CMA-ES. Two subdivisions per variable give a larger area in
+twenty dimensions, $0.57$, still smaller than those of CMA-ES, IPOP-CMA-ES and
+tunneling, and a smaller one in ten, $0.35$. As with the budget of five
+dimensions, more probes decrease the area in both dimensions. A budget
+proportional to the dimension thus lets the finer subdivision solve the
+Rastrigin function in ten dimensions, but not in twenty, and in twenty
+dimensions the advantage of the method over the baselines is restricted to the
+Styblinski--Tang function, whose basins are separated by the subdivision: the
+advantage observed in two and five dimensions is not retained as the dimension
+increases.
+
 These results are consistent with the use of methods based on local
 optimizations when the variables are numerous and the budget is small, as in
 topology optimization; among them, the method contributes when the subdivision
@@ -1819,7 +1893,13 @@ boxes are many with respect to the sub-problems. With the budget of five
 dimensions in ten and twenty dimensions, DIRECT loses the advantage it has in two
 and five, and the method with two subdivisions per variable alone reaches the
 optimum of the Styblinski--Tang function, whose basins it separates, whereas
-ten subdivisions per variable exceed what the budget can identify. For the short
+ten subdivisions per variable exceed what the budget can identify. With $500$
+evaluations per variable, ten subdivisions per variable reach the optimum of the
+Rastrigin function in ten dimensions from nine starting points, which no
+baseline reaches, but in twenty dimensions the advantage of the method is
+restricted to the Styblinski--Tang function, and its area is smaller than those
+of all baselines but DIRECT: the advantage observed in two and five dimensions
+is not retained as the dimension increases. For the short
 cantilever problem of the generalized geometry projection, whose global optimum
 is unknown and which was not used to select the configuration of the method,
 the best design found has a compliance of $82.1$, against $84.0$ for the design
