@@ -111,10 +111,13 @@ def run(group: int) -> None:
     os.environ["BENCHMARK_COMPACT_HISTORY"] = "1"
     SHARDS.mkdir(exist_ok=True)
     methods, problems = GROUPS[group]
+    # The files are named before the problems of the group are set, so that the
+    # groups sharing a method keep files of their own.
+    caches = {method: _cache(method, problems) for method in methods}
     data_profiles.PROBLEM_NAMES = tuple(problems)
     for method in methods:
         _setup((method,))
-        cache = _cache(method, problems)
+        cache = caches[method]
         stem = cache.with_suffix("")
         run_dimensions.ABORTS = stem.with_name(f"{stem.name}-aborts.json")
         run_dimensions.SCIP_RUNS = stem.with_name(f"{stem.name}-scip.jsonl")
