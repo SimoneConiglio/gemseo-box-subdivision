@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run one shard of the scaled dimension study and push its runs.
 #
-#   bash benchmarks/shard_session.sh <shard>   # shard from 1 to 11
+#   bash benchmarks/shard_session.sh <shard>   # shard from 1 to 12
 #
 # The script installs the environment in .venv-shard, runs the shard with
 # benchmarks.run_shard and, every 30 minutes and at the end, commits the files
@@ -26,7 +26,8 @@ case "${1:-}" in
   9) SHARDS=("20 density_10_euclidean_diameter ackley") ;;
   10) SHARDS=("20 density_10_euclidean_diameter styblinski_tang") ;;
   11) SHARDS=("20 density_10_euclidean_diameter griewank") ;;
-  *) echo "usage: bash benchmarks/shard_session.sh <1-11>"; exit 2 ;;
+  12) SHARDS=("@benchmarks.run_challenge --all --methods density_10") ;;
+  *) echo "usage: bash benchmarks/shard_session.sh <1-12>"; exit 2 ;;
 esac
 
 if [ ! -x .venv-shard/bin/python ]; then
@@ -53,10 +54,14 @@ push() {
 PUSHER=$!
 for shard in "${SHARDS[@]}"; do
   # shellcheck disable=SC2086
-  $PY -m benchmarks.run_shard $shard
+  if [ "${shard#@}" != "$shard" ]; then
+    $PY -m ${shard#@}
+  else
+    $PY -m benchmarks.run_shard $shard
+  fi
 done
 kill "$PUSHER"
 push "$1"
-wc -l benchmarks/shards/*.jsonl
+wc -l benchmarks/shards/*.jsonl; tail -n 3 benchmarks/shards/challenge-100/*.log 2>/dev/null
 cat benchmarks/shards/*-aborts.json
 echo "shard $1 done"
