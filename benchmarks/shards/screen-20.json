@@ -1,7 +1,7 @@
 {
  "summary": {
   "swept": {
-   "area": 0.576472,
+   "area": 0.5738595,
    "rastrigin": {
     "reached": 0,
     "median_gap": 12.934467742212803,
@@ -24,7 +24,7 @@
    }
   },
   "probes_10": {
-   "area": 0.556041,
+   "area": 0.553052,
    "rastrigin": {
     "reached": 0,
     "median_gap": 12.934467742212803,
@@ -47,7 +47,7 @@
    }
   },
   "triangular_6": {
-   "area": 0.595946,
+   "area": 0.593323,
    "rastrigin": {
     "reached": 0,
     "median_gap": 12.934467742212803,
@@ -70,7 +70,7 @@
    }
   },
   "triangular_10": {
-   "area": 0.5945845000000001,
+   "area": 0.5925205,
    "rastrigin": {
     "reached": 0,
     "median_gap": 12.934467742212803,
@@ -93,7 +93,7 @@
    }
   },
   "triangular_10_span_8": {
-   "area": 0.5945845000000001,
+   "area": 0.5925205,
    "rastrigin": {
     "reached": 0,
     "median_gap": 12.934467742212803,
@@ -116,7 +116,7 @@
    }
   },
   "headroom_1": {
-   "area": 0.567287,
+   "area": 0.562627,
    "rastrigin": {
     "reached": 0,
     "median_gap": 12.934467742214935,
@@ -139,7 +139,7 @@
    }
   },
   "headroom_0.1": {
-   "area": 0.5922905,
+   "area": 0.5895295,
    "rastrigin": {
     "reached": 0,
     "median_gap": 12.934467742214935,
@@ -162,7 +162,7 @@
    }
   },
   "triangular_10_headroom_1": {
-   "area": 0.6012845,
+   "area": 0.600155,
    "rastrigin": {
     "reached": 0,
     "median_gap": 12.934467742212803,
@@ -185,7 +185,7 @@
    }
   },
   "euclidean_nearest": {
-   "area": 0.590939,
+   "area": 0.5883404999999999,
    "rastrigin": {
     "reached": 0,
     "median_gap": 12.934467742212803,
@@ -208,7 +208,7 @@
    }
   },
   "triangular_10_euclidean_nearest": {
-   "area": 0.595272,
+   "area": 0.5904795,
    "rastrigin": {
     "reached": 0,
     "median_gap": 12.934467742212803,
@@ -231,7 +231,7 @@
    }
   },
   "euclidean_diameter": {
-   "area": 0.616974,
+   "area": 0.6164795,
    "rastrigin": {
     "reached": 0,
     "median_gap": 12.934467742212803,
@@ -254,7 +254,7 @@
    }
   },
   "triangular_10_euclidean_diameter": {
-   "area": 0.611461,
+   "area": 0.6106339999999999,
    "rastrigin": {
     "reached": 0,
     "median_gap": 12.934467742212803,
@@ -276,8 +276,54 @@
     "median_cost": 5000
    }
   },
+  "density_10": {
+   "area": 0.274581,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 42.543689833644464,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 16.455497436838332,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 4,
+    "median_gap": 0.000647111314265203,
+    "median_cost": 4640
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.6413356970809487,
+    "median_cost": 5000
+   }
+  },
+  "density_10_triangular_10": {
+   "area": 0.20636749999999998,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 42.7829758865833,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 17.56020843465195,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 4,
+    "median_gap": 0.0015099263999900359,
+    "median_cost": 5000
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 1.4667838434969038,
+    "median_cost": 5000
+   }
+  },
   "cmaes": {
-   "area": 0.48197399999999996,
+   "area": 0.4783345,
    "rastrigin": {
     "reached": 0,
     "median_gap": 37.808368591384124,
@@ -300,7 +346,7 @@
    }
   },
   "ipop_cmaes": {
-   "area": 0.48197399999999996,
+   "area": 0.4783345,
    "rastrigin": {
     "reached": 0,
     "median_gap": 37.8083686550311,
@@ -323,7 +369,7 @@
    }
   },
   "multistart": {
-   "area": 0.42416400000000004,
+   "area": 0.419579,
    "rastrigin": {
     "reached": 0,
     "median_gap": 72.63177384391209,
@@ -346,7 +392,7 @@
    }
   },
   "mlsl": {
-   "area": 0.4296705,
+   "area": 0.4272254999999999,
    "rastrigin": {
     "reached": 0,
     "median_gap": 76.61166580750591,
@@ -369,7 +415,7 @@
    }
   },
   "tunneling": {
-   "area": 0.480213,
+   "area": 0.475333,
    "rastrigin": {
     "reached": 0,
     "median_gap": 22.884053275326664,
@@ -392,7 +438,7 @@
    }
   },
   "direct": {
-   "area": 0.3239375,
+   "area": 0.312485,
    "rastrigin": {
     "reached": 0,
     "median_gap": 54.396601125010335,
@@ -418,172 +464,192 @@
  "areas": [
   {
    "baseline": "probes_10",
-   "area_method": 0.5764720000000001,
-   "area_baseline": 0.5560409999999999,
-   "difference": 0.020431000000000022,
+   "area_method": 0.5738595,
+   "area_baseline": 0.553052,
+   "difference": 0.020807500000000013,
    "ci95": [
-    -0.00907749999999996,
-    0.042869000000000025
+    -0.011919499999999961,
+    0.0450415
    ]
   },
   {
    "baseline": "triangular_6",
-   "area_method": 0.5764720000000001,
-   "area_baseline": 0.595946,
-   "difference": -0.01947399999999997,
+   "area_method": 0.5738595,
+   "area_baseline": 0.593323,
+   "difference": -0.019463499999999977,
    "ci95": [
-    -0.052167000000000005,
-    0.006225000000000103
+    -0.05182849999999996,
+    0.005854000000000003
    ]
   },
   {
    "baseline": "triangular_10",
-   "area_method": 0.5764720000000001,
-   "area_baseline": 0.5945845,
-   "difference": -0.018112499999999997,
+   "area_method": 0.5738595,
+   "area_baseline": 0.5925205,
+   "difference": -0.018660999999999983,
    "ci95": [
-    -0.051709000000000026,
-    0.009897500000000026
+    -0.05626999999999999,
+    0.011609500000000028
    ]
   },
   {
    "baseline": "triangular_10_span_8",
-   "area_method": 0.5764720000000001,
-   "area_baseline": 0.5945845,
-   "difference": -0.018112499999999997,
+   "area_method": 0.5738595,
+   "area_baseline": 0.5925205,
+   "difference": -0.018660999999999983,
    "ci95": [
-    -0.051709000000000026,
-    0.009897500000000026
+    -0.05626999999999999,
+    0.011609500000000028
    ]
   },
   {
    "baseline": "headroom_1",
-   "area_method": 0.5764720000000001,
-   "area_baseline": 0.5672870000000001,
-   "difference": 0.009184999999999976,
+   "area_method": 0.5738595,
+   "area_baseline": 0.562627,
+   "difference": 0.011232500000000012,
    "ci95": [
-    -0.00993700000000004,
-    0.028727500000000017
+    -0.014259499999999991,
+    0.03563550000000002
    ]
   },
   {
    "baseline": "headroom_0.1",
-   "area_method": 0.5764720000000001,
-   "area_baseline": 0.5922905,
-   "difference": -0.015818500000000024,
+   "area_method": 0.5738595,
+   "area_baseline": 0.5895294999999999,
+   "difference": -0.015669999999999996,
    "ci95": [
-    -0.04126300000000005,
-    0.015477499999999988
+    -0.045078999999999994,
+    0.02148999999999999
    ]
   },
   {
    "baseline": "triangular_10_headroom_1",
-   "area_method": 0.5764720000000001,
-   "area_baseline": 0.6012845,
-   "difference": -0.024812499999999994,
+   "area_method": 0.5738595,
+   "area_baseline": 0.600155,
+   "difference": -0.026295499999999992,
    "ci95": [
-    -0.060621500000000016,
-    0.007506000000000013
+    -0.06567749999999993,
+    0.00780149999999995
    ]
   },
   {
    "baseline": "euclidean_nearest",
-   "area_method": 0.5764720000000001,
-   "area_baseline": 0.590939,
-   "difference": -0.014466999999999985,
+   "area_method": 0.5738595,
+   "area_baseline": 0.5883404999999999,
+   "difference": -0.014480999999999977,
    "ci95": [
-    -0.047036999999999975,
-    0.011946500000000016
+    -0.050465999999999976,
+    0.015513500000000003
    ]
   },
   {
    "baseline": "triangular_10_euclidean_nearest",
-   "area_method": 0.5764720000000001,
-   "area_baseline": 0.595272,
-   "difference": -0.018799999999999973,
+   "area_method": 0.5738595,
+   "area_baseline": 0.5904795,
+   "difference": -0.016620000000000003,
    "ci95": [
-    -0.047890999999999975,
-    0.006606500000000004
+    -0.048980499999999996,
+    0.010696499999999975
    ]
   },
   {
    "baseline": "euclidean_diameter",
-   "area_method": 0.5764720000000001,
-   "area_baseline": 0.616974,
-   "difference": -0.04050199999999997,
+   "area_method": 0.5738595,
+   "area_baseline": 0.6164795,
+   "difference": -0.042619999999999957,
    "ci95": [
-    -0.07968049999999997,
-    -0.007702999999999971
+    -0.08516599999999995,
+    -0.00797099999999995
    ]
   },
   {
    "baseline": "triangular_10_euclidean_diameter",
-   "area_method": 0.5764720000000001,
-   "area_baseline": 0.611461,
-   "difference": -0.034989000000000006,
+   "area_method": 0.5738595,
+   "area_baseline": 0.6106339999999999,
+   "difference": -0.03677449999999997,
    "ci95": [
-    -0.07405299999999997,
-    -0.0035534999999999872
+    -0.07944649999999996,
+    -0.003650499999999934
+   ]
+  },
+  {
+   "baseline": "density_10",
+   "area_method": 0.5738595,
+   "area_baseline": 0.27458099999999996,
+   "difference": 0.29927850000000006,
+   "ci95": [
+    0.24781750000000008,
+    0.34393050000000003
+   ]
+  },
+  {
+   "baseline": "density_10_triangular_10",
+   "area_method": 0.5738595,
+   "area_baseline": 0.20636749999999998,
+   "difference": 0.36749199999999993,
+   "ci95": [
+    0.33079549999999996,
+    0.39884099999999995
    ]
   },
   {
    "baseline": "cmaes",
-   "area_method": 0.5764720000000001,
-   "area_baseline": 0.48197399999999996,
-   "difference": 0.09449800000000003,
+   "area_method": 0.5738595,
+   "area_baseline": 0.4783345,
+   "difference": 0.09552500000000001,
    "ci95": [
-    0.03208900000000002,
-    0.15080000000000007
+    0.03174200000000003,
+    0.15025850000000002
    ]
   },
   {
    "baseline": "ipop_cmaes",
-   "area_method": 0.5764720000000001,
-   "area_baseline": 0.48197399999999996,
-   "difference": 0.09449800000000003,
+   "area_method": 0.5738595,
+   "area_baseline": 0.4783345,
+   "difference": 0.09552500000000001,
    "ci95": [
-    0.03208900000000002,
-    0.15080000000000007
+    0.03174200000000003,
+    0.15025850000000002
    ]
   },
   {
    "baseline": "multistart",
-   "area_method": 0.5764720000000001,
-   "area_baseline": 0.42416399999999993,
-   "difference": 0.15230799999999997,
+   "area_method": 0.5738595,
+   "area_baseline": 0.419579,
+   "difference": 0.1542805,
    "ci95": [
-    0.12014049999999994,
-    0.18846450000000003
+    0.11630500000000002,
+    0.18925849999999994
    ]
   },
   {
    "baseline": "mlsl",
-   "area_method": 0.5764720000000001,
-   "area_baseline": 0.4296705,
-   "difference": 0.14680149999999997,
+   "area_method": 0.5738595,
+   "area_baseline": 0.4272254999999999,
+   "difference": 0.14663400000000001,
    "ci95": [
-    0.11730649999999994,
-    0.1742175
+    0.1112625,
+    0.175996
    ]
   },
   {
    "baseline": "tunneling",
-   "area_method": 0.5764720000000001,
-   "area_baseline": 0.480213,
-   "difference": 0.09625899999999998,
+   "area_method": 0.5738595,
+   "area_baseline": 0.475333,
+   "difference": 0.09852649999999998,
    "ci95": [
-    -0.0033485000000000207,
-    0.18266649999999995
+    0.0001314999999999844,
+    0.18684749999999992
    ]
   },
   {
    "baseline": "direct",
-   "area_method": 0.5764720000000001,
-   "area_baseline": 0.3239375,
-   "difference": 0.2525345,
+   "area_method": 0.5738595,
+   "area_baseline": 0.312485,
+   "difference": 0.26137449999999995,
    "ci95": [
-    0.210928,
-    0.2905175
+    0.2162665,
+    0.301227
    ]
   }
  ]
