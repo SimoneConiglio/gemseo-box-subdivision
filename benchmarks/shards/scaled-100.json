@@ -1,0 +1,136 @@
+{
+ "summary": {
+  "cmaes": {
+   "area": 0.56475,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 15.330101914352111,
+    "median_cost": 505.0
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 0.11144274245488761,
+    "median_cost": 505.0
+   },
+   "styblinski_tang": {
+    "reached": 1,
+    "median_gap": 7.070920848740059,
+    "median_cost": 505.0
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.26182746845148996,
+    "median_cost": 505.0
+   }
+  },
+  "euclidean_diameter_nodes": {
+   "area": 0.6013375,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 6.773192625169106,
+    "median_cost": 500.0
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 14.430490491623718,
+    "median_cost": 500.0
+   },
+   "styblinski_tang": {
+    "reached": 2,
+    "median_gap": 0.0,
+    "median_cost": 500.0
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.06063577177765822,
+    "median_cost": 500.0
+   }
+  }
+ },
+ "tests": [
+  {
+   "baseline": "cmaes",
+   "problem": "rastrigin",
+   "reached": [
+    0,
+    0
+   ],
+   "median_gap": [
+    6.773192625169106,
+    15.330101914352111
+   ],
+   "only_method": 0,
+   "only_baseline": 0,
+   "p_success": 1.0,
+   "p_gap": 0.5,
+   "p_success_holm": 1.0,
+   "p_gap_holm": 1.0
+  },
+  {
+   "baseline": "cmaes",
+   "problem": "ackley",
+   "reached": [
+    0,
+    0
+   ],
+   "median_gap": [
+    14.430490491623718,
+    0.11144274245488761
+   ],
+   "only_method": 0,
+   "only_baseline": 0,
+   "p_success": 1.0,
+   "p_gap": 0.5,
+   "p_success_holm": 1.0,
+   "p_gap_holm": 1.0
+  },
+  {
+   "baseline": "cmaes",
+   "problem": "styblinski_tang",
+   "reached": [
+    2,
+    1
+   ],
+   "median_gap": [
+    0.0,
+    7.070920848740059
+   ],
+   "only_method": 1,
+   "only_baseline": 0,
+   "p_success": 1.0,
+   "p_gap": 0.5,
+   "p_success_holm": 1.0,
+   "p_gap_holm": 1.0
+  },
+  {
+   "baseline": "cmaes",
+   "problem": "griewank",
+   "reached": [
+    0,
+    0
+   ],
+   "median_gap": [
+    0.06063577177765822,
+    0.26182746845148996
+   ],
+   "only_method": 0,
+   "only_baseline": 0,
+   "p_success": 1.0,
+   "p_gap": 0.5,
+   "p_success_holm": 1.0,
+   "p_gap_holm": 1.0
+  }
+ ],
+ "areas": [
+  {
+   "baseline": "cmaes",
+   "area_method": 0.6013374999999999,
+   "area_baseline": 0.56475,
+   "difference": 0.03658749999999994,
+   "ci95": [
+    0.033199999999999896,
+    0.03997499999999998
+   ]
+  }
+ ]
+}
