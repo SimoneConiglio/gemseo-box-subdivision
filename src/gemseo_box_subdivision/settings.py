@@ -649,6 +649,47 @@ class BoxSubdivisionSettings(BaseBoxSubdivisionSettings):
         return settings
 
 
+def triangular_levels(n_probes: int) -> int | None:
+    """Return the number of radii of a triangular design of some probes.
+
+    Args:
+        n_probes: The number of probes.
+
+    Returns:
+        The number $m$ such that ``n_probes`` is $m(m+1)/2$, or ``None`` when
+        ``n_probes`` is not a triangular number.
+    """
+    levels = 0
+    while levels * (levels + 1) // 2 < n_probes:
+        levels += 1
+
+    return levels if levels * (levels + 1) // 2 == n_probes else None
+
+
+def triangular_assignment(n_probes: int, probe: int) -> tuple[int, int, int]:
+    """Return the radius and the rung of a probe of a triangular design.
+
+    The probes go by increasing radius, and by increasing rung at a radius, so
+    that the last probe is the widest radius at the top rung, the conservative
+    end where a solve made outside the probing loop belongs.
+
+    Args:
+        n_probes: The number of probes, a triangular number.
+        probe: The index of the probe.
+
+    Returns:
+        The index of the radius, from the tightest, the index of the rung, from
+        the lowest, and the number $m$ of radii, which is also that of rungs.
+    """
+    levels = triangular_levels(n_probes) or 1
+    probe = min(max(probe, 0), levels * (levels + 1) // 2 - 1)
+    radius = 0
+    while (radius + 1) * (radius + 2) // 2 <= probe:
+        radius += 1
+
+    return radius, probe - radius * (radius + 1) // 2, levels
+
+
 @dataclass(kw_only=True)
 class SweptBoxSubdivisionSettings(BaseBoxSubdivisionSettings):
     r"""The settings of a run that **sweeps** the convexity instead of choosing it.
@@ -690,6 +731,34 @@ class SweptBoxSubdivisionSettings(BaseBoxSubdivisionSettings):
     it literally is circular, which is what the headroom answers.
     """
 
+    headroom: float = 0.0
+    """The factor lifting the observed spread to the upper bound of the ladder.
+
+    Zero takes :data:`.HEADROOM`. Used only where :attr:`.max_value` is zero.
+    """
+
+    probe_design: str = "paired"
+    """How the probes of an iteration combine trust-region radii and rungs.
+
+    ``"paired"`` gives probe $k$ the $k$-th radius of the master and the $k$-th
+    rung of a ladder of as many rungs as probes, so that the tight region goes
+    with the raw cuts and the wide region with the dominated ones.
+
+    ``"triangular"`` decouples the two ladders: with $m$ radii and $m$ rungs,
+    radius $i$, from the tightest, is probed at rungs $0$ to $i$, so that the
+    wide regions are probed both with the raw cuts and with the dominated ones,
+    and the tight regions only with the raw cuts. The number of probes is then
+    the triangular number $m(m+1)/2$.
+    """
+
+    radius_span: float = 0.0
+    """The ratio of the widest radius of an iteration to its tightest.
+
+    Zero keeps the spread of the master, a ratio of two. Used only by the
+    triangular design, whose radii are then spread over
+    ``geomspace(max(R / radius_span, R_min), R)``.
+    """
+
     def __post_init__(self) -> None:
         """Check the settings.
 
@@ -698,6 +767,29 @@ class SweptBoxSubdivisionSettings(BaseBoxSubdivisionSettings):
                 :meth:`.BaseBoxSubdivisionSettings.__post_init__` refuses.
         """
         super().__post_init__()
+
+        if self.headroom < 0.0 or self.radius_span < 0.0:
+            msg = (
+                "The headroom and the radius span must be positive, or zero for "
+                f"the defaults; got {self.headroom} and {self.radius_span}."
+            )
+            raise ValueError(msg)
+
+        if self.probe_design not in {"paired", "triangular"}:
+            msg = (
+                "The probe design must be 'paired' or 'triangular'; "
+                f"got {self.probe_design!r}."
+            )
+            raise ValueError(msg)
+
+        if self.probe_design == "triangular" and triangular_levels(
+            self.n_parallel_points
+        ) is None:
+            msg = (
+                "The triangular design needs a triangular number of probes, "
+                f"such as 3, 6, 10 or 15; got {self.n_parallel_points}."
+            )
+            raise ValueError(msg)
 
         if self.max_value < 0.0:
             msg = (
@@ -809,7 +901,8 @@ class SweptBoxSubdivisionSettings(BaseBoxSubdivisionSettings):
         """
         # Read from the module, as the driver does, so that a benchmark
         # changing the headroom changes this ladder too.
-        max_value = self.max_value or observed_scale * _policy.HEADROOM
+        headroom = self.headroom or _policy.HEADROOM
+        max_value = self.max_value or observed_scale * headroom
         if max_value <= 0.0:
             return None
 

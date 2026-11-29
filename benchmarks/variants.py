@@ -107,7 +107,7 @@ def run_swept(
     dimension: int,
     seed: int,
     budget: int,
-    **settings: float,
+    **settings: Any,
 ) -> Result:
     """Run the swept configuration with some of its settings changed.
 
@@ -483,6 +483,58 @@ VARIANTS: dict[str, tuple[str, Callable[[Problem, int, int, int], Result]]] = {
     ),
 }
 """The label and the runner of each variant, by name."""
+
+TRIANGULAR_6 = {"n_parallel_points": 6, "sweep": {"probe_design": "triangular"}}
+"""Three radii, the widest probed at three rungs and the tightest at one."""
+
+TRIANGULAR_10 = {"n_parallel_points": 10, "sweep": {"probe_design": "triangular"}}
+"""Four radii, the widest probed at four rungs and the tightest at one."""
+
+
+def _screening_variants() -> dict[str, tuple[str, Callable[..., Result]]]:
+    """Return the variants screened in twenty variables.
+
+    Returns:
+        The label and the runner of each variant, by name.
+    """
+    span = {"probe_design": "triangular", "radius_span": 8.0}
+    variants = {
+        "probes_10": ("swept, 10 probes", {"n_parallel_points": 10}),
+        "triangular_6": ("swept, triangular, 6 probes", TRIANGULAR_6),
+        "triangular_10": ("swept, triangular, 10 probes", TRIANGULAR_10),
+        "triangular_10_span_8": (
+            "swept, triangular, 10 probes, radii over a ratio of 8",
+            {"n_parallel_points": 10, "sweep": span},
+        ),
+        "headroom_1": ("swept, headroom 1", {"sweep": {"headroom": 1.0}}),
+        "headroom_0.1": ("swept, headroom 0.1", {"sweep": {"headroom": 0.1}}),
+        "triangular_10_headroom_1": (
+            "swept, triangular, 10 probes, headroom 1",
+            {
+                "n_parallel_points": 10,
+                "sweep": {"probe_design": "triangular", "headroom": 1.0},
+            },
+        ),
+        "triangular_10_euclidean_nearest": (
+            "swept, triangular, 10 probes, Euclidean, nearest box",
+            {**TRIANGULAR_10, "trust_region": EUCLIDEAN_NEAREST},
+        ),
+        "triangular_10_euclidean_diameter": (
+            "swept, triangular, 10 probes, Euclidean, diameter",
+            {**TRIANGULAR_10, "trust_region": EUCLIDEAN_DIAMETER},
+        ),
+        "density_10_triangular_10": (
+            "swept, 10 per variable, triangular, 10 probes",
+            {**TRIANGULAR_10, "n_subdivisions": 10},
+        ),
+    }
+    return {
+        name: (label, partial(run_swept, name, **settings))
+        for name, (label, settings) in variants.items()
+    }
+
+
+VARIANTS.update(_screening_variants())
 
 
 def run(

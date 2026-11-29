@@ -228,13 +228,16 @@ Eleven settings are common to both classes:
 
 *Table 2. Settings of `BoxSubdivisionSettings`.*
 
-`SweptBoxSubdivisionSettings` adds one setting:
+`SweptBoxSubdivisionSettings` adds four settings:
 
 | setting | default | description |
 |---------|---------|-------------|
 | `max_value` | $0.0$ | upper bound of the ladder, or zero to derive it from the objective during the run, with a headroom factor of ten |
+| `headroom` | $0.0$ | factor lifting the observed spread of the objective to the upper bound of the ladder, or zero for ten |
+| `probe_design` | `"paired"` | `"paired"` gives probe $k$ the $k$-th radius and the $k$-th rung; `"triangular"` probes radius $i$ of $m$, from the tightest, at rungs $0$ to $i$, with $m(m+1)/2$ probes |
+| `radius_span` | $0.0$ | ratio of the widest radius to the tightest in the triangular design, or zero for two |
 
-*Table 3. Setting of `SweptBoxSubdivisionSettings`.*
+*Table 3. Settings of `SweptBoxSubdivisionSettings`.*
 
 The swept class designates no master, since the sweep is implemented in a
 specific master, and has neither `master_algo_settings`, `convexity_margin` nor

@@ -319,6 +319,7 @@ def run_swept_box_subdivision(
     max_value: float = 0.0,
     levels: int = 1,
     trust_region: Mapping[str, Any] = MappingProxyType({}),
+    sweep: Mapping[str, Any] = MappingProxyType({}),
 ) -> Result:
     """Run the method with the convexity swept rather than calibrated.
 
@@ -350,6 +351,8 @@ def run_swept_box_subdivision(
         trust_region: The settings of the trust region to change, among
             ``trust_region_metric``, ``trust_region_anchor``,
             ``trust_region_schedule`` and ``trust_region_radius``.
+        sweep: The settings of the sweep to change, among ``probe_design``,
+            ``headroom`` and ``radius_span``.
 
     Returns:
         The outcome of the run.
@@ -372,6 +375,7 @@ def run_swept_box_subdivision(
             "max_iter": 10000,
             "tolerance": 1e-4,
             **trust_region,
+            **sweep,
         }),
     )
 
