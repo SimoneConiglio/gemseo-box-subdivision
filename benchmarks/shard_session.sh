@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run one shard of the scaled dimension study and push its runs.
 #
-#   bash benchmarks/shard_session.sh <shard>   # shard from 1 to 7
+#   bash benchmarks/shard_session.sh <shard>   # shard from 1 to 11
 #
 # The script installs the environment in .venv-shard, runs the shard with
 # benchmarks.run_shard and, every 30 minutes and at the end, commits the files
@@ -22,7 +22,11 @@ case "${1:-}" in
   5) SHARDS=("20 density_10_probes_16 styblinski_tang") ;;
   6) SHARDS=("20 density_10_probes_16 griewank") ;;
   7) SHARDS=("20 swept rastrigin ackley styblinski_tang griewank") ;;
-  *) echo "usage: bash benchmarks/shard_session.sh <1-7>"; exit 2 ;;
+  8) SHARDS=("20 density_10_euclidean_diameter rastrigin") ;;
+  9) SHARDS=("20 density_10_euclidean_diameter ackley") ;;
+  10) SHARDS=("20 density_10_euclidean_diameter styblinski_tang") ;;
+  11) SHARDS=("20 density_10_euclidean_diameter griewank") ;;
+  *) echo "usage: bash benchmarks/shard_session.sh <1-11>"; exit 2 ;;
 esac
 
 if [ ! -x .venv-shard/bin/python ]; then
