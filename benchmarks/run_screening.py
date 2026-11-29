@@ -50,6 +50,9 @@ DIMENSION = 20
 PER_VARIABLE = 250
 """The budget per design variable."""
 
+RUN_TIMEOUT = 2400.0
+"""The wall time after which a run is stopped and counted as a failure."""
+
 REFERENCE = "swept"
 """The method the others are compared with."""
 
@@ -60,6 +63,8 @@ GROUPS = {
     4: ("euclidean_diameter", "triangular_10_euclidean_diameter"),
     5: ("density_10", "density_10_triangular_10"),
     6: ("cmaes", "ipop_cmaes", "multistart", "mlsl", "tunneling", "direct"),
+    7: ("density_10_euclidean_fixed_2", "density_10_euclidean_fixed_4"),
+    8: ("density_10_euclidean_diameter_limit",),
 }
 """The methods, in groups of similar cost, one group per machine."""
 
@@ -80,6 +85,7 @@ def _setup(methods: tuple[str, ...]) -> None:
     run_dimensions.SEEDS = data_profiles.SEEDS
     statistics.SEEDS = data_profiles.SEEDS
     run_dimensions.BUDGET = PER_VARIABLE * DIMENSION
+    run_dimensions.RUN_TIMEOUT = RUN_TIMEOUT
 
 
 def run(methods: tuple[str, ...]) -> None:

@@ -759,6 +759,13 @@ class SweptBoxSubdivisionSettings(BaseBoxSubdivisionSettings):
     ``geomspace(max(R / radius_span, R_min), R)``.
     """
 
+    master_time_limit: int = 0
+    """The time limit of each mixed-integer solve of the master, in milliseconds.
+
+    Zero for none. At the limit, the master takes the best box the solver has
+    found, which is then no longer proved optimal for the cut model.
+    """
+
     def __post_init__(self) -> None:
         """Check the settings.
 
@@ -767,6 +774,13 @@ class SweptBoxSubdivisionSettings(BaseBoxSubdivisionSettings):
                 :meth:`.BaseBoxSubdivisionSettings.__post_init__` refuses.
         """
         super().__post_init__()
+
+        if self.master_time_limit < 0:
+            msg = (
+                "The time limit of the master must be positive, or zero for none; "
+                f"got {self.master_time_limit}."
+            )
+            raise ValueError(msg)
 
         if self.headroom < 0.0 or self.radius_span < 0.0:
             msg = (
@@ -930,6 +944,8 @@ class SweptBoxSubdivisionSettings(BaseBoxSubdivisionSettings):
             The settings of the master problem.
         """
         settings = self._to_outer_approximation_settings(radius, swept=True)
+        if self.master_time_limit:
+            settings["time_limit_milliseconds"] = self.master_time_limit
         if MASTER_SWEEPS_CONVEXITY:
             settings["convexity_sweep_points"] = self.n_parallel_points
             settings["convexity_sweep_max"] = self.max_value

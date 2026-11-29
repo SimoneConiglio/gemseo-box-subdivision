@@ -100,6 +100,10 @@ ABORTS = CACHE / "dimensions-aborts.json"
 SCIP_RUNS = CACHE / "dimensions-scip.jsonl"
 """The runs aborted by CBC and made again with SCIP as master solver."""
 
+RUN_TIMEOUT: float | None = None
+"""The wall time after which a run is stopped and counted as a failure, in
+seconds, or ``None`` for no limit."""
+
 
 def _table(runs: list[dict], targets: dict, dimension: int) -> dict:
     """Return the outcome of every run, keyed by method, problem and seed."""
@@ -179,7 +183,6 @@ def _collect(dimension: int, cache=None) -> list:  # noqa: ANN001
     Returns:
         The outcome of every run that finished.
     """
-    import subprocess  # noqa: PLC0415
     import sys  # noqa: PLC0415
     from concurrent.futures import ThreadPoolExecutor  # noqa: PLC0415
 
@@ -213,28 +216,25 @@ def _collect(dimension: int, cache=None) -> list:  # noqa: ANN001
             f" problem_names=({problem!r},), seeds=({seed},),"
             f" max_workers=1, cache=Path({str(cache)!r}), budget={BUDGET})"
         )
-        process = subprocess.run(
-            [sys.executable, "-c", code], check=False, capture_output=True
-        )
-        if process.returncode == 0:
+        returncode = _run_capped([sys.executable, "-c", code])
+        if returncode == 0:
             return None
+        if returncode is None:
+            # Stopped at the time cap: SCIP would not be faster.
+            return (dimension, *task)
         # The abort of CBC is deterministic: the run is made again with SCIP.
-        process = subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "benchmarks.rerun_with_scip",
-                str(dimension),
-                method,
-                problem,
-                str(seed),
-                str(BUDGET),
-                str(cache),
-            ],
-            check=False,
-            capture_output=True,
-        )
-        if process.returncode == 0:
+        returncode = _run_capped([
+            sys.executable,
+            "-m",
+            "benchmarks.rerun_with_scip",
+            str(dimension),
+            method,
+            problem,
+            str(seed),
+            str(BUDGET),
+            str(cache),
+        ])
+        if returncode == 0:
             with SCIP_RUNS.open("a") as file:
                 file.write(json.dumps([dimension, *task]) + "\n")
             return None
@@ -244,6 +244,35 @@ def _collect(dimension: int, cache=None) -> list:  # noqa: ANN001
         aborts += [list(a) for a in executor.map(run, tasks) if a is not None]
     ABORTS.write_text(json.dumps(aborts) + "\n")
     return _finished(cache)
+
+
+def _run_capped(command: list[str]) -> int | None:
+    """Run a command in a process group of its own, stopped at the time cap.
+
+    Args:
+        command: The command.
+
+    Returns:
+        The return code, or ``None`` when the command was stopped at
+        :data:`RUN_TIMEOUT`.
+    """
+    import os  # noqa: PLC0415
+    import signal  # noqa: PLC0415
+    import subprocess  # noqa: PLC0415
+
+    process = subprocess.Popen(  # noqa: S603
+        command,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
+    try:
+        return process.wait(timeout=RUN_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        # The run makes its own worker process, which the group includes.
+        os.killpg(process.pid, signal.SIGKILL)
+        process.wait()
+        return None
 
 
 def _finished(cache) -> list:  # noqa: ANN001

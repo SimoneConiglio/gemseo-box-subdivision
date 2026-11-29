@@ -64,3 +64,12 @@ def test_headroom() -> None:
     """The headroom lifts the observed spread to the top of the ladder."""
     settings = SweptBoxSubdivisionSettings(n_parallel_points=4, headroom=1.0)
     assert settings.create_sweep(5.0).max_value == pytest.approx(5.0)
+
+
+def test_master_time_limit() -> None:
+    """The time limit is passed to the master, and only when it is set."""
+    assert "time_limit_milliseconds" not in (
+        SweptBoxSubdivisionSettings().to_master_settings()
+    )
+    settings = SweptBoxSubdivisionSettings(master_time_limit=2000)
+    assert settings.to_master_settings()["time_limit_milliseconds"] == 2000

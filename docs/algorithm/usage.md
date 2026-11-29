@@ -228,7 +228,7 @@ Eleven settings are common to both classes:
 
 *Table 2. Settings of `BoxSubdivisionSettings`.*
 
-`SweptBoxSubdivisionSettings` adds four settings:
+`SweptBoxSubdivisionSettings` adds five settings:
 
 | setting | default | description |
 |---------|---------|-------------|
@@ -236,6 +236,7 @@ Eleven settings are common to both classes:
 | `headroom` | $0.0$ | factor lifting the observed spread of the objective to the upper bound of the ladder, or zero for ten |
 | `probe_design` | `"paired"` | `"paired"` gives probe $k$ the $k$-th radius and the $k$-th rung; `"triangular"` probes radius $i$ of $m$, from the tightest, at rungs $0$ to $i$, with $m(m+1)/2$ probes |
 | `radius_span` | $0.0$ | ratio of the widest radius to the tightest in the triangular design, or zero for two |
+| `master_time_limit` | $0$ | time limit of each mixed-integer solve of the master in milliseconds, the best box found being taken at the limit, or zero for none |
 
 *Table 3. Settings of `SweptBoxSubdivisionSettings`.*
 

@@ -484,6 +484,13 @@ VARIANTS: dict[str, tuple[str, Callable[[Problem, int, int, int], Result]]] = {
 }
 """The label and the runner of each variant, by name."""
 
+EUCLIDEAN_FIXED = {
+    "trust_region_metric": "euclidean",
+    "trust_region_schedule": "fixed",
+    "trust_region_radius": 2,
+}
+"""The Euclidean ball of radius 2 around the incumbent, the master's schedule."""
+
 TRIANGULAR_6 = {"n_parallel_points": 6, "sweep": {"probe_design": "triangular"}}
 """Three radii, the widest probed at three rungs and the tightest at one."""
 
@@ -522,6 +529,25 @@ def _screening_variants() -> dict[str, tuple[str, Callable[..., Result]]]:
         "triangular_10_euclidean_diameter": (
             "swept, triangular, 10 probes, Euclidean, diameter",
             {**TRIANGULAR_10, "trust_region": EUCLIDEAN_DIAMETER},
+        ),
+        "density_10_euclidean_fixed_2": (
+            "swept, 10 per variable, Euclidean, incumbent, radius 2",
+            {"n_subdivisions": 10, "trust_region": EUCLIDEAN_FIXED},
+        ),
+        "density_10_euclidean_fixed_4": (
+            "swept, 10 per variable, Euclidean, incumbent, radius 4",
+            {
+                "n_subdivisions": 10,
+                "trust_region": {**EUCLIDEAN_FIXED, "trust_region_radius": 4},
+            },
+        ),
+        "density_10_euclidean_diameter_limit": (
+            "swept, 10 per variable, Euclidean, diameter, 2 s per master solve",
+            {
+                "n_subdivisions": 10,
+                "trust_region": EUCLIDEAN_DIAMETER,
+                "sweep": {"master_time_limit": 2000},
+            },
         ),
         "density_10_triangular_10": (
             "swept, 10 per variable, triangular, 10 probes",
