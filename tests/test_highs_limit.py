@@ -51,3 +51,26 @@ def test_other_failures_unchanged(monkeypatch) -> None:  # noqa: ANN001
         result = SimpleNamespace(status=4, x=x, success=False, message=message)
         monkeypatch.setattr(_highs_limit, "_milp", _returning(result))
         assert _highs_limit.milp().status == 4
+
+
+def test_negligible_coefficients_dropped() -> None:
+    """Coefficients below the tolerance times their row maximum become zero."""
+    from scipy.optimize import LinearConstraint  # noqa: PLC0415
+
+    constraint = _highs_limit.drop_negligible(
+        LinearConstraint(array([[2.0, 1e-9, 1e-3], [1e-12, 1.0, 0.0]]), -1.0, 1.0)
+    )
+    assert (constraint.A == array([[2.0, 0.0, 1e-3], [0.0, 1.0, 0.0]])).all()
+
+
+def test_time_limit_passed(monkeypatch) -> None:  # noqa: ANN001
+    """The time limit of the master reaches SciPy under its own name."""
+    seen = {}
+
+    def solve(*args, **kwargs):  # noqa: ANN002, ANN003, ANN202, ARG001
+        seen.update(kwargs["options"])
+        return SimpleNamespace(status=0, x=array([1.0]), message="")
+
+    monkeypatch.setattr(_highs_limit, "_milp", solve)
+    _highs_limit.milp(options={"milp_time_limit": 10, "node_limit": 5})
+    assert seen == {"time_limit": 10.0, "node_limit": 5}
