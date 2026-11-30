@@ -30,6 +30,21 @@ and this project adheres to
 
 ### Added
 
+- `TripleLevelBoxSubdivisionSettings` and the master
+  `TRIPLE_LEVEL_OUTER_APPROXIMATION`: a sweep of trust-region radii around the
+  incumbent box, Hamming or Euclidean, each region searched by a bilevel outer
+  approximation until a box improves the incumbent, which restarts the sweep, or
+  the dual bound of the mixed-integer master certifies that none can, which moves
+  to the next radius; the run ends when the whole design space is certified or
+  the budget is spent, never on GEMSEO's tolerance criteria. Each cut descends
+  with the squared distance to its box at a rate of at least the convexity
+  margin, after the adaptive repair.
+- `benchmarks`: the variants `triple_level`, `triple_level_euclidean`,
+  `density_10_triple_level` and `density_10_triple_level_euclidean`, the
+  stopping criterion recorded in every result of the box subdivision, and
+  `benchmarks/screen_stops.py`, which records it for the screened runs made
+  before.
+
 - `benchmarks/run_review.py`: ablations of the master problem, a random choice
   of the boxes within the trust region (`random_box`) and cut slopes set to zero
   before the repair (`zero_slopes`), and baselines spending their budget, DIRECT
