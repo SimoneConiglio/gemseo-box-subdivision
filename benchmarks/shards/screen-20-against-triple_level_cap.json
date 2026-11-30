@@ -666,30 +666,53 @@
     "median_gap": 0.3360767642716569,
     "median_cost": 5000
    }
+  },
+  "density_10_triple_level_euclidean_cap": {
+   "area": 0.24622950000000002,
+   "rastrigin": {
+    "reached": 2,
+    "median_gap": 20.78906839543933,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 17.21867032059443,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 0,
+    "median_gap": 141.3671904848751,
+    "median_cost": 5000
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.47383449908688924,
+    "median_cost": 5000
+   }
   }
  },
  "stops": {
   "swept": {
-   "rastrigin/303": "not recorded",
-   "rastrigin/11": "not recorded",
-   "rastrigin/202": "not recorded",
-   "rastrigin/101": "not recorded",
-   "rastrigin/404": "not recorded",
-   "ackley/101": "not recorded",
-   "ackley/11": "not recorded",
-   "ackley/202": "not recorded",
-   "ackley/303": "not recorded",
-   "ackley/404": "not recorded",
-   "styblinski_tang/11": "not recorded",
-   "styblinski_tang/101": "not recorded",
-   "styblinski_tang/202": "not recorded",
-   "styblinski_tang/303": "not recorded",
-   "styblinski_tang/404": "not recorded",
-   "griewank/11": "not recorded",
-   "griewank/101": "not recorded",
-   "griewank/202": "not recorded",
-   "griewank/303": "not recorded",
-   "griewank/404": "not recorded"
+   "rastrigin/303": "lower bound",
+   "rastrigin/11": "lower bound",
+   "rastrigin/202": "lower bound",
+   "rastrigin/101": "lower bound",
+   "rastrigin/404": "lower bound",
+   "ackley/101": "lower bound",
+   "ackley/11": "lower bound",
+   "ackley/202": "lower bound",
+   "ackley/303": "lower bound",
+   "ackley/404": "lower bound",
+   "styblinski_tang/11": "lower bound",
+   "styblinski_tang/101": "lower bound",
+   "styblinski_tang/202": "lower bound",
+   "styblinski_tang/303": "lower bound",
+   "styblinski_tang/404": "lower bound",
+   "griewank/11": "lower bound",
+   "griewank/101": "lower bound",
+   "griewank/202": "lower bound",
+   "griewank/303": "lower bound",
+   "griewank/404": "lower bound"
   },
   "probes_10": {
    "rastrigin/101": "not recorded",
@@ -890,26 +913,26 @@
    "styblinski_tang/404": "budget"
   },
   "euclidean_diameter": {
-   "rastrigin/303": "not recorded",
-   "rastrigin/11": "not recorded",
-   "rastrigin/202": "not recorded",
-   "rastrigin/101": "not recorded",
-   "rastrigin/404": "not recorded",
-   "ackley/11": "not recorded",
-   "ackley/202": "not recorded",
-   "ackley/101": "not recorded",
-   "ackley/404": "not recorded",
-   "ackley/303": "not recorded",
-   "styblinski_tang/11": "not recorded",
-   "styblinski_tang/101": "not recorded",
-   "styblinski_tang/202": "not recorded",
-   "styblinski_tang/303": "not recorded",
-   "styblinski_tang/404": "not recorded",
+   "rastrigin/303": "stall",
+   "rastrigin/11": "lower bound",
+   "rastrigin/202": "lower bound",
+   "rastrigin/101": "lower bound",
+   "rastrigin/404": "stall",
+   "ackley/11": "lower bound",
+   "ackley/202": "stall",
+   "ackley/101": "stall",
+   "ackley/404": "stall",
+   "ackley/303": "lower bound",
+   "styblinski_tang/11": "stall",
+   "styblinski_tang/101": "stall",
+   "styblinski_tang/202": "lower bound",
+   "styblinski_tang/303": "stall",
+   "styblinski_tang/404": "lower bound",
    "griewank/101": "budget",
-   "griewank/11": "not recorded",
-   "griewank/404": "not recorded",
-   "griewank/202": "not recorded",
-   "griewank/303": "not recorded"
+   "griewank/11": "lower bound",
+   "griewank/404": "stall",
+   "griewank/202": "lower bound",
+   "griewank/303": "stall"
   },
   "triangular_10_euclidean_diameter": {
    "rastrigin/101": "budget",
@@ -939,21 +962,21 @@
    "rastrigin/11": "budget",
    "rastrigin/202": "budget",
    "rastrigin/404": "budget",
-   "ackley/202": "not recorded",
+   "ackley/202": "stall",
    "ackley/11": "budget",
    "ackley/303": "budget",
    "ackley/101": "budget",
    "ackley/404": "budget",
-   "styblinski_tang/11": "not recorded",
-   "styblinski_tang/303": "not recorded",
+   "styblinski_tang/11": "objective tolerance",
+   "styblinski_tang/303": "lower bound",
    "griewank/11": "budget",
    "griewank/101": "budget",
    "styblinski_tang/101": "budget",
    "griewank/202": "budget",
    "griewank/303": "budget",
    "griewank/404": "budget",
-   "styblinski_tang/404": "not recorded",
-   "styblinski_tang/202": "not recorded"
+   "styblinski_tang/404": "failed",
+   "styblinski_tang/202": "failed"
   },
   "density_10_triangular_10": {
    "rastrigin/101": "budget",
@@ -1306,6 +1329,28 @@
    "styblinski_tang/303": "budget",
    "griewank/303": "budget",
    "griewank/404": "budget"
+  },
+  "density_10_triple_level_euclidean_cap": {
+   "rastrigin/11": "budget",
+   "rastrigin/101": "budget",
+   "rastrigin/303": "budget",
+   "rastrigin/202": "budget",
+   "rastrigin/404": "budget",
+   "ackley/101": "budget",
+   "ackley/11": "budget",
+   "ackley/202": "budget",
+   "ackley/303": "budget",
+   "ackley/404": "budget",
+   "styblinski_tang/101": "budget",
+   "styblinski_tang/202": "budget",
+   "griewank/11": "budget",
+   "griewank/101": "budget",
+   "griewank/202": "budget",
+   "griewank/303": "budget",
+   "griewank/404": "budget",
+   "styblinski_tang/11": "budget",
+   "styblinski_tang/303": "budget",
+   "styblinski_tang/404": "budget"
   }
  },
  "areas": [
@@ -1327,16 +1372,6 @@
    "ci95": [
     -0.06257699999999988,
     0.004177500000000012
-   ]
-  },
-  {
-   "baseline": "triple_level_euclidean_cap",
-   "area_method": 0.532769,
-   "area_baseline": 0.5407379999999999,
-   "difference": -0.007968999999999993,
-   "ci95": [
-    -0.019959499999999963,
-    0.002705500000000005
    ]
   }
  ]

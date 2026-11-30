@@ -1,0 +1,22 @@
+{
+ "rastrigin/101": "budget",
+ "rastrigin/303": "budget",
+ "rastrigin/11": "budget",
+ "rastrigin/202": "budget",
+ "rastrigin/404": "budget",
+ "ackley/202": "stall",
+ "ackley/11": "budget",
+ "ackley/303": "budget",
+ "ackley/101": "budget",
+ "ackley/404": "budget",
+ "styblinski_tang/11": "objective tolerance",
+ "styblinski_tang/303": "lower bound",
+ "griewank/11": "budget",
+ "griewank/101": "budget",
+ "styblinski_tang/101": "budget",
+ "griewank/202": "budget",
+ "griewank/303": "budget",
+ "griewank/404": "budget",
+ "styblinski_tang/404": "failed",
+ "styblinski_tang/202": "failed"
+}

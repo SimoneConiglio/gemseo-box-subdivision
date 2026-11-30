@@ -1,0 +1,22 @@
+{
+ "rastrigin/303": "stall",
+ "rastrigin/11": "lower bound",
+ "rastrigin/202": "lower bound",
+ "rastrigin/101": "lower bound",
+ "rastrigin/404": "stall",
+ "ackley/11": "lower bound",
+ "ackley/202": "stall",
+ "ackley/101": "stall",
+ "ackley/404": "stall",
+ "ackley/303": "lower bound",
+ "styblinski_tang/11": "stall",
+ "styblinski_tang/101": "stall",
+ "styblinski_tang/202": "lower bound",
+ "styblinski_tang/303": "stall",
+ "styblinski_tang/404": "lower bound",
+ "griewank/101": "budget",
+ "griewank/11": "lower bound",
+ "griewank/404": "stall",
+ "griewank/202": "lower bound",
+ "griewank/303": "stall"
+}
