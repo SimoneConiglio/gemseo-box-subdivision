@@ -549,6 +549,11 @@ def _screening_variants() -> dict[str, tuple[str, Callable[..., Result]]]:
                 "sweep": {"master_time_limit": 2000},
             },
         ),
+        "probes_100": ("swept, 100 probes", {"n_parallel_points": 100}),
+        "density_10_probes_100": (
+            "swept, 10 per variable, 100 probes",
+            {"n_subdivisions": 10, "n_parallel_points": 100},
+        ),
         "density_10_nodes": (
             "swept, 10 per variable, HiGHS, 1000 nodes",
             {

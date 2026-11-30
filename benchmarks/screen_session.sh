@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run one group of the screening in twenty variables and push its runs.
 #
-#   bash benchmarks/screen_session.sh <group>   # group from 1 to 8
+#   bash benchmarks/screen_session.sh <group>   # group from 1 to 9
 #
 # The script installs the environment in .venv-shard, runs the group with
 # benchmarks.run_screening and, every 30 minutes and at the end, commits the
@@ -14,8 +14,8 @@ ROOT=$PWD
 export PYTHONPATH=$ROOT:$ROOT/src OMP_NUM_THREADS=1
 
 case "${1:-}" in
-  [1-8]) ;;
-  *) echo "usage: bash benchmarks/screen_session.sh <1-8>"; exit 2 ;;
+  [1-9]) ;;
+  *) echo "usage: bash benchmarks/screen_session.sh <1-9>"; exit 2 ;;
 esac
 
 if [ ! -x .venv-shard/bin/python ]; then
