@@ -528,6 +528,29 @@
     "median_gap": 0.08980319953165927,
     "median_cost": 5000
    }
+  },
+  "probes_100": {
+   "area": 0.5011805,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 12.934467742212803,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.71307962011801,
+    "median_cost": 4282
+   },
+   "styblinski_tang": {
+    "reached": 0,
+    "median_gap": 14.136719048487862,
+    "median_cost": 5000
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.6204065139160995,
+    "median_cost": 5000
+   }
   }
  },
  "areas": [
@@ -749,6 +772,16 @@
    "ci95": [
     0.22330900000000012,
     0.302937
+   ]
+  },
+  {
+   "baseline": "probes_100",
+   "area_method": 0.5500175,
+   "area_baseline": 0.5011805,
+   "difference": 0.048837,
+   "ci95": [
+    0.0019800000000000486,
+    0.09181349999999996
    ]
   }
  ]
