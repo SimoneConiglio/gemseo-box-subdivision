@@ -1632,12 +1632,12 @@ def draw_data_profiles(foreground: str):
     return figure
 
 
-DIMENSIONS_FILE = STATISTICS.with_name("dimensions.json")
-"""The summaries of :mod:`benchmarks.run_dimensions`."""
+DIMENSIONS_FILE = STATISTICS.with_name("configurations_by_dimension.json")
+"""The summaries of :mod:`benchmarks.configurations_by_dimension`."""
 
 DIMENSION_LABELS = {
-    "swept": ("box subdivision, 2 per variable", "-"),
-    "density_10": ("box subdivision, 10 per variable", "--"),
+    "low": ("box subdivision, low dimensions", "-"),
+    "high": ("box subdivision, high dimensions", "--"),
     "multistart": ("multistart", "-"),
     "cmaes": ("CMA-ES", "-"),
     "ipop_cmaes": ("IPOP-CMA-ES", "--"),
@@ -1650,13 +1650,18 @@ DIMENSION_LABELS = {
 
 
 def draw_dimensions(foreground: str):
-    """Draw the area and the successes of each method against the dimension."""
+    """Draw the area and the successes of each method against the dimension.
+
+    The two configurations of the method are drawn in the same hue, the one for
+    low dimensions with a solid line and the one for high dimensions with a
+    dashed line; each is drawn where it was run.
+    """
     data = json.loads(DIMENSIONS_FILE.read_text(encoding="utf-8"))
     dimensions = sorted(int(n) for n in data)
     hues = series(foreground)
     hue_of = {
-        "swept": hues[0],
-        "density_10": hues[0],
+        "low": hues[0],
+        "high": hues[0],
         "multistart": hues[1],
         "cmaes": hues[2],
         "ipop_cmaes": hues[2],
@@ -1667,22 +1672,13 @@ def draw_dimensions(foreground: str):
     }
     figure, (left, right) = plt.subplots(1, 2, figsize=(9.6, 3.4))
     for name, (label, style) in DIMENSION_LABELS.items():
-        areas, successes = [], []
-        for n in dimensions:
-            entry = data[str(n)]["summary"].get(name)
-            areas.append(entry["area"] if entry else float("nan"))
-            successes.append(
-                sum(
-                    entry[p]["reached"]
-                    for p in ("rastrigin", "ackley", "styblinski_tang", "griewank")
-                )
-                if entry
-                else float("nan")
-            )
-        width = 2.2 if name in {"swept", "density_10"} else 1.3
+        ran = [n for n in dimensions if name in data[str(n)]]
+        areas = [data[str(n)][name]["area"] for n in ran]
+        successes = [data[str(n)][name]["reached"] for n in ran]
+        width = 2.2 if name in {"low", "high"} else 1.3
         for axes, values in ((left, areas), (right, successes)):
             axes.plot(
-                dimensions,
+                ran,
                 values,
                 marker="o",
                 markersize=3.5,
@@ -1695,12 +1691,18 @@ def draw_dimensions(foreground: str):
         (left, "area under the data profile"),
         (right, "runs reaching the optimum, out of 80"),
     ):
+        axes.set_xscale("log")
         axes.set_xticks(dimensions)
+        axes.set_xticklabels([str(n) for n in dimensions])
+        axes.minorticks_off()
         axes.set_xlabel("number of variables")
         axes.set_title(title, fontsize=9)
         axes.grid(alpha=0.25)
-    right.legend(fontsize=6.5, loc="upper right", ncols=1)
-    figure.tight_layout()
+    handles, labels = left.get_legend_handles_labels()
+    figure.legend(
+        handles, labels, fontsize=7, loc="lower center", ncols=5, frameon=False
+    )
+    figure.tight_layout(rect=(0, 0.13, 1, 1))
     return figure
 
 

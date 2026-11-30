@@ -1404,8 +1404,8 @@ dimensions. The tests of Section~\ref{sec:protocol} compare each method with the
 method at two subdivisions per variable, the Holm correction running over the
 four problems and the other methods. CBC aborted in ten of the $2400$ runs, all
 with ten subdivisions per variable, and these runs are counted as failures. The results are given in
-Table~\ref{tab:dimensions} and Fig.~\ref{fig:dimensions}, with those of five
-dimensions, which have the same budget.
+Table~\ref{tab:dimensions}, with those of five dimensions, which have the same
+budget.
 
 \begin{table}[t]
   \centering
@@ -1439,17 +1439,6 @@ dimensions, which have the same budget.
     \bottomrule
   \end{tabular}
 \end{table}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\linewidth]{figures/dimensions.pdf}
-  \caption{Area under the data profile and number of runs reaching the optimum
-    over the four problems and twenty starting points, with a budget of $2500$
-    evaluations, against the number of variables. The areas are computed
-    against the targets of each dimension, and rank the methods within a
-    dimension only.}
-  \label{fig:dimensions}
-\end{figure}
 
 The advantage of DIRECT does not persist. In five dimensions, it has the largest
 area, $0.76$, and reaches the optimum of the Styblinski--Tang function from every
@@ -1583,6 +1572,21 @@ in Table~\ref{tab:dimensions-scaled}.
   \end{tabular}
 \end{table}
 
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/dimensions.pdf}
+  \caption{Area under the data profile and number of runs reaching the optimum
+    over the four problems and twenty starting points, with a budget of $500$
+    evaluations per variable, against the number of variables, for the
+    configuration of the method for low dimensions, with ten subdivisions per
+    variable and the Hamming trust region, the configuration for high
+    dimensions, with two subdivisions per variable and the Euclidean trust region
+    (Section~\ref{sec:high-dimensions}), and the baselines. The areas are
+    computed against the targets of each dimension, and rank the methods within
+    a dimension only.}
+  \label{fig:dimensions}
+\end{figure}
+
 With this budget, the method with ten subdivisions per variable is the only one
 to reach the optimum of the Rastrigin function in ten dimensions, from nine
 starting points, a difference which is not significant after the correction,
@@ -1706,7 +1710,7 @@ runs measure the robustness of the method to the starting point rather than
 twenty independent searches.
 
 The two configurations are therefore complementary, each one being outperformed
-by the other outside its range of dimensions. With ten subdivisions per
+by the other outside its range of dimensions (Fig.~\ref{fig:dimensions}). With ten subdivisions per
 variable and the Hamming trust region, the method has, in two dimensions, a
 larger area than all baselines but DIRECT (Table~\ref{tab:profiles}), and in
 five and ten dimensions it is the only method reaching the optimum of the
