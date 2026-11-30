@@ -134,6 +134,7 @@ def summary() -> None:
         for line in path.read_text().splitlines()
     ]
     methods = tuple(dict.fromkeys(run["method"] for run in runs))
+    methods = (REFERENCE, *(m for m in methods if m != REFERENCE))
     _setup(methods)
     results = [
         Result(**{**r, "history": data_profiles.expand_history(r["history"])})
@@ -141,6 +142,19 @@ def summary() -> None:
     ]
     targets = data_profiles.compute_targets(results)
     table = run_dimensions._table(runs, targets, DIMENSION)  # noqa: SLF001
+    # The runs stopped at the time or memory cap, or aborted, are failures.
+    for path in SHARDS.glob(f"scaled-{DIMENSION}-*-aborts.json"):
+        for _, method, problem, seed in json.loads(path.read_text()):
+            table.setdefault(
+                (method, problem, seed),
+                {
+                    "gap": float("inf"),
+                    "cost": PER_VARIABLE * DIMENSION,
+                    "reached": False,
+                    "area": 0.0,
+                    "history": [],
+                },
+            )
     problems = data_profiles.PROBLEM_NAMES
     complete = tuple(
         m
