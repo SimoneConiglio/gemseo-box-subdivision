@@ -105,8 +105,39 @@ def run(methods: tuple[str, ...]) -> None:
         print(f"{method}: {len(results)} runs", flush=True)  # noqa: T201
 
 
-def summary() -> None:
-    """Print the area and the successes of every method run so far."""
+def _stops(method: str, runs: list[dict]) -> dict[str, str]:
+    """Return the stopping criterion of each run of a method.
+
+    Args:
+        method: The method.
+        runs: The runs of every method.
+
+    Returns:
+        The criterion by ``problem/seed``, recorded with the run or by
+        :mod:`benchmarks.screen_stops`, ``"budget"`` for a run that spent its
+        budget, else ``"not recorded"``.
+    """
+    path = SHARDS / f"screen-{DIMENSION}-{method}-stops.json"
+    recorded = json.loads(path.read_text()) if path.exists() else {}
+    stops = {}
+    for run in runs:
+        if run["method"] != method:
+            continue
+        key = f"{run['problem']}/{run['seed']}"
+        stop = run.get("stop") or recorded.get(key)
+        if not stop:
+            stop = "budget" if run["cost_adjoint"] >= run["budget"] else "not recorded"
+        stops[key] = stop
+    return stops
+
+
+def summary(reference: str = REFERENCE, compared: tuple[str, ...] = ()) -> None:
+    """Print the area and the successes of every method run so far.
+
+    Args:
+        reference: The method the others are compared with.
+        compared: The methods compared with it; if empty, every other one.
+    """
     methods = tuple(
         method
         for group in GROUPS.values()
@@ -132,17 +163,23 @@ def summary() -> None:
     )
     output = {"summary": run_dimensions._summary(table, complete)}  # noqa: SLF001
     run_dimensions._print(output, DIMENSION)  # noqa: SLF001
-    if REFERENCE in complete:
-        others = tuple(m for m in complete if m != REFERENCE)
-        areas = statistics.compare_areas(table, REFERENCE, others, data_profiles.PROBLEM_NAMES)
+    output["stops"] = {method: _stops(method, runs) for method in complete}
+    if reference in complete:
+        others = tuple(
+            m for m in (compared or complete) if m != reference and m in complete
+        )
+        areas = statistics.compare_areas(
+            table, reference, others, data_profiles.PROBLEM_NAMES
+        )
         output["areas"] = areas
         for entry in areas:
             low, high = entry["ci95"]
             print(  # noqa: T201
-                f"{REFERENCE} minus {entry['baseline']:>34}: "
+                f"{reference} minus {entry['baseline']:>34}: "
                 f"{entry['difference']:+.3f} [{low:+.3f}, {high:+.3f}]"
             )
-    (SHARDS / f"screen-{DIMENSION}.json").write_text(
+    name = "" if reference == REFERENCE else f"-against-{reference}"
+    (SHARDS / f"screen-{DIMENSION}{name}.json").write_text(
         json.dumps(output, indent=1) + "\n", encoding="utf-8"
     )
 
@@ -154,10 +191,12 @@ def main() -> None:
     runner = commands.add_parser("run")
     runner.add_argument("methods", nargs="*")
     runner.add_argument("--group", type=int, choices=GROUPS)
-    commands.add_parser("summary")
+    summarizer = commands.add_parser("summary")
+    summarizer.add_argument("--reference", default=REFERENCE)
+    summarizer.add_argument("compared", nargs="*")
     arguments = parser.parse_args()
     if arguments.command == "summary":
-        summary()
+        summary(arguments.reference, tuple(arguments.compared))
         return
 
     methods = tuple(arguments.methods)
