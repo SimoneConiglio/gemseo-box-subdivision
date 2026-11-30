@@ -1533,8 +1533,10 @@ the methods were also run with $500$ equivalent evaluations per variable, as in
 two and five dimensions, i.e.\ $5000$ in ten dimensions and $10000$ in twenty,
 from the same twenty starting points. The method is run with ten subdivisions
 per variable and four, eight and sixteen probes, the four probes being the
-reference of the tests, and with two subdivisions per variable and four probes;
-the targets are generated from the runs of all methods in each dimension. CBC
+reference of the tests, and with two subdivisions per variable and four probes,
+with the Hamming trust region and with the Euclidean trust region of the
+configuration for high dimensions defined below; the targets are generated from
+the runs of all methods in each dimension. CBC
 aborted in $4$ of the $880$ runs in ten dimensions and in $40$ in twenty, all
 with ten subdivisions per variable, and these runs were made again with SCIP,
 also available through OR-Tools, as solver of the master problems, the other
@@ -1561,17 +1563,18 @@ in Table~\ref{tab:dimensions-scaled}.
     \cmidrule(lr){2-3}\cmidrule(lr){4-5}
     method & area & R, A, S, G & area & R, A, S, G \\
     \midrule
-    box subdivision, 10 per variable  & 0.41 & 9, 2, 19, 0 & 0.43 & 0, 0, 16, 0 \\
-    \quad 8 probes                    & 0.34 & 0, 2, 14, 0 & 0.39 & 0, 0, 20, 0 \\
-    \quad 16 probes                   & 0.32 & 0, 0, 14, 0 & 0.33 & 0, 0, 13, 0 \\
+    box subdivision, 10 per variable  & 0.40 & 9, 2, 19, 0 & 0.43 & 0, 0, 16, 0 \\
+    \quad 8 probes                    & 0.33 & 0, 2, 14, 0 & 0.39 & 0, 0, 20, 0 \\
+    \quad 16 probes                   & 0.30 & 0, 0, 14, 0 & 0.32 & 0, 0, 13, 0 \\
     box subdivision, 2 per variable   & 0.35 & 0, 0, 19, 0 & 0.57 & 0, 0, 10, 0 \\
-    multistart                        & 0.51 & 0, 0, 3, 20 & 0.49 & 0, 0, 0, 20 \\
-    CMA-ES                            & 0.59 & 0, 20, 1, 7 & 0.67 & 0, 20, 0, 12 \\
-    IPOP-CMA-ES                       & 0.61 & 0, 20, 3, 15 & 0.68 & 0, 20, 0, 20 \\
-    DIRECT                            & 0.44 & 0, 0, 0, 0 & 0.36 & 0, 0, 0, 0 \\
-    DIRECT, not locally biased        & 0.36 & 0, 0, 0, 0 & 0.22 & 0, 0, 0, 0 \\
-    MLSL                              & 0.55 & 0, 0, 0, 20 & 0.50 & 0, 0, 0, 20 \\
-    tunneling                         & 0.44 & 0, 2, 1, 3 & 0.59 & 0, 0, 0, 15 \\
+    \quad Euclidean trust region      & 0.36 & 0, 0, 20, 0 & 0.61 & 0, 0, 18, 0 \\
+    multistart                        & 0.48 & 0, 0, 3, 20 & 0.48 & 0, 0, 0, 20 \\
+    CMA-ES                            & 0.56 & 0, 20, 1, 7 & 0.65 & 0, 20, 0, 12 \\
+    IPOP-CMA-ES                       & 0.58 & 0, 20, 3, 15 & 0.66 & 0, 20, 0, 20 \\
+    DIRECT                            & 0.41 & 0, 0, 0, 0 & 0.36 & 0, 0, 0, 0 \\
+    DIRECT, not locally biased        & 0.33 & 0, 0, 0, 0 & 0.22 & 0, 0, 0, 0 \\
+    MLSL                              & 0.53 & 0, 0, 0, 20 & 0.49 & 0, 0, 0, 20 \\
+    tunneling                         & 0.41 & 0, 2, 1, 3 & 0.57 & 0, 0, 0, 15 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -1581,7 +1584,7 @@ to reach the optimum of the Rastrigin function in ten dimensions, from nine
 starting points, a difference which is not significant after the correction,
 and it reaches the optimum of the Styblinski--Tang function from nineteen
 starting points, against at most three for the baselines, a significant
-difference against every baseline. Its area, $0.41$, remains smaller than
+difference against every baseline. Its area, $0.40$, remains smaller than
 those of the multistart algorithm, CMA-ES, IPOP-CMA-ES, DIRECT, MLSL and
 tunneling, which reach the optima of the Ackley and Griewank functions that the
 method does not reach. In twenty dimensions, no method reaches the optimum of
@@ -1589,10 +1592,10 @@ the Rastrigin function; the method reaches that of the Styblinski--Tang function
 from sixteen starting points, and from twenty with eight probes, whereas no
 baseline reaches it, a significant difference against every baseline. Its area,
 $0.43$, is smaller than those of all baselines but DIRECT with and without its
-local bias, by $0.24$ [$0.22$, $0.26$] against CMA-ES and $0.25$ [$0.23$,
-$0.27$] against IPOP-CMA-ES. Two subdivisions per variable give a larger area in
-twenty dimensions, $0.57$, still smaller than those of CMA-ES, IPOP-CMA-ES and
-tunneling, and a smaller one in ten, $0.35$. As with the budget of five
+local bias, by $0.22$ [$0.21$, $0.24$] against CMA-ES and $0.24$ [$0.22$,
+$0.25$] against IPOP-CMA-ES. Two subdivisions per variable give a larger area in
+twenty dimensions, $0.57$, equal to that of tunneling and smaller than those of
+CMA-ES and IPOP-CMA-ES, and a smaller one in ten, $0.35$. As with the budget of five
 dimensions, more probes decrease the area in both dimensions. A budget
 proportional to the dimension thus lets the finer subdivision solve the
 Rastrigin function in ten dimensions, but not in twenty, and in twenty
@@ -1624,7 +1627,35 @@ twenty dimensions with the protocol of Table~\ref{tab:dimensions-scaled}, its
 master problems, with $20$ and $40$ binary variables, being solved by CBC. Its
 selection used five of the twenty starting points of this protocol.
 
-@@ED_RESULTS@@
+With this protocol, the configuration for high dimensions has in twenty
+dimensions an area of $0.61$, larger than that of two subdivisions per variable
+with the Hamming trust region by $0.04$ [$0.02$, $0.05$], and reaches the optimum
+of the Styblinski--Tang function from eighteen starting points, against ten with
+the Hamming trust region and none for the baselines, a significant difference
+against every baseline. Its area is larger than those of tunneling, by $0.03$
+[$0.01$, $0.06$], MLSL, the multistart algorithm and DIRECT, and smaller than
+those of CMA-ES and IPOP-CMA-ES, by $0.04$ [$0.03$, $0.06$] and $0.05$ [$0.04$,
+$0.07$]. In ten dimensions, its area, $0.36$, is larger than that of two
+subdivisions per variable with the Hamming trust region by $0.01$ [$0.01$,
+$0.03$], and smaller than that of ten subdivisions per variable by $0.04$
+[$0.02$, $0.05$]; it reaches the optimum of the Styblinski--Tang function from
+every starting point, significantly more often than every baseline, and those of
+the Rastrigin and Ackley functions from none, which ten subdivisions per variable
+reach from nine and two starting points (Table~\ref{tab:dimensions-scaled}).
+
+In two and five dimensions, with the protocol of Section~\ref{sec:baselines}
+and against the targets of Table~\ref{tab:profiles}, the configuration for high
+dimensions has an area of $0.45$, the smallest of the methods in two dimensions
+and smaller than that of the configuration compared with the baselines by $0.41$
+[$0.39$, $0.42$], and an area of $0.52$ in five dimensions, smaller than that of
+the configuration compared with the baselines by $0.09$ [$0.06$, $0.13$] and
+than those of CMA-ES, IPOP-CMA-ES, DIRECT with and without its local bias and
+tunneling. In both dimensions, it reaches the optimum of the Styblinski--Tang
+function from every starting point, and those of the Rastrigin and Ackley
+functions from none, whereas the configuration compared with the baselines
+reaches them from all starting points in two dimensions and from eleven and
+thirteen in five: two intervals per variable do not separate the basins of these
+functions, whose local minima are about one unit apart.
 
 \paragraph{One hundred dimensions.} The configuration for high dimensions and
 the baselines were run in one hundred dimensions with $500$ equivalent
@@ -1698,7 +1729,8 @@ containing it (Section~\ref{sec:implementation}): on these functions, the twenty
 runs measure the robustness of the method to the starting point rather than
 twenty independent searches.
 
-The two configurations are therefore complementary. With ten subdivisions per
+The two configurations are therefore complementary, each one being outperformed
+by the other outside its range of dimensions. With ten subdivisions per
 variable and the Hamming trust region, the method has, in two dimensions, a
 larger area than all baselines but DIRECT (Table~\ref{tab:profiles}), and in
 five and ten dimensions it is the only method reaching the optimum of the
