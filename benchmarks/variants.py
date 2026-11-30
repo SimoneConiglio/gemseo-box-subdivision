@@ -258,6 +258,22 @@ TRIPLE_LEVEL_VARIANTS: dict[str, tuple[str, dict[str, Any]]] = {
         "three-level, 10 per variable, Euclidean",
         {"n_subdivisions": 10, "trust_region_metric": "euclidean"},
     ),
+    "triple_level_cap": (
+        "three-level, Hamming, capped cuts",
+        {"cap_increases": True},
+    ),
+    "triple_level_euclidean_cap": (
+        "three-level, Euclidean, capped cuts",
+        {"trust_region_metric": "euclidean", "cap_increases": True},
+    ),
+    "density_10_triple_level_euclidean_cap": (
+        "three-level, 10 per variable, Euclidean, capped cuts",
+        {
+            "n_subdivisions": 10,
+            "trust_region_metric": "euclidean",
+            "cap_increases": True,
+        },
+    ),
 }
 """The variants of the three-level master: the trust region of the two-level
 references, Hamming or Euclidean, at two and ten subdivisions per variable."""

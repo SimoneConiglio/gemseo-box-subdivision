@@ -1055,6 +1055,15 @@ class TripleLevelBoxSubdivisionSettings(BaseBoxSubdivisionSettings):
     radius_growth: float = 2.0
     """The ratio between two consecutive radii of the sweep."""
 
+    cap_increases: bool = False
+    """Whether no cut may predict an increase from its own box.
+
+    A post-optimal sensitivity times an interval width can predict an increase
+    far larger than any observed, and the cuts trusting it certify regions they
+    know nothing of; capped, a cut bounds the objective by the value of its box
+    minus the decreases the sensitivities predict, which certifies less and
+    explores more."""
+
     master_time_limit: int = 0
     """The time limit of each mixed-integer solve, in milliseconds, or zero for
     none. A region whose solve stops at the limit is certified only by the dual
@@ -1143,6 +1152,7 @@ class TripleLevelBoxSubdivisionSettings(BaseBoxSubdivisionSettings):
             "convexity_margin": self.convexity_margin,
             "relative_margin": self.relative_margin,
             "adaptive_repair": self.mechanism == "adaptive",
+            "cap_increases": self.cap_increases,
             "milp_time_limit": self.master_time_limit / 1000,
             "milp_node_limit": self.master_node_limit,
         }

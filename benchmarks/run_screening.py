@@ -67,6 +67,11 @@ GROUPS = {
     8: ("density_10_euclidean_diameter_nodes",),
     9: ("triple_level", "triple_level_euclidean"),
     10: ("density_10_triple_level", "density_10_triple_level_euclidean"),
+    11: (
+        "triple_level_cap",
+        "triple_level_euclidean_cap",
+        "density_10_triple_level_euclidean_cap",
+    ),
 }
 """The methods, in groups of similar cost, one group per machine."""
 

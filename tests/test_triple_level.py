@@ -40,6 +40,7 @@ from gemseo_box_subdivision._euclidean_trust_region import (
 )
 from gemseo_box_subdivision.triple_level import BoxMaster
 from gemseo_box_subdivision.triple_level import TrustRegion
+from gemseo_box_subdivision.triple_level import cap_increases
 from gemseo_box_subdivision.triple_level import descent_rates
 from gemseo_box_subdivision.triple_level import euclidean_radii
 from gemseo_box_subdivision.triple_level import hamming_radii
@@ -305,3 +306,19 @@ def test_the_tolerance_criteria_are_not_stopping_rules() -> None:
         relative_margin=1.0,
     )
     assert len(scenario.formulation.optimization_problem.database) == 9
+
+
+def test_a_capped_cut_never_exceeds_its_box_and_lies_below_the_raw_one() -> None:
+    """A capped cut must bound by its box value and lie below the uncapped cut."""
+    rng = default_rng(11)
+    groups = [(0, 3), (3, 3), (6, 3)]
+    boxes = array(_boxes(3, 3))
+    alphas = boxes[rng.choice(27, size=4, replace=False)]
+    slopes = rng.normal(size=(4, 9))
+    capped = cap_increases(alphas, slopes, groups)
+    for i in range(4):
+        for alpha in boxes:
+            delta = alpha - alphas[i]
+            assert capped[i] @ delta <= 1e-12
+            assert capped[i] @ delta <= slopes[i] @ delta + 1e-12
+        assert_allclose(capped[i] @ alphas[i], slopes[i] @ alphas[i])

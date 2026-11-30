@@ -283,13 +283,14 @@ some of them another meaning and default, listed in Table 3:
 
 *Table 2. Settings of `BoxSubdivisionSettings`.*
 
-`TripleLevelBoxSubdivisionSettings` adds six settings, and reinterprets five of
+`TripleLevelBoxSubdivisionSettings` adds seven settings, and reinterprets five of
 the common ones:
 
 | setting | default | description |
 |---------|---------|-------------|
 | `convexity_margin` | $0.0$ | margin of the cuts in the units of the objective: each cut lies this much below every solved box and descends at least this much per squared interval width; zero to use `relative_margin` |
 | `relative_margin` | $1.0$ | margin as a fraction of the spread of the objective over the solved boxes, used when `convexity_margin` is zero; no region is certified while the spread is zero |
+| `cap_increases` | `False` | whether no cut may predict an increase from its own box, the sensitivities then lowering the cuts only where they predict a decrease; certifies less and explores more |
 | `radius_growth` | $2.0$ | ratio between two consecutive radii of the sweep, the last radius being the whole design space |
 | `master_time_limit` | $0$ | time limit of each mixed-integer solve in milliseconds, or zero for none; a region is then certified by the dual bound reached |
 | `master_node_limit` | $0$ | node limit of each mixed-integer solve, or zero for none |
