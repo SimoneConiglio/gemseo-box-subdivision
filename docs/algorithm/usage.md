@@ -147,6 +147,59 @@ of rungs, can be overridden: a master with a single probe receives the highest
 rung, the most conservative one.
 :::
 
+### Three-level master
+
+The two-level master proposes a few boxes per iteration within a trust region
+that shrinks when they do not improve the incumbent. With ten subdivisions per
+variable the region contains far more boxes than the probes explore, and it
+shrinks without the run knowing whether an improving box was left in it. The
+three-level master replaces this heuristic by a certificate:
+
+1. **Trust region**: the incumbent box and an increasing sweep of radii, the
+   last one covering the whole design space.
+2. **Outer approximation**: within the region of each radius, a mixed-integer
+   master over the one-hot binaries, with the cuts of every box solved so far and
+   a no-good cut excluding each of them, proposes the box minimizing the cut
+   model, which is solved and cut in turn. The level ends either when a box
+   improves the incumbent by more than `tolerance`, which re-centres the region
+   and restarts the sweep from its smallest radius, or when the lower bound of
+   the master over the region reaches the incumbent minus `tolerance`, which
+   certifies the region and moves to the next radius.
+3. **Box**: the local optimization within a box, unchanged.
+
+The run ends when the whole design space is certified or when the budget is
+spent. It does not stop when consecutive boxes return the same value, as the
+two-level runs do through the objective tolerance criterion of GEMSEO.
+
+```python
+from gemseo_box_subdivision import TripleLevelBoxSubdivisionSettings
+
+# A margin of one spread of the objective, the default.
+TripleLevelBoxSubdivisionSettings()
+
+# The Euclidean regions, swept from one interval width to the diameter.
+TripleLevelBoxSubdivisionSettings(trust_region_metric="euclidean")
+```
+
+A cut built from post-optimal sensitivities states that its own box is a local
+minimum, so that a single cut would certify every region around it. Each cut is
+therefore lowered by $L_i$ per squared distance between the box centres, in
+widths of the coarsest interval, which keeps the cut linear in the binaries; $L_i$
+is the smallest rate, at least the convexity margin, leaving the cut one margin
+below every solved box. The certificate is thus that of a lower bound of the
+$\alpha$BB kind whose curvature is estimated from the solved boxes: it is exact
+for the cut model, and as reliable as the margin is large compared with the
+non-convexity of the objective. The margin is `convexity_margin`, in the units of
+the objective, or `relative_margin` times the spread of the objective over the
+solved boxes, which transfers between problems. With `mechanism="adaptive"` the
+slopes are first repaired by the least squares of the bilevel master; with
+`"convexification"` only the descent is applied.
+
+The mixed-integer problems are solved by HiGHS through SciPy, whose dual bound is
+the certificate; at a time or node limit the region is certified only if the dual
+bound reached allows it, and a solve stopped without a box draws an unsolved box
+of the region at random.
+
 ## Algorithms of the two levels
 
 A run uses two algorithms: a master that selects the box, and a solver for the
@@ -193,12 +246,14 @@ built.
 
 ## Settings and defaults
 
-There are two settings classes, given to the scenario through `settings=`. The
+There are three settings classes, given to the scenario through `settings=`. The
 general class designates the master and the sub-problem solver and requires a
 calibrated convexity; the swept class configures the master that implements the
-sweep.
+sweep; the three-level class configures the
+[three-level master](#three-level-master).
 
-Eleven settings are common to both classes:
+Eleven settings are common to the three classes; the three-level class gives
+some of them another meaning and default, listed in Table 3:
 
 | setting | default | description |
 |---------|---------|-------------|
@@ -214,7 +269,7 @@ Eleven settings are common to both classes:
 | `sub_problem_algo_name` | `"SLSQP"` | algorithm solving each sub-problem |
 | `sub_problem_algo_settings` | `{}` | other settings of this algorithm; takes precedence over `sub_problem_max_iter` |
 
-*Table 1. Settings common to both classes.*
+*Table 1. Settings common to the three classes.*
 
 `BoxSubdivisionSettings` adds the master and the calibrated convexity:
 
@@ -228,6 +283,24 @@ Eleven settings are common to both classes:
 
 *Table 2. Settings of `BoxSubdivisionSettings`.*
 
+`TripleLevelBoxSubdivisionSettings` adds six settings, and reinterprets five of
+the common ones:
+
+| setting | default | description |
+|---------|---------|-------------|
+| `convexity_margin` | $0.0$ | margin of the cuts in the units of the objective: each cut lies this much below every solved box and descends at least this much per squared interval width; zero to use `relative_margin` |
+| `relative_margin` | $1.0$ | margin as a fraction of the spread of the objective over the solved boxes, used when `convexity_margin` is zero; no region is certified while the spread is zero |
+| `radius_growth` | $2.0$ | ratio between two consecutive radii of the sweep, the last radius being the whole design space |
+| `master_time_limit` | $0$ | time limit of each mixed-integer solve in milliseconds, or zero for none; a region is then certified by the dual bound reached |
+| `master_node_limit` | $0$ | node limit of each mixed-integer solve, or zero for none |
+| `trust_region_radius` | $1$ | smallest radius of the sweep, in components changed, or in widths of the coarsest interval with the Euclidean metric |
+| `n_parallel_points` | $1$ | boxes proposed per update of the cuts, solved best first until one improves the incumbent |
+| `max_iter` | $80$ | boxes solved, the initial one included |
+| `mechanism` | `"adaptive"` | `adaptive` repairs the slopes by least squares before the descent is applied, `convexification` applies the descent only |
+| `trust_region_metric` | `"hamming"` | distance bounded by the regions; the anchor is the incumbent and the schedule is the sweep, so that `trust_region_anchor` and `trust_region_schedule` keep their defaults |
+
+*Table 3. Settings of `TripleLevelBoxSubdivisionSettings`.*
+
 `SweptBoxSubdivisionSettings` adds seven settings:
 
 | setting | default | description |
@@ -240,7 +313,7 @@ Eleven settings are common to both classes:
 | `master_milp_solver` | `"cbc"` | solver of the mixed-integer problems of the master, `"cbc"` through OR-Tools or `"highs"` through SciPy |
 | `master_node_limit` | $0$ | node limit of each mixed-integer solve of the master, HiGHS only, the best box found being taken at the limit, or zero for none |
 
-*Table 3. Settings of `SweptBoxSubdivisionSettings`.*
+*Table 4. Settings of `SweptBoxSubdivisionSettings`.*
 
 The swept class designates no master, since the sweep is implemented in a
 specific master, and has neither `master_algo_settings`, `convexity_margin` nor
@@ -264,7 +337,7 @@ subdivision is not applicable:
 | a single broad basin that no affordable density separates | deep hierarchy | each level is small enough to be identified with a quarter of the budget |
 | already solved, but too slowly | settings | the density and the trust-region radius have a larger effect than any construction |
 
-*Table 4. Choice of the construction.*
+*Table 5. Choice of the construction.*
 
 The underlying rule follows from the methodology: a budget allows a few dozen
 sub-problem solutions, and the cut model has one coefficient per binary, so that
@@ -463,7 +536,7 @@ when declared:
 | `positive=True` | `-g` | a constraint of the opposite sense |
 | `value=0.5` | `[g-0.5]` | a non-zero bound |
 
-*Table 5. Declarations that rename a constraint.*
+*Table 6. Declarations that rename a constraint.*
 
 Each side must instead be a discipline output, constrained under its own name. A
 `LinearCombination` per side has an exact constant Jacobian:
@@ -687,7 +760,7 @@ The following procedure is supported by the experiments:
    ranking of the boxes.
 4. Then test `trust_region_radius` around two, the second most influential
    setting, which is inexpensive to test.
-5. Only then consider a construction, using Table 4.
+5. Only then consider a construction, using Table 5.
 
 Both convexity mechanisms are swept separately in
 `benchmarks/tune_convexification.py`. The budget should also be checked: a run
@@ -741,7 +814,7 @@ problem, which are not intended to be combined:
 | `ub_tol` | $10^{-4}$ | convergence tolerance on the upper bound |
 | `max_iter` | $\ge 80$ | master iterations, not sub-problem iterations |
 
-*Table 6. Settings of the master.*
+*Table 7. Settings of the master.*
 
 The first two settings have no transferable value, and
 [the sweep](#swept-convexity) avoids choosing them. A master that implements the
@@ -757,4 +830,4 @@ One further choice concerns the subdivision rather than the algorithm:
 |--------|-------------------|---------------|
 | `n_subdivisions` | fine enough to separate the basins, over the variables in which the objective is multimodal | a box containing several basins defeats the local solution; the number of boxes costs evaluations rather than master size, since the binaries grow linearly. See [the results](benchmark.md#density-of-the-subdivision) |
 
-*Table 7. Choice of the subdivision.*
+*Table 8. Choice of the subdivision.*

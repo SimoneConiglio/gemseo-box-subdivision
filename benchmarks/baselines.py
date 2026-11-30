@@ -34,9 +34,11 @@ reporting both brackets the comparison instead of picking the flattering one.
 from __future__ import annotations
 
 import logging
+from contextlib import contextmanager
 from contextlib import suppress
 from dataclasses import dataclass
 from dataclasses import field
+from dataclasses import replace
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 from typing import Any
@@ -62,8 +64,10 @@ from benchmarks.tunneling import TunnelingSettings
 from benchmarks.tunneling import tunnel
 from gemseo_box_subdivision import BoxSubdivisionScenario
 from gemseo_box_subdivision import SweptBoxSubdivisionSettings
+from gemseo_box_subdivision import TripleLevelBoxSubdivisionSettings
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
     from collections.abc import Mapping
 
     from numpy import ndarray
@@ -145,6 +149,10 @@ class Result:
     """The best value after each equivalent evaluation, under the adjoint
     convention, which is what :mod:`benchmarks.data_profiles` compares."""
 
+    stop: str = field(default="", compare=False)
+    """The criterion that ended the run, where it was recorded, see
+    :func:`stopping_criterion`; empty for the runs made before it was."""
+
     @property
     def truncated(self) -> bool:
         """Whether the run was stopped by its budget rather than by itself.
@@ -184,6 +192,7 @@ class BudgetedCounter(Counter):
         """  # noqa: D205, D212
         super().__init__(problem)
         self.__dimension = dimension
+        self.dimension = dimension
         self.budget = budget
         self.__adjoint = adjoint
 
@@ -382,10 +391,140 @@ def run_swept_box_subdivision(
     # Executed without arguments, so that the run is the one the settings
     # describe: the master is named and configured by them, and the ladder is
     # driven around its solves where the installed master does not sweep.
+    with recording_the_master() as messages, suppress(BudgetExceededError, KeyError):
+        scenario.execute()
+
+    return replace(
+        _result("box_subdivision_swept", problem, dimension, seed, counter, adjoint),
+        stop=stopping_criterion(scenario, messages, counter),
+    )
+
+
+def run_triple_level(
+    problem: Problem,
+    dimension: int,
+    seed: int,
+    budget: int,
+    adjoint: bool,
+    n_subdivisions: int = 0,
+    **settings: Any,
+) -> Result:
+    """Run the method with the three-level master.
+
+    Args:
+        problem: The problem.
+        dimension: The number of design variables.
+        seed: The seed of the starting point.
+        budget: The budget in equivalent objective evaluations.
+        adjoint: Whether a gradient costs one objective evaluation.
+        n_subdivisions: The number of subdivisions per variable.
+            If zero, use :func:`.default_n_subdivisions`.
+        **settings: The settings of :class:`.TripleLevelBoxSubdivisionSettings`
+            to change.
+
+    Returns:
+        The outcome of the run.
+    """
+    counter = BudgetedCounter(problem, dimension, budget, adjoint)
+    design_space = _design_space(
+        problem, dimension, _starting_point(problem, dimension, seed)
+    )
+    scenario = BoxSubdivisionScenario(
+        [Objective(counter, dimension)],
+        "f",
+        design_space,
+        n_subdivisions=n_subdivisions or default_n_subdivisions(dimension),
+        settings=TripleLevelBoxSubdivisionSettings(**{
+            "max_iter": 100_000,
+            "tolerance": 1e-4,
+            **settings,
+        }),
+    )
     with suppress(BudgetExceededError, KeyError):
         scenario.execute()
 
-    return _result("box_subdivision_swept", problem, dimension, seed, counter, adjoint)
+    return replace(
+        _result("triple_level", problem, dimension, seed, counter, adjoint),
+        stop=stopping_criterion(scenario, [], counter),
+    )
+
+
+STOPS: dict[str, str] = {
+    "closer than ftol": "objective tolerance",
+    "closer than xtol": "design tolerance",
+    "Maximum number of iterations": "iterations",
+    "Maximum time reached": "time",
+    "whole design space is certified": "certified",
+    "No feasible box": "no feasible box",
+    "eta*": "lower bound",
+    "stopped changing": "stall",
+    "Infeasible MILP": "infeasible",
+    "Maximum iteration reached": "iterations",
+    "stopped proposing different new candidates": "no new box",
+}
+"""The stopping criterion announced by each message, GEMSEO's first, then those
+of the three-level master, then those of the bilevel master, as
+:mod:`benchmarks.termination_reasons` reads them."""
+
+
+class _Recorder:
+    """A stand-in of the logger of the bilevel master, keeping its messages."""
+
+    def __init__(self, logger: logging.Logger) -> None:
+        self.logger = logger
+        self.messages: list[str] = []
+
+    def info(self, message, *args, **kwargs) -> None:  # noqa: ANN001, ANN002, ANN003, ARG002, D102
+        self.messages.append(str(message))
+
+    def __getattr__(self, name: str):  # noqa: ANN204
+        return getattr(self.logger, name)
+
+
+@contextmanager
+def recording_the_master() -> Iterator[list[str]]:
+    """Keep the messages of the bilevel master, whatever the logging settings.
+
+    Yields:
+        The messages, appended as the run goes.
+    """
+    from gemseo_bilevel_outer_approximation.algos.opt.core import (  # noqa: PLC0415
+        outer_approximation_optimizer as core,
+    )
+
+    recorder = _Recorder(core.LOGGER)
+    core.LOGGER = recorder
+    try:
+        yield recorder.messages
+    finally:
+        core.LOGGER = recorder.logger
+
+
+def stopping_criterion(
+    scenario: Any, messages: list[str], counter: BudgetedCounter
+) -> str:
+    """Return the criterion that ended a run of the box subdivision.
+
+    Args:
+        scenario: The scenario of the run.
+        messages: The messages of the bilevel master, if any.
+        counter: The counter of the run.
+
+    Returns:
+        ``"budget"`` when the budget was spent, else the criterion of
+        :data:`STOPS` the result of the scenario or the master announced, else
+        ``"unknown"``.
+    """
+    if counter.cost(counter.dimension, adjoint=True) >= counter.budget:
+        return "budget"
+
+    result = getattr(scenario, "optimization_result", None)
+    for text in (str(getattr(result, "message", "") or ""), *messages):
+        for key, name in STOPS.items():
+            if key in text:
+                return name
+
+    return "unknown"
 
 
 def run_multistart(

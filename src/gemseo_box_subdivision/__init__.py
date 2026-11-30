@@ -80,6 +80,7 @@ from gemseo_box_subdivision.scenario import create_box_subdivision_scenario
 from gemseo_box_subdivision.settings import BaseBoxSubdivisionSettings
 from gemseo_box_subdivision.settings import BoxSubdivisionSettings
 from gemseo_box_subdivision.settings import SweptBoxSubdivisionSettings
+from gemseo_box_subdivision.settings import TripleLevelBoxSubdivisionSettings
 from gemseo_box_subdivision.subdivisions.box import BoxSubdivision
 from gemseo_box_subdivision.subdivisions.multi_resolution import MultiResolution
 
@@ -100,6 +101,7 @@ __all__ = [
     "MultiResolutionMapping",
     "SolvedBox",
     "SweptBoxSubdivisionSettings",
+    "TripleLevelBoxSubdivisionSettings",
     "check_constraint_names",
     "compute_cut_model",
     "convexity_ladder",

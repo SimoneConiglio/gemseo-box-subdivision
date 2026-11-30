@@ -41,6 +41,7 @@ from contextlib import contextmanager
 from dataclasses import replace
 from functools import partial
 from typing import TYPE_CHECKING
+from typing import Any
 
 from numpy import array
 
@@ -214,6 +215,52 @@ def _master_replaced(mode: str, seed: int) -> Iterator[None]:
         yield
     finally:
         core.OuterApproximationOptimizer._solve_milp = original
+
+
+def run_triple_level(
+    name: str,
+    problem: Problem,
+    dimension: int,
+    seed: int,
+    budget: int,
+    **settings: Any,
+) -> Result:
+    """Run the three-level master with some of its settings changed.
+
+    Args:
+        name: The name of the variant.
+        problem: The problem.
+        dimension: The number of design variables.
+        seed: The seed of the starting point.
+        budget: The budget in equivalent evaluations.
+        **settings: The settings of :func:`.run_triple_level` to change.
+
+    Returns:
+        The outcome of the run.
+    """
+    result = baselines.run_triple_level(
+        problem, dimension, seed, budget, True, **settings
+    )
+    return replace(result, method=name)
+
+
+TRIPLE_LEVEL_VARIANTS: dict[str, tuple[str, dict[str, Any]]] = {
+    "triple_level": ("three-level, Hamming", {}),
+    "triple_level_euclidean": (
+        "three-level, Euclidean",
+        {"trust_region_metric": "euclidean"},
+    ),
+    "density_10_triple_level": (
+        "three-level, 10 per variable, Hamming",
+        {"n_subdivisions": 10},
+    ),
+    "density_10_triple_level_euclidean": (
+        "three-level, 10 per variable, Euclidean",
+        {"n_subdivisions": 10, "trust_region_metric": "euclidean"},
+    ),
+}
+"""The variants of the three-level master: the trust region of the two-level
+references, Hamming or Euclidean, at two and ten subdivisions per variable."""
 
 
 def run_ablation(
@@ -583,6 +630,10 @@ def _screening_variants() -> dict[str, tuple[str, Callable[..., Result]]]:
 
 
 VARIANTS.update(_screening_variants())
+VARIANTS.update({
+    name: (label, partial(run_triple_level, name, **settings))
+    for name, (label, settings) in TRIPLE_LEVEL_VARIANTS.items()
+})
 
 
 def run(

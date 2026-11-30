@@ -987,6 +987,168 @@ class SweptBoxSubdivisionSettings(BaseBoxSubdivisionSettings):
         return settings
 
 
+TRIPLE_LEVEL_ALGO_NAME: str = "TRIPLE_LEVEL_OUTER_APPROXIMATION"
+"""The master of :class:`.TripleLevelBoxSubdivisionSettings`."""
+
+RELATIVE_MARGIN: float = 1.0
+"""The default margin of the three-level master, relative to the objective.
+
+A fraction of the spread of the objective over the boxes solved, so that it
+transfers between problems where an absolute margin does not."""
+
+
+@dataclass(kw_only=True)
+class TripleLevelBoxSubdivisionSettings(BaseBoxSubdivisionSettings):
+    r"""The settings of a run whose master is the three-level scheme.
+
+    The master sweeps increasing trust regions around the incumbent box and, in
+    each of them, runs an outer approximation until it either finds a box
+    improving the incumbent, which re-centres the sweep, or proves that no box
+    of the region can, which moves to the next radius; see
+    :mod:`gemseo_box_subdivision.triple_level`. The run ends when the whole
+    design space is certified or when its budget is spent, never because a few
+    consecutive boxes return the same value.
+
+    The settings shared with the other constructions take the following meaning
+    here:
+
+    :attr:`.mechanism`
+        ``"adaptive"`` repairs the slopes of the cuts by the least squares of the
+        bilevel master before each cut is given its descent; ``"convexification"``
+        gives the descent alone, the convex term of an
+        $\alpha$BB underestimator.
+
+    :attr:`.trust_region_radius`
+        the **smallest** radius of the sweep, one by default.
+
+    :attr:`.trust_region_metric`
+        the distance the regions bound; the sweep ends at the number of
+        components for ``"hamming"``, at the diameter of the subdivision for
+        ``"euclidean"``. The anchor is always the incumbent, and the schedule is
+        the sweep itself, so neither of those two settings is taken.
+
+    :attr:`.n_parallel_points`
+        the boxes proposed per update of the cuts, solved best first until one
+        improves; one by default.
+
+    :attr:`.max_iter`
+        the boxes solved, the initial one included.
+    """
+
+    trust_region_radius: float = 1
+    """The smallest radius of the sweep; see :class:`.BaseBoxSubdivisionSettings`."""
+
+    n_parallel_points: int = 1
+    """The boxes proposed per update of the cuts."""
+
+    convexity_margin: float = 0.0
+    """The convexity margin, in the units of the objective, or zero to use
+    :attr:`.relative_margin`.
+
+    The cuts are kept this far below every box solved, and descend by at least
+    this much per squared width of the coarsest interval away from their box."""
+
+    relative_margin: float = RELATIVE_MARGIN
+    """The convexity margin as a fraction of the spread of the objective over the
+    boxes solved, used when :attr:`.convexity_margin` is zero."""
+
+    radius_growth: float = 2.0
+    """The ratio between two consecutive radii of the sweep."""
+
+    master_time_limit: int = 0
+    """The time limit of each mixed-integer solve, in milliseconds, or zero for
+    none. A region whose solve stops at the limit is certified only by the dual
+    bound the solver had reached."""
+
+    master_node_limit: int = 0
+    """The node limit of each mixed-integer solve, or zero for none."""
+
+    def __post_init__(self) -> None:
+        """Check the settings.
+
+        Raises:
+            ValueError: When the Euclidean anchor or schedule is set, when a
+                margin or a limit is negative, or when the radii do not grow, on
+                top of what :meth:`.BaseBoxSubdivisionSettings.__post_init__`
+                refuses.
+        """
+        super().__post_init__()
+        if (self.trust_region_anchor, self.trust_region_schedule) != (
+            "incumbent",
+            "fixed",
+        ):
+            msg = (
+                "The three-level master centres its regions on the incumbent and "
+                "sweeps their radii itself; it takes neither trust_region_anchor "
+                "nor trust_region_schedule."
+            )
+            raise ValueError(msg)
+
+        for name in (
+            "convexity_margin",
+            "relative_margin",
+            "master_time_limit",
+            "master_node_limit",
+        ):
+            if getattr(self, name) < 0:
+                msg = f"{name} must be positive or zero; got {getattr(self, name)}."
+                raise ValueError(msg)
+
+        if self.radius_growth <= 1.0:
+            msg = f"radius_growth must be above one; got {self.radius_growth}."
+            raise ValueError(msg)
+
+        _check_the_master_can_solve_it(self.master_algo_name)
+        _check_settings_names(
+            self.master_algo_name, self.to_master_settings(), "master problem"
+        )
+
+    @property
+    def master_algo_name(self) -> str:
+        """The name of the three-level master, which this construction drives."""
+        return TRIPLE_LEVEL_ALGO_NAME
+
+    @property
+    def convexity_value(self) -> float | None:
+        """The absolute convexity margin, or ``None`` when it is relative."""
+        return self.convexity_margin or None
+
+    @contextmanager
+    def drive_the_master(self) -> Iterator[None]:
+        """Run the master as it is: it implements both metrics itself.
+
+        Yields:
+            Nothing.
+        """
+        yield
+
+    def to_master_settings(self, radius: int | None = None) -> dict[str, Any]:
+        """Return the settings of the three-level master.
+
+        Args:
+            radius: The smallest radius of the sweep, overriding
+                :attr:`.trust_region_radius`. Used by the encodings whose
+                distance counts something other than design variables.
+
+        Returns:
+            The settings of the master problem.
+        """
+        settings = {
+            "max_iter": self.max_iter,
+            "tolerance": self.tolerance,
+            "trust_region_metric": self.trust_region_metric,
+            "initial_radius": float(self.trust_region_radius if radius is None else radius),
+            "radius_growth": self.radius_growth,
+            "boxes_per_iteration": self.n_parallel_points,
+            "convexity_margin": self.convexity_margin,
+            "relative_margin": self.relative_margin,
+            "adaptive_repair": self.mechanism == "adaptive",
+            "milp_time_limit": self.master_time_limit / 1000,
+            "milp_node_limit": self.master_node_limit,
+        }
+        return settings
+
+
 def _check_the_master_can_solve_it(algo_name: str) -> None:
     """Check that an algorithm can solve the master problem at all.
 

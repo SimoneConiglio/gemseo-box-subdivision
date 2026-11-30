@@ -36,6 +36,7 @@ import pytest
 import gemseo_box_subdivision
 from gemseo_box_subdivision import BoxSubdivisionSettings
 from gemseo_box_subdivision import SweptBoxSubdivisionSettings
+from gemseo_box_subdivision import TripleLevelBoxSubdivisionSettings
 
 USAGE = Path(__file__).parent.parent / "docs" / "algorithm" / "usage.md"
 """The usage chapter, which carries the table of every setting."""
@@ -120,16 +121,37 @@ def _documented_settings() -> list[str]:
 
 @pytest.mark.skipif(not USAGE.exists(), reason="the documentation is not installed")
 def test_every_setting_is_documented() -> None:
-    """Check that the tables list every setting of both entry points, and no other.
+    """Check that the tables list every setting of the entry points, and no other.
 
-    The section holds one table of what the two share and one of what each adds,
-    so between them they name every field of either class exactly once.
+    The section holds one table of what the classes share and one of what each
+    adds, so between them they name every field of every class.
     """
     assert set(_documented_settings()) == {
         field.name
-        for settings in (BoxSubdivisionSettings, SweptBoxSubdivisionSettings)
+        for settings in (
+            BoxSubdivisionSettings,
+            SweptBoxSubdivisionSettings,
+            TripleLevelBoxSubdivisionSettings,
+        )
         for field in fields(settings)
     }
+
+
+@pytest.mark.skipif(not USAGE.exists(), reason="the documentation is not installed")
+def test_the_three_level_table_lists_its_own_settings() -> None:
+    """Check that the table of the three-level class lists what it adds.
+
+    Every setting the class declares beyond the common ones must be in its table,
+    which the check of the whole section cannot tell from a row of another table.
+    """
+    text = USAGE.read_text(encoding="utf-8")
+    table = text.split("`TripleLevelBoxSubdivisionSettings` adds", 1)[1]
+    table = table.split("*Table", 1)[0]
+    rows = set(re.findall(r"^\| `([a-z_]+)` \|", table, re.MULTILINE))
+    common = {field.name for field in fields(BoxSubdivisionSettings)}
+    added = {field.name for field in fields(TripleLevelBoxSubdivisionSettings)}
+    assert added - common <= rows
+    assert rows <= added
 
 
 @pytest.mark.skipif(not USAGE.exists(), reason="the documentation is not installed")
