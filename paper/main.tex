@@ -802,7 +802,9 @@ previous probes, and the sub-problems of the selected boxes are then solved, in
 parallel when several processes are available. The incumbent is the feasible
 box of smallest value, ties being resolved in favour of the box solved first. A
 run stops according to the criteria of Section~\ref{sec:stopping}. The mixed-integer linear programs are solved
-by CBC through OR-Tools, without time limit.
+by CBC through OR-Tools, without time limit, except in the configuration for
+high dimensions of Section~\ref{sec:high-dimensions}, whose master problems are
+solved by HiGHS \citep{huangfu2018} through SciPy.
 Each sub-problem is started at the centre of its box, i.e. at $\xi = 1/2$, so
 that the result does not depend on the order in which the boxes are solved. The
 two safeguards against non-convexity of Section~\ref{sec:convexification} are
@@ -1378,7 +1380,13 @@ post-optimal slopes contribute little on these problems. These conclusions
 concern problems of two and five variables; the trend with the dimension is
 examined in Section~\ref{sec:dimensions}.
 
-\subsection{Trend with the dimension}\label{sec:dimensions}
+\subsection{Trend with the dimension and configuration for high dimensions}\label{sec:dimensions}
+
+The configurations of the previous sections are first run in ten and twenty
+dimensions, with the budget of five dimensions and then with a budget
+proportional to the dimension. A configuration for high dimensions is then
+selected in twenty dimensions, and compared with the baselines in ten, twenty
+and one hundred dimensions.
 
 The comparisons in two and five dimensions favour DIRECT, whose data profile
 rises earliest. To determine whether this persists as the dimension grows, the
@@ -1593,11 +1601,115 @@ Styblinski--Tang function, whose basins are separated by the subdivision: the
 advantage observed in two and five dimensions is not retained as the dimension
 increases.
 
-These results are consistent with the use of methods based on local
-optimizations when the variables are numerous and the budget is small, as in
-topology optimization; among them, the method contributes when the subdivision
-separates the basins with few binary variables, as for the Styblinski--Tang
-function.
+\paragraph{Configuration for high dimensions.}\label{sec:high-dimensions}
+Variants of the method were screened in twenty dimensions with a lighter
+protocol, from the first five of the twenty starting points and with $250$
+equivalent evaluations per variable, against the method with two subdivisions
+per variable and four probes. The variants decoupled the radii of the probes
+from the rungs of the convexity ladder, the widest trust regions being probed at
+every rung and the tightest ones at the lowest rung only; used ten or $100$
+probes; set the upper bound of the ladder to the spread of the objective
+function or to a tenth of it, instead of ten times this spread; replaced the
+Hamming trust region by the Euclidean ones of Appendix~\ref{app:variants}; or
+combined ten subdivisions per variable with these trust regions. Only the
+Euclidean trust region with the diameter schedule increased the area
+significantly, by $0.04$ [$0.01$, $0.09$]; the variants with ten subdivisions
+per variable and the one with $100$ probes decreased it. This trust region
+initially admits every box, so that each master problem is a search over the
+$2^n$ boxes rather than over the neighbourhood of the incumbent. The
+configuration for high dimensions is therefore defined by two subdivisions per
+variable, four probes and the Euclidean trust region with the diameter schedule,
+the convexity being swept as in the other configurations. It was run in ten and
+twenty dimensions with the protocol of Table~\ref{tab:dimensions-scaled}, its
+master problems, with $20$ and $40$ binary variables, being solved by CBC. Its
+selection used five of the twenty starting points of this protocol.
+
+@@ED_RESULTS@@
+
+\paragraph{One hundred dimensions.} The configuration for high dimensions and
+the baselines were run in one hundred dimensions with $500$ equivalent
+evaluations per variable, i.e.\ $50000$, from the twenty starting points; EGO
+was not run. With CBC and $200$ binary variables, the master problems over the
+whole design space did not end: with ten subdivisions per variable in twenty
+dimensions, no run had ended after more than an hour, and in one hundred
+dimensions with two subdivisions per variable the runs made no progress for
+several minutes after their first sub-problems. The master problems are
+therefore solved by HiGHS
+\citep{huangfu2018} through SciPy, with a limit of $1000$ nodes per solve, the
+best box found being kept at the limit. HiGHS can stall at the root node of the
+branch-and-bound tree, with millions of simplex iterations and no node
+processed, when the cuts carry coefficients of $10^{-15}$ to $10^{-7}$ beside
+others of order one, which arise where the gradient vanishes to the rounding
+error, as near the minimizer of the Griewank function; every coefficient of a cut
+smaller than $10^{-6}$ times the largest coefficient of its row is therefore set
+to zero, which gives the same optimum, in less than a second, for a master
+problem that had stalled for nearly two hours. Each run was limited to two hours and
+$6$~GB of memory, a run exceeding either limit being counted as a failure; one
+run of the method, on the Ackley function, reached the time limit. The results
+are given in Table~\ref{tab:dimensions-100}.
+
+\begin{table}[t]
+  \centering
+  \caption{Methods with a budget of $500$ evaluations per variable in one
+    hundred dimensions, i.e.\ $50000$, twenty starting points: area under the
+    data profile, number of starting points from which the optimum is reached
+    and median distance to the optimum of the Rastrigin (R), Ackley (A),
+    Styblinski--Tang (S) and Griewank (G) functions.}
+  \label{tab:dimensions-100}
+  \scriptsize
+  \setlength{\tabcolsep}{2.5pt}
+  \begin{tabular}{lrcrrrr}
+    \toprule
+    & & & \multicolumn{4}{c}{median distance} \\
+    \cmidrule(lr){4-7}
+    method & area & R, A, S, G & R & A & S & G \\
+    \midrule
+    box subdivision, high dimensions & 0.50 & 0, 0, 0, 0 & 64.7 & 18.6 & 56.5 & 0.024 \\
+    multistart                       & 0.31 & 0, 0, 0, 19 & 578 & 19.5 & 339 & 0.000 \\
+    CMA-ES                           & 0.50 & 0, 20, 0, 20 & 275 & 0.00 & 459 & 0.000 \\
+    IPOP-CMA-ES                      & 0.50 & 0, 20, 0, 20 & 139 & 0.00 & 346 & 0.000 \\
+    DIRECT                           & 0.14 & 0, 0, 0, 0 & 272 & 9.71 & 2667 & 1.09 \\
+    DIRECT, not locally biased       & 0.14 & 0, 0, 0, 0 & 258 & 9.58 & 3487 & 1.07 \\
+    MLSL                             & 0.32 & 0, 0, 0, 20 & 502 & 19.0 & 297 & 0.000 \\
+    tunneling                        & 0.40 & 0, 0, 0, 15 & 348 & 2.76 & 276 & 0.000 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+In one hundred dimensions, the area of the method, $0.50$, is equal to those of
+CMA-ES and IPOP-CMA-ES, the differences, $0.01$ [$-0.02$, $+0.02$] and $0.00$
+[$-0.02$, $+0.02$], not being significant, and larger than those of tunneling,
+by $0.10$ [$0.06$, $0.15$], MLSL, by $0.18$ [$0.16$, $0.20$], the multistart
+algorithm, by $0.20$ [$0.17$, $0.21$], and DIRECT with and without its local
+bias, by $0.37$ [$0.35$, $0.38$]. No method reaches the optimum of the Rastrigin
+or of the Styblinski--Tang function, and the distances of the method to these
+optima, with medians of $64.7$ and $56.5$, are smaller than those of every
+baseline, $139$ to $578$ and $276$ to $3487$, the differences being significant
+against every baseline. Conversely, CMA-ES and IPOP-CMA-ES reach the optima of the
+Ackley and Griewank functions from every starting point, and MLSL, the
+multistart algorithm and tunneling reach that of the Griewank function from
+twenty, nineteen and fifteen starting points, whereas the method reaches neither,
+with median distances of $18.6$ and $0.024$. The runs of the method stop after a
+median of $3375$ to $10064$ equivalent evaluations depending on the problem, out
+of $50000$. On the Rastrigin and Ackley functions, the method ends at one of two
+and one of four values from the twenty starting points, which is consistent with
+the initial boxes, which are the same for every starting point except the one
+containing it (Section~\ref{sec:implementation}): on these functions, the twenty
+runs measure the robustness of the method to the starting point rather than
+twenty independent searches.
+
+The two configurations are therefore complementary. With ten subdivisions per
+variable and the Hamming trust region, the method has, in two dimensions, a
+larger area than all baselines but DIRECT (Table~\ref{tab:profiles}), and in
+five and ten dimensions it is the only method reaching the optimum of the
+Rastrigin function; with two subdivisions per variable and
+the Euclidean trust region covering the design space, it has in one hundred
+dimensions the area of CMA-ES and IPOP-CMA-ES. In both configurations, the method
+contributes when the subdivision separates the basins, as for the
+Styblinski--Tang function and, in one hundred dimensions, for the Rastrigin
+function, whereas the Ackley and Griewank functions, whose optima are reached by
+CMA-ES and, for the Griewank function, by local searches from random points, are
+not solved by the method in ten dimensions and above.
 
 \subsection{Stopping of the runs}\label{sec:stopping-results}
 
@@ -1899,7 +2011,13 @@ Rastrigin function in ten dimensions from nine starting points, which no
 baseline reaches, but in twenty dimensions the advantage of the method is
 restricted to the Styblinski--Tang function, and its area is smaller than those
 of all baselines but DIRECT: the advantage observed in two and five dimensions
-is not retained as the dimension increases. For the short
+is not retained as the dimension increases. A second configuration, selected in
+twenty dimensions for the high dimensions, with two subdivisions per variable and
+the Euclidean trust region initially covering the design space, has in one
+hundred dimensions the area of CMA-ES and IPOP-CMA-ES, with the smallest
+distances to the optima of the Rastrigin and Styblinski--Tang functions, whereas
+it reaches neither the optimum of the Ackley function nor that of the Griewank
+function, which CMA-ES reaches from every starting point. For the short
 cantilever problem of the generalized geometry projection, whose global optimum
 is unknown and which was not used to select the configuration of the method,
 the best design found has a compliance of $82.1$, against $84.0$ for the design

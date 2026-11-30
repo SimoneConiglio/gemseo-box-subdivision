@@ -22,7 +22,8 @@ starting points of :mod:`benchmarks.run_statistics`:
 
 - the swept configuration with ten subdivisions per variable (``density_10``),
   the reference, with eight and sixteen probes (``density_10_probes_8``,
-  ``density_10_probes_16``), and with the default density (``swept``);
+  ``density_10_probes_16``), and with the default density (``swept``), also
+  with the Euclidean trust region of the diameter (``euclidean_diameter``);
 - the multistart algorithm, CMA-ES and IPOP-CMA-ES, DIRECT with and without its
   local bias, MLSL and the classic tunneling method.
 
@@ -63,6 +64,7 @@ METHODS = (
     "density_10_probes_8",
     "density_10_probes_16",
     "swept",
+    "euclidean_diameter",
 )
 """The methods, in the order they are run: the reference, the baselines, then
 the other settings of the method."""

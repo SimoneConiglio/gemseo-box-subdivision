@@ -32,7 +32,12 @@ subdivisions per variable. With 500 evaluations per variable, ten subdivisions
 per variable reach the minimum of the Rastrigin function in ten dimensions from
 nine starting points, but in twenty dimensions the advantage of the method is
 restricted to the Styblinski--Tang function, and its area under the data
-profile is smaller than those of most baselines. For the topology optimization problem, whose global optimum is
+profile is smaller than those of most baselines. A configuration for high
+dimensions, with two subdivisions per variable and a Euclidean trust region
+initially covering the design space, has in one hundred dimensions the area of
+CMA-ES and IPOP-CMA-ES and the smallest distances to the minima of the
+Rastrigin and Styblinski--Tang functions, but reaches neither the minimum of the
+Ackley function nor that of the Griewank function. For the topology optimization problem, whose global optimum is
 unknown, single runs give a best compliance of 82.1, against 84.0 from the
 reference initial design and 83.0 for a multistart approach with the same
 number of local optimizations; on a second implementation, compliances of 82.3
