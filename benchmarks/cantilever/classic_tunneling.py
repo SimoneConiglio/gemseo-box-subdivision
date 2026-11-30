@@ -178,7 +178,10 @@ class GGPBackend:
         import sc2d_box_subdivision as sc2d
         from gemseo.core.chains.chain import MDOChain
 
-        sc2d.select_preset(preset)
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from ggp_presets import select_preset  # noqa: PLC0415
+
+        select_preset(sc2d, preset)
         spec = sc2d.load_spec()
         self.options = dict(spec.solver.options)
         self.options.pop("max_iter", None)
