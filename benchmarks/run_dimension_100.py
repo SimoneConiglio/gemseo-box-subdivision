@@ -66,12 +66,13 @@ GROUPS = {
         ("cmaes", "ipop_cmaes", "multistart", "mlsl", "direct", "direct_global"),
         data_profiles.PROBLEM_NAMES,
     ),
-    # The configuration of the rest of the study: ten subdivisions per
-    # variable, i.e. 1000 binary variables, and the Hamming trust region.
-    5: (("density_10",), ("rastrigin",)),
-    6: (("density_10",), ("ackley",)),
-    7: (("density_10",), ("styblinski_tang",)),
-    8: (("density_10",), ("griewank",)),
+    # The configuration of the rest of the study, ten subdivisions per variable,
+    # i.e. 1000 binary variables, and the Hamming trust region, with the master
+    # solved as the reference is, by HiGHS limited to 1000 nodes.
+    5: (("density_10_nodes",), ("rastrigin",)),
+    6: (("density_10_nodes",), ("ackley",)),
+    7: (("density_10_nodes",), ("styblinski_tang",)),
+    8: (("density_10_nodes",), ("griewank",)),
 }
 """The methods and problems of each group, of similar cost, one per machine."""
 
