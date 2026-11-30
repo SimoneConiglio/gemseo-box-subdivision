@@ -200,6 +200,22 @@ the certificate; at a time or node limit the region is certified only if the dua
 bound reached allows it, and a solve stopped without a box draws an unsolved box
 of the region at random.
 
+In twenty variables, on the screening protocol of `benchmarks/run_screening.py`,
+five starting points and $250$ evaluations per variable, the three-level master
+matches the two-level references with two subdivisions per variable but does not
+beat them: the area under the data profile of `triple_level_cap` is $0.53$,
+against $0.52$ for the swept reference and $0.56$ for its Euclidean variant,
+differences within the bootstrap intervals; its median gaps equal theirs on the
+four problems, but it reaches them later, spending its budget on the boxes next
+to the incumbent. Its runs end on the budget rather than after a quarter of it.
+Without `cap_increases`, three Rastrigin runs certify the whole space after
+twenty-one boxes, at a gap of $19.9$ where the references reach $12.9$: the
+certificate is only as reliable as the cuts. With ten subdivisions per variable
+it reaches the global minimum of Rastrigin twice, which no reference does, but
+fails on Styblinski-Tang, whose components each need several single-interval
+moves, and its area is $0.25$ against $0.33$ for the reference at that density.
+The comparison is in `benchmarks/shards/screen-20-against-*.json`.
+
 ## Algorithms of the two levels
 
 A run uses two algorithms: a master that selects the box, and a solver for the

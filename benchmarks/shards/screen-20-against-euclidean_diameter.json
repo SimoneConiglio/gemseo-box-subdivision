@@ -1,0 +1,1448 @@
+{
+ "summary": {
+  "swept": {
+   "area": 0.516259,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 12.934467742212803,
+    "median_cost": 1020
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.618508685800975,
+    "median_cost": 1936
+   },
+   "styblinski_tang": {
+    "reached": 4,
+    "median_gap": 3.410605131648481e-13,
+    "median_cost": 2009
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.5575036774576669,
+    "median_cost": 2279
+   }
+  },
+  "probes_10": {
+   "area": 0.4949155,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 12.934467742212803,
+    "median_cost": 3622
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.514116917626552,
+    "median_cost": 3544
+   },
+   "styblinski_tang": {
+    "reached": 5,
+    "median_gap": 3.410605131648481e-13,
+    "median_cost": 4536
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.5463457625133155,
+    "median_cost": 5000
+   }
+  },
+  "triangular_6": {
+   "area": 0.5291335,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 12.934467742212803,
+    "median_cost": 2382
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.514116917626552,
+    "median_cost": 2186
+   },
+   "styblinski_tang": {
+    "reached": 4,
+    "median_gap": 3.410605131648481e-13,
+    "median_cost": 2186
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.529389708419794,
+    "median_cost": 2377
+   }
+  },
+  "triangular_10": {
+   "area": 0.5338005,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 12.934467742212803,
+    "median_cost": 2618
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.514116917626552,
+    "median_cost": 3593
+   },
+   "styblinski_tang": {
+    "reached": 5,
+    "median_gap": 3.410605131648481e-13,
+    "median_cost": 3077
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.5305421272244377,
+    "median_cost": 3313
+   }
+  },
+  "triangular_10_span_8": {
+   "area": 0.5338005,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 12.934467742212803,
+    "median_cost": 2618
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.514116917626552,
+    "median_cost": 3593
+   },
+   "styblinski_tang": {
+    "reached": 5,
+    "median_gap": 3.410605131648481e-13,
+    "median_cost": 3077
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.5305421272244377,
+    "median_cost": 3313
+   }
+  },
+  "headroom_1": {
+   "area": 0.5002530000000001,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 12.934467742214935,
+    "median_cost": 1022
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.618508685800975,
+    "median_cost": 1244
+   },
+   "styblinski_tang": {
+    "reached": 2,
+    "median_gap": 14.136719048488317,
+    "median_cost": 1673
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.5575036774576669,
+    "median_cost": 2054
+   }
+  },
+  "headroom_0.1": {
+   "area": 0.530271,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 12.934467742214935,
+    "median_cost": 405
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.618508685575065,
+    "median_cost": 1076
+   },
+   "styblinski_tang": {
+    "reached": 4,
+    "median_gap": 3.410605131648481e-13,
+    "median_cost": 1134
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.4601687335679189,
+    "median_cost": 1815
+   }
+  },
+  "triangular_10_headroom_1": {
+   "area": 0.541036,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 12.934467742212803,
+    "median_cost": 2029
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.514116917626552,
+    "median_cost": 3175
+   },
+   "styblinski_tang": {
+    "reached": 5,
+    "median_gap": 3.410605131648481e-13,
+    "median_cost": 2919
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.5305421272244377,
+    "median_cost": 3289
+   }
+  },
+  "euclidean_nearest": {
+   "area": 0.523285,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 12.934467742212803,
+    "median_cost": 3758
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.514116917626552,
+    "median_cost": 3151
+   },
+   "styblinski_tang": {
+    "reached": 2,
+    "median_gap": 14.136719048487862,
+    "median_cost": 3051
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.33870914927049267,
+    "median_cost": 5000
+   }
+  },
+  "triangular_10_euclidean_nearest": {
+   "area": 0.5307825,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 12.934467742212803,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.514116917626552,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 5,
+    "median_gap": 3.410605131648481e-13,
+    "median_cost": 5000
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.3108558031086478,
+    "median_cost": 5000
+   }
+  },
+  "euclidean_diameter": {
+   "area": 0.556713,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 12.934467742212803,
+    "median_cost": 3084
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.514116917626552,
+    "median_cost": 3215
+   },
+   "styblinski_tang": {
+    "reached": 5,
+    "median_gap": 3.410605131648481e-13,
+    "median_cost": 2797
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.3307579146313836,
+    "median_cost": 4335
+   }
+  },
+  "triangular_10_euclidean_diameter": {
+   "area": 0.5527344999999999,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 12.934467742212803,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.514116917626552,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 5,
+    "median_gap": 3.410605131648481e-13,
+    "median_cost": 5000
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.41647145092743176,
+    "median_cost": 5000
+   }
+  },
+  "density_10": {
+   "area": 0.325745,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 42.543689833644464,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 16.455497436838332,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 4,
+    "median_gap": 0.000647111314265203,
+    "median_cost": 4640
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.6413356970809487,
+    "median_cost": 5000
+   }
+  },
+  "density_10_triangular_10": {
+   "area": 0.24068549999999997,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 42.7829758865833,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 17.56020843465195,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 4,
+    "median_gap": 0.0015099263999900359,
+    "median_cost": 5000
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 1.4667838434969038,
+    "median_cost": 5000
+   }
+  },
+  "cmaes": {
+   "area": 0.5183515,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 37.808368591384124,
+    "median_cost": 5005
+   },
+   "ackley": {
+    "reached": 5,
+    "median_gap": 9.425885538760781e-08,
+    "median_cost": 5005
+   },
+   "styblinski_tang": {
+    "reached": 0,
+    "median_gap": 56.54687619395281,
+    "median_cost": 5005
+   },
+   "griewank": {
+    "reached": 2,
+    "median_gap": 0.007396040334254672,
+    "median_cost": 5005
+   }
+  },
+  "ipop_cmaes": {
+   "area": 0.5183515,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 37.8083686550311,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 5,
+    "median_gap": 1.358658043848493e-07,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 0,
+    "median_gap": 56.546876193956564,
+    "median_cost": 5000
+   },
+   "griewank": {
+    "reached": 2,
+    "median_gap": 0.007396040334254672,
+    "median_cost": 5000
+   }
+  },
+  "multistart": {
+   "area": 0.44950049999999997,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 72.63177384391209,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.759621006740048,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 0,
+    "median_gap": 56.546876193961,
+    "median_cost": 5000
+   },
+   "griewank": {
+    "reached": 5,
+    "median_gap": 0.0,
+    "median_cost": 5000
+   }
+  },
+  "mlsl": {
+   "area": 0.46756000000000003,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 76.61166580750591,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.533378465200975,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 0,
+    "median_gap": 56.54687619394997,
+    "median_cost": 5000
+   },
+   "griewank": {
+    "reached": 5,
+    "median_gap": 0.0,
+    "median_cost": 5000
+   }
+  },
+  "tunneling": {
+   "area": 0.5195805,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 22.884053275326664,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 2.316848791907596,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 0,
+    "median_gap": 70.68359524250388,
+    "median_cost": 5000
+   },
+   "griewank": {
+    "reached": 3,
+    "median_gap": 4.795706054494531e-10,
+    "median_cost": 5000
+   }
+  },
+  "direct": {
+   "area": 0.36354499999999995,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 54.396601125010335,
+    "median_cost": 119
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 9.713693710363554,
+    "median_cost": 119
+   },
+   "styblinski_tang": {
+    "reached": 0,
+    "median_gap": 41.899622717403645,
+    "median_cost": 463
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 1.0190618360830115,
+    "median_cost": 119
+   }
+  },
+  "density_10_euclidean_fixed_2": {
+   "area": 0.217881,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 42.54368983364117,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 16.12964318248968,
+    "median_cost": 4492
+   },
+   "styblinski_tang": {
+    "reached": 0,
+    "median_gap": 155.50412523713374,
+    "median_cost": 3128
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.7325304457908152,
+    "median_cost": 5000
+   }
+  },
+  "density_10_euclidean_fixed_4": {
+   "area": 0.30748600000000004,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 17.909252952041328,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 10.995678655461408,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 0,
+    "median_gap": 155.50455664467665,
+    "median_cost": 2540
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.205544958967935,
+    "median_cost": 5000
+   }
+  },
+  "density_10_euclidean_diameter_nodes": {
+   "area": 0.363189,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 40.793245682754474,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 15.639531152268408,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 0,
+    "median_gap": 56.54795471280738,
+    "median_cost": 5000
+   },
+   "griewank": {
+    "reached": 1,
+    "median_gap": 0.08980319953165927,
+    "median_cost": 5000
+   }
+  },
+  "triple_level": {
+   "area": 0.545634,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 19.943785312714795,
+    "median_cost": 1114
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.514116917626552,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 5,
+    "median_gap": 3.410605131648481e-13,
+    "median_cost": 5000
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.29582034062507223,
+    "median_cost": 5000
+   }
+  },
+  "triple_level_euclidean": {
+   "area": 0.5404329999999999,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 19.943785312714795,
+    "median_cost": 1114
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.514116917626552,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 5,
+    "median_gap": 3.410605131648481e-13,
+    "median_cost": 5000
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.41647145092743176,
+    "median_cost": 5000
+   }
+  },
+  "density_10_triple_level": {
+   "area": 0.14683549999999998,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 52.51342397948588,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 17.685680172986444,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 0,
+    "median_gap": 110.55466038323118,
+    "median_cost": 5000
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 1.5683739893315813,
+    "median_cost": 5000
+   }
+  },
+  "density_10_triple_level_euclidean": {
+   "area": 0.242072,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 23.952337023144622,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 17.706549487219526,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 0,
+    "median_gap": 141.3671904848751,
+    "median_cost": 5000
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.47383449908688924,
+    "median_cost": 5000
+   }
+  },
+  "triple_level_cap": {
+   "area": 0.5327689999999999,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 12.934467742214451,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.514116917626552,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 5,
+    "median_gap": 3.410605131648481e-13,
+    "median_cost": 5000
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.33434962333190876,
+    "median_cost": 5000
+   }
+  },
+  "triple_level_euclidean_cap": {
+   "area": 0.5407379999999999,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 19.899181141869576,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.514116917626552,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 5,
+    "median_gap": 3.410605131648481e-13,
+    "median_cost": 5000
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.3360767642716569,
+    "median_cost": 5000
+   }
+  },
+  "density_10_triple_level_euclidean_cap": {
+   "area": 0.24622950000000002,
+   "rastrigin": {
+    "reached": 2,
+    "median_gap": 20.78906839543933,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 17.21867032059443,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 0,
+    "median_gap": 141.3671904848751,
+    "median_cost": 5000
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.47383449908688924,
+    "median_cost": 5000
+   }
+  }
+ },
+ "stops": {
+  "swept": {
+   "rastrigin/303": "not recorded",
+   "rastrigin/11": "not recorded",
+   "rastrigin/202": "not recorded",
+   "rastrigin/101": "not recorded",
+   "rastrigin/404": "not recorded",
+   "ackley/101": "not recorded",
+   "ackley/11": "not recorded",
+   "ackley/202": "not recorded",
+   "ackley/303": "not recorded",
+   "ackley/404": "not recorded",
+   "styblinski_tang/11": "not recorded",
+   "styblinski_tang/101": "not recorded",
+   "styblinski_tang/202": "not recorded",
+   "styblinski_tang/303": "not recorded",
+   "styblinski_tang/404": "not recorded",
+   "griewank/11": "not recorded",
+   "griewank/101": "not recorded",
+   "griewank/202": "not recorded",
+   "griewank/303": "not recorded",
+   "griewank/404": "not recorded"
+  },
+  "probes_10": {
+   "rastrigin/101": "not recorded",
+   "rastrigin/11": "not recorded",
+   "rastrigin/303": "not recorded",
+   "rastrigin/202": "not recorded",
+   "ackley/11": "not recorded",
+   "ackley/202": "not recorded",
+   "ackley/101": "not recorded",
+   "ackley/303": "not recorded",
+   "rastrigin/404": "budget",
+   "ackley/404": "not recorded",
+   "styblinski_tang/101": "not recorded",
+   "styblinski_tang/11": "not recorded",
+   "styblinski_tang/303": "not recorded",
+   "styblinski_tang/202": "not recorded",
+   "styblinski_tang/404": "not recorded",
+   "griewank/202": "budget",
+   "griewank/11": "budget",
+   "griewank/101": "budget",
+   "griewank/303": "not recorded",
+   "griewank/404": "budget"
+  },
+  "triangular_6": {
+   "rastrigin/101": "not recorded",
+   "rastrigin/303": "not recorded",
+   "rastrigin/11": "not recorded",
+   "rastrigin/202": "not recorded",
+   "rastrigin/404": "not recorded",
+   "ackley/101": "not recorded",
+   "ackley/202": "not recorded",
+   "ackley/303": "not recorded",
+   "ackley/11": "not recorded",
+   "styblinski_tang/11": "not recorded",
+   "ackley/404": "not recorded",
+   "styblinski_tang/101": "not recorded",
+   "styblinski_tang/404": "not recorded",
+   "styblinski_tang/303": "not recorded",
+   "styblinski_tang/202": "not recorded",
+   "griewank/11": "not recorded",
+   "griewank/101": "not recorded",
+   "griewank/404": "not recorded",
+   "griewank/303": "not recorded",
+   "griewank/202": "not recorded"
+  },
+  "triangular_10": {
+   "rastrigin/11": "not recorded",
+   "rastrigin/202": "not recorded",
+   "rastrigin/303": "not recorded",
+   "rastrigin/404": "not recorded",
+   "rastrigin/101": "budget",
+   "ackley/11": "not recorded",
+   "ackley/202": "not recorded",
+   "ackley/101": "not recorded",
+   "ackley/303": "not recorded",
+   "styblinski_tang/11": "not recorded",
+   "styblinski_tang/101": "not recorded",
+   "styblinski_tang/303": "not recorded",
+   "ackley/404": "not recorded",
+   "griewank/11": "not recorded",
+   "styblinski_tang/202": "not recorded",
+   "styblinski_tang/404": "not recorded",
+   "griewank/101": "not recorded",
+   "griewank/202": "not recorded",
+   "griewank/404": "not recorded",
+   "griewank/303": "not recorded"
+  },
+  "triangular_10_span_8": {
+   "rastrigin/11": "not recorded",
+   "rastrigin/202": "not recorded",
+   "rastrigin/303": "not recorded",
+   "rastrigin/404": "not recorded",
+   "rastrigin/101": "budget",
+   "ackley/11": "not recorded",
+   "ackley/202": "not recorded",
+   "ackley/101": "not recorded",
+   "ackley/303": "not recorded",
+   "styblinski_tang/11": "not recorded",
+   "styblinski_tang/101": "not recorded",
+   "styblinski_tang/303": "not recorded",
+   "ackley/404": "not recorded",
+   "styblinski_tang/404": "not recorded",
+   "griewank/11": "not recorded",
+   "styblinski_tang/202": "not recorded",
+   "griewank/101": "not recorded",
+   "griewank/404": "not recorded",
+   "griewank/202": "not recorded",
+   "griewank/303": "not recorded"
+  },
+  "headroom_1": {
+   "rastrigin/101": "not recorded",
+   "rastrigin/303": "not recorded",
+   "rastrigin/202": "not recorded",
+   "rastrigin/11": "not recorded",
+   "ackley/101": "not recorded",
+   "rastrigin/404": "not recorded",
+   "ackley/202": "not recorded",
+   "ackley/11": "not recorded",
+   "ackley/303": "not recorded",
+   "ackley/404": "not recorded",
+   "styblinski_tang/11": "not recorded",
+   "styblinski_tang/101": "not recorded",
+   "styblinski_tang/303": "not recorded",
+   "styblinski_tang/202": "not recorded",
+   "styblinski_tang/404": "not recorded",
+   "griewank/11": "not recorded",
+   "griewank/101": "not recorded",
+   "griewank/202": "not recorded",
+   "griewank/303": "not recorded",
+   "griewank/404": "not recorded"
+  },
+  "headroom_0.1": {
+   "rastrigin/202": "not recorded",
+   "rastrigin/303": "not recorded",
+   "rastrigin/11": "not recorded",
+   "rastrigin/404": "not recorded",
+   "rastrigin/101": "not recorded",
+   "ackley/101": "not recorded",
+   "ackley/11": "not recorded",
+   "ackley/303": "not recorded",
+   "ackley/202": "not recorded",
+   "ackley/404": "not recorded",
+   "styblinski_tang/11": "not recorded",
+   "styblinski_tang/101": "not recorded",
+   "styblinski_tang/303": "not recorded",
+   "styblinski_tang/404": "not recorded",
+   "styblinski_tang/202": "not recorded",
+   "griewank/101": "not recorded",
+   "griewank/11": "not recorded",
+   "griewank/303": "not recorded",
+   "griewank/202": "not recorded",
+   "griewank/404": "not recorded"
+  },
+  "triangular_10_headroom_1": {
+   "rastrigin/202": "not recorded",
+   "rastrigin/303": "not recorded",
+   "rastrigin/101": "not recorded",
+   "rastrigin/11": "not recorded",
+   "rastrigin/404": "not recorded",
+   "ackley/11": "not recorded",
+   "ackley/101": "not recorded",
+   "ackley/202": "not recorded",
+   "ackley/303": "not recorded",
+   "ackley/404": "not recorded",
+   "styblinski_tang/202": "not recorded",
+   "styblinski_tang/11": "not recorded",
+   "styblinski_tang/101": "not recorded",
+   "styblinski_tang/303": "not recorded",
+   "styblinski_tang/404": "not recorded",
+   "griewank/11": "not recorded",
+   "griewank/101": "not recorded",
+   "griewank/202": "not recorded",
+   "griewank/303": "not recorded",
+   "griewank/404": "not recorded"
+  },
+  "euclidean_nearest": {
+   "rastrigin/303": "not recorded",
+   "rastrigin/11": "not recorded",
+   "rastrigin/101": "not recorded",
+   "rastrigin/404": "not recorded",
+   "ackley/11": "not recorded",
+   "rastrigin/202": "budget",
+   "ackley/202": "not recorded",
+   "ackley/404": "not recorded",
+   "ackley/101": "not recorded",
+   "ackley/303": "not recorded",
+   "styblinski_tang/202": "not recorded",
+   "styblinski_tang/303": "not recorded",
+   "styblinski_tang/101": "not recorded",
+   "styblinski_tang/11": "not recorded",
+   "styblinski_tang/404": "not recorded",
+   "griewank/11": "budget",
+   "griewank/202": "budget",
+   "griewank/101": "budget",
+   "griewank/303": "budget",
+   "griewank/404": "budget"
+  },
+  "triangular_10_euclidean_nearest": {
+   "rastrigin/202": "budget",
+   "rastrigin/303": "budget",
+   "rastrigin/101": "budget",
+   "rastrigin/11": "budget",
+   "rastrigin/404": "budget",
+   "ackley/101": "budget",
+   "ackley/11": "budget",
+   "ackley/202": "budget",
+   "ackley/303": "budget",
+   "ackley/404": "budget",
+   "styblinski_tang/11": "budget",
+   "styblinski_tang/101": "budget",
+   "styblinski_tang/202": "budget",
+   "griewank/11": "budget",
+   "griewank/101": "budget",
+   "griewank/202": "budget",
+   "styblinski_tang/303": "budget",
+   "griewank/303": "budget",
+   "griewank/404": "budget",
+   "styblinski_tang/404": "budget"
+  },
+  "euclidean_diameter": {
+   "rastrigin/303": "not recorded",
+   "rastrigin/11": "not recorded",
+   "rastrigin/202": "not recorded",
+   "rastrigin/101": "not recorded",
+   "rastrigin/404": "not recorded",
+   "ackley/11": "not recorded",
+   "ackley/202": "not recorded",
+   "ackley/101": "not recorded",
+   "ackley/404": "not recorded",
+   "ackley/303": "not recorded",
+   "styblinski_tang/11": "not recorded",
+   "styblinski_tang/101": "not recorded",
+   "styblinski_tang/202": "not recorded",
+   "styblinski_tang/303": "not recorded",
+   "styblinski_tang/404": "not recorded",
+   "griewank/101": "budget",
+   "griewank/11": "not recorded",
+   "griewank/404": "not recorded",
+   "griewank/202": "not recorded",
+   "griewank/303": "not recorded"
+  },
+  "triangular_10_euclidean_diameter": {
+   "rastrigin/101": "budget",
+   "rastrigin/303": "budget",
+   "rastrigin/202": "budget",
+   "rastrigin/11": "budget",
+   "rastrigin/404": "budget",
+   "ackley/11": "budget",
+   "ackley/101": "budget",
+   "ackley/202": "budget",
+   "ackley/303": "budget",
+   "ackley/404": "budget",
+   "styblinski_tang/11": "budget",
+   "styblinski_tang/202": "budget",
+   "styblinski_tang/101": "budget",
+   "griewank/11": "budget",
+   "griewank/101": "budget",
+   "griewank/202": "budget",
+   "styblinski_tang/303": "budget",
+   "griewank/303": "budget",
+   "griewank/404": "budget",
+   "styblinski_tang/404": "budget"
+  },
+  "density_10": {
+   "rastrigin/101": "budget",
+   "rastrigin/303": "budget",
+   "rastrigin/11": "budget",
+   "rastrigin/202": "budget",
+   "rastrigin/404": "budget",
+   "ackley/202": "not recorded",
+   "ackley/11": "budget",
+   "ackley/303": "budget",
+   "ackley/101": "budget",
+   "ackley/404": "budget",
+   "styblinski_tang/11": "not recorded",
+   "styblinski_tang/303": "not recorded",
+   "griewank/11": "budget",
+   "griewank/101": "budget",
+   "styblinski_tang/101": "budget",
+   "griewank/202": "budget",
+   "griewank/303": "budget",
+   "griewank/404": "budget",
+   "styblinski_tang/404": "not recorded",
+   "styblinski_tang/202": "not recorded"
+  },
+  "density_10_triangular_10": {
+   "rastrigin/101": "budget",
+   "rastrigin/202": "budget",
+   "rastrigin/11": "budget",
+   "rastrigin/404": "budget",
+   "rastrigin/303": "budget",
+   "ackley/11": "budget",
+   "ackley/101": "budget",
+   "ackley/202": "budget",
+   "ackley/404": "budget",
+   "ackley/303": "budget",
+   "styblinski_tang/101": "not recorded",
+   "styblinski_tang/11": "budget",
+   "styblinski_tang/202": "budget",
+   "griewank/11": "budget",
+   "griewank/101": "budget",
+   "griewank/202": "budget",
+   "styblinski_tang/303": "budget",
+   "griewank/404": "budget",
+   "griewank/303": "budget",
+   "styblinski_tang/404": "budget"
+  },
+  "cmaes": {
+   "rastrigin/303": "budget",
+   "rastrigin/101": "budget",
+   "rastrigin/202": "budget",
+   "rastrigin/11": "budget",
+   "rastrigin/404": "budget",
+   "ackley/11": "budget",
+   "ackley/101": "budget",
+   "ackley/202": "budget",
+   "ackley/404": "budget",
+   "ackley/303": "budget",
+   "styblinski_tang/101": "budget",
+   "styblinski_tang/11": "budget",
+   "styblinski_tang/202": "budget",
+   "styblinski_tang/404": "budget",
+   "styblinski_tang/303": "budget",
+   "griewank/11": "budget",
+   "griewank/101": "budget",
+   "griewank/202": "budget",
+   "griewank/303": "budget",
+   "griewank/404": "budget"
+  },
+  "ipop_cmaes": {
+   "rastrigin/11": "budget",
+   "rastrigin/202": "budget",
+   "rastrigin/101": "budget",
+   "rastrigin/303": "budget",
+   "rastrigin/404": "budget",
+   "ackley/11": "budget",
+   "ackley/202": "budget",
+   "ackley/101": "budget",
+   "ackley/303": "budget",
+   "styblinski_tang/11": "budget",
+   "ackley/404": "budget",
+   "styblinski_tang/101": "budget",
+   "styblinski_tang/202": "budget",
+   "griewank/11": "budget",
+   "styblinski_tang/404": "budget",
+   "styblinski_tang/303": "budget",
+   "griewank/101": "budget",
+   "griewank/202": "budget",
+   "griewank/303": "budget",
+   "griewank/404": "budget"
+  },
+  "multistart": {
+   "rastrigin/303": "budget",
+   "rastrigin/202": "budget",
+   "rastrigin/101": "budget",
+   "rastrigin/11": "budget",
+   "rastrigin/404": "budget",
+   "ackley/101": "budget",
+   "ackley/11": "budget",
+   "ackley/202": "budget",
+   "ackley/303": "budget",
+   "ackley/404": "budget",
+   "styblinski_tang/11": "budget",
+   "styblinski_tang/101": "budget",
+   "styblinski_tang/202": "budget",
+   "styblinski_tang/303": "budget",
+   "styblinski_tang/404": "budget",
+   "griewank/11": "budget",
+   "griewank/101": "budget",
+   "griewank/303": "budget",
+   "griewank/404": "budget",
+   "griewank/202": "budget"
+  },
+  "mlsl": {
+   "rastrigin/303": "budget",
+   "rastrigin/11": "budget",
+   "rastrigin/101": "budget",
+   "rastrigin/202": "budget",
+   "rastrigin/404": "budget",
+   "ackley/11": "budget",
+   "ackley/101": "budget",
+   "ackley/202": "budget",
+   "ackley/303": "budget",
+   "ackley/404": "budget",
+   "styblinski_tang/11": "budget",
+   "styblinski_tang/101": "budget",
+   "styblinski_tang/202": "budget",
+   "styblinski_tang/303": "budget",
+   "styblinski_tang/404": "budget",
+   "griewank/11": "budget",
+   "griewank/101": "budget",
+   "griewank/202": "budget",
+   "griewank/303": "budget",
+   "griewank/404": "budget"
+  },
+  "tunneling": {
+   "rastrigin/303": "budget",
+   "rastrigin/11": "budget",
+   "rastrigin/202": "budget",
+   "rastrigin/101": "budget",
+   "rastrigin/404": "budget",
+   "ackley/11": "budget",
+   "ackley/101": "budget",
+   "ackley/202": "budget",
+   "ackley/303": "budget",
+   "ackley/404": "budget",
+   "styblinski_tang/11": "budget",
+   "styblinski_tang/101": "budget",
+   "styblinski_tang/303": "budget",
+   "styblinski_tang/202": "budget",
+   "styblinski_tang/404": "budget",
+   "griewank/11": "budget",
+   "griewank/202": "budget",
+   "griewank/303": "budget",
+   "griewank/101": "budget",
+   "griewank/404": "budget"
+  },
+  "direct": {
+   "rastrigin/202": "budget",
+   "rastrigin/101": "budget",
+   "rastrigin/303": "budget",
+   "rastrigin/11": "budget",
+   "rastrigin/404": "budget",
+   "ackley/11": "budget",
+   "ackley/202": "budget",
+   "ackley/101": "budget",
+   "ackley/404": "budget",
+   "ackley/303": "budget",
+   "styblinski_tang/11": "budget",
+   "styblinski_tang/101": "budget",
+   "styblinski_tang/202": "budget",
+   "griewank/11": "budget",
+   "styblinski_tang/303": "budget",
+   "styblinski_tang/404": "budget",
+   "griewank/101": "budget",
+   "griewank/202": "budget",
+   "griewank/303": "budget",
+   "griewank/404": "budget"
+  },
+  "density_10_euclidean_fixed_2": {
+   "rastrigin/202": "budget",
+   "rastrigin/11": "budget",
+   "rastrigin/303": "budget",
+   "rastrigin/101": "budget",
+   "rastrigin/404": "budget",
+   "ackley/202": "not recorded",
+   "ackley/11": "not recorded",
+   "ackley/101": "not recorded",
+   "ackley/404": "not recorded",
+   "ackley/303": "budget",
+   "styblinski_tang/101": "not recorded",
+   "styblinski_tang/303": "not recorded",
+   "styblinski_tang/11": "not recorded",
+   "styblinski_tang/202": "not recorded",
+   "griewank/11": "budget",
+   "griewank/202": "budget",
+   "griewank/101": "not recorded",
+   "griewank/303": "budget",
+   "griewank/404": "budget",
+   "styblinski_tang/404": "not recorded"
+  },
+  "density_10_euclidean_fixed_4": {
+   "rastrigin/101": "budget",
+   "rastrigin/202": "budget",
+   "rastrigin/11": "budget",
+   "rastrigin/303": "budget",
+   "ackley/101": "not recorded",
+   "rastrigin/404": "budget",
+   "ackley/202": "budget",
+   "ackley/11": "budget",
+   "ackley/303": "budget",
+   "styblinski_tang/11": "not recorded",
+   "ackley/404": "budget",
+   "styblinski_tang/101": "not recorded",
+   "styblinski_tang/202": "not recorded",
+   "styblinski_tang/303": "not recorded",
+   "styblinski_tang/404": "not recorded",
+   "griewank/11": "budget",
+   "griewank/202": "budget",
+   "griewank/404": "budget",
+   "griewank/101": "budget",
+   "griewank/303": "budget"
+  },
+  "density_10_euclidean_diameter_nodes": {
+   "rastrigin/11": "budget",
+   "rastrigin/101": "budget",
+   "rastrigin/303": "budget",
+   "rastrigin/202": "budget",
+   "rastrigin/404": "budget",
+   "ackley/202": "budget",
+   "ackley/11": "budget",
+   "ackley/101": "budget",
+   "ackley/303": "budget",
+   "ackley/404": "not recorded",
+   "styblinski_tang/303": "budget",
+   "styblinski_tang/11": "budget",
+   "styblinski_tang/101": "budget",
+   "griewank/11": "budget",
+   "styblinski_tang/202": "budget",
+   "griewank/101": "budget",
+   "griewank/303": "budget",
+   "griewank/202": "budget",
+   "griewank/404": "budget",
+   "styblinski_tang/404": "not recorded"
+  },
+  "triple_level": {
+   "rastrigin/11": "certified",
+   "rastrigin/101": "certified",
+   "rastrigin/202": "certified",
+   "rastrigin/303": "budget",
+   "rastrigin/404": "budget",
+   "ackley/101": "budget",
+   "ackley/11": "budget",
+   "ackley/202": "budget",
+   "ackley/303": "budget",
+   "styblinski_tang/11": "budget",
+   "ackley/404": "budget",
+   "styblinski_tang/101": "budget",
+   "styblinski_tang/202": "budget",
+   "griewank/11": "budget",
+   "styblinski_tang/303": "budget",
+   "styblinski_tang/404": "budget",
+   "griewank/101": "budget",
+   "griewank/202": "budget",
+   "griewank/303": "budget",
+   "griewank/404": "budget"
+  },
+  "triple_level_euclidean": {
+   "rastrigin/202": "certified",
+   "rastrigin/11": "certified",
+   "rastrigin/101": "certified",
+   "rastrigin/404": "budget",
+   "rastrigin/303": "budget",
+   "ackley/101": "budget",
+   "ackley/11": "budget",
+   "ackley/202": "budget",
+   "ackley/303": "budget",
+   "ackley/404": "budget",
+   "styblinski_tang/11": "budget",
+   "styblinski_tang/101": "budget",
+   "styblinski_tang/202": "budget",
+   "styblinski_tang/303": "budget",
+   "griewank/11": "budget",
+   "styblinski_tang/404": "budget",
+   "griewank/202": "budget",
+   "griewank/101": "budget",
+   "griewank/303": "budget",
+   "griewank/404": "budget"
+  },
+  "density_10_triple_level": {
+   "rastrigin/101": "budget",
+   "rastrigin/303": "budget",
+   "rastrigin/11": "budget",
+   "rastrigin/202": "budget",
+   "rastrigin/404": "budget",
+   "ackley/202": "budget",
+   "ackley/101": "budget",
+   "ackley/11": "budget",
+   "ackley/303": "budget",
+   "ackley/404": "budget",
+   "styblinski_tang/202": "budget",
+   "styblinski_tang/11": "budget",
+   "styblinski_tang/101": "budget",
+   "styblinski_tang/303": "budget",
+   "griewank/202": "budget",
+   "griewank/101": "budget",
+   "griewank/11": "budget",
+   "griewank/303": "budget",
+   "griewank/404": "budget",
+   "styblinski_tang/404": "budget"
+  },
+  "density_10_triple_level_euclidean": {
+   "rastrigin/11": "budget",
+   "rastrigin/303": "budget",
+   "rastrigin/101": "budget",
+   "rastrigin/202": "budget",
+   "rastrigin/404": "budget",
+   "ackley/11": "budget",
+   "ackley/202": "budget",
+   "ackley/303": "budget",
+   "ackley/404": "budget",
+   "ackley/101": "budget",
+   "styblinski_tang/101": "budget",
+   "styblinski_tang/11": "budget",
+   "griewank/11": "budget",
+   "styblinski_tang/202": "budget",
+   "griewank/101": "budget",
+   "griewank/202": "budget",
+   "griewank/303": "budget",
+   "griewank/404": "budget",
+   "styblinski_tang/303": "budget",
+   "styblinski_tang/404": "budget"
+  },
+  "triple_level_cap": {
+   "rastrigin/101": "budget",
+   "rastrigin/303": "budget",
+   "rastrigin/202": "budget",
+   "rastrigin/11": "budget",
+   "rastrigin/404": "budget",
+   "ackley/11": "budget",
+   "ackley/101": "budget",
+   "ackley/202": "budget",
+   "ackley/303": "budget",
+   "ackley/404": "budget",
+   "styblinski_tang/101": "budget",
+   "styblinski_tang/11": "budget",
+   "styblinski_tang/202": "budget",
+   "griewank/11": "budget",
+   "styblinski_tang/303": "budget",
+   "griewank/101": "budget",
+   "styblinski_tang/404": "budget",
+   "griewank/202": "budget",
+   "griewank/404": "budget",
+   "griewank/303": "budget"
+  },
+  "triple_level_euclidean_cap": {
+   "rastrigin/101": "budget",
+   "rastrigin/11": "budget",
+   "rastrigin/202": "budget",
+   "rastrigin/303": "budget",
+   "rastrigin/404": "budget",
+   "ackley/11": "budget",
+   "ackley/101": "budget",
+   "ackley/202": "budget",
+   "ackley/303": "budget",
+   "ackley/404": "budget",
+   "styblinski_tang/11": "budget",
+   "styblinski_tang/202": "budget",
+   "styblinski_tang/101": "budget",
+   "griewank/11": "budget",
+   "styblinski_tang/404": "budget",
+   "griewank/202": "budget",
+   "griewank/101": "budget",
+   "styblinski_tang/303": "budget",
+   "griewank/303": "budget",
+   "griewank/404": "budget"
+  },
+  "density_10_triple_level_euclidean_cap": {
+   "rastrigin/11": "budget",
+   "rastrigin/101": "budget",
+   "rastrigin/303": "budget",
+   "rastrigin/202": "budget",
+   "rastrigin/404": "budget",
+   "ackley/101": "budget",
+   "ackley/11": "budget",
+   "ackley/202": "budget",
+   "ackley/303": "budget",
+   "ackley/404": "budget",
+   "styblinski_tang/101": "budget",
+   "styblinski_tang/202": "budget",
+   "griewank/11": "budget",
+   "griewank/101": "budget",
+   "griewank/202": "budget",
+   "griewank/303": "budget",
+   "griewank/404": "budget",
+   "styblinski_tang/11": "budget",
+   "styblinski_tang/303": "budget",
+   "styblinski_tang/404": "budget"
+  }
+ },
+ "areas": [
+  {
+   "baseline": "triple_level",
+   "area_method": 0.556713,
+   "area_baseline": 0.5456340000000001,
+   "difference": 0.01107899999999995,
+   "ci95": [
+    -0.001869500000000035,
+    0.024027499999999934
+   ]
+  },
+  {
+   "baseline": "triple_level_euclidean",
+   "area_method": 0.556713,
+   "area_baseline": 0.5404329999999999,
+   "difference": 0.01627999999999996,
+   "ci95": [
+    -0.0014715000000000479,
+    0.03403149999999997
+   ]
+  },
+  {
+   "baseline": "triple_level_cap",
+   "area_method": 0.556713,
+   "area_baseline": 0.532769,
+   "difference": 0.023943999999999944,
+   "ci95": [
+    -0.004177500000000012,
+    0.06257699999999988
+   ]
+  },
+  {
+   "baseline": "triple_level_euclidean_cap",
+   "area_method": 0.556713,
+   "area_baseline": 0.5407379999999999,
+   "difference": 0.01597499999999995,
+   "ci95": [
+    -0.007891500000000051,
+    0.0424049999999999
+   ]
+  },
+  {
+   "baseline": "density_10",
+   "area_method": 0.556713,
+   "area_baseline": 0.32574500000000006,
+   "difference": 0.23096799999999998,
+   "ci95": [
+    0.21345349999999996,
+    0.25081999999999993
+   ]
+  },
+  {
+   "baseline": "density_10_triple_level",
+   "area_method": 0.556713,
+   "area_baseline": 0.14683549999999998,
+   "difference": 0.4098775,
+   "ci95": [
+    0.38064099999999995,
+    0.44575149999999997
+   ]
+  },
+  {
+   "baseline": "density_10_triple_level_euclidean",
+   "area_method": 0.556713,
+   "area_baseline": 0.242072,
+   "difference": 0.314641,
+   "ci95": [
+    0.26346549999999996,
+    0.36581649999999993
+   ]
+  },
+  {
+   "baseline": "density_10_triple_level_euclidean_cap",
+   "area_method": 0.556713,
+   "area_baseline": 0.24622950000000002,
+   "difference": 0.31048349999999997,
+   "ci95": [
+    0.2582209999999999,
+    0.362746
+   ]
+  },
+  {
+   "baseline": "swept",
+   "area_method": 0.556713,
+   "area_baseline": 0.516259,
+   "difference": 0.04045399999999997,
+   "ci95": [
+    0.007690999999999959,
+    0.0797705
+   ]
+  }
+ ]
+}
