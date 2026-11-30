@@ -261,6 +261,43 @@ def descent_rates(
     return rates
 
 
+def cap_increases(
+    alphas: ndarray, slopes: ndarray, groups: Sequence[tuple[int, int]]
+) -> ndarray:
+    r"""Return slopes whose cuts never predict an increase from their own box.
+
+    A post-optimal sensitivity times the width of an interval can predict an
+    increase of the objective far larger than any observed, and a cut trusting it
+    certifies a region it knows nothing of. Moving component $k$ of box $i$ from
+    its interval $a$ to the interval $b$ changes the cut by
+    $g_{i,k,b} - g_{i,k,a}$, so capping that difference at zero,
+
+    $$
+    g'_{i,k,b} = g_{i,k,a} + \min(0, g_{i,k,b} - g_{i,k,a}),
+    $$
+
+    keeps the cut linear and lowers it at every box: it then bounds the objective
+    by the value of its box, minus the decreases the sensitivities predict.
+
+    Args:
+        alphas: The one-hot encodings of the boxes, one per row.
+        slopes: The slope of each cut, one per row.
+        groups: The one-hot groups, as start and size.
+
+    Returns:
+        The capped slopes.
+    """
+    capped = slopes.copy()
+    for start, size in groups:
+        block = capped[:, start : start + size]
+        selected = (block * alphas[:, start : start + size]).sum(axis=1)
+        capped[:, start : start + size] = selected[:, None] + (
+            block - selected[:, None]
+        ).clip(max=0.0)
+
+    return capped
+
+
 def hamming_radii(n_groups: int, initial: float, growth: float) -> tuple[int, ...]:
     """Return the sweep of Hamming radii, the last one the whole design space.
 
@@ -578,6 +615,8 @@ class TripleLevelOuterApproximation:
         node_limit: int = 0,
         seed: int = 0,
         adaptive_repair: bool = True,
+        proposal_margin: float = 1.0,
+        cap: bool = False,
     ) -> None:
         """
         Args:
@@ -600,6 +639,10 @@ class TripleLevelOuterApproximation:
                 when the solver stops at a limit without proposing one.
             adaptive_repair: Whether to repair the slopes by the least squares of
                 the bilevel master before setting the descent of the cuts.
+            proposal_margin: The fraction of the margin the model proposing the
+                boxes uses; one proposes from the model that certifies.
+            cap: Whether to cap the slopes so that no cut predicts an increase
+                from its own box, see :func:`.cap_increases`.
         """  # noqa: D205, D212
         if metric not in METRICS:
             msg = f"The metric must be one of {list(METRICS)}; got {metric!r}."
@@ -615,6 +658,8 @@ class TripleLevelOuterApproximation:
         self.convexity_margin = convexity_margin
         self.relative_margin = relative_margin
         self.adaptive_repair = adaptive_repair
+        self.proposal_margin = proposal_margin
+        self.cap = cap
         self.statistics = TripleLevelStatistics(radii=self.radii)
         self.__rng = default_rng(seed)
         n_alpha = sum(size for _, size in self.groups)
@@ -646,7 +691,7 @@ class TripleLevelOuterApproximation:
         """
         return bool(self.convexity_margin or not self.relative_margin or self.margin)
 
-    def cuts(self) -> tuple[ndarray, ndarray, ndarray]:
+    def cuts(self, scale: float = 1.0) -> tuple[ndarray, ndarray, ndarray]:
         """Return the cuts of the boxes solved so far.
 
         The slopes are repaired by the adaptive convexification, if asked for,
@@ -655,13 +700,19 @@ class TripleLevelOuterApproximation:
         $-L_i c_i^\top (\alpha - \alpha_i)$ with $c_i$ the coefficients of
         :func:`.squared_distance_coefficients` around $\alpha_i$.
 
+        Args:
+            scale: The factor applied to the margin, below one for the model
+                proposing the boxes, see :attr:`.proposal_margin`.
+
         Returns:
             The one-hot encodings, the values and the slopes of the cuts.
         """
-        margin = self.margin
+        margin = self.margin * scale
         slopes = self.__slopes
         if self.adaptive_repair:
             slopes = repair_slopes(self.__alphas, self.__values, slopes, margin)
+        if self.cap:
+            slopes = cap_increases(self.__alphas, slopes, self.groups)
         curvature = self.__curvature
         rates = descent_rates(
             self.__alphas, self.__values, slopes, margin, curvature @ self.__alphas.T
@@ -719,22 +770,39 @@ class TripleLevelOuterApproximation:
             The boxes to solve, best first, and the lower bound of the cut model
             over the unsolved boxes of the region.
         """
-        cuts = self.cuts()
         excluded = self.__solved
+        solution = self.master.solve(self.cuts(), excluded, incumbent, radius)
+        self.statistics.n_milp += 1
+        lower_bound = solution.lower_bound
+        if lower_bound < inf and not self.can_certify:
+            lower_bound = -inf
+        if lower_bound >= value - self.tolerance:
+            return [], lower_bound
+
+        # The certificate needs the conservative model; the boxes are proposed by
+        # the model of a lower margin, the bottom rung of a ladder of two, which
+        # takes longer steps; where it sees no improving box, the conservative
+        # model proposes instead.
+        conservative = solution
+        cuts = (
+            self.cuts(self.proposal_margin)
+            if self.proposal_margin < 1.0
+            else None
+        )
         proposals: list[ndarray] = []
-        lower_bound = -inf
         for k in range(self.boxes_per_iteration):
-            solution = self.master.solve(cuts, excluded, incumbent, radius)
-            self.statistics.n_milp += 1
-            if k == 0:
-                lower_bound = solution.lower_bound
-                if lower_bound < inf and not self.can_certify:
-                    lower_bound = -inf
-                if lower_bound >= value - self.tolerance:
-                    return [], lower_bound
-            if solution.alpha is None or (
-                k and solution.value >= value - self.tolerance
-            ):
+            if cuts is not None:
+                solution = self.master.solve(cuts, excluded, incumbent, radius)
+                self.statistics.n_milp += 1
+                if solution.alpha is None or solution.value >= value - self.tolerance:
+                    cuts = None
+                    solution = conservative if k == 0 else None
+            elif k:
+                solution = self.master.solve(self.cuts(), excluded, incumbent, radius)
+                self.statistics.n_milp += 1
+                if solution.value >= value - self.tolerance:
+                    break
+            if solution is None or solution.alpha is None:
                 break
 
             proposals.append(solution.alpha)

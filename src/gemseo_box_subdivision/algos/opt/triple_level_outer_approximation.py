@@ -125,6 +125,21 @@ class TripleLevelOuterApproximation_Settings(BaseOptimizerSettings):  # noqa: N8
         ),
     )
 
+    proposal_margin: float = Field(
+        default=1.0,
+        ge=0.0,
+        le=1.0,
+        description=(
+            "The fraction of the margin of the model proposing the boxes; the "
+            "certificate always uses the whole margin."
+        ),
+    )
+
+    cap_increases: bool = Field(
+        default=False,
+        description="Whether no cut may predict an increase from its own box.",
+    )
+
     milp_time_limit: NonNegativeFloat = Field(
         default=0.0,
         description="The time limit of a mixed-integer solve in seconds, or zero.",
@@ -193,6 +208,8 @@ class TripleLevelOuterApproximationLibrary(
             node_limit=settings.milp_node_limit,
             seed=settings.seed,
             adaptive_repair=settings.adaptive_repair,
+            proposal_margin=settings.proposal_margin,
+            cap=settings.cap_increases,
         )
         self.statistics = master.statistics
         message = master.run(problem.design_space.get_current_value())
