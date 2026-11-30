@@ -1549,32 +1549,36 @@ in Table~\ref{tab:dimensions-scaled}.
 
 \begin{table}[t]
   \centering
-  \caption{Methods with a budget of $500$ evaluations per variable in ten and
-    twenty dimensions, twenty starting points: area under the data profile and
-    number of starting points from which the optimum of the Rastrigin, Ackley,
-    Styblinski--Tang and Griewank functions is reached. The areas are computed
-    against the targets of each dimension.}
+  \caption{Methods with a budget of $500$ evaluations per variable in ten,
+    twenty and one hundred dimensions, twenty starting points: area under the
+    data profile and number of starting points from which the optimum of the
+    Rastrigin, Ackley, Styblinski--Tang and Griewank functions is reached. The
+    areas are computed against the targets of each dimension. In one hundred
+    dimensions, only the configuration for high dimensions is run among those of
+    the method. $^\dagger$ Configuration for high dimensions; in one hundred
+    dimensions, its master problems are solved by HiGHS limited to $1000$ nodes
+    (Section~\ref{sec:high-dimensions}).}
   \label{tab:dimensions-scaled}
   \scriptsize
   \setlength{\tabcolsep}{2.5pt}
-  \begin{tabular}{lrcrc}
+  \begin{tabular}{lrcrcrc}
     \toprule
-    & \multicolumn{2}{c}{$n = 10$, $5000$ evaluations} & \multicolumn{2}{c}{$n = 20$, $10000$ evaluations} \\
-    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
-    method & area & R, A, S, G & area & R, A, S, G \\
+    & \multicolumn{2}{c}{$n = 10$, $5000$ evaluations} & \multicolumn{2}{c}{$n = 20$, $10000$ evaluations} & \multicolumn{2}{c}{$n = 100$, $50000$ evaluations} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+    method & area & R, A, S, G & area & R, A, S, G & area & R, A, S, G \\
     \midrule
-    box subdivision, 10 per variable  & 0.40 & 9, 2, 19, 0 & 0.43 & 0, 0, 16, 0 \\
-    \quad 8 probes                    & 0.33 & 0, 2, 14, 0 & 0.39 & 0, 0, 20, 0 \\
-    \quad 16 probes                   & 0.30 & 0, 0, 14, 0 & 0.32 & 0, 0, 13, 0 \\
-    box subdivision, 2 per variable   & 0.35 & 0, 0, 19, 0 & 0.57 & 0, 0, 10, 0 \\
-    \quad Euclidean trust region      & 0.36 & 0, 0, 20, 0 & 0.61 & 0, 0, 18, 0 \\
-    multistart                        & 0.48 & 0, 0, 3, 20 & 0.48 & 0, 0, 0, 20 \\
-    CMA-ES                            & 0.56 & 0, 20, 1, 7 & 0.65 & 0, 20, 0, 12 \\
-    IPOP-CMA-ES                       & 0.58 & 0, 20, 3, 15 & 0.66 & 0, 20, 0, 20 \\
-    DIRECT                            & 0.41 & 0, 0, 0, 0 & 0.36 & 0, 0, 0, 0 \\
-    DIRECT, not locally biased        & 0.33 & 0, 0, 0, 0 & 0.22 & 0, 0, 0, 0 \\
-    MLSL                              & 0.53 & 0, 0, 0, 20 & 0.49 & 0, 0, 0, 20 \\
-    tunneling                         & 0.41 & 0, 2, 1, 3 & 0.57 & 0, 0, 0, 15 \\
+    box subdivision, 10 per variable  & 0.40 & 9, 2, 19, 0 & 0.43 & 0, 0, 16, 0 & --- & --- \\
+    \quad 8 probes                    & 0.33 & 0, 2, 14, 0 & 0.39 & 0, 0, 20, 0 & --- & --- \\
+    \quad 16 probes                   & 0.30 & 0, 0, 14, 0 & 0.32 & 0, 0, 13, 0 & --- & --- \\
+    box subdivision, 2 per variable   & 0.35 & 0, 0, 19, 0 & 0.57 & 0, 0, 10, 0 & --- & --- \\
+    \quad Euclidean trust region$^\dagger$ & 0.36 & 0, 0, 20, 0 & 0.61 & 0, 0, 18, 0 & 0.50 & 0, 0, 0, 0 \\
+    multistart                        & 0.48 & 0, 0, 3, 20 & 0.48 & 0, 0, 0, 20 & 0.31 & 0, 0, 0, 19 \\
+    CMA-ES                            & 0.56 & 0, 20, 1, 7 & 0.65 & 0, 20, 0, 12 & 0.50 & 0, 20, 0, 20 \\
+    IPOP-CMA-ES                       & 0.58 & 0, 20, 3, 15 & 0.66 & 0, 20, 0, 20 & 0.50 & 0, 20, 0, 20 \\
+    DIRECT                            & 0.41 & 0, 0, 0, 0 & 0.36 & 0, 0, 0, 0 & 0.14 & 0, 0, 0, 0 \\
+    DIRECT, not locally biased        & 0.33 & 0, 0, 0, 0 & 0.22 & 0, 0, 0, 0 & 0.14 & 0, 0, 0, 0 \\
+    MLSL                              & 0.53 & 0, 0, 0, 20 & 0.49 & 0, 0, 0, 20 & 0.32 & 0, 0, 0, 20 \\
+    tunneling                         & 0.41 & 0, 2, 1, 3 & 0.57 & 0, 0, 0, 15 & 0.40 & 0, 0, 0, 15 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -1677,35 +1681,7 @@ to zero, which gives the same optimum, in less than a second, for a master
 problem that had stalled for nearly two hours. Each run was limited to two hours and
 $6$~GB of memory, a run exceeding either limit being counted as a failure; one
 run of the method, on the Ackley function, reached the time limit. The results
-are given in Table~\ref{tab:dimensions-100}.
-
-\begin{table}[t]
-  \centering
-  \caption{Methods with a budget of $500$ evaluations per variable in one
-    hundred dimensions, i.e.\ $50000$, twenty starting points: area under the
-    data profile, number of starting points from which the optimum is reached
-    and median distance to the optimum of the Rastrigin (R), Ackley (A),
-    Styblinski--Tang (S) and Griewank (G) functions.}
-  \label{tab:dimensions-100}
-  \scriptsize
-  \setlength{\tabcolsep}{2.5pt}
-  \begin{tabular}{lrcrrrr}
-    \toprule
-    & & & \multicolumn{4}{c}{median distance} \\
-    \cmidrule(lr){4-7}
-    method & area & R, A, S, G & R & A & S & G \\
-    \midrule
-    box subdivision, high dimensions & 0.50 & 0, 0, 0, 0 & 64.7 & 18.6 & 56.5 & 0.024 \\
-    multistart                       & 0.31 & 0, 0, 0, 19 & 578 & 19.5 & 339 & 0.000 \\
-    CMA-ES                           & 0.50 & 0, 20, 0, 20 & 275 & 0.00 & 459 & 0.000 \\
-    IPOP-CMA-ES                      & 0.50 & 0, 20, 0, 20 & 139 & 0.00 & 346 & 0.000 \\
-    DIRECT                           & 0.14 & 0, 0, 0, 0 & 272 & 9.71 & 2667 & 1.09 \\
-    DIRECT, not locally biased       & 0.14 & 0, 0, 0, 0 & 258 & 9.58 & 3487 & 1.07 \\
-    MLSL                             & 0.32 & 0, 0, 0, 20 & 502 & 19.0 & 297 & 0.000 \\
-    tunneling                        & 0.40 & 0, 0, 0, 15 & 348 & 2.76 & 276 & 0.000 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+are given in the last columns of Table~\ref{tab:dimensions-scaled}.
 
 In one hundred dimensions, the area of the method, $0.50$, is equal to those of
 CMA-ES and IPOP-CMA-ES, the differences, $0.01$ [$-0.02$, $+0.02$] and $0.00$
