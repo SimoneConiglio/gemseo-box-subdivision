@@ -18,15 +18,18 @@ The problem is the preset ``short_cantilever`` of the GGP package, built by its
 ``benchmarks/sc2d_box_subdivision.py``: 18 bars of the generalized geometry
 projection, 108 design variables, the objective :math:`\log(C + 1)` under the
 volume constraint, MMA with the settings of ``mmasub.m``, the finite element
-problem solved by FEniCS with a direct solver. Every method stops at the same
-number of distinct designs analysed, :data:`BUDGET`, and every local solve is
-capped at :data:`MAX_ITER` iterations of MMA:
+problem solved by FEniCS with a direct solver. The protocol is that of the
+first runs of the method on this problem: every local solve is capped at
+:data:`MAX_ITER` iterations of MMA, the box subdivision solves :data:`BOXES`
+boxes, :data:`PROBES` per iteration of the master, and the multistart as many
+local solves; a budget of distinct designs analysed can stop a run earlier:
 
 ``mma``
     MMA from the design of the preset, until it converges;
 ``multistart``
-    MMA from the design of the preset, then from designs whose bar poses are
-    drawn uniformly within the bounds, the sizes being those of the preset;
+    MMA from the design of the preset, then from :data:`BOXES` minus one designs
+    whose bar poses are drawn uniformly within the bounds, the sizes being those
+    of the preset;
 ``box_low``
     the box subdivision in the configuration of the analytic benchmarks: the
     pose of every bar, its centre and its angle, divided into ten intervals,
@@ -37,8 +40,8 @@ capped at :data:`MAX_ITER` iterations of MMA:
     diameter of the subdivision, the master solved by HiGHS with a limit of
     :data:`NODE_LIMIT` nodes.
 
-The classic tunneling method is run at the same budget by
-``classic_tunneling.py``. Run in the GGP environment, from the GGP repository:
+The classic tunneling method is run by ``classic_tunneling.py`` with the budget
+of the box subdivision. Run in the GGP environment, from the GGP repository:
 
     python <this repository>/benchmarks/cantilever/ggp_study.py box_low \
         --out benchmarks/ggp_study
@@ -70,14 +73,17 @@ from ggp_presets import select_preset  # noqa: E402
 PRESET = "short_cantilever"
 """The preset of the GGP package."""
 
-BUDGET = 10000
-"""The distinct designs analysed by a run."""
+BUDGET = 10**9
+"""The distinct designs analysed by a run, beyond which it stops."""
 
-MAX_ITER = 320
+MAX_ITER = 1800
 """The iterations of MMA of a local solve: a box, a start, a search."""
 
-PROBES = 4
+PROBES = 9
 """The boxes proposed by the master at each iteration."""
+
+BOXES = 63
+"""The boxes solved by the box subdivision, and the starts of the multistart."""
 
 NODE_LIMIT = 1000
 """The nodes of the branch and bound of HiGHS in the configuration for high
@@ -187,7 +193,7 @@ def run_multistart(spec, trace: Trace) -> dict:  # noqa: ANN001
     options["algo_name"] = spec.solver.algorithm
     options["max_iter"] = MAX_ITER
     starts = 0
-    while len(trace.seen) < trace.budget:
+    while starts < BOXES and len(trace.seen) < trace.budget:
         x0 = x_init.copy()
         if starts:
             for slot in (0, 1, 4):
@@ -231,7 +237,7 @@ def run_box(spec, method: str) -> dict:  # noqa: ANN001
         formulation="normalized",
         trust_region_radius=2,
         n_parallel_points=PROBES,
-        master_max_iter=10000,
+        master_max_iter=BOXES // PROBES,
         sub_max_iter=MAX_ITER,
         sub_algo="MMA",
         convexity=None,
@@ -241,6 +247,7 @@ def run_box(spec, method: str) -> dict:  # noqa: ANN001
     return {
         "n_subdivisions": configuration["n_subdivisions"],
         "probes": PROBES,
+        "boxes": BOXES,
         "max_iter": MAX_ITER,
         **{k: v for k, v in configuration["settings"].items()},
     }
@@ -270,9 +277,11 @@ def main() -> None:
     )
     parser.add_argument("--budget", type=int, default=BUDGET)
     parser.add_argument("--max-iter", type=int, default=MAX_ITER)
+    parser.add_argument("--probes", type=int, default=PROBES)
+    parser.add_argument("--boxes", type=int, default=BOXES)
     parser.add_argument("--out", type=Path, default=Path("benchmarks/ggp_study"))
     args = parser.parse_args()
-    globals()["MAX_ITER"] = args.max_iter
+    globals().update(MAX_ITER=args.max_iter, PROBES=args.probes, BOXES=args.boxes)
     if args.method == "summary":
         summary(args.out)
         return
