@@ -913,13 +913,9 @@ profiles is given with a $95\%$ confidence interval obtained by a bootstrap
 with the baselines is the same in both dimensions, but its number of
 subdivisions, its trust-region radius and the headroom factor of the sweep were
 selected on these problems, which introduces a bias in favour of the method. The topology optimization problem
-was not used for these selections: the method was applied to it with nine
-probes and with sixteen probes, the challenger with the largest area in two
-dimensions (Table~\ref{tab:variants}), and with both numbers of probes it
-obtained a lower compliance than the multistart approach and the classic
-tunneling method for similar numbers of designs evaluated
-(Section~\ref{sec:cantilever} and Appendix~\ref{app:probes}), from one run of
-each method. The comparisons of the variants and
+was not used for these selections: the two configurations of the method were
+applied to it, with nine probes, in one run each
+(Section~\ref{sec:cantilever}). The comparisons of the variants and
 with the baselines use the Holm correction
 (Sections~\ref{sec:variants} and~\ref{sec:baselines}). The other comparisons use
 the exact McNemar test on the success without correction for multiple
@@ -1779,120 +1775,109 @@ The short cantilever problem of the generalized geometry projection (GGP)
 The structure is described by $18$ bars, each defined by the position of its
 centre, its angle, length, thickness and density, which gives $108$ design
 variables, and the compliance $C$ is minimized subject to a volume fraction of
-$0.4$ on a mesh of $60\times 30$ elements. The settings of the reference MATLAB
-implementation with the moving node approach are used: a cubic characteristic
-function, a lower-bound Kreisselmeier--Steinhauser aggregation
-\citep{kreisselmeier1979} with $k_a = 10$ followed by a smooth saturation, a
-penalization exponent $p = 3$, bounds of $[-2\pi, 2\pi]$ on the angles, the
-objective function $\log(C+1)$, and MMA \citep{svanberg1987} with a move limit of
-$0.01$.
+$0.4$ on a mesh of $60\times 30$ elements. The preset \code{short\_cantilever}
+of the Python implementation of the GGP package \citep{ggpcode} is used: the
+characteristic function of the generalized geometry projection, the objective
+function $\log(C+1)$, the finite element problem solved by FEniCS with a direct
+solver, and MMA \citep{svanberg1987,gemseomma} with the settings of the reference
+MATLAB implementation, i.e.\ a move limit of $0.01$ and asymptotes within $0.01$
+of the current design. Every method below is run on this implementation, from
+the initial design of the preset, and stops at $56\,000$ distinct designs
+evaluated, unless it terminates before.
 
-The position and the angle of every bar are divided into ten intervals, which
-gives $54$ subdivided variables and $540$ binary variables, while the length, the
-thickness and the density of the bars remain continuous variables of every
-sub-problem. The convexity is swept, nine boxes are proposed at each iteration of
-the master problem and solved in parallel, and each sub-problem is solved by MMA
-with at most $1800$ iterations. For comparison, the same problem is solved by MMA
-from $63$ initial designs, one for each box solved by the method, namely the
-reference initial design and $62$ designs whose bar positions and angles are
+Two configurations of the method are applied. In both, the position and the
+angle of every bar are subdivided, which gives $54$ subdivided variables, while
+the length, the thickness and the density of the bars remain continuous
+variables of every sub-problem; the convexity is swept, nine boxes are proposed
+at each iteration of the master problem, and each sub-problem is solved by MMA
+with at most $1800$ iterations. The first configuration divides each subdivided
+variable into ten intervals, with the Hamming trust region of radius two, as on
+the analytic problems in low dimensions. The second one is the configuration for
+high dimensions of Section~\ref{sec:high-dimensions}: two intervals per
+subdivided variable, and the Euclidean trust region initially covering the
+subdivision, the master problem being solved by HiGHS with a limit of $1000$
+nodes. For comparison, the problem is solved by MMA from the initial design,
+until it terminates, and by a multistart of MMA from $63$ initial designs,
+namely the initial design and $62$ designs whose bar positions and angles are
 drawn uniformly within the bounds, the lengths, thicknesses and densities being
-those of the reference initial design, as at the start of every sub-problem of
-the method. The problem is also solved by the classic
-tunneling method with the volume constraint kept in the tunneling phase
-\citep{levy1985,levygomez1985}, with the same budget as the box-subdivision
-method. The minimizations and the tunneling phases are solved by MMA with the
-same settings, the first minimization being started from the reference initial
-design, and four tunneling searches from the same minimizer are run in
-parallel. Two implementations of the problem are used. The box-subdivision and
-multistart runs were performed with the Python implementation of the GGP
-package \citep{ggpcode}, and the tunneling run on a NumPy port of the reference
-MATLAB code, which reproduces the solution obtained from the reference initial
-design. Since their results differ by amounts of the order of the differences
-between the methods, the box-subdivision method was also run on the port, with
-nine and sixteen probes (Appendix~\ref{app:probes}), and only results obtained
-on the same implementation are compared with each other.
+those of the initial design, as at the start of every sub-problem of the
+method, each run being limited to $1800$ iterations. The problem is also solved
+by the classic tunneling method with the volume constraint kept in the tunneling
+phase \citep{levy1985,levygomez1985}, whose minimizations and tunneling phases
+are solved by MMA with the same settings and iteration limit, the first
+minimization being started from the initial design.
 
 \begin{table}[t]
   \centering
-  \caption{Short cantilever problem: best feasible compliance, median compliance
-    over the runs or boxes, number of designs
-    evaluated until the best design is found, and total number of designs
-    evaluated. $^1$ Designs evaluated by runs 0 to 8, which are executed in
-    parallel, the best design being found by run 8. $^2$ First minimization:
-    $C = 84.0$ after $671$ designs; nine minima found through eight successful
-    tunneling phases. $^3$ Runs stopped beyond this number of designs, the
-    results being read at it (Appendix~\ref{app:probes}). The rows above the
-    rule and those below it are obtained with two implementations of the
-    problem and are not compared with each other.}
+  \caption{Short cantilever problem, one run of each method: best feasible
+    compliance, number of local optimizations (sub-problems, starts, or
+    minimizations and tunneling phases), number of designs evaluated until the
+    best design is found, and total number of designs evaluated. $^1$ Best
+    design obtained from the initial design of the preset. $^2$ Six minima
+    found by six minimizations and $18$ tunneling searches; first
+    minimization: $C = 74.2$ after $1800$ designs.}
   \label{tab:cantilever}
   \small
   \begin{tabular}{lrrrrr}
     \toprule
-    method & $C$ & $\log(C+1)$ & median $C$ & to the best & evaluated \\
+    method & $C$ & $\log(C+1)$ & local solves & to the best & evaluated \\
     \midrule
-    MMA from the reference initial design   & 84.0 & 4.443 & ---  & 680         & 680 \\
-    multistart of MMA, 63 initial designs   & 83.0 & 4.431 & 95.6 & 9967$^1$    & 59\,322 \\
-    box subdivision, 9 probes, 63 boxes     & 82.1 & 4.420 & 83.8 & 31\,070     & 55\,995 \\
-    \midrule
-    \multicolumn{6}{l}{NumPy port of the reference code} \\
-    box subdivision, 9 probes               & 82.3 & 4.422 & ---  & 49\,032     & 55\,995$^3$ \\
-    box subdivision, 16 probes              & 82.5 & 4.425 & ---  & 53\,299     & 55\,995$^3$ \\
-    classic tunneling$^2$                   & 82.8 & 4.429 & ---  & 44\,072     & 56\,000 \\
+    MMA from the initial design                    & 73.93 & 4.3165 & 1  & 1372          & 1372 \\
+    multistart of MMA                              & 73.93 & 4.3165 & 63 & 1372$^1$      & 53\,804 \\
+    classic tunneling$^2$                          & 73.03 & 4.3045 & --- & 22\,335       & 56\,000 \\
+    box subdivision, ten intervals, Hamming        & 73.11 & 4.3056 & 61 & 31\,222       & 56\,000 \\
+    box subdivision, two intervals, Euclidean      & 75.14 & 4.3326 & 42 & 47\,142       & 56\,000 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{figures/cantilever_final.png}
-  \caption{Box-subdivision method applied to the short cantilever problem. Left:
-    the nine boxes of the last iteration of the master problem. Right: best
-    feasible design ($C = 82.1$, box 32), and best feasible compliance as a
-    function of the number of designs evaluated by all processes, on a
-    logarithmic axis, compared with MMA from the reference initial design.}
+  \includegraphics[width=\linewidth]{figures/cantilever_ggp.png}
+  \caption{Short cantilever problem. Top: best feasible designs obtained by MMA
+    from the initial design, by the box-subdivision method with ten intervals
+    and by the classic tunneling method. Bottom: best feasible compliance as a
+    function of the number of designs evaluated, on a logarithmic axis; the
+    curve of the multistart approach coincides with that of MMA, whose design
+    remains the best of the $63$ starts, and that of the classic tunneling
+    method is drawn at the minima it finds.}
   \label{fig:cantilever}
 \end{figure}
 
-From the reference initial design, MMA converges to the symmetric layout reported
-by \citet{coniglio2020}, with $C = 84.0$ (Table~\ref{tab:cantilever},
-Fig.~\ref{fig:cantilever}). With the GGP implementation, the best compliance is
-$C = 83.0$ with the multistart approach and $C = 82.1$ with the box-subdivision
-method, reached in the 32nd box, the total numbers of evaluations being
-similar. On the NumPy port, the box-subdivision method reaches $C = 82.3$ and
-$82.5$ with nine and sixteen probes, and the classic tunneling method $C = 82.8$
-with the same budget. The median
-compliance over the $63$ runs is $95.6$ for the multistart approach and $83.8$
-over the $63$ boxes for the method. The best layout is not symmetric, since the
-lower diagonal bars meet the bottom chord at a single node instead of crossing
-each other. The improvement with respect to the multistart
-approach, about 1\%, is nevertheless modest, and is based on a single run of each
-method. Moreover, the global optimum of this problem is unknown, and no
-optimality certificate is provided by the method, so that the design with
-$C = 82.1$ can only be regarded as the best design found among those evaluated,
-without any claim of global optimality.
+From the initial design, MMA terminates after $1372$ designs at $C = 73.93$
+(Table~\ref{tab:cantilever}, Fig.~\ref{fig:cantilever}). None of the $62$
+random starts of the multistart approach improves on this design, their median
+compliance being $75.4$ over the $63$ starts. The box-subdivision method with
+ten intervals reaches $C = 73.11$ in its $61$ sub-problems, the classic tunneling
+method $C = 73.03$, and the configuration for high dimensions $C = 75.14$, above
+the compliance obtained from the initial design. With ten intervals, the best
+compliance of the method remains $C = 75.6$ during the first $10\,000$ designs,
+the sub-problems being solved within the bounds of their boxes, and falls below
+the compliance obtained from the initial design afterwards. The first minimization of the classic tunneling method,
+started from the same design with the same settings, ends at $C = 74.2$ after
+$1800$ iterations: its first iterates coincide with those of MMA, from which
+they depart after a few hundred iterations, the two runs calling MMA through
+different interfaces of GEMSEO. The differences
+between the best compliances of the box-subdivision method with ten intervals and
+of the classic tunneling method, about $0.1\%$, and between these and the
+compliance obtained from the initial design, about $1\%$, rest on a single run of
+each method. Moreover, the global optimum of this problem is unknown, and no
+optimality certificate is provided by the method, so that the designs obtained
+can only be regarded as the best designs found among those evaluated, without
+any claim of global optimality.
 
-The boxes solved on the NumPy port with nine probes show how the method explores
-this problem. After the nine boxes of the initial design, which differ from the
-incumbent in $47$ to $52$ of the $54$ subdivided variables, every box differs
-from the incumbent in one, two or three of them, i.e. moves the position or the
-angle of at most three bars, and the incumbent changes seven times, each time
-by one or two components. With a trust-region radius of two among $54$
-components, the method therefore performs a local search over the poses of the
-bars, guided by the cuts, rather than a global exploration of the subdivision,
-whose $10^{54}$ boxes are far more numerous than the sub-problems; this is
-consistent with the $540$ binary variables exceeding the $63$ sub-problems,
-contrary to the condition of Section~\ref{sec:density}. The gain over the
-multistart approach may therefore come from this local search, and a comparison
-with a basin-hopping method perturbing one or two bars of the incumbent remains
-to be made. Moreover, the bars are interchangeable, and a bar is unchanged by a
-rotation of $\pi$, so that the interval $[-2\pi, 2\pi]$ of the angles covers each
-orientation four times: many boxes are equivalent, and the subdivision does not
-separate the basins of attraction as it does for the analytic functions.
-Finally, the best designs obtained on the port lie inside their boxes, none of
-their $54$ subdivided variables being on a face of its box, and MMA started from
-them without the box bounds lowers their compliance from $82.30$ to $82.19$ and
-from $82.48$ to $82.35$: the best designs are limited by the iteration limit of
-the sub-problems rather than by the boxes.
+With ten intervals, the subdivision has $10^{54}$ boxes, far more than the
+sub-problems solved, and the $540$ binary variables of the master problem exceed
+the number of sub-problems, contrary to the condition of
+Section~\ref{sec:density}: the trust region of radius two restricts the boxes
+to those differing from the incumbent in at most two of the $54$ components, so
+that the method performs a search over the poses of a few bars, guided by the
+cuts, rather than a global exploration of the subdivision. With two intervals,
+each box covers half of the range of each pose, and the best compliance of the
+method remains above that obtained from the initial design. Moreover, the bars are interchangeable, and a
+bar is unchanged by a rotation of $\pi$, so that many boxes are equivalent, and
+the subdivision does not separate the basins of attraction as it does for the
+analytic functions.
 
 %% ---------------------------------------------------------------------------
 \section{Discussion}\label{sec:discussion}
@@ -1976,8 +1961,9 @@ a random choice of the boxes within the trust region being as effective
 (Section~\ref{sec:ablation}); the post-optimal slopes contribute little once
 the cuts are repaired.
 (viii) On the topology optimization problem, the method behaves as a local
-search over the poses of a few bars, and was compared neither with a
-basin-hopping method nor over several runs; the sensitivity of the compliances
+search over the poses of a few bars, obtains a compliance close to that of the
+classic tunneling method, and was compared neither with a basin-hopping method
+nor over several runs; the sensitivity of the compliances
 to the mesh was not assessed, and the bars and their orientations are
 interchangeable, which the subdivision does not account for.
 
@@ -2032,15 +2018,14 @@ it reaches neither the optimum of the Ackley function nor that of the Griewank
 function, which CMA-ES reaches from every starting point. For the short
 cantilever problem of the generalized geometry projection, whose global optimum
 is unknown and which was not used to select the configuration of the method,
-the best design found has a compliance of $82.1$, against $84.0$ for the design
-obtained from the reference initial design and $83.0$ for a multistart approach
-on the same implementation; on a NumPy port of the reference code, the method
-obtained $82.3$ and $82.5$ with nine and sixteen probes, against $82.8$ for the
-classic tunneling method with the same budget. These comparisons rest on one run
-of each method, with differences of about $1\%$, and the method behaves on this
-problem as a local search over the poses of the bars: their repetition, and a
-comparison with a basin-hopping method, are required before an advantage can
-be claimed. The
+the method with ten subdivisions of the poses of the bars obtains a compliance
+of $73.11$ with $56\,000$ designs evaluated, against $73.93$ for MMA from the
+initial design and for a multistart approach of $63$ starts, and $73.03$ for the
+classic tunneling method with the same budget; the configuration for high
+dimensions obtains $75.14$. These comparisons rest on one run of each method,
+with differences of at most $1\%$, and the method behaves on this problem as a
+local search over the poses of the bars: their repetition, and a comparison with
+a basin-hopping method, are required before an advantage can be claimed. The
 reliability of
 the method depends on the safeguard against non-convexity and on a small
 trust region measured in number of changed components; both lead to wrong
@@ -2531,49 +2516,6 @@ unchanged, since both configurations terminate on their own stopping criteria.
     \bottomrule
   \end{tabular}
 \end{table}
-
-\section{Number of probes for the cantilever problem}\label{app:probes}
-
-The short cantilever problem of Section~\ref{sec:cantilever} was also solved with
-nine and sixteen probes on the NumPy port of the reference code used for the
-classic tunneling method, the other settings being unchanged and the probes
-being solved over four processes. Since the iteration limit of the master
-problem bounds its iterations and not the number of boxes, the two runs are
-compared at the same numbers of designs evaluated: $31\,070$ and $55\,995$, the
-numbers at which the run of Table~\ref{tab:cantilever} found its best design
-and stopped (Table~\ref{tab:probes}).
-
-\begin{table}[h]
-  \centering
-  \caption{Short cantilever problem on the NumPy port, one run for each number
-    of probes: best feasible compliance and number of designs evaluated until
-    the best design is found, for two numbers of designs evaluated.}
-  \label{tab:probes}
-  \small
-  \begin{tabular}{lrrrr}
-    \toprule
-    & \multicolumn{2}{c}{$31\,070$ designs} & \multicolumn{2}{c}{$55\,995$ designs} \\
-    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
-    probes & $C$ & to the best & $C$ & to the best \\
-    \midrule
-    9  & 82.58 & 24\,406 & 82.30 & 49\,032 \\
-    16 & 82.58 & 18\,641 & 82.48 & 53\,299 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-After $31\,070$ designs, the same compliance is obtained with both numbers of
-probes, sixteen probes reaching it after fewer designs. After $55\,995$ designs,
-$C = 82.30$ is obtained with nine probes and $C = 82.48$ with sixteen. These
-differences, based on one run for each number of probes, cannot be distinguished
-from the variability between runs, and no advantage of sixteen probes is
-observed on this problem. With both numbers of probes, the compliance obtained
-after $55\,995$ designs is lower than that of the classic tunneling method,
-$C = 82.8$ after $56\,000$ designs on the same port, and than that of the
-multistart approach, $C = 83.0$ (Table~\ref{tab:cantilever}). With nine probes, the compliance obtained on the port,
-$C = 82.30$, differs from that of the reference implementation,
-$C = 82.1$, so that the results of the two implementations are not compared with
-each other.
 
 \end{appendices}
 
