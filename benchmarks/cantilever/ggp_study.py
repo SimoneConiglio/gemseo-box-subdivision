@@ -20,9 +20,10 @@ projection, 108 design variables, the objective :math:`\log(C + 1)` under the
 volume constraint, MMA with the settings of ``mmasub.m``, the finite element
 problem solved by FEniCS with a direct solver. The protocol is that of the
 first runs of the method on this problem: every local solve is capped at
-:data:`MAX_ITER` iterations of MMA, the box subdivision solves :data:`BOXES`
-boxes, :data:`PROBES` per iteration of the master, and the multistart as many
-local solves; a budget of distinct designs analysed can stop a run earlier:
+:data:`MAX_ITER` iterations of MMA, the master proposes :data:`PROBES` boxes
+per iteration, the multistart makes at most :data:`BOXES` local solves, and
+every run stops at :data:`BUDGET` distinct designs analysed, the number of
+designs of the first run of the box subdivision:
 
 ``mma``
     MMA from the design of the preset, until it converges;
@@ -73,7 +74,7 @@ from ggp_presets import select_preset  # noqa: E402
 PRESET = "short_cantilever"
 """The preset of the GGP package."""
 
-BUDGET = 10**9
+BUDGET = 56000
 """The distinct designs analysed by a run, beyond which it stops."""
 
 MAX_ITER = 1800
@@ -83,7 +84,8 @@ PROBES = 9
 """The boxes proposed by the master at each iteration."""
 
 BOXES = 63
-"""The boxes solved by the box subdivision, and the starts of the multistart."""
+"""The local solves of the multistart, the boxes of the first run of the box
+subdivision."""
 
 NODE_LIMIT = 1000
 """The nodes of the branch and bound of HiGHS in the configuration for high
@@ -237,7 +239,7 @@ def run_box(spec, method: str) -> dict:  # noqa: ANN001
         formulation="normalized",
         trust_region_radius=2,
         n_parallel_points=PROBES,
-        master_max_iter=BOXES // PROBES,
+        master_max_iter=10**6,
         sub_max_iter=MAX_ITER,
         sub_algo="MMA",
         convexity=None,
@@ -247,7 +249,6 @@ def run_box(spec, method: str) -> dict:  # noqa: ANN001
     return {
         "n_subdivisions": configuration["n_subdivisions"],
         "probes": PROBES,
-        "boxes": BOXES,
         "max_iter": MAX_ITER,
         **{k: v for k, v in configuration["settings"].items()},
     }
