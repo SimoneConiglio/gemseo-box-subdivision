@@ -276,6 +276,7 @@ def main() -> None:
     parser.add_argument(
         "method", choices=("mma", "multistart", "box_low", "box_high", "summary")
     )
+    parser.add_argument("--preset", default=PRESET)
     parser.add_argument("--budget", type=int, default=BUDGET)
     parser.add_argument("--max-iter", type=int, default=MAX_ITER)
     parser.add_argument("--probes", type=int, default=PROBES)
@@ -287,7 +288,7 @@ def main() -> None:
         summary(args.out)
         return
 
-    select_preset(sc2d, PRESET)
+    select_preset(sc2d, args.preset)
     trace = Trace(args.budget)
     trace.install()
     if args.method == "mma":
@@ -301,7 +302,7 @@ def main() -> None:
             extra = run_box(spec, args.method)
 
     args.out.mkdir(parents=True, exist_ok=True)
-    record = trace.record(args.method, preset=PRESET, budget=args.budget, **extra)
+    record = trace.record(args.method, preset=args.preset, budget=args.budget, **extra)
     (args.out / f"{args.method}.json").write_text(json.dumps(record) + "\n")
     print(  # noqa: T201
         f"{args.method}: C = {record['compliance']:.3f}, "
