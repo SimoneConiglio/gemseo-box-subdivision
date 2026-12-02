@@ -119,12 +119,43 @@ class BudgetReachedError(Exception):
 class Trace:
     """The distinct designs analysed, stopping the run at the budget."""
 
-    def __init__(self, budget: int) -> None:  # noqa: D107
+    def __init__(self, budget: int, cache: Path | None = None) -> None:  # noqa: D107
         self.budget = budget
         self.seen: set[bytes] = set()
         self.best: list[float] = []
         self.x_best: np.ndarray | None = None
         self.start = time.time()
+        self.cache_path = cache
+        self.cache: dict[bytes, np.ndarray] = {}
+        self.cache_file = None
+        if cache is not None:
+            self._load_cache()
+
+    def _load_cache(self) -> None:
+        """Read the analyses of an interrupted run, to replay them without solving.
+
+        A record is the design, the objective, the volume constraint and the
+        gradient of the objective with respect to the element densities; a record
+        cut by the interruption is dropped. The records are indexed by
+        :meth:`_open_cache`, at the first analysis, once their width is known.
+        """
+        path = self.cache_path
+        self._pending = np.fromfile(path, dtype=np.float64) if path.exists() else None
+
+    def _open_cache(self, size: int) -> None:
+        """Index the records of the cache and open it for appending."""
+        n_x = self.n_x
+        width = n_x + 2 + size
+        data = self._pending
+        if data is not None:
+            n = data.size // width
+            records = data[: n * width].reshape(n, width)
+            for row in records:
+                self.cache[row[:n_x].tobytes()] = row[n_x:].copy()
+            with self.cache_path.open("r+b") as stream:
+                stream.truncate(n * width * 8)
+        self._pending = None
+        self.cache_file = self.cache_path.open("ab")
 
     def install(self) -> None:
         """Wrap the physics of every history built by ``sc2d``."""
@@ -140,7 +171,31 @@ class Trace:
                 new = key not in trace.seen
                 if new and len(trace.seen) >= trace.budget:
                     raise BudgetReachedError
-                out = solve(input_data)
+                if trace.cache_path is not None and trace.cache_file is None:
+                    trace.n_x = x.size
+                    trace._open_cache(physics.num_elements)  # noqa: SLF001
+                stored = trace.cache.get(x.tobytes())
+                if stored is not None:
+                    if input_data is not None:
+                        physics.local_data.update(input_data)
+                    physics.local_data["compliance"] = stored[:1].copy()
+                    physics.local_data["volume"] = stored[1:2].copy()
+                    physics.dj_drhoE = stored[2:].copy()
+                    n = physics.num_elements
+                    physics.dv_drhoV = np.ones(n) * (100.0 / (physics.volfrac * n))
+                    out = None
+                else:
+                    out = solve(input_data)
+                    if trace.cache_file is not None:
+                        row = np.concatenate((
+                            x,
+                            np.ravel(physics.local_data["compliance"])[:1],
+                            np.ravel(physics.local_data["volume"])[:1],
+                            np.ravel(physics.dj_drhoE),
+                        ))
+                        trace.cache_file.write(row.astype(np.float64).tobytes())
+                        trace.cache_file.flush()
+                        trace.cache[x.tobytes()] = row[x.size :].copy()
                 if new:
                     trace.seen.add(key)
                     value = float(np.ravel(physics.local_data["compliance"])[0])
@@ -282,6 +337,11 @@ def main() -> None:
     parser.add_argument("--probes", type=int, default=PROBES)
     parser.add_argument("--boxes", type=int, default=BOXES)
     parser.add_argument("--out", type=Path, default=Path("benchmarks/ggp_study"))
+    parser.add_argument(
+        "--cache",
+        type=Path,
+        help="the file of the analyses, replayed without solving to resume a run",
+    )
     args = parser.parse_args()
     globals().update(MAX_ITER=args.max_iter, PROBES=args.probes, BOXES=args.boxes)
     if args.method == "summary":
@@ -289,7 +349,7 @@ def main() -> None:
         return
 
     select_preset(sc2d, args.preset)
-    trace = Trace(args.budget)
+    trace = Trace(args.budget, args.cache)
     trace.install()
     if args.method == "mma":
         spec = sc2d.load_spec(max_iter=args.budget)
