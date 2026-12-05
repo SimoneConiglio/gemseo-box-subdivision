@@ -181,7 +181,9 @@ def budget_of(method: str, dimension: int) -> int:
     Returns:
         The budget in equivalent evaluations.
     """
-    return EGO_BUDGET if method == "egobox" else BUDGET_PER_VARIABLE * dimension
+    if method in ("egobox", "ge_ego"):
+        return EGO_BUDGET
+    return BUDGET_PER_VARIABLE * dimension
 
 
 def _single_threaded() -> None:

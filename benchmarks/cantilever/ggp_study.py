@@ -363,6 +363,56 @@ def run_cmaes(spec, trace: Trace, restarts: bool) -> dict:  # noqa: ANN001
     return {"generations": generations, "sigma0": SIGMA, "penalty": PENALTY}
 
 
+GE_EGO_DESIGNS = 1000
+"""The designs analysed by GE-EGO, its surrogate costing more as they grow."""
+
+
+def run_ge_ego(spec, trace: Trace) -> dict:  # noqa: ANN001
+    """Run EGO on the gradient-enhanced surrogate GEKPLS of SMT, as on the
+    analytic problems, on the objective plus the weighted violation."""
+    from gemseo.core.chains.chain import MDOChain  # noqa: PLC0415
+    from smt.applications import EGO  # noqa: PLC0415
+    from smt.design_space import DesignSpace  # noqa: PLC0415
+    from smt.surrogate_models import GEKPLS  # noqa: PLC0415
+
+    geometry, physics, x_init, _ = sc2d.build_disciplines(spec)
+    sc2d._History(geometry, physics)  # noqa: SLF001
+    chain = MDOChain([geometry, physics])
+    chain.add_differentiated_inputs(["x_vars"])
+    chain.add_differentiated_outputs(["compliance", "volume"])
+
+    def objective(x: np.ndarray) -> np.ndarray:
+        rows = []
+        for row in np.atleast_2d(x):
+            jacobian = chain.linearize({"x_vars": np.clip(row, 0.0, 1.0)})
+            value = float(np.ravel(chain.local_data["compliance"])[0])
+            volume = float(np.ravel(chain.local_data["volume"])[0])
+            gradient = np.ravel(jacobian["compliance"]["x_vars"])
+            if volume > 0:
+                value += PENALTY * volume
+                gradient = gradient + PENALTY * np.ravel(jacobian["volume"]["x_vars"])
+            rows.append([value, *gradient])
+        return np.array(rows)
+
+    n_doe = min(5 * x_init.size, trace.budget // 2)
+    components = 3
+    surrogate = GEKPLS(
+        design_space=DesignSpace(np.array([[0.0, 1.0]] * x_init.size)),
+        n_comp=components,
+        extra_points=components,
+        print_global=False,
+    )
+    with suppress(BudgetReachedError):
+        EGO(
+            n_iter=max(1, trace.budget - n_doe),
+            criterion="EI",
+            n_doe=n_doe,
+            surrogate=surrogate,
+            seed=SEED,
+        ).optimize(fun=objective)
+    return {"n_doe": n_doe, "n_comp": components, "penalty": PENALTY}
+
+
 def summary(out: Path) -> None:
     """Print the runs of a directory, the tunneling included."""
     rows = []
@@ -384,7 +434,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
         "method", choices=(
-            "mma", "multistart", "box_low", "box_high", "cmaes", "ipop_cmaes", "summary",
+            "mma", "multistart", "box_low", "box_high", "cmaes", "ipop_cmaes", "ge_ego", "summary",
         ),
     )
     parser.add_argument("--preset", default=PRESET)
@@ -412,7 +462,9 @@ def main() -> None:
         extra = run_mma(spec)
     else:
         spec = sc2d.load_spec()
-        if args.method in ("cmaes", "ipop_cmaes"):
+        if args.method == "ge_ego":
+            extra = run_ge_ego(spec, trace)
+        elif args.method in ("cmaes", "ipop_cmaes"):
             extra = run_cmaes(spec, trace, restarts=args.method == "ipop_cmaes")
         elif args.method == "multistart":
             extra = run_multistart(spec, trace)

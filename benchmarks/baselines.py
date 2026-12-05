@@ -709,6 +709,70 @@ def run_egobox(
     return _result("egobox", problem, dimension, seed, counter, adjoint)
 
 
+GE_EGO_COMPONENTS = 3
+"""The largest number of components of the partial least squares of GE-EGO."""
+
+
+def run_ge_ego(
+    problem: Problem, dimension: int, seed: int, budget: int, adjoint: bool
+) -> Result:
+    """Run EGO on a gradient-enhanced surrogate, the GEKPLS model of SMT.
+
+    The surrogate is the kriging model with partial least squares enhanced by
+    the gradient of Bouhlel and Martins (2019): each point evaluated adds, along the
+    directions of its largest partial derivatives, points whose values are
+    extrapolated to the first order from its gradient. The number of components
+    and of extra points per point is the dimension, at most
+    :data:`GE_EGO_COMPONENTS`, so that in two dimensions the model uses the whole
+    gradient. The next point maximizes the expected improvement, as in EGO, and
+    the initial design has :data:`N_DOE_PER_VARIABLE` points per variable. Every
+    point costs one evaluation of the objective and one of its gradient.
+
+    Args:
+        problem: The problem.
+        dimension: The number of design variables.
+        seed: The seed of the initial design of experiments.
+        budget: The budget in equivalent objective evaluations.
+        adjoint: Whether a gradient costs one objective evaluation.
+
+    Returns:
+        The outcome of the run.
+    """
+    from smt.applications import EGO  # noqa: PLC0415
+    from smt.design_space import DesignSpace  # noqa: PLC0415
+    from smt.surrogate_models import GEKPLS  # noqa: PLC0415
+
+    counter = BudgetedCounter(problem, dimension, budget, adjoint)
+
+    def objective(x: ndarray) -> ndarray:
+        """Return the objective and its gradient at each row, as SMT expects."""
+        return array([
+            [counter.objective(row), *counter.gradient(row)] for row in x
+        ])
+
+    cost = 2 if adjoint else dimension + 1
+    n_points = budget // cost
+    n_doe = max(2, min(N_DOE_PER_VARIABLE * dimension, n_points // 2))
+    components = min(dimension, GE_EGO_COMPONENTS)
+    bounds = array([[problem.lower_bound, problem.upper_bound]] * dimension)
+    surrogate = GEKPLS(
+        design_space=DesignSpace(bounds),
+        n_comp=components,
+        extra_points=components,
+        print_global=False,
+    )
+    with suppress(BudgetExceededError):
+        EGO(
+            n_iter=max(1, n_points - n_doe),
+            criterion="EI",
+            n_doe=n_doe,
+            surrogate=surrogate,
+            seed=seed,
+        ).optimize(fun=objective)
+
+    return _result("ge_ego", problem, dimension, seed, counter, adjoint)
+
+
 def run_tunneling(
     problem: Problem,
     dimension: int,
@@ -796,6 +860,7 @@ RUNNERS = {
     "cmaes": run_cmaes,
     "direct": run_direct,
     "egobox": run_egobox,
+    "ge_ego": run_ge_ego,
     "tunneling": run_tunneling,
     "direct_global": run_direct_global,
     "ipop_cmaes": run_ipop_cmaes,
