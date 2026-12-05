@@ -20,8 +20,7 @@ after the other. Their local solves are however not all dependent on each other:
 - the sub-problems proposed by one iteration of the master problem of the box
   subdivision are independent, and the next iteration waits for all of them;
 - the starts of the multistart approach are independent;
-- the designs of one generation of CMA-ES, IPOP-CMA-ES or the differential
-  evolution are independent, and the next generation waits for all of them;
+- the designs of one generation of CMA-ES or IPOP-CMA-ES are independent, and the next generation waits for all of them;
 - the minimizations and tunneling phases of the classic tunneling method form
   one sequence.
 
@@ -68,9 +67,6 @@ VPC = 6
 
 SEED = 1
 """The seed of the random starts of the multistart approach."""
-
-POPULATION = 15
-"""The population of the differential evolution, per design variable."""
 
 TOLERANCE = 1e-6
 """The volume constraint value up to which a design is feasible."""
@@ -157,21 +153,13 @@ def extract(logs: Path) -> None:
     x, compliance = read_cache(OUT / "multistart.cache.bin")
     record = json.loads((OUT / "multistart.json").read_text())
     runs["multistart"] = [tasks_of(compliance, multistart_starts(x, record["starts"]))]
-    for method in ("cmaes", "ipop_cmaes", "differential_evolution"):
+    for method in ("cmaes", "ipop_cmaes"):
         path = OUT / f"{method}.cache.bin"
         if not path.exists():
             continue
         _, compliance = read_cache(path)
         record = json.loads((OUT / f"{method}.json").read_text())
         sizes = np.asarray(record["generations"])
-        if method == "differential_evolution":
-            # The callback of SciPy follows the first generation only, so that
-            # the first size also holds the initial population.
-            population = POPULATION * N_VARIABLES
-            sizes = np.concatenate([
-                [population] * (size // population) + [size % population] * int(size % population > 0)
-                for size in sizes
-            ])
         ends = np.minimum(np.cumsum(sizes), compliance.size)
         begins = np.concatenate(([0], ends[:-1]))
         runs[method] = [
@@ -288,9 +276,7 @@ def plot(targets: tuple[float, ...], path: Path) -> None:
         "tunneling": ("classic tunneling", "C4", "-"),
         "mma": ("MMA", "C0", ":"),
         "box_high": ("box subdivision, two intervals (9 probes)", "C2", "--"),
-        "cmaes": ("CMA-ES", "C5", "-"),
-        "ipop_cmaes": ("IPOP-CMA-ES", "C6", "--"),
-        "differential_evolution": ("differential evolution", "C7", "-"),
+        "cmaes": ("CMA-ES and IPOP-CMA-ES (18 per generation)", "C5", "-"),
     }
     workers = np.unique(np.round(np.logspace(0, 11, 300, base=2)).astype(int))
     figure, axes = plt.subplots(1, len(targets), figsize=(7.2, 3.2), sharey=True)

@@ -40,5 +40,8 @@ Rastrigin and Styblinski--Tang functions, but reaches neither the minimum of the
 Ackley function nor that of the Griewank function. For the topology optimization problem, whose global optimum is
 unknown, single runs of each method with the same budget give a best compliance
 of 82.30 with ten subdivisions of the poses of the bars, against 84.03 from the
-initial design, 82.38 for a multistart approach and 82.92 for the classic
-tunneling method.
+initial design, 82.38 for a multistart approach, 82.92 for the classic
+tunneling method and 525.07 for CMA-ES. With the analyses run one after the
+other, the method reaches a compliance 1\% above the best one first; with nine
+local solves run at once or more, the multistart approach, whose starts are all
+independent, reaches it first.

@@ -40,6 +40,10 @@ designs of the first run of the box subdivision:
     divided into two intervals, the Euclidean trust region starting at the
     diameter of the subdivision, the master solved by HiGHS with a limit of
     :data:`NODE_LIMIT` nodes.
+``cmaes``, ``ipop_cmaes``
+    CMA-ES from the design of the preset, with a step size of a quarter of the
+    range, without restart and with restarts doubling the population, on the
+    objective plus :data:`PENALTY` times the violation of the volume constraint.
 
 The classic tunneling method is run by ``classic_tunneling.py`` with the budget
 of the box subdivision. Run in the GGP environment, from the GGP repository:
@@ -359,38 +363,6 @@ def run_cmaes(spec, trace: Trace, restarts: bool) -> dict:  # noqa: ANN001
     return {"generations": generations, "sigma0": SIGMA, "penalty": PENALTY}
 
 
-def run_differential_evolution(spec, trace: Trace) -> dict:  # noqa: ANN001
-    """Run the differential evolution of SciPy, its generations evaluated at once."""
-    from scipy.optimize import differential_evolution  # noqa: PLC0415
-
-    objective, x_init = penalized_objective(spec, trace)
-    counts = [0]
-
-    def counted(x: np.ndarray) -> float:
-        counts[0] += 1
-        return objective(x)
-
-    marks: list[int] = []
-
-    def callback(*args: object, **kwargs: object) -> None:
-        marks.append(counts[0])
-
-    with suppress(BudgetReachedError):
-        differential_evolution(
-            counted,
-            [(0.0, 1.0)] * x_init.size,
-            x0=x_init,
-            seed=SEED,
-            maxiter=10**6,
-            updating="deferred",
-            polish=False,
-            callback=callback,
-        )
-    marks.append(counts[0])
-    generations = np.diff([0, *marks]).tolist()
-    return {"generations": [g for g in generations if g], "penalty": PENALTY}
-
-
 def summary(out: Path) -> None:
     """Print the runs of a directory, the tunneling included."""
     rows = []
@@ -412,8 +384,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
         "method", choices=(
-            "mma", "multistart", "box_low", "box_high", "cmaes", "ipop_cmaes",
-            "differential_evolution", "summary",
+            "mma", "multistart", "box_low", "box_high", "cmaes", "ipop_cmaes", "summary",
         ),
     )
     parser.add_argument("--preset", default=PRESET)
@@ -443,8 +414,6 @@ def main() -> None:
         spec = sc2d.load_spec()
         if args.method in ("cmaes", "ipop_cmaes"):
             extra = run_cmaes(spec, trace, restarts=args.method == "ipop_cmaes")
-        elif args.method == "differential_evolution":
-            extra = run_differential_evolution(spec, trace)
         elif args.method == "multistart":
             extra = run_multistart(spec, trace)
         else:

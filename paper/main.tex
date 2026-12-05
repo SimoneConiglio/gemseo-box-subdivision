@@ -1809,7 +1809,11 @@ method is started at the centre of its box for the subdivided variables. The pro
 by the classic tunneling method with the volume constraint kept in the tunneling
 phase \citep{levy1985,levygomez1985}, whose minimizations and tunneling phases
 are solved by MMA with the same settings and iteration limit, the first
-minimization being started from the initial design.
+minimization being started from the initial design. Finally, CMA-ES and
+IPOP-CMA-ES are run as on the analytic problems, from the initial design with an
+initial step size of a quarter of the range, the first population having
+$4 + \lfloor 3 \ln 108 \rfloor = 18$ designs; taking no constraint, they
+minimize $\log(C+1)$ plus $1000$ times the violation of the volume constraint.
 
 \begin{table}[t]
   \centering
@@ -1819,7 +1823,8 @@ minimization being started from the initial design.
     best design is found, and total number of designs evaluated. $^1$ The
     last start is interrupted by the budget. $^2$ Nine minima found by nine
     minimizations and $26$ tunneling searches; first minimization: $C = 84.04$
-    after $689$ designs.}
+    after $689$ designs. $^3$ $3112$ generations of $18$ designs; no restart of
+    IPOP-CMA-ES occurs within the budget, so that both runs coincide.}
   \label{tab:cantilever}
   \small
   \begin{tabular}{lrrrrr}
@@ -1831,6 +1836,7 @@ minimization being started from the initial design.
     classic tunneling$^2$                          & 82.92 & 4.4299 & --- & 39\,877  & 56\,000 \\
     box subdivision, ten intervals, Hamming        & 82.30 & 4.4224 & 72  & 43\,180  & 56\,000 \\
     box subdivision, two intervals, Euclidean      & 97.18 & 4.5868 & 64  & 38\,467  & 56\,000 \\
+    CMA-ES and IPOP-CMA-ES$^3$                     & 525.07 & 6.2654 & --- & 55\,786 & 56\,000 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -1858,7 +1864,9 @@ sub-problems. The classic tunneling method finds nine minima of decreasing
 compliance, from $84.04$ to $82.92$. The configuration for high dimensions
 obtains $C = 97.18$, above the compliance obtained from the initial design: its
 first sub-problem, started at the centre of a box covering half of the range of
-each pose, ends at $C = 97.5$. The differences between the best compliances of
+each pose, ends at $C = 97.5$. CMA-ES and IPOP-CMA-ES obtain $C = 525.07$, their
+best feasible compliance falling below $1000$ only after $19\,121$ designs. The
+differences between the best compliances of
 the box-subdivision method with ten intervals, of the multistart approach and of
 the classic tunneling method, below $1\%$, and between these and the compliance
 obtained from the initial design, about $2\%$, rest on a single run of each
@@ -1880,6 +1888,58 @@ obtained from the initial design. Moreover, the bars are interchangeable, and a
 bar is unchanged by a rotation of $\pi$, so that many boxes are equivalent, and
 the subdivision does not separate the basins of attraction as it does for the
 analytic functions.
+
+The numbers of designs evaluated do not account for the local solves that can
+be run at once, which differ between the methods: the sub-problems proposed by
+an iteration of the master problem, nine here, the starts of the multistart
+approach and the designs of a generation of CMA-ES, eighteen here, are
+independent, whereas the classic tunneling method and MMA are sequential. The
+time of each run is therefore computed, in analyses, for $P$ local solves run at
+once, every analysis being assumed to take the same time and the master
+problem not being counted: the sub-problems of an iteration of the master
+problem, the starts of the multistart approach and the designs of a generation
+of CMA-ES are assigned in their order to the first worker available, and each
+iteration or generation waits for the previous one to be completed. The value
+of $P$ is set by the computing resources: the cores and the memory available,
+divided by those required by one local solve.
+Fig.~\ref{fig:cantilever-parallel} gives the time to reach three compliances:
+that obtained by MMA from the initial design, and $1\%$ and $0.2\%$ above the
+best compliance obtained, $82.30$. With one local solve at a time, the
+box-subdivision method with ten intervals reaches the first two after $349$ and
+$476$ analyses, against $746$ and $9387$ for the multistart approach and $7969$
+and $15\,869$ for the classic tunneling method. Its time does not decrease
+beyond nine local solves, the number of boxes proposed per iteration, whereas
+that of the multistart approach decreases up to the number of its starts: with
+nine local solves or more, the multistart approach reaches the compliance $1\%$
+above the best one after $413$ analyses, and the compliance $0.2\%$ above it
+after $4717$ analyses with nine local solves and $1483$ with $64$, against
+$8209$ for the box-subdivision method, whose time with one local solve is
+$42\,963$. CMA-ES reaches none of these compliances: with $64$ local solves, its
+generations of $18$ designs reduce its time to $3112$ analyses, at the end of
+which its best feasible compliance is $525.07$
+(Fig.~\ref{fig:cantilever-time}). These times rest on the single run of each
+method, and the number of boxes proposed per iteration, which bounds the local
+solves run at once by the method, was not varied.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/cantilever_parallel.png}
+  \caption{Short cantilever problem: time, in analyses, to reach a feasible
+    compliance at most that obtained by MMA from the initial design (left),
+    $1\%$ above the best compliance obtained (middle) and $0.2\%$ above it
+    (right), as a function of the number $P$ of local solves run at once. A
+    method is absent from a panel when it does not reach the compliance.}
+  \label{fig:cantilever-parallel}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/cantilever_parallel_history.png}
+  \caption{Short cantilever problem: best feasible compliance as a function of
+    the time, in analyses, with one local solve at a time (left) and with $64$
+    local solves run at once (right).}
+  \label{fig:cantilever-time}
+\end{figure}
 
 %% ---------------------------------------------------------------------------
 \section{Discussion}\label{sec:discussion}
@@ -2022,9 +2082,13 @@ cantilever problem of the generalized geometry projection, whose global optimum
 is unknown and which was not used to select the configuration of the method,
 the method with ten subdivisions of the poses of the bars obtains a compliance
 of $82.30$ with $56\,000$ designs evaluated, against $84.03$ for MMA from the
-initial design, $82.38$ for a multistart approach and $82.92$ for the classic
-tunneling method with the same budget; the configuration for high dimensions
-obtains $97.18$. These comparisons rest on one run of each method, with
+initial design, $82.38$ for a multistart approach, $82.92$ for the classic
+tunneling method and $525.07$ for CMA-ES with the same budget; the configuration
+for high dimensions obtains $97.18$. Counted in analyses run one after the
+other, the method reaches a compliance $1\%$ above the best one first; with
+nine local solves run at once or more, the number of boxes proposed per
+iteration, the multistart approach, whose starts are all independent, reaches
+it first. These comparisons rest on one run of each method, with
 differences of about $2\%$ to MMA and below $1\%$ between the three global
 methods, and the method behaves on this problem as a
 local search over the poses of the bars: their repetition, and a comparison with
