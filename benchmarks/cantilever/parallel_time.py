@@ -69,6 +69,9 @@ VPC = 6
 SEED = 1
 """The seed of the random starts of the multistart approach."""
 
+POPULATION = 15
+"""The population of the differential evolution, per design variable."""
+
 TOLERANCE = 1e-6
 """The volume constraint value up to which a design is feasible."""
 
@@ -86,7 +89,8 @@ def read_cache(path: Path) -> tuple[np.ndarray, np.ndarray]:
 def improvements(compliance: np.ndarray) -> list[list[float]]:
     """Return the offsets, from one, at which the best compliance improves."""
     best = np.minimum.accumulate(compliance)
-    steps = np.flatnonzero(np.diff(np.concatenate(([np.inf], best))) < 0)
+    with np.errstate(invalid="ignore"):
+        steps = np.flatnonzero(np.diff(np.concatenate(([np.inf], best))) < 0)
     return [[int(i) + 1, float(best[i])] for i in steps]
 
 
@@ -160,6 +164,14 @@ def extract(logs: Path) -> None:
         _, compliance = read_cache(path)
         record = json.loads((OUT / f"{method}.json").read_text())
         sizes = np.asarray(record["generations"])
+        if method == "differential_evolution":
+            # The callback of SciPy follows the first generation only, so that
+            # the first size also holds the initial population.
+            population = POPULATION * N_VARIABLES
+            sizes = np.concatenate([
+                [population] * (size // population) + [size % population] * int(size % population > 0)
+                for size in sizes
+            ])
         ends = np.minimum(np.cumsum(sizes), compliance.size)
         begins = np.concatenate(([0], ends[:-1]))
         runs[method] = [
@@ -212,6 +224,56 @@ def time_to_target(rounds: list[list[dict]], workers: int, target: float) -> flo
     return np.inf
 
 
+def history(rounds: list[list[dict]], workers: int) -> tuple[np.ndarray, np.ndarray]:
+    """Return the times, in analyses, and the best feasible compliance then."""
+    events, clock = [], 0.0
+    for tasks in rounds:
+        if tasks[0].get("unit"):
+            events += [(clock + np.ceil(o / workers), c) for o, c in tasks[0]["improvements"]]
+            clock += np.ceil(tasks[0]["length"] / workers)
+            continue
+        free = [0.0] * min(workers, len(tasks))
+        heapq.heapify(free)
+        end = 0.0
+        for task in tasks:
+            begin = heapq.heappop(free)
+            heapq.heappush(free, begin + task["length"])
+            end = max(end, begin + task["length"])
+            events += [(clock + begin + o, c) for o, c in task["improvements"]]
+        clock += end
+    events.sort()
+    time = np.array([t for t, _ in events] + [clock])
+    best = np.minimum.accumulate([c for _, c in events] + [np.inf])
+    best[-1] = best[-2] if len(best) > 1 else np.inf
+    return time, best
+
+
+def plot_history(runs: dict, styles: dict, path: Path) -> None:
+    """Draw the best feasible compliance against the time, for one and 64 workers."""
+    import matplotlib.pyplot as plt  # noqa: PLC0415
+
+    figure, axes = plt.subplots(1, 2, figsize=(7.2, 3.2), sharey=True)
+    for ax, workers in zip(axes, (1, 64)):
+        for method, (label, colour, line) in styles.items():
+            if method not in runs:
+                continue
+            time, best = history(runs[method], workers)
+            ax.step(time, best, where="post", color=colour, ls=line, lw=1.3, label=label)
+        ax.set_xscale("log")
+        ax.set_yscale("log")
+        ax.set_xlim(10, 60000)
+        ax.set_ylim(70, 1e5)
+        ax.set_title(f"$P = {workers}$ local solves run at once", fontsize=8)
+        ax.set_xlabel("time, in analyses", fontsize=8)
+        ax.tick_params(labelsize=7)
+        ax.grid(alpha=0.3, which="both")
+    axes[0].set_ylabel("best feasible $C$", fontsize=8)
+    handles, labels = axes[0].get_legend_handles_labels()
+    figure.legend(handles, labels, fontsize=7, loc="lower center", ncol=3,
+                  bbox_to_anchor=(0.5, -0.2))
+    figure.savefig(path, dpi=200, bbox_inches="tight")
+
+
 def plot(targets: tuple[float, ...], path: Path) -> None:
     """Draw the time to each target against the local solves run at once."""
     import matplotlib as mpl  # noqa: PLC0415
@@ -258,6 +320,7 @@ def plot(targets: tuple[float, ...], path: Path) -> None:
     figure.legend(handles, labels, fontsize=7, loc="lower center", ncol=2,
                   bbox_to_anchor=(0.5, -0.2))
     figure.savefig(path, dpi=200, bbox_inches="tight")
+    plot_history(runs, styles, path.with_name(path.stem + "_history.png"))
 
 
 def main() -> None:
