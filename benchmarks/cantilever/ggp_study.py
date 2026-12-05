@@ -309,6 +309,88 @@ def run_box(spec, method: str) -> dict:  # noqa: ANN001
     }
 
 
+PENALTY = 1000.0
+"""The weight of the volume violation for the methods that take no constraint."""
+
+SIGMA = 0.25
+"""The initial step size of CMA-ES, a quarter of the range, as on the analytic
+problems."""
+
+
+def penalized_objective(spec, trace: Trace):  # noqa: ANN001, ANN201
+    """Return the objective plus the weighted violation, and the initial design."""
+    geometry, physics, x_init, _ = sc2d.build_disciplines(spec)
+    sc2d._History(geometry, physics)  # noqa: SLF001
+
+    def objective(x: np.ndarray) -> float:
+        x = np.clip(np.asarray(x, dtype=float), 0.0, 1.0)
+        rho = geometry.execute({"x_vars": x})
+        out = physics.execute({"rho_E": rho["rho_E"], "rho_V": rho["rho_V"]})
+        volume = float(np.ravel(out["volume"])[0])
+        return float(np.ravel(out["compliance"])[0]) + PENALTY * max(0.0, volume)
+
+    return objective, x_init
+
+
+def run_cmaes(spec, trace: Trace, restarts: bool) -> dict:  # noqa: ANN001
+    """Run CMA-ES from the initial design, with restarts doubling the population."""
+    import cma  # noqa: PLC0415
+
+    objective, x_init = penalized_objective(spec, trace)
+    generations: list[int] = []
+    popsize = 4 + int(3 * np.log(x_init.size))
+    run = 0
+    with suppress(BudgetReachedError):
+        while True:
+            strategy = cma.CMAEvolutionStrategy(
+                x_init,
+                SIGMA,
+                {"bounds": [0.0, 1.0], "popsize": popsize, "seed": SEED + run,
+                 "verbose": -9},
+            )
+            while not strategy.stop():
+                population = strategy.ask()
+                generations.append(len(population))
+                strategy.tell(population, [objective(x) for x in population])
+            if not restarts:
+                break
+            run += 1
+            popsize *= 2
+    return {"generations": generations, "sigma0": SIGMA, "penalty": PENALTY}
+
+
+def run_differential_evolution(spec, trace: Trace) -> dict:  # noqa: ANN001
+    """Run the differential evolution of SciPy, its generations evaluated at once."""
+    from scipy.optimize import differential_evolution  # noqa: PLC0415
+
+    objective, x_init = penalized_objective(spec, trace)
+    counts = [0]
+
+    def counted(x: np.ndarray) -> float:
+        counts[0] += 1
+        return objective(x)
+
+    marks: list[int] = []
+
+    def callback(*args: object, **kwargs: object) -> None:
+        marks.append(counts[0])
+
+    with suppress(BudgetReachedError):
+        differential_evolution(
+            counted,
+            [(0.0, 1.0)] * x_init.size,
+            x0=x_init,
+            seed=SEED,
+            maxiter=10**6,
+            updating="deferred",
+            polish=False,
+            callback=callback,
+        )
+    marks.append(counts[0])
+    generations = np.diff([0, *marks]).tolist()
+    return {"generations": [g for g in generations if g], "penalty": PENALTY}
+
+
 def summary(out: Path) -> None:
     """Print the runs of a directory, the tunneling included."""
     rows = []
@@ -329,7 +411,10 @@ def main() -> None:
     """Run one method, or summarize the runs."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
-        "method", choices=("mma", "multistart", "box_low", "box_high", "summary")
+        "method", choices=(
+            "mma", "multistart", "box_low", "box_high", "cmaes", "ipop_cmaes",
+            "differential_evolution", "summary",
+        ),
     )
     parser.add_argument("--preset", default=PRESET)
     parser.add_argument("--budget", type=int, default=BUDGET)
@@ -356,7 +441,11 @@ def main() -> None:
         extra = run_mma(spec)
     else:
         spec = sc2d.load_spec()
-        if args.method == "multistart":
+        if args.method in ("cmaes", "ipop_cmaes"):
+            extra = run_cmaes(spec, trace, restarts=args.method == "ipop_cmaes")
+        elif args.method == "differential_evolution":
+            extra = run_differential_evolution(spec, trace)
+        elif args.method == "multistart":
             extra = run_multistart(spec, trace)
         else:
             extra = run_box(spec, args.method)

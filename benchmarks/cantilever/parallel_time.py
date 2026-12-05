@@ -20,6 +20,8 @@ after the other. Their local solves are however not all dependent on each other:
 - the sub-problems proposed by one iteration of the master problem of the box
   subdivision are independent, and the next iteration waits for all of them;
 - the starts of the multistart approach are independent;
+- the designs of one generation of CMA-ES, IPOP-CMA-ES or the differential
+  evolution are independent, and the next generation waits for all of them;
 - the minimizations and tunneling phases of the classic tunneling method form
   one sequence.
 
@@ -151,6 +153,20 @@ def extract(logs: Path) -> None:
     x, compliance = read_cache(OUT / "multistart.cache.bin")
     record = json.loads((OUT / "multistart.json").read_text())
     runs["multistart"] = [tasks_of(compliance, multistart_starts(x, record["starts"]))]
+    for method in ("cmaes", "ipop_cmaes", "differential_evolution"):
+        path = OUT / f"{method}.cache.bin"
+        if not path.exists():
+            continue
+        _, compliance = read_cache(path)
+        record = json.loads((OUT / f"{method}.json").read_text())
+        sizes = np.asarray(record["generations"])
+        ends = np.minimum(np.cumsum(sizes), compliance.size)
+        begins = np.concatenate(([0], ends[:-1]))
+        runs[method] = [
+            [{"length": int(b - a), "unit": True,
+              "improvements": improvements(compliance[a:b])}]
+            for a, b in zip(begins, ends) if b > a
+        ]
     tunneling = json.loads((OUT / "tunneling" / "tunneling_summary.json").read_text())
     runs["tunneling"] = [[{
         "length": tunneling["designs"],
@@ -173,6 +189,13 @@ def time_to_target(rounds: list[list[dict]], workers: int, target: float) -> flo
     """Return the time, in analyses, to a feasible design at most the target."""
     clock = 0.0
     for tasks in rounds:
+        if tasks[0].get("unit"):
+            size = tasks[0]["length"]
+            reached = [o for o, c in tasks[0]["improvements"] if c <= target]
+            if reached:
+                return clock + np.ceil(reached[0] / workers)
+            clock += np.ceil(size / workers)
+            continue
         free = [0.0] * min(workers, len(tasks))
         heapq.heapify(free)
         best, end = np.inf, 0.0
@@ -203,22 +226,29 @@ def plot(targets: tuple[float, ...], path: Path) -> None:
         "tunneling": ("classic tunneling", "C4", "-"),
         "mma": ("MMA", "C0", ":"),
         "box_high": ("box subdivision, two intervals (9 probes)", "C2", "--"),
+        "cmaes": ("CMA-ES", "C5", "-"),
+        "ipop_cmaes": ("IPOP-CMA-ES", "C6", "--"),
+        "differential_evolution": ("differential evolution", "C7", "-"),
     }
-    workers = np.arange(1, 65)
-    figure, axes = plt.subplots(1, len(targets), figsize=(7.2, 3.0), sharey=True)
+    workers = np.unique(np.round(np.logspace(0, 11, 300, base=2)).astype(int))
+    figure, axes = plt.subplots(1, len(targets), figsize=(7.2, 3.2), sharey=True)
     for ax, target in zip(np.atleast_1d(axes), targets):
         for method, (label, colour, line) in styles.items():
+            if method not in runs:
+                continue
             time = np.array([time_to_target(runs[method], p, target) for p in workers])
             if np.isfinite(time).any():
                 ax.step(workers, time, where="post", color=colour, ls=line, lw=1.3,
                         label=label)
             print(  # noqa: T201
                 f"C <= {target}: {method}: P=1 {time[0]:.0f}, "
-                f"P=9 {time[8]:.0f}, P=64 {time[-1]:.0f}"
+                f"P=9 {time[workers == 9][0]:.0f}, P=64 {time[workers == 64][0]:.0f}, "
+                f"P=2048 {time[-1]:.0f}"
             )
         ax.set_xscale("log", base=2)
         ax.set_yscale("log")
-        ax.set_xticks([1, 2, 4, 9, 16, 32, 64], ["1", "2", "4", "9", "16", "32", "64"])
+        ticks = [1, 9, 64, 512, 2048]
+        ax.set_xticks(ticks, [str(t) for t in ticks])
         ax.set_title(f"best feasible $C \\leq {target:g}$", fontsize=8)
         ax.set_xlabel("local solves run at once $P$", fontsize=8)
         ax.tick_params(labelsize=7)
