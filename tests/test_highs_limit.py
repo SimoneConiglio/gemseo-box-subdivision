@@ -60,7 +60,7 @@ def test_negligible_coefficients_dropped() -> None:
     constraint = _highs_limit.drop_negligible(
         LinearConstraint(array([[2.0, 1e-9, 1e-3], [1e-12, 1.0, 0.0]]), -1.0, 1.0)
     )
-    assert (constraint.A == array([[2.0, 0.0, 1e-3], [0.0, 1.0, 0.0]])).all()
+    assert (array([[2.0, 0.0, 1e-3], [0.0, 1.0, 0.0]]) == constraint.A).all()
 
 
 def test_time_limit_passed(monkeypatch) -> None:  # noqa: ANN001

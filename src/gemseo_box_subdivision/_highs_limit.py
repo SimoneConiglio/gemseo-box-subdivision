@@ -69,8 +69,10 @@ def drop_negligible(constraint: LinearConstraint) -> LinearConstraint:
         The constraint, each coefficient below :data:`RELATIVE_TOLERANCE` times
         the largest one of its row set to zero.
     """
-    matrix = constraint.A.toarray() if issparse(constraint.A) else asarray(
-        constraint.A, dtype=float
+    matrix = (
+        constraint.A.toarray()
+        if issparse(constraint.A)
+        else asarray(constraint.A, dtype=float)
     )
     if matrix.ndim < 2 or not matrix.size:  # noqa: PLR2004
         return constraint
@@ -108,8 +110,10 @@ def milp(*args: Any, **kwargs: Any) -> Any:
         kwargs["options"] = options
 
     result = _milp(*args, **kwargs)
-    if result.status == 4 and result.x is not None and _SOLUTION_LIMIT in str(  # noqa: PLR2004
-        result.message
+    if (
+        result.status == 4  # noqa: PLR2004
+        and result.x is not None
+        and _SOLUTION_LIMIT in str(result.message)
     ):
         result.status = 1
         result.success = False
