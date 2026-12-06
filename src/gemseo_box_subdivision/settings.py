@@ -826,9 +826,10 @@ class SweptBoxSubdivisionSettings(BaseBoxSubdivisionSettings):
             )
             raise ValueError(msg)
 
-        if self.probe_design == "triangular" and triangular_levels(
-            self.n_parallel_points
-        ) is None:
+        if (
+            self.probe_design == "triangular"
+            and triangular_levels(self.n_parallel_points) is None
+        ):
             msg = (
                 "The triangular design needs a triangular number of probes, "
                 f"such as 3, 6, 10 or 15; got {self.n_parallel_points}."
