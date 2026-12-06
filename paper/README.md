@@ -1,12 +1,24 @@
+<!--
+ Copyright 2026 Simone Coniglio
+
+ This work is licensed under the Creative Commons Attribution-ShareAlike 4.0
+ International License. To view a copy of this license, visit
+ http://creativecommons.org/licenses/by-sa/4.0/ or send a letter to Creative
+ Commons, PO Box 1866, Mountain View, CA 94042, USA.
+-->
+
 # Manuscript: box-subdivision outer approximation
 
-Target journal: *Structural and Multidisciplinary Optimization* (Springer Nature).
+Target journal: *Structural and Multidisciplinary Optimization* (Springer
+Nature).
 
 Build: `latexmk -pdf main.tex`
 
-- Without `sn-jnl.cls` the manuscript falls back to the `article` class for proofreading.
+- Without `sn-jnl.cls` the manuscript falls back to the `article` class for
+  proofreading.
 - For submission, download the Springer Nature LaTeX template from the journal's
-  submission guidelines and copy `sn-jnl.cls` and `sn-basic.bst` here; `main.tex`
+  submission guidelines and copy `sn-jnl.cls` and `sn-basic.bst` here;
+  `main.tex`
   then switches to the journal class automatically.
 - `response_to_review.md` answers the reviews of the first submission.
 
