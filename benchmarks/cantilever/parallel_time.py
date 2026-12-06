@@ -20,7 +20,8 @@ after the other. Their local solves are however not all dependent on each other:
 - the sub-problems proposed by one iteration of the master problem of the box
   subdivision are independent, and the next iteration waits for all of them;
 - the starts of the multistart approach are independent;
-- the designs of one generation of CMA-ES or IPOP-CMA-ES are independent, and the next generation waits for all of them;
+- the designs of one generation of CMA-ES or IPOP-CMA-ES are independent, and
+  the next generation waits for all of them;
 - the minimizations and tunneling phases of the classic tunneling method form
   one sequence.
 
@@ -44,6 +45,7 @@ from __future__ import annotations
 
 import argparse
 import heapq
+import itertools
 import json
 import re
 from pathlib import Path
@@ -95,7 +97,7 @@ def tasks_of(compliance: np.ndarray, starts: np.ndarray) -> list[dict]:
     bounds = np.append(starts, compliance.size)
     return [
         {"length": int(b - a), "improvements": improvements(compliance[a:b])}
-        for a, b in zip(bounds[:-1], bounds[1:])
+        for a, b in itertools.pairwise(bounds)
     ]
 
 
@@ -149,7 +151,7 @@ def extract(logs: Path) -> None:
             msg = f"{method}: {sum(sizes)} sub-problems logged, {len(tasks)} found"
             raise ValueError(msg)
         bounds = np.cumsum([0, *sizes])
-        runs[method] = [tasks[a:b] for a, b in zip(bounds[:-1], bounds[1:])]
+        runs[method] = [tasks[a:b] for a, b in itertools.pairwise(bounds)]
     x, compliance = read_cache(OUT / "multistart.cache.bin")
     record = json.loads((OUT / "multistart.json").read_text())
     runs["multistart"] = [tasks_of(compliance, multistart_starts(x, record["starts"]))]
@@ -163,20 +165,36 @@ def extract(logs: Path) -> None:
         ends = np.minimum(np.cumsum(sizes), compliance.size)
         begins = np.concatenate(([0], ends[:-1]))
         runs[method] = [
-            [{"length": int(b - a), "unit": True,
-              "improvements": improvements(compliance[a:b])}]
-            for a, b in zip(begins, ends) if b > a
+            [
+                {
+                    "length": int(b - a),
+                    "unit": True,
+                    "improvements": improvements(compliance[a:b]),
+                }
+            ]
+            for a, b in zip(begins, ends, strict=False)
+            if b > a
         ]
     tunneling = json.loads((OUT / "tunneling" / "tunneling_summary.json").read_text())
-    runs["tunneling"] = [[{
-        "length": tunneling["designs"],
-        "improvements": [[int(n), float(c)] for n, c in tunneling["best_history"]],
-    }]]
+    runs["tunneling"] = [
+        [
+            {
+                "length": tunneling["designs"],
+                "improvements": [
+                    [int(n), float(c)] for n, c in tunneling["best_history"]
+                ],
+            }
+        ]
+    ]
     mma = json.loads((OUT / "mma.json").read_text())
-    runs["mma"] = [[{
-        "length": mma["designs"],
-        "improvements": improvements(np.expm1(np.asarray(mma["best"]))),
-    }]]
+    runs["mma"] = [
+        [
+            {
+                "length": mma["designs"],
+                "improvements": improvements(np.expm1(np.asarray(mma["best"]))),
+            }
+        ]
+    ]
     (OUT / "tasks.json").write_text(json.dumps(runs) + "\n")
     for method, rounds in runs.items():
         print(  # noqa: T201
@@ -217,7 +235,9 @@ def history(rounds: list[list[dict]], workers: int) -> tuple[np.ndarray, np.ndar
     events, clock = [], 0.0
     for tasks in rounds:
         if tasks[0].get("unit"):
-            events += [(clock + np.ceil(o / workers), c) for o, c in tasks[0]["improvements"]]
+            events += [
+                (clock + np.ceil(o / workers), c) for o, c in tasks[0]["improvements"]
+            ]
             clock += np.ceil(tasks[0]["length"] / workers)
             continue
         free = [0.0] * min(workers, len(tasks))
@@ -241,12 +261,14 @@ def plot_history(runs: dict, styles: dict, path: Path) -> None:
     import matplotlib.pyplot as plt  # noqa: PLC0415
 
     figure, axes = plt.subplots(1, 2, figsize=(7.2, 3.2), sharey=True)
-    for ax, workers in zip(axes, (1, 64)):
+    for ax, workers in zip(axes, (1, 64), strict=False):
         for method, (label, colour, line) in styles.items():
             if method not in runs:
                 continue
             time, best = history(runs[method], workers)
-            ax.step(time, best, where="post", color=colour, ls=line, lw=1.3, label=label)
+            ax.step(
+                time, best, where="post", color=colour, ls=line, lw=1.3, label=label
+            )
         ax.set_xscale("log")
         ax.set_yscale("log")
         ax.set_xlim(10, 60000)
@@ -257,8 +279,14 @@ def plot_history(runs: dict, styles: dict, path: Path) -> None:
         ax.grid(alpha=0.3, which="both")
     axes[0].set_ylabel("best feasible $C$", fontsize=8)
     handles, labels = axes[0].get_legend_handles_labels()
-    figure.legend(handles, labels, fontsize=7, loc="lower center", ncol=3,
-                  bbox_to_anchor=(0.5, -0.2))
+    figure.legend(
+        handles,
+        labels,
+        fontsize=7,
+        loc="lower center",
+        ncol=3,
+        bbox_to_anchor=(0.5, -0.2),
+    )
     figure.savefig(path, dpi=200, bbox_inches="tight")
 
 
@@ -280,14 +308,21 @@ def plot(targets: tuple[float, ...], path: Path) -> None:
     }
     workers = np.unique(np.round(np.logspace(0, 11, 300, base=2)).astype(int))
     figure, axes = plt.subplots(1, len(targets), figsize=(7.2, 3.2), sharey=True)
-    for ax, target in zip(np.atleast_1d(axes), targets):
+    for ax, target in zip(np.atleast_1d(axes), targets, strict=False):
         for method, (label, colour, line) in styles.items():
             if method not in runs:
                 continue
             time = np.array([time_to_target(runs[method], p, target) for p in workers])
             if np.isfinite(time).any():
-                ax.step(workers, time, where="post", color=colour, ls=line, lw=1.3,
-                        label=label)
+                ax.step(
+                    workers,
+                    time,
+                    where="post",
+                    color=colour,
+                    ls=line,
+                    lw=1.3,
+                    label=label,
+                )
             print(  # noqa: T201
                 f"C <= {target}: {method}: P=1 {time[0]:.0f}, "
                 f"P=9 {time[workers == 9][0]:.0f}, P=64 {time[workers == 64][0]:.0f}, "
@@ -303,8 +338,14 @@ def plot(targets: tuple[float, ...], path: Path) -> None:
         ax.grid(alpha=0.3, which="both")
     np.atleast_1d(axes)[0].set_ylabel("time, in analyses", fontsize=8)
     handles, labels = np.atleast_1d(axes)[0].get_legend_handles_labels()
-    figure.legend(handles, labels, fontsize=7, loc="lower center", ncol=2,
-                  bbox_to_anchor=(0.5, -0.2))
+    figure.legend(
+        handles,
+        labels,
+        fontsize=7,
+        loc="lower center",
+        ncol=2,
+        bbox_to_anchor=(0.5, -0.2),
+    )
     figure.savefig(path, dpi=200, bbox_inches="tight")
     plot_history(runs, styles, path.with_name(path.stem + "_history.png"))
 
@@ -314,8 +355,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("action", choices=("extract", "plot"))
     parser.add_argument("--logs", type=Path)
-    parser.add_argument("--targets", type=float, nargs="+", default=(84.035, 83.122, 82.464))
-    parser.add_argument("--figure", type=Path, default=Path("paper/figures/cantilever_parallel.png"))
+    parser.add_argument(
+        "--targets", type=float, nargs="+", default=(84.035, 83.122, 82.464)
+    )
+    parser.add_argument(
+        "--figure", type=Path, default=Path("paper/figures/cantilever_parallel.png")
+    )
     args = parser.parse_args()
     if args.action == "extract":
         extract(args.logs)

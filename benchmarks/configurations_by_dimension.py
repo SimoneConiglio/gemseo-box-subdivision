@@ -56,7 +56,11 @@ BASELINES = (
 )
 """The baselines run in every dimension."""
 
-HIGH = {10: "euclidean_diameter", 20: "euclidean_diameter", 100: "euclidean_diameter_nodes"}
+HIGH = {
+    10: "euclidean_diameter",
+    20: "euclidean_diameter",
+    100: "euclidean_diameter_nodes",
+}
 """The name of the configuration for high dimensions in each study."""
 
 LOW = {10: "density_10", 20: "density_10"}
@@ -114,7 +118,9 @@ def _scaled(summary: dict, dimension: int) -> dict[str, dict]:
 
 def main() -> None:
     """Write the area and the successes of each method in each dimension."""
-    scaled = json.loads(data_profiles.OUTPUT.with_name("dimensions_scaled.json").read_text())
+    scaled = json.loads(
+        data_profiles.OUTPUT.with_name("dimensions_scaled.json").read_text()
+    )
     output = {str(n): _small(n) for n in data_profiles.DIMENSIONS}
     for n in (10, 20):
         output[str(n)] = _scaled(scaled[str(n)]["summary"], n)

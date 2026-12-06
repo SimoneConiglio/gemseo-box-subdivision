@@ -205,8 +205,10 @@ def profiles(statistics: dict, published: dict) -> str:
         "  \\setlength{\\tabcolsep}{3pt}",
         "  \\begin{tabular}{rlrrrrrl}",
         "    \\toprule",
-        ("    $n$ & method & area & $\\tfrac1{10}$ & $\\tfrac14$ & $\\tfrac12$ & end"
-        " & difference \\\\"),
+        (
+            "    $n$ & method & area & $\\tfrac1{10}$ & $\\tfrac14$ & $\\tfrac12$ & end"
+            " & difference \\\\"
+        ),
     ]
     for dimension, entry in statistics.items():
         data = published["dimensions"][dimension]

@@ -117,11 +117,12 @@ give smaller median distances than four levels of two on the three problems,
 $2.99$ against $3.06$ on Rastrigin, $7.40$ against $13.15$ on Ackley and $3.81$
 against $9.32$ on Styblinski-Tang, but neither reaches the optimum from more than
 two starting points of twenty, against ten for the flat encoding at the same
-resolution on Styblinski-Tang. The cut model is linear in the one-hot variables and can
-represent the contribution of each level but not the dependence of the effect of
-a fine digit on the coarse digit; each additional level adds a dimension over
-which this assumption is incorrect. The five-level configuration gives the worst
-results of the unweighted configurations on two of the three problems.
+resolution on Styblinski-Tang. The cut model is linear in the one-hot variables
+and can represent the contribution of each level but not the dependence of the
+effect of a fine digit on the coarse digit; each additional level adds a
+dimension over which this assumption is incorrect. The five-level configuration
+gives the worst results of the unweighted configurations on two of the three
+problems.
 
 The positional weighting gives the worst results on Rastrigin and Ackley by a
 large margin, which confirms, in an independent setting, the conclusion obtained
@@ -213,8 +214,8 @@ against a terminated one; the correct comparison is twelve starting points of
 twenty against four, a difference which remains significant ($p = 0.04$).
 
 Beyond this, a larger budget has no effect: the results at $5000$ and $10\,000$
-are identical, both configurations terminating on their own limits, the trust region shrinking to
-infeasibility or the stall counter, described in
+are identical, both configurations terminating on their own limits, the trust
+region shrinking to infeasibility or the stall counter, described in
 [annex C](tuning.md#termination-of-the-runs). On this problem the budget is not
 the binding limit; the stopping rule is.
 
@@ -222,9 +223,9 @@ In general, when a cost is below the budget, the budget was not binding and the
 comparison holds as measured; this applies to most of this annex, including all
 Rastrigin results: the flat subdivision with $m=10$ reaches the optimum from
 fifteen starting points of twenty for a median of $1757$ evaluations, no run
-being stopped by the budget of $2500$. When a cost equals the budget, the value is an upper bound and the
-ranking holds only within that budget until the runs are repeated, as for Ackley
-here.
+being stopped by the budget of $2500$. When a cost equals the budget, the value
+is an upper bound and the ranking holds only within that budget until the runs
+are repeated, as for Ackley here.
 
 ## Estimation of the density
 
@@ -516,10 +517,10 @@ number of starting points from which the optimum is reached at the estimated
 density (Table D.6).*
 
 The two problems for which the margin exceeds the range are the two whose optimum
-is rarely or never reached. The repair computes `rhs = l_df_k - df_k + min_dfk`, the
-overestimation of a cut plus the margin, and clips it at zero. When the margin is
-several times the range, `l_df_k - df_k` has no effect: the clipping never
-occurs, the least-squares problem is driven by a constant instead of the
+is rarely or never reached. The repair computes `rhs = l_df_k - df_k + min_dfk`,
+the overestimation of a cut plus the margin, and clips it at zero. When the
+margin is several times the range, `l_df_k - df_k` has no effect: the clipping
+never occurs, the least-squares problem is driven by a constant instead of the
 measurements, and all slopes are shifted in the same direction. The cut model
 then ranks the boxes according to the margin rather than the landscape.
 
@@ -743,8 +744,8 @@ two-dimensional Ackley with the unscaled bound, but loses Ackley in five
 variables, $1/3$ against $2/3$ and $1/5$ against $3/5$. The swept
 convexification constant improves Ackley in five variables, but loses Griewank,
 $1/3$ against $2/3$ for more than twice the cost, and costs up to $85\%$ more
-evaluations on the rows both configurations solve. Neither is therefore made the default; the choice is
-left open.
+evaluations on the rows both configurations solve. Neither is therefore made the
+default; the choice is left open.
 
 ```shell
 python -m benchmarks.sweep_termination            # Tables D.21 and D.22

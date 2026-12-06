@@ -262,10 +262,9 @@ def _run_capped(command: list[str]) -> int | None:
         :data:`RUN_TIMEOUT`.
     """
     import os  # noqa: PLC0415
+    import resource  # noqa: PLC0415
     import signal  # noqa: PLC0415
     import subprocess  # noqa: PLC0415
-
-    import resource  # noqa: PLC0415
 
     def limit_memory() -> None:
         if RUN_MEMORY:

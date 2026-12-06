@@ -22,7 +22,10 @@ attribute ``PRESET``, which is then pointed at ``ggp/cli/presets/<name>.yaml``.
 from __future__ import annotations
 
 from pathlib import Path
-from types import ModuleType
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 
 def select_preset(sc2d: ModuleType, name: str) -> None:

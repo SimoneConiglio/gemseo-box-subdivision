@@ -309,7 +309,7 @@ def run_box(spec, method: str) -> dict:  # noqa: ANN001
         "n_subdivisions": configuration["n_subdivisions"],
         "probes": PROBES,
         "max_iter": MAX_ITER,
-        **{k: v for k, v in configuration["settings"].items()},
+        **dict(configuration["settings"].items()),
     }
 
 
@@ -349,8 +349,12 @@ def run_cmaes(spec, trace: Trace, restarts: bool) -> dict:  # noqa: ANN001
             strategy = cma.CMAEvolutionStrategy(
                 x_init,
                 SIGMA,
-                {"bounds": [0.0, 1.0], "popsize": popsize, "seed": SEED + run,
-                 "verbose": -9},
+                {
+                    "bounds": [0.0, 1.0],
+                    "popsize": popsize,
+                    "seed": SEED + run,
+                    "verbose": -9,
+                },
             )
             while not strategy.stop():
                 population = strategy.ask()
@@ -383,8 +387,15 @@ def main() -> None:
     """Run one method, or summarize the runs."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
-        "method", choices=(
-            "mma", "multistart", "box_low", "box_high", "cmaes", "ipop_cmaes", "summary",
+        "method",
+        choices=(
+            "mma",
+            "multistart",
+            "box_low",
+            "box_high",
+            "cmaes",
+            "ipop_cmaes",
+            "summary",
         ),
     )
     parser.add_argument("--preset", default=PRESET)

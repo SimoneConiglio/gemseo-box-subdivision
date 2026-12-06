@@ -321,12 +321,12 @@ budget.
 
 Beyond ten subdivisions the optimum of Rastrigin is reached from one starting
 point, at sixteen and at twenty-four subdivisions, although the runs terminate
-on their own criterion at a cost similar to that with ten. The cut model has $\sum_j m_j$ coefficients, and a budget
-allows a few dozen cuts to identify them. A density is therefore usable as long
-as the number of binaries remains below the number of sub-problems the budget
-can pay for: fifty binaries are at this limit for a budget of about fifty
-sub-problems, eighty are beyond it. The number of boxes does not provide this
-criterion.
+on their own criterion at a cost similar to that with ten. The cut model has
+$\sum_j m_j$ coefficients, and a budget allows a few dozen cuts to identify
+them. A density is therefore usable as long as the number of binaries remains
+below the number of sub-problems the budget can pay for: fifty binaries are at
+this limit for a budget of about fifty sub-problems, eighty are beyond it. The
+number of boxes does not provide this criterion.
 
 The density must also be sufficient to separate the minima: the basins of
 Rastrigin are about one unit apart over a range of ten, which requires ten
@@ -367,10 +367,10 @@ distance and median cost.
 The costs of Table 4 exclude the scans that determine the density, which also
 evaluate the objective: about $12\,500$ evaluations on Rastrigin in five
 variables, against a median of $1757$ for the run itself, $12\,525$ on Griewank and
-$25\,350$ on Ackley. Charged to the budget of the [variants](#variants-of-the-method), the
-proposed density ranks last in both dimensions. Table 4 measures the value of
-the proposed density, not the cost of proposing it.
-:::
+$25\,350$ on Ackley. Charged to the budget of the
+[variants](#variants-of-the-method), the proposed density ranks last in both
+dimensions. Table 4 measures the value of the proposed density, not the cost of
+proposing it. :::
 
 The proposal selects ten subdivisions for Rastrigin and two for
 Styblinski-Tang, which reach the optimum from fifteen and sixteen starting
@@ -385,11 +385,12 @@ against $481$ on Styblinski-Tang and $920$ against $990$ on
 `partly_multimodal`.
 
 On Ackley the basin count does not converge, and the proposed density of
-sixty-three reaches the optimum from no starting point. Its ripples are one unit apart over a range
-of sixty-four, so that the count is correct but the corresponding subdivision is
-not useful: the global funnel, not the ripples, has to be resolved. The estimate
-reports itself as unresolved before the run, which identifies the proposals to
-be discarded; the same indicator directs such a problem to a hierarchy.
+sixty-three reaches the optimum from no starting point. Its ripples are one unit
+apart over a range of sixty-four, so that the count is correct but the
+corresponding subdivision is not useful: the global funnel, not the ripples, has
+to be resolved. The estimate reports itself as unresolved before the run, which
+identifies the proposals to be discarded; the same indicator directs such a
+problem to a hierarchy.
 
 The estimate is based on the objective only. For a problem whose basins are
 separated by non-convex constraints it returns one subdivision per component and
@@ -685,10 +686,10 @@ requires the $2103$ evaluations of Table 3.
 ```
 
 *Figure 5. Distance reached at $500$ evaluations (top) and run time (bottom),
-from the three starting points of an earlier study. The figure shows the calibrated configuration of the box subdivision with the
-default density, two subdivisions per variable in five dimensions; its run time
-depends on the machine, so that a configuration timed elsewhere cannot be
-added.*
+from the three starting points of an earlier study. The figure shows the
+calibrated configuration of the box subdivision with the default density, two
+subdivisions per variable in five dimensions; its run time depends on the
+machine, so that a configuration timed elsewhere cannot be added.*
 
 The run time of EGO is about a hundred times that of the box subdivision, $444$
 seconds against $3$ on Rastrigin in five dimensions in the runs of Figure 5,
@@ -703,10 +704,10 @@ fifteen of the twenty starting points on Ackley and Styblinski-Tang in Table 6,
 and from seven of the twenty on Styblinski-Tang in Table 9. Its area under the data
 profile is $0.74$ in two variables, below the box subdivision by $0.11$, and
 $0.65$ in five, where the interval of the difference with the box subdivision
-contains zero (Table 8). Having no stopping rule in this setting, its runs spend the whole budget. Its
-settings are fixed choices, some recalled from the literature without the
-original articles at hand (see [annex B](baselines.md#tunneling)), none of them
-tuned on these problems. A
+contains zero (Table 8). Having no stopping rule in this setting, its runs spend
+the whole budget. Its settings are fixed choices, some recalled from the
+literature without the original articles at hand (see [annex
+B](baselines.md#tunneling)), none of them tuned on these problems. A
 run of $500$ evaluations takes about $0.2$ seconds and one of $2500$ about one
 second. Both protocols are rerun by `python -m benchmarks.run_tunneling`.
 

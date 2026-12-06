@@ -23,8 +23,9 @@ a quarter and a third of the cost of the enumeration of the boxes, and on
 Rastrigin in five variables from eleven of twenty starting points, where no
 baseline reaches it from any, a difference significant against each of them
 (see [the paired tests](benchmark.md#paired-tests)). DIRECT reaches the targets
-of the data profiles earlier in both dimensions. When the subdivision does not separate the basins, its results are
-the worst of the four methods compared, and no setting was found to compensate.
+of the data profiles earlier in both dimensions. When the subdivision does not
+separate the basins, its results are the worst of the four methods compared, and
+no setting was found to compensate.
 
 The size of the master is determined by the number of binaries rather than by
 the number of boxes: the master grows as $\sum_j m_j$ whereas the number of
@@ -89,9 +90,10 @@ The following findings are supported by the experiments:
   On Rastrigin and Styblinski-Tang the proposal, ten and two subdivisions per
   variable, reaches the optimum from fifteen and sixteen starting points of
   twenty, and on the problem with unimodal components from all of them, against
-  none with two subdivisions of every variable. The error of the estimate is one-sided by construction, so
-  that a count that does not converge indicates an unreliable proposal; on Ackley
-  this indicator identifies the proposal to discard;
+  none with two subdivisions of every variable. The error of the estimate is
+  one-sided by construction, so that a count that does not converge indicates an
+  unreliable proposal; on Ackley this indicator identifies the proposal to
+  discard;
 - the trust region must be measured in components changed and remain small: in
   five variables, a radius of two reaches the optimum of Rastrigin from fifteen
   starting points of twenty, significantly more often than a radius of one, and
@@ -117,9 +119,9 @@ The following points are not established:
   budget was stopped, and the comparison of two such runs ranks the progress made
   within the budget. On Ackley in five variables, a larger budget changed the
   result from one starting point of twenty reaching the optimum to four, and
-  then no longer: both configurations terminate at the same evaluation with budgets of
-  $5000$ and $10\,000$, being limited by their own stopping rules. The other
-  truncated results remain subject to the same restriction.
+  then no longer: both configurations terminate at the same evaluation with
+  budgets of $5000$ and $10\,000$, being limited by their own stopping rules.
+  The other truncated results remain subject to the same restriction.
 - Generalization. The number of subdivisions, the trust-region radius and the
   headroom of the unbounded sweep were chosen on the problems on which they are
   reported. The convexity margin is no longer among these settings, but a claim

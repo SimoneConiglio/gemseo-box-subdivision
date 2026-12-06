@@ -133,7 +133,9 @@ def summary() -> None:
     run_dimensions._print(output, DIMENSION)  # noqa: SLF001
     if REFERENCE in complete:
         others = tuple(m for m in complete if m != REFERENCE)
-        areas = statistics.compare_areas(table, REFERENCE, others, data_profiles.PROBLEM_NAMES)
+        areas = statistics.compare_areas(
+            table, REFERENCE, others, data_profiles.PROBLEM_NAMES
+        )
         output["areas"] = areas
         for entry in areas:
             low, high = entry["ci95"]

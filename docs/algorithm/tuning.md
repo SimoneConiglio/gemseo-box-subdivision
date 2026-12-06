@@ -393,10 +393,11 @@ is the number of components changed by a candidate.
 ### Comparison of the metrics
 
 Table C.5 compares four metrics in two variables with ten subdivisions, a budget
-of $1000$ and eight starting points of the earlier study. `indexes` is the former default based on the
-catalogue values, `unit` the Hamming distance now used, `none` sets all weights to
-zero so that the constraint is inactive, and `proximity` replaces the constraint
-by $|v^\top\alpha' - v^\top\alpha| \le \texttt{max\_step}$ on the catalogue values
+of $1000$ and eight starting points of the earlier study. `indexes` is the
+former default based on the catalogue values, `unit` the Hamming distance now
+used, `none` sets all weights to zero so that the constraint is inactive, and
+`proximity` replaces the constraint by
+$|v^\top\alpha' - v^\top\alpha| \le \texttt{max\_step}$ on the catalogue values
 $v$, implemented in the master by the stub of `benchmarks/trust_region.py`.
 
 | metric | Rastrigin | Ackley | Griewank |
@@ -465,10 +466,10 @@ should be tested first.
 Disabling the shrinking of the trust region, by setting
 `step_decreasing_activation` above the number of iterations, does not help: the
 run then terminates on the stall counter, reaching the optimum from six starting
-points of eight of the earlier study for $\kappa = 100$, with identical results for index and unit
-weights, which indicates that the trust region is inactive in both cases. The two
-limits replace each other, so that neither the constant nor the radius alone
-recovers the guarantee.
+points of eight of the earlier study for $\kappa = 100$, with identical results
+for index and unit weights, which indicates that the trust region is inactive in
+both cases. The two limits replace each other, so that neither the constant nor
+the radius alone recovers the guarantee.
 
 ### Euclidean trust region
 
@@ -567,7 +568,7 @@ results, five starting points and four probes, gives the same pattern.
 ten subdivisions, budget $2500$, five starting points.*
 
 The `hamming` row is that of Table 6; one Styblinski-Tang run ends at a distance
-of $2 	imes 10^{-4}$, counted as reached by the relative tolerance of the data
+of $2  imes 10^{-4}$, counted as reached by the relative tolerance of the data
 profiles and not by the absolute tolerance of $10^{-4}$ used here. Both Euclidean
 radii reach Rastrigin from four starting points of five and Ackley from all five,
 against two and three, and lose Styblinski-Tang entirely.
@@ -653,8 +654,8 @@ $2.16 \cdot 10^{-4}$ from the optimum is not counted as reaching it.*
 | Rastrigin | $10^{\times 5}$ | $0.995$ · 1547 · 0/3 | $0.000$ · 3086 · 3/3 |
 
 *Table C.17. Diameter schedule with swept convexity at the estimated densities of
-the earlier rows of Table D.12, three starting points, a distance below $10^{-2}$ counting as
-reaching the optimum.*
+the earlier rows of Table D.12, three starting points, a distance below
+$10^{-2}$ counting as reaching the optimum.*
 
 With swept convexity, the diameter schedule reaches the optimum at least as
 often as the Hamming region on every problem of Tables C.16 and C.17, and more

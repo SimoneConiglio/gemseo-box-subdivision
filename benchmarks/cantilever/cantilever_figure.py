@@ -129,12 +129,16 @@ def plot(densities_file: Path, out: Path) -> None:
     figure = plt.figure(figsize=(7.2, 5.6))
     grid = figure.add_gridspec(3, 6, height_ratios=[1, 1, 1.3], hspace=0.45, wspace=0.1)
     slots = (grid[0, 0:2], grid[0, 2:4], grid[0, 4:6], grid[1, 1:3], grid[1, 3:5])
-    for slot, (method, title) in zip(slots, PANELS):
+    for slot, (method, title) in zip(slots, PANELS, strict=False):
         image = np.zeros((ny, nx))
         image[iy, ix] = np.clip(data[method], 0, 1)
         axes = figure.add_subplot(slot)
         axes.imshow(
-            1 - image, cmap="gray", origin="lower", vmin=0, vmax=1,
+            1 - image,
+            cmap="gray",
+            origin="lower",
+            vmin=0,
+            vmax=1,
             extent=(0, nx, 0, ny),
         )
         axes.set_title(f"{title}\n$C = {compliance[method]:.2f}$", fontsize=8)
@@ -163,9 +167,14 @@ def plot(densities_file: Path, out: Path) -> None:
         ys.append(best)
     xs.append(56000)
     ys.append(best)
-    axes.step(xs, ys, where="post", color="C4", lw=1.3, label="classic tunneling (minima)")
+    axes.step(
+        xs, ys, where="post", color="C4", lw=1.3, label="classic tunneling (minima)"
+    )
     axes.plot(
-        [], [], color="C2", ls="--",
+        [],
+        [],
+        color="C2",
+        ls="--",
         label="box subdivision, two intervals ($C > 97$, off scale)",
     )
     axes.set_xscale("log")

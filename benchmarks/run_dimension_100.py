@@ -164,9 +164,7 @@ def summary() -> None:
             )
     problems = data_profiles.PROBLEM_NAMES
     complete = tuple(
-        m
-        for m in methods
-        if all((m, p, s) in table for p in problems for s in SEEDS)
+        m for m in methods if all((m, p, s) in table for p in problems for s in SEEDS)
     )
     output = {"summary": run_dimensions._summary(table, complete)}  # noqa: SLF001
     run_dimensions._print(output, DIMENSION)  # noqa: SLF001

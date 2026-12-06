@@ -103,7 +103,9 @@ def main() -> None:
             "areas": compare_areas(table, REFERENCE, others, problems),
             "scip": [
                 run[1:]
-                for run in map(json.loads, run_dimensions.SCIP_RUNS.read_text().splitlines())
+                for run in map(
+                    json.loads, run_dimensions.SCIP_RUNS.read_text().splitlines()
+                )
                 if run[0] == dimension
             ]
             if run_dimensions.SCIP_RUNS.exists()
