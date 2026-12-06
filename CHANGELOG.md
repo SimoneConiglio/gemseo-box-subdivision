@@ -40,6 +40,14 @@ and this project adheres to
   probes, over radii spread by `radius_span`; `headroom` sets the factor lifting
   the observed spread of the objective to the top of the ladder.
 
+- The settings `trust_region_metric`, `trust_region_anchor` and
+  `trust_region_schedule`: a Euclidean trust region of the master, the squared
+  distance between box centres being linear in the one-hot variables, with a
+  fixed radius or a diameter schedule whose probes span $R/(2\sqrt{n})$ to $R$,
+  around the incumbent or as a union of balls around the evaluated boxes. The
+  master has no such option, so it is supplied around its solves. The Hamming
+  metric remains the default.
+
 ### Fixed
 
 - The solves of HiGHS through SciPy drop the coefficients of a cut negligible
