@@ -48,6 +48,94 @@ and this project adheres to
   master has no such option, so it is supplied around its solves. The Hamming
   metric remains the default.
 
+- `benchmarks/run_review.py`: ablations of the master problem, a random choice
+  of the boxes within the trust region (`random_box`) and cut slopes set to zero
+  before the repair (`zero_slopes`), and baselines spending their budget, DIRECT
+  without local bias (`direct_global`) and IPOP-CMA-ES (`ipop_cmaes`), compared
+  with the configuration from the twenty starting points; summaries in
+  `docs/_static/review.json`.
+- Variants of five variables at ten subdivisions per variable: the calibrated
+  margin, eight and sixteen probes and the ladder up to 30
+  (`density_10_margin_100`, `density_10_probes_8`, `density_10_probes_16`,
+  `density_10_ceiling_30`), profiled against the published targets.
+- `benchmarks/cantilever/polish.py`: MMA without the box bounds from the best
+  design of a cantilever run, with the number of subdivided variables on a face
+  of their box.
+- `benchmarks/exploration_path.py`: the exploration of the swept method on the
+  Rastrigin function in two dimensions, drawn from the master problems recorded
+  during one run: the initial boxes and their values, the prediction of the
+  outer approximation in the trust region of each probe of the second iteration
+  with the box it selects, and the boxes solved during the run. It replaces
+  Fig. 9 of the paper.
+- `benchmarks/cantilever/port_box_subdivision.py`: the box subdivision on the
+  short cantilever of a NumPy port of `GGP_main.m`, with the probes solved over
+  several processes and every evaluation logged, so that runs with different
+  numbers of probes are compared at the same number of designs evaluated. Nine
+  and sixteen probes are compared in Appendix D of the paper, one run each,
+  without an advantage of sixteen probes.
+- `benchmarks/paper_tables.py`: every other table of the paper, from the
+  enumeration of the boxes to the effect of the budget, run again from the
+  twenty starting points of the comparison with the baselines, with the same
+  tolerance on the success; the summaries are in `docs/_static/paper_tables.json`,
+  from which the paper, Tables 1, 3, 4 and 5 of the benchmark page, Tables C.1,
+  C.2b, C.3, C.5b and C.6 of annex C, Tables D.1 to D.4, D.6, D.11 and D.12 of
+  annex D, and the figures of the density, the encodings and the hierarchies are
+  drawn. Claims which no longer hold from twenty starting points were corrected,
+  among them the failure of the swept convexity on Rastrigin in five dimensions
+  (eleven starting points against fifteen for the calibrated margin, not
+  significant), the benefit of the multi-resolution encoding on
+  Styblinski-Tang, and the failure of ten subdivisions on Styblinski-Tang. The
+  remaining tables of the annexes are labelled as coming from the earlier study.
+- `benchmarks/run_statistics.py` and `benchmarks/statistics.py`: the comparison
+  with the baselines from twenty starting points per problem, with the exact
+  McNemar test on the success, the Wilcoxon signed-rank test on the final
+  distance, both corrected by Holm, and a paired bootstrap interval on the area
+  under the data profile; the per-run results are in
+  `docs/_static/statistics.json`, and Tables 6 to 8 of the benchmark page and
+  the data profiles of the baselines are drawn from them.
+- `python -m benchmarks.run_statistics --variants` runs every variant from the
+  same twenty starting points, `benchmarks.statistics` compares each with the
+  configuration and names those clearly better, and
+  `benchmarks/confirm_challenger.py` reruns a selected one on twenty new
+  starting points; the variants table of the paper and Table 2 of the benchmark
+  page, and Figure 1, are drawn from these runs. Sixteen probes are confirmed
+  better on the area in two variables, not on the success, and the
+  configuration with four probes is kept.
+- `benchmarks/small_budget_statistics.py`: the comparison at $500$ evaluations
+  from the twenty starting points with the paired tests, written to
+  `docs/_static/small_budget.json`; `data_profiles.collect` takes a budget for
+  every method. Table 9 of the benchmark page and the table of the paper are
+  drawn from it.
+- `benchmarks/tunneling.py`, the classic tunneling method of Levy and Montalvo
+  (1985) as a baseline, with SLSQP in both phases, analytic gradients of the
+  tunneling function charged to the same budgeted counter, and settings fixed
+  across problems; `benchmarks/run_tunneling.py` runs it under the protocols of
+  Tables 6 to 8 and profiles it against the published targets, which it leaves
+  unchanged. The variant of Zhang and Norato (2018) is not implemented, its
+  formulation not having been verified from an accessible source.
+- `benchmarks/cantilever/classic_tunneling.py`, the classic constrained
+  tunneling method on the GGP short cantilever, MMA with the preset's settings
+  in both phases, four tunneling searches in parallel, at the budget of the box
+  subdivision, resumable from its logs; its result, C = 82.8 after 44 072 of
+  56 000 designs on a NumPy port of `GGP_main.m`, is a new row of Table 9 with
+  its figure and data in `docs/_static/cantilever_tunneling.json`, the
+  published rows unchanged. The settings recalled from Levy and Montalvo (1985)
+  rather than read from the article are marked as such in both drivers and in
+  annex B.
+- `benchmarks/sweep_termination.py`, which records why a swept run of the master
+  stops, and the explanation of the early termination of the swept Rastrigin
+  runs of Table D.12 in annex D.
+- `docs/figures.py` draws the manuscript's data profiles, tunneling included.
+- `benchmarks/euclidean_trust_region.py` and Tables C.11 to C.20 of annex C,
+  which compare the Euclidean trust region with the Hamming one.
+- `benchmarks/cantilever/ggp_study.py`, the comparison on the short cantilever
+  of the GGP package with its preset `short_cantilever_mna`,
+  `benchmarks/cantilever/parallel_time.py`, the time of these runs against the
+  number of local solves run at once, and
+  `benchmarks/cantilever/cantilever_figure.py`, the figure of the designs.
+- `REPLICATION.md` and `reproduce/`: the environments and the scripts that
+  reproduce every table and figure of the paper.
+
 ### Fixed
 
 - The solves of HiGHS through SciPy drop the coefficients of a cut negligible
@@ -55,6 +143,10 @@ and this project adheres to
   limit of the master, and accept a solve stopped at the node limit.
 - The least squares of the adaptive convexification fall back to the plain SVD
   driver of LAPACK where the divide-and-conquer one fails to converge.
+
+- The fan-out invariance test of `benchmarks/test_basin_spacing.py` is skipped
+  when the installed master lacks merge request 139 of
+  `gemseo-bilevel-outer-approximation`, which it requires.
 
 ## 0.3.0 (2026-10-03)
 

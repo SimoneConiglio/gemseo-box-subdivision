@@ -57,6 +57,9 @@ from benchmarks.configurations import DEFAULT_CONFIGURATION
 from benchmarks.configurations import TRUST_REGION_RADIUS
 from benchmarks.problems import Counter
 from benchmarks.problems import Objective
+from benchmarks.tunneling import SETTINGS as TUNNELING_SETTINGS
+from benchmarks.tunneling import TunnelingSettings
+from benchmarks.tunneling import tunnel
 from gemseo_box_subdivision import BoxSubdivisionScenario
 from gemseo_box_subdivision import SweptBoxSubdivisionSettings
 
@@ -111,6 +114,7 @@ METHODS = (
     "cmaes",
     "direct",
     "egobox",
+    "tunneling",
 )
 """The methods compared."""
 
@@ -314,6 +318,8 @@ def run_swept_box_subdivision(
     n_parallel_points: int = 0,
     max_value: float = 0.0,
     levels: int = 1,
+    trust_region: Mapping[str, Any] = MappingProxyType({}),
+    sweep: Mapping[str, Any] = MappingProxyType({}),
 ) -> Result:
     """Run the method with the convexity swept rather than calibrated.
 
@@ -342,6 +348,11 @@ def run_swept_box_subdivision(
             objective as the run observes it.
         levels: The levels of the multi-resolution encoding, one being the flat
             subdivision.
+        trust_region: The settings of the trust region to change, among
+            ``trust_region_metric``, ``trust_region_anchor``,
+            ``trust_region_schedule`` and ``trust_region_radius``.
+        sweep: The settings of the sweep to change, among ``probe_design``,
+            ``headroom`` and ``radius_span``.
 
     Returns:
         The outcome of the run.
@@ -356,14 +367,16 @@ def run_swept_box_subdivision(
         design_space,
         n_subdivisions=n_subdivisions or default_n_subdivisions(dimension),
         levels=levels,
-        settings=SweptBoxSubdivisionSettings(
-            trust_region_radius=TRUST_REGION_RADIUS,
-            n_parallel_points=n_parallel_points
+        settings=SweptBoxSubdivisionSettings(**{
+            "trust_region_radius": TRUST_REGION_RADIUS,
+            "n_parallel_points": n_parallel_points
             or CONFIGURATIONS[DEFAULT_CONFIGURATION]["number_of_parallel_points"],
-            max_value=max_value,
-            max_iter=10000,
-            tolerance=1e-4,
-        ),
+            "max_value": max_value,
+            "max_iter": 10000,
+            "tolerance": 1e-4,
+            **trust_region,
+            **sweep,
+        }),
     )
 
     # Executed without arguments, so that the run is the one the settings
@@ -463,8 +476,9 @@ def run_direct(
 ) -> Result:
     """Run DIRECT, which is deterministic and ignores the starting point.
 
-    Its budget is enforced by its own ``maxfun``, which is exact. Raising from
-    its objective is not an option, since it is called from a C extension.
+    Its budget is enforced by its own ``maxfun``, the evaluations made beyond
+    it to end the current iteration being discarded. Raising from its objective
+    is not an option, since it is called from a C extension.
 
     Args:
         problem: The problem.
@@ -488,8 +502,163 @@ def run_direct(
     )
     with suppress(BudgetExceededError):
         direct(counter.objective, bounds, maxfun=budget, maxiter=budget)
+    # DIRECT ends its current iteration after maxfun evaluations.
+    counter.truncate(budget)
 
     return _result("direct", problem, dimension, seed, counter, adjoint)
+
+
+def run_direct_global(
+    problem: Problem, dimension: int, seed: int, budget: int, adjoint: bool
+) -> Result:
+    """Run DIRECT without its local bias and without its stopping tolerances.
+
+    The original DIRECT of Jones et al. (``locally_biased=False``), with the
+    volume and length tolerances set to zero, so that it stops on its budget.
+
+    Args:
+        problem: The problem.
+        dimension: The number of design variables.
+        seed: Recorded for the report; DIRECT does not use it.
+        budget: The budget in objective evaluations.
+        adjoint: Unused, DIRECT using no gradient.
+
+    Returns:
+        The outcome of the run.
+    """
+    from scipy.optimize import direct
+
+    counter = Counter(problem)
+    bounds = list(
+        zip(
+            full(dimension, problem.lower_bound),
+            full(dimension, problem.upper_bound),
+            strict=True,
+        )
+    )
+    with suppress(BudgetExceededError):
+        direct(
+            counter.objective,
+            bounds,
+            maxfun=budget,
+            maxiter=budget,
+            locally_biased=False,
+            vol_tol=0.0,
+            len_tol=0.0,
+        )
+    counter.truncate(budget)
+
+    return _result("direct_global", problem, dimension, seed, counter, adjoint)
+
+
+def run_ipop_cmaes(
+    problem: Problem, dimension: int, seed: int, budget: int, adjoint: bool
+) -> Result:
+    """Run CMA-ES with restarts doubling the population (IPOP-CMA-ES).
+
+    The restarts go on until the budget is spent.
+
+    Args:
+        problem: The problem.
+        dimension: The number of design variables.
+        seed: The seed of the strategy.
+        budget: The budget in objective evaluations.
+        adjoint: Unused, CMA-ES using no gradient.
+
+    Returns:
+        The outcome of the run.
+    """
+    import cma
+
+    counter = BudgetedCounter(problem, dimension, budget, adjoint)
+    lower, upper = problem.lower_bound, problem.upper_bound
+    with suppress(BudgetExceededError):
+        cma.fmin(
+            counter.objective,
+            _starting_point(problem, dimension, seed),
+            (upper - lower) / 4.0,
+            options={
+                "bounds": [lower, upper],
+                "seed": seed,
+                "verbose": -9,
+                "verb_disp": 0,
+                "verb_log": 0,
+            },
+            restarts=100,
+            incpopsize=2,
+        )
+
+    return _result("ipop_cmaes", problem, dimension, seed, counter, adjoint)
+
+
+def run_multistart_10(
+    problem: Problem, dimension: int, seed: int, budget: int, adjoint: bool
+) -> Result:
+    """Run the multistart algorithm with ten starting points.
+
+    With fifty starting points, a local optimization is given about twenty
+    evaluations in two variables; ten starting points give it five times more.
+
+    Args:
+        problem: The problem.
+        dimension: The number of design variables.
+        seed: The seed of the design of experiments of the starting points.
+        budget: The budget in equivalent objective evaluations.
+        adjoint: Whether a gradient costs one objective evaluation.
+
+    Returns:
+        The outcome of the run.
+    """
+    from dataclasses import replace as replace_result  # noqa: PLC0415
+
+    result = run_multistart(problem, dimension, seed, budget, adjoint, n_start=10)
+    return replace_result(result, method="multistart_10")
+
+
+def run_mlsl(
+    problem: Problem, dimension: int, seed: int, budget: int, adjoint: bool
+) -> Result:
+    """Run multilevel single linkage with SLSQP as local optimizer.
+
+    The low-discrepancy variant of NLopt (``G_MLSL_LDS``), whose local searches
+    use the gradient, until the budget is spent.
+
+    Args:
+        problem: The problem.
+        dimension: The number of design variables.
+        seed: The seed of NLopt.
+        budget: The budget in equivalent objective evaluations.
+        adjoint: Whether a gradient costs one objective evaluation.
+
+    Returns:
+        The outcome of the run.
+    """
+    import nlopt  # noqa: PLC0415
+
+    counter = BudgetedCounter(problem, dimension, budget, adjoint)
+    nlopt.srand(seed)
+
+    def objective(x, gradient):  # noqa: ANN001, ANN202
+        try:
+            value = counter.objective(x)
+            if gradient.size:
+                gradient[:] = counter.gradient(x)
+        except BudgetExceededError:
+            raise nlopt.ForcedStop from None
+        return float(value)
+
+    local = nlopt.opt(nlopt.LD_SLSQP, dimension)
+    local.set_xtol_rel(1e-8)
+    optimizer = nlopt.opt(nlopt.G_MLSL_LDS, dimension)
+    optimizer.set_local_optimizer(local)
+    optimizer.set_min_objective(objective)
+    optimizer.set_lower_bounds(full(dimension, problem.lower_bound))
+    optimizer.set_upper_bounds(full(dimension, problem.upper_bound))
+    optimizer.set_maxeval(budget)
+    with suppress(nlopt.ForcedStop, BudgetExceededError, RuntimeError):
+        optimizer.optimize(_starting_point(problem, dimension, seed))
+
+    return _result("mlsl", problem, dimension, seed, counter, adjoint)
 
 
 def run_egobox(
@@ -540,6 +709,50 @@ def run_egobox(
     return _result("egobox", problem, dimension, seed, counter, adjoint)
 
 
+def run_tunneling(
+    problem: Problem,
+    dimension: int,
+    seed: int,
+    budget: int,
+    adjoint: bool,
+    settings: TunnelingSettings = TUNNELING_SETTINGS,
+) -> Result:
+    """Run the classic tunneling method of Levy and Montalvo (1985).
+
+    It alternates SLSQP minimizations of the objective with SLSQP minimizations
+    of the tunneling function, see :mod:`benchmarks.tunneling`, from the same
+    starting point as the other methods. Its budget is enforced by the counter,
+    which every evaluation of the objective and of its gradient goes through,
+    those of the tunneling function included. It may stop before the budget,
+    when every tunneling search from a minimizer has failed, if its settings
+    limit the number of these searches, which the default settings do not.
+
+    Args:
+        problem: The problem.
+        dimension: The number of design variables.
+        seed: The seed of the starting point and of the tunneling directions.
+        budget: The budget in equivalent objective evaluations.
+        adjoint: Whether a gradient costs one objective evaluation.
+        settings: The settings of the method.
+
+    Returns:
+        The outcome of the run.
+    """
+    counter = BudgetedCounter(problem, dimension, budget, adjoint)
+    with suppress(BudgetExceededError):
+        tunnel(
+            counter,
+            dimension,
+            problem.lower_bound,
+            problem.upper_bound,
+            _starting_point(problem, dimension, seed),
+            seed,
+            settings,
+        )
+
+    return _result("tunneling", problem, dimension, seed, counter, adjoint)
+
+
 def _result(
     method: str,
     problem: Problem,
@@ -583,6 +796,11 @@ RUNNERS = {
     "cmaes": run_cmaes,
     "direct": run_direct,
     "egobox": run_egobox,
+    "tunneling": run_tunneling,
+    "direct_global": run_direct_global,
+    "ipop_cmaes": run_ipop_cmaes,
+    "multistart_10": run_multistart_10,
+    "mlsl": run_mlsl,
 }
 """The runner of each method."""
 

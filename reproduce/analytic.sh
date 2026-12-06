@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Run the analytic experiments of the paper, step by step, in the analytic
+# environment (reproduce/install-analytic.sh), from the root of the repository.
+#
+# Usage: reproduce/analytic.sh <step> [<step> ...]
+#        reproduce/analytic.sh all
+#
+# Every step keeps its runs in benchmarks/.statistics/ or benchmarks/shards/ as
+# soon as each ends, so that a step interrupted, or submitted again, resumes.
+# The runs are spread over all the processors, one thread each.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 RAYON_NUM_THREADS=1
+export PYTHONPATH=.
+
+step() {
+  case "$1" in
+    baselines)   # Tables 6 to 8 (tab:baselines, tab:tests, tab:profiles), Fig. profiles
+      python -m benchmarks.run_statistics
+      python -m benchmarks.run_tunneling
+      python -m benchmarks.statistics ;;
+    variants)    # tab:variants, tab:variants-all, Fig. variants
+      python -m benchmarks.run_statistics --variants
+      python -m benchmarks.confirm_challenger 2 probes_16
+      python -m benchmarks.statistics ;;
+    tables)      # tab:enum, density, sweep, margin, margin-ackley, constant,
+                 # metric, radius, partial, multires, hierarchies, budget
+      python -m benchmarks.paper_tables ;;
+    review)      # tab:ablation
+      python -m benchmarks.run_review ;;
+    small)       # the comparison at 500 evaluations (tables/small.tex)
+      python -m benchmarks.small_budget_statistics ;;
+    dimensions)  # tab:dimensions, tab:dimensions-scaled, Fig. dimensions
+      python -m benchmarks.run_dimensions
+      python -m benchmarks.run_dimensions_scaled
+      for group in 1 2 3 4 5 6 7 8; do
+        python -m benchmarks.run_dimension_100 run --group "$group"
+      done
+      python -m benchmarks.run_dimension_100 summary ;;
+    figures)     # the LaTeX tables and the figures of the analytic problems
+      mkdir -p paper/figures paper/tables
+      python -m benchmarks.paper_baselines
+      python docs/figures.py problems dimensions data_profiles variant_profiles
+      python benchmarks/exploration_path.py --seed 12 --out paper/figures/exploration.pdf ;;
+    all)
+      for s in baselines variants tables review small dimensions figures; do step "$s"; done ;;
+    *)
+      echo "unknown step $1" >&2; exit 2 ;;
+  esac
+}
+
+[ $# -gt 0 ] || { sed -n 2,11p "$0"; exit 2; }
+for s in "$@"; do echo "== $s"; step "$s"; done

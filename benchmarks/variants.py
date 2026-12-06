@@ -107,7 +107,7 @@ def run_swept(
     dimension: int,
     seed: int,
     budget: int,
-    **settings: float,
+    **settings: Any,
 ) -> Result:
     """Run the swept configuration with some of its settings changed.
 
@@ -128,7 +128,125 @@ def run_swept(
     return replace(result, method=name)
 
 
-def run_calibrated(problem: Problem, dimension: int, seed: int, budget: int) -> Result:
+@contextmanager
+def _master_replaced(mode: str, seed: int) -> Iterator[None]:
+    """Replace a part of the master problem, for an ablation.
+
+    Args:
+        mode: ``"random_box"`` to select a box at random among the boxes not yet
+            solved within the trust region of the probe, instead of solving the
+            mixed-integer program; ``"zero_slopes"`` to set the slopes of the
+            cuts to zero before the repair, so that the cuts carry only the
+            values observed; ``"random_slopes"`` to replace each slope by a
+            random vector of the same norm before the repair.
+        seed: The seed of the random selection.
+
+    Yields:
+        Nothing.
+    """
+    from gemseo_bilevel_outer_approximation.algos.opt.core import (  # noqa: PLC0415
+        outer_approximation_optimizer as core,
+    )
+    from numpy import argmax  # noqa: PLC0415
+    from numpy import inf  # noqa: PLC0415
+    from numpy import zeros_like  # noqa: PLC0415
+    from numpy.random import default_rng  # noqa: PLC0415
+
+    original = core.OuterApproximationOptimizer._solve_milp
+    rng = default_rng(seed)
+
+    def blocks(self) -> list[int]:
+        """Return the size of each one-hot group, in the order of alpha."""
+        return [
+            self.n_catalogues[name]
+            for name in self.design_space.variable_names
+            if not self.design_space.hypercube[name]
+            for _ in range(self.n_members[name])
+        ]
+
+    def random_box(self, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003, ANN202
+        excluded = {tuple(a) for group in (args[1], args[9], args[11]) for a in group}
+        incumbent = array(args[13], dtype=float)
+        radius = int(kwargs.get("current_step", args[-1]) + 1e-9)
+        sizes = blocks(self)
+        starts = [sum(sizes[:k]) for k in range(len(sizes))]
+        current = [
+            int(argmax(incumbent[b : b + m]))
+            for b, m in zip(starts, sizes, strict=True)
+        ]
+        for _ in range(10_000):
+            changed = rng.choice(
+                len(sizes), size=int(rng.integers(1, radius + 1)), replace=False
+            )
+            alpha = zeros_like(incumbent)
+            for k, (b, m) in enumerate(zip(starts, sizes, strict=True)):
+                index = current[k]
+                if k in changed and m > 1:
+                    index = int(rng.choice([i for i in range(m) if i != current[k]]))
+                alpha[b + index] = 1.0
+            if tuple(alpha) not in excluded:
+                return alpha, -inf, True
+        return incumbent, -inf, True
+
+    def random_slopes(self, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003, ANN202
+        args = list(args)
+        for k in (0, 10):
+            args[k] = [
+                rng.standard_normal(array(s).size).reshape(array(s).shape)
+                * float((array(s, dtype=float) ** 2).sum() ** 0.5)
+                / max(array(s).size, 1) ** 0.5
+                for s in args[k]
+            ]
+        return original(self, *args, **kwargs)
+
+    def zero_slopes(self, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003, ANN202
+        args = list(args)
+        args[0] = [zeros_like(array(s, dtype=float)) for s in args[0]]
+        args[10] = [zeros_like(array(s, dtype=float)) for s in args[10]]
+        return original(self, *args, **kwargs)
+
+    core.OuterApproximationOptimizer._solve_milp = {
+        "random_box": random_box,
+        "zero_slopes": zero_slopes,
+        "random_slopes": random_slopes,
+    }[mode]
+    try:
+        yield
+    finally:
+        core.OuterApproximationOptimizer._solve_milp = original
+
+
+def run_ablation(
+    mode: str, problem: Problem, dimension: int, seed: int, budget: int
+) -> Result:
+    """Run the configuration with a part of its master problem replaced.
+
+    Args:
+        mode: The part replaced, see :func:`._master_replaced`.
+        problem: The problem.
+        dimension: The number of design variables.
+        seed: The seed of the starting point and of the random selection.
+        budget: The budget in equivalent evaluations.
+
+    Returns:
+        The outcome of the run.
+    """
+    n_subdivisions = 10 if dimension == 5 else 0
+    with _master_replaced(mode, seed):
+        result = run_swept_box_subdivision(
+            problem, dimension, seed, budget, True, n_subdivisions=n_subdivisions
+        )
+    return replace(result, method=mode)
+
+
+def run_calibrated(
+    problem: Problem,
+    dimension: int,
+    seed: int,
+    budget: int,
+    n_subdivisions: int = 0,
+    name: str = "margin_100",
+) -> Result:
     """Run the calibrated configuration, the convexity margin set to 100.
 
     Args:
@@ -136,12 +254,17 @@ def run_calibrated(problem: Problem, dimension: int, seed: int, budget: int) -> 
         dimension: The number of design variables.
         seed: The seed of the starting point.
         budget: The budget in equivalent evaluations.
+        n_subdivisions: The number of subdivisions per variable.
+            If zero, use :func:`.default_n_subdivisions`.
+        name: The name of the variant.
 
     Returns:
         The outcome of the run.
     """
-    result = run_box_subdivision(problem, dimension, seed, budget, True)
-    return replace(result, method="margin_100")
+    result = run_box_subdivision(
+        problem, dimension, seed, budget, True, n_subdivisions=n_subdivisions
+    )
+    return replace(result, method=name)
 
 
 def run_proposed_density(
@@ -246,6 +369,19 @@ def run_deep_hierarchy(
     return _result("deep_hierarchy", problem, dimension, seed, counters[0])
 
 
+EUCLIDEAN_DIAMETER = {
+    "trust_region_metric": "euclidean",
+    "trust_region_schedule": "diameter",
+}
+"""The Euclidean trust region starting at the diameter of the subdivision."""
+
+EUCLIDEAN_NEAREST = {
+    "trust_region_metric": "euclidean",
+    "trust_region_anchor": "nearest",
+    "trust_region_radius": 1.5,
+}
+"""The union of the balls of radius 1.5 around the evaluated boxes."""
+
 VARIANTS: dict[str, tuple[str, Callable[[Problem, int, int, int], Result]]] = {
     "swept": ("swept, 4 probes", partial(run_swept, "swept")),
     "margin_100": ("calibrated, margin 100", run_calibrated),
@@ -283,8 +419,179 @@ VARIANTS: dict[str, tuple[str, Callable[[Problem, int, int, int], Result]]] = {
         partial(run_swept, "multi_resolution", n_subdivisions=4, levels=2),
     ),
     "deep_hierarchy": ("swept, deep hierarchy", run_deep_hierarchy),
+    "euclidean_diameter": (
+        "swept, Euclidean, diameter",
+        partial(
+            run_swept,
+            "euclidean_diameter",
+            trust_region=EUCLIDEAN_DIAMETER,
+        ),
+    ),
+    "euclidean_nearest": (
+        "swept, Euclidean, nearest box",
+        partial(run_swept, "euclidean_nearest", trust_region=EUCLIDEAN_NEAREST),
+    ),
+    "density_10_margin_100": (
+        "calibrated, margin 100, 10 per variable",
+        partial(run_calibrated, n_subdivisions=10, name="density_10_margin_100"),
+    ),
+    "density_10_probes_8": (
+        "swept, 10 per variable, 8 probes",
+        partial(
+            run_swept, "density_10_probes_8", n_subdivisions=10, n_parallel_points=8
+        ),
+    ),
+    "density_10_ceiling_30": (
+        "swept, 10 per variable, ladder up to 30",
+        partial(run_swept, "density_10_ceiling_30", n_subdivisions=10, max_value=30.0),
+    ),
+    "density_10_probes_16": (
+        "swept, 10 per variable, 16 probes",
+        partial(
+            run_swept,
+            "density_10_probes_16",
+            n_subdivisions=10,
+            n_parallel_points=16,
+        ),
+    ),
+    "random_box": (
+        "random box in the trust region",
+        partial(run_ablation, "random_box"),
+    ),
+    "zero_slopes": ("slopes set to zero", partial(run_ablation, "zero_slopes")),
+    "random_slopes": (
+        "slopes drawn at random",
+        partial(run_ablation, "random_slopes"),
+    ),
+    "density_10_euclidean_diameter": (
+        "swept, 10 per variable, Euclidean, diameter",
+        partial(
+            run_swept,
+            "density_10_euclidean_diameter",
+            n_subdivisions=10,
+            trust_region=EUCLIDEAN_DIAMETER,
+        ),
+    ),
+    "density_10_euclidean_nearest": (
+        "swept, 10 per variable, Euclidean, nearest box",
+        partial(
+            run_swept,
+            "density_10_euclidean_nearest",
+            n_subdivisions=10,
+            trust_region=EUCLIDEAN_NEAREST,
+        ),
+    ),
 }
 """The label and the runner of each variant, by name."""
+
+EUCLIDEAN_FIXED = {
+    "trust_region_metric": "euclidean",
+    "trust_region_schedule": "fixed",
+    "trust_region_radius": 2,
+}
+"""The Euclidean ball of radius 2 around the incumbent, the master's schedule."""
+
+TRIANGULAR_6 = {"n_parallel_points": 6, "sweep": {"probe_design": "triangular"}}
+"""Three radii, the widest probed at three rungs and the tightest at one."""
+
+TRIANGULAR_10 = {"n_parallel_points": 10, "sweep": {"probe_design": "triangular"}}
+"""Four radii, the widest probed at four rungs and the tightest at one."""
+
+
+def _screening_variants() -> dict[str, tuple[str, Callable[..., Result]]]:
+    """Return the variants screened in twenty variables.
+
+    Returns:
+        The label and the runner of each variant, by name.
+    """
+    span = {"probe_design": "triangular", "radius_span": 8.0}
+    variants = {
+        "probes_10": ("swept, 10 probes", {"n_parallel_points": 10}),
+        "triangular_6": ("swept, triangular, 6 probes", TRIANGULAR_6),
+        "triangular_10": ("swept, triangular, 10 probes", TRIANGULAR_10),
+        "triangular_10_span_8": (
+            "swept, triangular, 10 probes, radii over a ratio of 8",
+            {"n_parallel_points": 10, "sweep": span},
+        ),
+        "headroom_1": ("swept, headroom 1", {"sweep": {"headroom": 1.0}}),
+        "headroom_0.1": ("swept, headroom 0.1", {"sweep": {"headroom": 0.1}}),
+        "triangular_10_headroom_1": (
+            "swept, triangular, 10 probes, headroom 1",
+            {
+                "n_parallel_points": 10,
+                "sweep": {"probe_design": "triangular", "headroom": 1.0},
+            },
+        ),
+        "triangular_10_euclidean_nearest": (
+            "swept, triangular, 10 probes, Euclidean, nearest box",
+            {**TRIANGULAR_10, "trust_region": EUCLIDEAN_NEAREST},
+        ),
+        "triangular_10_euclidean_diameter": (
+            "swept, triangular, 10 probes, Euclidean, diameter",
+            {**TRIANGULAR_10, "trust_region": EUCLIDEAN_DIAMETER},
+        ),
+        "density_10_euclidean_fixed_2": (
+            "swept, 10 per variable, Euclidean, incumbent, radius 2",
+            {"n_subdivisions": 10, "trust_region": EUCLIDEAN_FIXED},
+        ),
+        "density_10_euclidean_fixed_4": (
+            "swept, 10 per variable, Euclidean, incumbent, radius 4",
+            {
+                "n_subdivisions": 10,
+                "trust_region": {**EUCLIDEAN_FIXED, "trust_region_radius": 4},
+            },
+        ),
+        "density_10_euclidean_diameter_limit": (
+            "swept, 10 per variable, Euclidean, diameter, 2 s per master solve",
+            {
+                "n_subdivisions": 10,
+                "trust_region": EUCLIDEAN_DIAMETER,
+                "sweep": {"master_time_limit": 2000},
+            },
+        ),
+        "high_dimensions": (
+            "swept, 2 per variable, Euclidean, diameter",
+            {"n_subdivisions": 2, "trust_region": EUCLIDEAN_DIAMETER},
+        ),
+        "probes_100": ("swept, 100 probes", {"n_parallel_points": 100}),
+        "density_10_probes_100": (
+            "swept, 10 per variable, 100 probes",
+            {"n_subdivisions": 10, "n_parallel_points": 100},
+        ),
+        "density_10_nodes": (
+            "swept, 10 per variable, HiGHS, 1000 nodes",
+            {
+                "n_subdivisions": 10,
+                "sweep": {"master_milp_solver": "highs", "master_node_limit": 1000},
+            },
+        ),
+        "euclidean_diameter_nodes": (
+            "swept, Euclidean, diameter, HiGHS, 1000 nodes",
+            {
+                "trust_region": EUCLIDEAN_DIAMETER,
+                "sweep": {"master_milp_solver": "highs", "master_node_limit": 1000},
+            },
+        ),
+        "density_10_euclidean_diameter_nodes": (
+            "swept, 10 per variable, Euclidean, diameter, HiGHS, 1000 nodes",
+            {
+                "n_subdivisions": 10,
+                "trust_region": EUCLIDEAN_DIAMETER,
+                "sweep": {"master_milp_solver": "highs", "master_node_limit": 1000},
+            },
+        ),
+        "density_10_triangular_10": (
+            "swept, 10 per variable, triangular, 10 probes",
+            {**TRIANGULAR_10, "n_subdivisions": 10},
+        ),
+    }
+    return {
+        name: (label, partial(run_swept, name, **settings))
+        for name, (label, settings) in variants.items()
+    }
+
+
+VARIANTS.update(_screening_variants())
 
 
 def run(
