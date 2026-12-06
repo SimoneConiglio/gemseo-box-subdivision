@@ -225,13 +225,16 @@ Eight settings are common to both classes:
 
 *Table 2. Settings of `BoxSubdivisionSettings`.*
 
-`SweptBoxSubdivisionSettings` adds one setting:
+`SweptBoxSubdivisionSettings` adds four settings:
 
 | setting | default | description |
 |---------|---------|-------------|
 | `max_value` | $0.0$ | upper bound of the ladder, or zero to derive it from the objective during the run, with a headroom factor of ten |
+| `master_time_limit` | $0$ | time limit of each mixed-integer solve of the master in milliseconds, the best box found being taken at the limit, or zero for none |
+| `master_milp_solver` | `"cbc"` | solver of the mixed-integer problems of the master, `"cbc"` through OR-Tools or `"highs"` through SciPy |
+| `master_node_limit` | $0$ | node limit of each mixed-integer solve of the master, HiGHS only, the best box found being taken at the limit, or zero for none |
 
-*Table 3. Setting of `SweptBoxSubdivisionSettings`.*
+*Table 3. Settings of `SweptBoxSubdivisionSettings`.*
 
 The swept class designates no master, since the sweep is implemented in a
 specific master, and has neither `master_algo_settings`, `convexity_margin` nor

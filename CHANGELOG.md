@@ -26,6 +26,23 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+
+- The settings `master_milp_solver`, `master_time_limit` and `master_node_limit`
+  of `SweptBoxSubdivisionSettings`: the mixed-integer problems of the master can
+  be solved by HiGHS through SciPy rather than by CBC, with a time limit or, with
+  HiGHS, a node limit, the best box found being taken at the limit.
+
+### Fixed
+
+- The solves of HiGHS through SciPy drop the coefficients of a cut negligible
+  beside the largest of its row, on which HiGHS could stall, receive the time
+  limit of the master, and accept a solve stopped at the node limit.
+- The least squares of the adaptive convexification fall back to the plain SVD
+  driver of LAPACK where the divide-and-conquer one fails to converge.
+
 ## 0.3.0 (2026-10-03)
 
 ### Added
