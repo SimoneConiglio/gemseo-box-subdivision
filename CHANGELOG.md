@@ -42,6 +42,11 @@ and this project adheres to
   limit of the master, and accept a solve stopped at the node limit.
 - The least squares of the adaptive convexification fall back to the plain SVD
   driver of LAPACK where the divide-and-conquer one fails to converge.
+- Both corrections patch functions shared with every user of SciPy and of the
+  master, so they apply only while `BoxSubdivisionScenario` executes, not from
+  the import of the package; a script driving the master directly enters
+  `gemseo_box_subdivision._master_fixes.master_fixes()` itself. The benchmarks
+  install them for their whole process.
 
 ## 0.3.0 (2026-10-03)
 

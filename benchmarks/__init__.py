@@ -15,3 +15,10 @@
 """Benchmarks of the algorithms of the package."""
 
 from __future__ import annotations
+
+from gemseo_box_subdivision._master_fixes import install
+
+# The benchmarks drive the master directly as well as through the scenario:
+# the corrections of the master apply to the whole process, as they did when
+# the results of the paper were computed.
+install()
