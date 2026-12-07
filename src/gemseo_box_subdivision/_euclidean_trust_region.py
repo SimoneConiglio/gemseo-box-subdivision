@@ -76,6 +76,8 @@ from numpy import geomspace
 from numpy import hstack
 from numpy import zeros
 
+from gemseo_box_subdivision._master_signatures import check_master_signatures
+
 if TYPE_CHECKING:
     from collections.abc import Iterator
     from collections.abc import Sequence
@@ -126,6 +128,22 @@ floor, the spread collapses onto it as soon as ``R < 2 R_min``, every probe then
 carries the same radius and none can be told from another; given a negligible
 one, the spread of the master always has distinct radii, and the floor of the
 Euclidean region is applied to the radii the probes are actually given.
+"""
+
+PROBE_RADIUS_GIVEN = "_box_subdivision_probe_radius_given"
+"""The attribute of the master set while a wrapper has chosen the probe radius.
+
+The diameter schedule maps the radius the master gives a probe onto the spread
+of the region; a radius chosen by another wrapper, such as the triangular design
+of the sweep driver, is already in that spread and is kept as it is.
+"""
+
+_ACTIVE: list[EuclideanTrustRegion] = []
+"""The region whose context is open, if any.
+
+The context replaces methods of :class:`.OuterApproximationOptimizer` itself,
+for every master of the process, so it is not reentrant, and the runs of a
+process using it are sequential.
 """
 
 _OPTIMIZER = core.OuterApproximationOptimizer
@@ -254,18 +272,24 @@ class EuclideanTrustRegion:
 
         return self.ceiling
 
-    def probe_radii(self, radius: float, n_probes: int, dimension: int) -> ndarray:
-        """Return the radii of the parallel probes at a radius of the region.
+    def probe_radii(
+        self, radius: float, n_probes: int, dimension: int, ratio: float = 0.0
+    ) -> ndarray:
+        r"""Return the radii of the parallel probes at a radius of the region.
 
         Args:
             radius: The radius of the region.
             n_probes: The number of parallel probes.
             dimension: The number of components.
+            ratio: The ratio of the widest radius to the tightest, or zero for
+                that of the schedule: $2\sqrt{d}$ under ``"diameter"``, two
+                otherwise.
 
         Returns:
             The radius of each probe, none below :attr:`.min_radius`.
         """
-        ratio = 2 * sqrt(dimension) if self.schedule == "diameter" else 2.0
+        if not ratio:
+            ratio = 2 * sqrt(dimension) if self.schedule == "diameter" else 2.0
         radius = max(radius, self.min_radius)
         if n_probes <= 1:
             return array([radius])
@@ -421,7 +445,7 @@ def _add_union_of_balls(
     A candidate is admitted when it lies within ``radius`` of at least one of the
     anchors. With a binary $z_i$ per anchor and $M_i$ the largest squared
     distance from anchor $i$, the constraints are
-    $d_i^2(\\alpha) + (M_i - R^2) z_i \\le M_i$ and $\\sum_i z_i \\ge 1$.
+    $d_i^2(\alpha) + (M_i - R^2) z_i \le M_i$ and $\sum_i z_i \ge 1$.
 
     Args:
         optimizer: The master.
@@ -545,6 +569,14 @@ def euclidean_trust_region(
     """
     region = region or EuclideanTrustRegion()
     patched = (*_PATCHED, _SOLVE) if region.schedule == "diameter" else _PATCHED
+    if _ACTIVE:
+        # The methods are replaced on the class, so a second region would
+        # stack its constraints on those of the first and restore them out of
+        # order: one Euclidean trust region per process at a time.
+        msg = "A Euclidean trust region is already active."
+        raise RuntimeError(msg)
+
+    check_master_signatures(patched)
     originals = {name: getattr(_OPTIMIZER, name) for name in patched}
 
     def build(self, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003, ANN202
@@ -594,7 +626,7 @@ def euclidean_trust_region(
         else:
             step = None
 
-        if step is not None:
+        if step is not None and not getattr(self, PROBE_RADIUS_GIVEN, False):
             radius = self.current_step
             n_probes = self.n_parallel_points
             master = (
@@ -650,9 +682,11 @@ def euclidean_trust_region(
     for name in patched:
         setattr(_OPTIMIZER, name, replacements[name])
 
+    _ACTIVE.append(region)
     try:
         yield region
     finally:
+        _ACTIVE.pop()
         for name, original in originals.items():
             setattr(_OPTIMIZER, name, original)
 

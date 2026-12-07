@@ -146,3 +146,105 @@ def test_the_multi_resolution_encoding_refuses_the_euclidean_metric() -> None:
     assert isinstance(scenario.subdivision, MultiResolution)
     with pytest.raises(ValueError, match="multi-resolution"):
         scenario.execute()
+
+
+def test_the_region_is_not_reentrant() -> None:
+    """A second region inside the first is refused, and the first restored."""
+    from gemseo_box_subdivision._euclidean_trust_region import euclidean_trust_region  # noqa: PLC0415
+
+    originals = {
+        name: getattr(core.OuterApproximationOptimizer, name) for name in _PATCHED
+    }
+    with (
+        euclidean_trust_region(),
+        pytest.raises(RuntimeError, match="already active"),
+        euclidean_trust_region(),
+    ):
+        pass
+    assert originals == {
+        name: getattr(core.OuterApproximationOptimizer, name) for name in _PATCHED
+    }
+
+
+def test_a_master_of_another_signature_is_refused(monkeypatch) -> None:  # noqa: ANN001
+    """A private method of the master whose parameters changed is refused."""
+    from gemseo_box_subdivision._master_signatures import check_master_signatures  # noqa: PLC0415
+
+    def _solve_milp(self, alpha_hist, current_step):  # noqa: ANN001, ANN202
+        return None
+
+    _solve_milp.__qualname__ = "OuterApproximationOptimizer._solve_milp"
+    monkeypatch.setattr(core.OuterApproximationOptimizer, "_solve_milp", _solve_milp)
+    with pytest.raises(RuntimeError, match="not supported"):
+        check_master_signatures(("_solve_milp",))
+
+
+def test_the_installed_master_has_the_expected_signatures() -> None:
+    """The installed master matches the private interface patched."""
+    from gemseo_box_subdivision._master_signatures import EXPECTED  # noqa: PLC0415
+    from gemseo_box_subdivision._master_signatures import check_master_signatures  # noqa: PLC0415
+
+    check_master_signatures(EXPECTED)
+
+
+def test_the_triangular_design_under_the_diameter_schedule() -> None:
+    """Each triangular probe keeps the Euclidean radius the driver gives it.
+
+    The diameter schedule maps the radius the master gives a probe onto the
+    spread of the region; the triangular design chooses its radii in that
+    spread already, and they must reach the solve unchanged.
+    """
+    from dataclasses import dataclass  # noqa: PLC0415
+
+    from numpy import geomspace  # noqa: PLC0415
+    from numpy import zeros  # noqa: PLC0415
+
+    from gemseo_box_subdivision._convexity_sweep_driver import _CURRENT_STEP  # noqa: PLC0415
+    from gemseo_box_subdivision._convexity_sweep_driver import drive_the_sweep  # noqa: PLC0415
+    from gemseo_box_subdivision._euclidean_trust_region import euclidean_trust_region  # noqa: PLC0415
+
+    @dataclass
+    class _Space:
+        categorical_variables: tuple = ("x",)
+
+    @dataclass
+    class _Master:
+        n_parallel_points: int = 6
+        current_step: float = 8.0
+        min_step: float = 1e-9
+        min_dfk: float = 0.0
+        design_space: _Space = None
+        n_catalogues: dict = None
+        n_members: dict = None
+
+        def _is_previously_computed(self, alpha) -> bool:  # noqa: ANN001
+            return False
+
+    steps = []
+
+    def _solve(self, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003, ANN202
+        steps.append(args[_CURRENT_STEP])
+        return zeros((1, 1)), None, True
+
+    settings = SweptBoxSubdivisionSettings(
+        n_parallel_points=6,
+        probe_design="triangular",
+        max_value=1.0,
+        trust_region_metric="euclidean",
+        trust_region_schedule="diameter",
+    )
+    region = settings.euclidean_trust_region()
+    master = _Master(design_space=_Space(), n_catalogues={"x": 10}, n_members={"x": 4})
+    original = core.OuterApproximationOptimizer._solve_milp
+    core.OuterApproximationOptimizer._solve_milp = _solve
+    try:
+        with euclidean_trust_region(region), drive_the_sweep(settings):
+            patched = core.OuterApproximationOptimizer._solve_milp
+            for radius in geomspace(4.0, 8.0, 6):
+                patched(master, None, None, (3.0, 11.0), *[None] * 11, float(radius))
+    finally:
+        core.OuterApproximationOptimizer._solve_milp = original
+
+    radii = region.probe_radii(8.0, 3, 4)
+    assert steps == pytest.approx([radii[i] for i in (0, 1, 1, 2, 2, 2)])
+    assert not getattr(master, "_box_subdivision_probe_radius_given", False)
