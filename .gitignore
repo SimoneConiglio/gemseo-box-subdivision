@@ -28,3 +28,6 @@
 
 # The runs of the data profiles, kept so that a study resumes.
 benchmarks/.data_profiles/
+
+# The manuscript is built from paper/main.tex: latexmk -pdf main.tex
+paper/main.pdf

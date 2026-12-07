@@ -12,7 +12,8 @@
 Target journal: *Structural and Multidisciplinary Optimization* (Springer
 Nature).
 
-Build: `latexmk -pdf main.tex`
+Build: `latexmk -pdf main.tex`. The PDF is not versioned; it is built from
+the sources.
 
 - Without `sn-jnl.cls` the manuscript falls back to the `article` class for
   proofreading.

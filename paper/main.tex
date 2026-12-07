@@ -1827,6 +1827,7 @@ minimize $\log(C+1)$ plus $1000$ times the violation of the volume constraint.
     IPOP-CMA-ES occurs within the budget, so that both runs coincide.}
   \label{tab:cantilever}
   \small
+  \setlength{\tabcolsep}{4pt}
   \begin{tabular}{lrrrrr}
     \toprule
     method & $C$ & $\log(C+1)$ & local solves & to the best & evaluated \\
@@ -2116,13 +2117,18 @@ The author declares no competing interests.
 
 \bmhead{Replication of results}
 The method, the benchmark problems, the baselines and the drivers of every
-experiment are available in the open-source package \code{gemseo-box-subdivision},
-version 0.3.0 \citep{boxsubdivision}, under the LGPL-3.0 licence. The analytic
-experiments are reproduced with \code{tox -e benchmark}, and the data profiles
-with \code{python -m benchmarks.data\_profiles}, whose output is distributed with
-the documentation. The cantilever drivers are in \code{benchmarks/cantilever/}
-and run in the environment of the GGP repository \citep{ggpcode}, with its
-preset \code{short\_cantilever\_mna}.
+experiment are available in the open-source package \code{gemseo-box-subdivision}
+\citep{boxsubdivision}, under the LGPL-3.0 licence.
+% The version of the package is to be added here and in the bibliography at its
+% next release, which will contain the scripts of reproduce/.
+The file \code{REPLICATION.md} at the root of its repository describes the two
+environments of the experiments and the scripts of the directory
+\code{reproduce/} that run them and regenerate every table and figure of this
+article; the raw results of the runs are distributed with the repository. The
+analytic experiments run in a Python environment whose packages are pinned in
+\code{reproduce/requirements-analytic.txt}. The cantilever experiments run in
+the environment of the GGP repository \citep{ggpcode} at commit
+\code{c03c4c9}, with its preset \code{short\_cantilever\_mna}.
 
 \bmhead{Use of generative AI}
 The software, the numerical experiments and the documentation on which this
