@@ -796,7 +796,37 @@ searches from the first minimizer, in which the KKT test ended the runs while
 the compliance was still decreasing; no value was tuned on the result of the
 run. The driver is `benchmarks/cantilever/classic_tunneling.py`.
 
-### Results
+### Results of the paper
+
+The runs reported in the paper all use the preset `short_cantilever_mna` at
+commit `c03c4c9` of the GGP repository, in the GGP environment, with a budget
+of $56\,000$ designs per method; they are replicated by
+`reproduce/cantilever.sh`, see `REPLICATION.md`, and their results are in
+`benchmarks/shards/ggp-cantilever-mna/`.
+
+| method | $C$ | $\log(C + 1)$ | local solves | designs to the best | designs evaluated |
+|--------|-----|---------------|--------------|---------------------|-------------------|
+| MMA from the initial design of `GGP_main.m` | $84.03$ | $4.4431$ | 1 | 761 | 761 |
+| multistart of MMA | $82.38$ | $4.4235$ | 58¹ | 35296 | 56000 |
+| classic tunneling² | $82.92$ | $4.4299$ | — | 39877 | 56000 |
+| box subdivision, ten intervals, Hamming | $82.30$ | $4.4224$ | 72 | 43180 | 56000 |
+| box subdivision, two intervals, Euclidean | $97.18$ | $4.5868$ | 64 | 38467 | 56000 |
+| CMA-ES and IPOP-CMA-ES³ | $525.07$ | $6.2654$ | — | 55786 | 56000 |
+
+*Table 10. Short cantilever, one run of each method: best feasible compliance,
+number of local optimizations, number of designs evaluated until the best one
+was found, and total number of designs evaluated. ¹ The last start is
+interrupted by the budget. ² Nine minima found by nine minimizations and $26$
+tunneling searches. ³ $3112$ generations of $18$ designs; no restart of
+IPOP-CMA-ES occurs within the budget, so that both runs coincide.*
+
+### Earlier campaign
+
+The rest of this section describes an earlier campaign, made before the one of
+the paper with nine probes and $63$ boxes, a multistart from $63$ initial
+designs and, for the classic tunneling only, a NumPy port of `GGP_main.m`. Its
+runs are not those of Table 10, and its results are superseded by it; they are
+kept for the observations below and the animations, which come from it.
 
 | method | $C$ | $\log(C + 1)$ | designs to the best | designs evaluated |
 |--------|-----|---------------|---------------------|-------------------|
@@ -805,12 +835,12 @@ run. The driver is `benchmarks/cantilever/classic_tunneling.py`.
 | box subdivision, 9 probes, 63 boxes | $82.1$ | $4.420$ | 31070 | 55995 |
 | classic tunneling, 4 searches in parallel² | $82.8$ | $4.429$ | 44072 | 56000 |
 
-*Table 10. Short cantilever: best feasible compliance, number of designs
-evaluated until the best one was found, and total number of designs evaluated.
-¹ Designs of the runs from initial designs 0 to 8, the best being found by
-run 8; the runs are executed in parallel. ² Added after the other rows, on a
-NumPy port of `GGP_main.m` rather than on the GGP preset, see below; designs
-of all processes, in the order they were analysed.*
+*Table 11. Short cantilever, earlier campaign: best feasible compliance, number
+of designs evaluated until the best one was found, and total number of designs
+evaluated. ¹ Designs of the runs from initial designs 0 to 8, the best being
+found by run 8; the runs are executed in parallel. ² Added after the other
+rows, on a NumPy port of `GGP_main.m` rather than on the GGP preset, see below;
+designs of all processes, in the order they were analysed.*
 
 ```{image} ../_static/figures/cantilever.gif
 :class: only-light
@@ -884,7 +914,7 @@ process, took $5980$ of the designs.
 
 *Figure 7. Classic tunneling on the short cantilever. Left: the best design
 found. Right: the best feasible compliance against the designs analysed by all
-processes, with the final values of Table 10 at the designs where they were
+processes, with the final values of Table 11 at the designs where they were
 reached. The data is in `docs/_static/cantilever_tunneling.json`.*
 
 The result depends on the MMA settings. With a move limit of $0.1$ and
@@ -894,7 +924,7 @@ to $10^{-9}$; with the settings of `mmasub.m`, all these runs converged to
 $84.4$. The latter settings are therefore used throughout.
 
 :::{warning}
-Each row of Tables 1 to 9 corresponds to the stated number of runs only, and
+Each row of Tables 1 to 11 corresponds to the stated number of runs only, and
 the box subdivision was configured on the problems it is evaluated on: the
 density, the number of probes and, for the cantilever, the number of MMA
 iterations per box. The cantilever drivers are in `benchmarks/cantilever/`; they

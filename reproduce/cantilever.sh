@@ -9,7 +9,9 @@
 # Every method is one sequential run of 56000 designs at most, one process each
 # (the tunneling, four); they can be submitted as separate jobs. Each analysis is
 # cached in benchmarks/shards/ggp-cantilever-mna/<method>.cache.bin, so that a
-# run interrupted and submitted again replays its analyses and resumes.
+# run interrupted and submitted again replays its analyses and resumes. The log
+# of a method is written afresh by every run: a resumed run logs its replayed
+# analyses again, and parallel_time.py reads the log of one whole run.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 HERE=$(pwd)
@@ -25,11 +27,11 @@ run() {
   case "$1" in
     mma|multistart|box_low|box_high|cmaes|ipop_cmaes)
       (cd "$GGP_DIR" && python "$STUDY" "$1" --preset short_cantilever_mna \
-        --cache "$OUT/$1.cache.bin" --out "$OUT" 2>&1 | tee -a "$LOGS/$1.log") ;;
+        --cache "$OUT/$1.cache.bin" --out "$OUT" 2>&1 | tee "$LOGS/$1.log") ;;
     tunneling)
       (cd "$GGP_DIR" && python "$HERE/benchmarks/cantilever/classic_tunneling.py" \
         --preset short_cantilever_mna --budget 56000 --processes 4 \
-        --out "$OUT/tunneling" 2>&1 | tee -a "$LOGS/tunneling.log") ;;
+        --out "$OUT/tunneling" 2>&1 | tee "$LOGS/tunneling.log") ;;
     figures)     # tab:cantilever, Fig. cantilever, cantilever-parallel, cantilever-time
       (cd "$GGP_DIR" && python "$STUDY" summary --out "$OUT")
       (cd "$GGP_DIR" && python "$HERE/benchmarks/cantilever/cantilever_figure.py" \

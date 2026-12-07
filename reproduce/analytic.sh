@@ -40,7 +40,7 @@ step() {
     figures)     # the LaTeX tables and the figures of the analytic problems
       mkdir -p paper/figures paper/tables
       python -m benchmarks.paper_baselines
-      python docs/figures.py problems dimensions data_profiles variant_profiles
+      python docs/figures.py --paper
       python benchmarks/exploration_path.py --seed 12 --out paper/figures/exploration.pdf ;;
     all)
       for s in baselines variants tables review small dimensions figures; do step "$s"; done ;;

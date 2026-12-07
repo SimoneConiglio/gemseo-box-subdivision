@@ -2033,4 +2033,9 @@ def main(names: Sequence[str] = ()) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    # ``--paper`` writes the figures of the manuscript only, leaving those of the
+    # documentation in ``docs/_static/figures`` as they are.
+    if sys.argv[1:] == ["--paper"]:
+        write_paper_figures()
+    else:
+        main(sys.argv[1:])

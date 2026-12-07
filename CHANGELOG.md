@@ -78,9 +78,9 @@ and this project adheres to
 - `benchmarks/cantilever/port_box_subdivision.py`: the box subdivision on the
   short cantilever of a NumPy port of `GGP_main.m`, with the probes solved over
   several processes and every evaluation logged, so that runs with different
-  numbers of probes are compared at the same number of designs evaluated. Nine
-  and sixteen probes are compared in Appendix D of the paper, one run each,
-  without an advantage of sixteen probes.
+  numbers of probes are compared at the same number of designs evaluated. It
+  belongs to the earlier campaign of the benchmark page; the runs of the paper
+  are those of `benchmarks/cantilever/ggp_study.py`, below.
 - `benchmarks/paper_tables.py`: every other table of the paper, from the
   enumeration of the boxes to the effect of the budget, run again from the
   twenty starting points of the comparison with the baselines, with the same
@@ -124,12 +124,13 @@ and this project adheres to
 - `benchmarks/cantilever/classic_tunneling.py`, the classic constrained
   tunneling method on the GGP short cantilever, MMA with the preset's settings
   in both phases, four tunneling searches in parallel, at the budget of the box
-  subdivision, resumable from its logs; its result, C = 82.8 after 44 072 of
-  56 000 designs on a NumPy port of `GGP_main.m`, is a new row of Table 9 with
-  its figure and data in `docs/_static/cantilever_tunneling.json`, the
-  published rows unchanged. The settings recalled from Levy and Montalvo (1985)
-  rather than read from the article are marked as such in both drivers and in
-  annex B.
+  subdivision, resumable from its logs. On the preset `short_cantilever_mna` in
+  the GGP environment it reaches C = 82.92 after 39 877 of 56 000 designs, the
+  row of Table 10 of the benchmark page and of the paper; the earlier run on a
+  NumPy port of `GGP_main.m`, C = 82.8, is kept in Table 11 with its figure and
+  data in `docs/_static/cantilever_tunneling.json`. The settings recalled from
+  Levy and Montalvo (1985) rather than read from the article are marked as
+  such in both drivers and in annex B.
 - `benchmarks/sweep_termination.py`, which records why a swept run of the master
   stops, and the explanation of the early termination of the swept Rastrigin
   runs of Table D.12 in annex D.
@@ -140,7 +141,11 @@ and this project adheres to
   of the GGP package with its preset `short_cantilever_mna`,
   `benchmarks/cantilever/parallel_time.py`, the time of these runs against the
   number of local solves run at once, and
-  `benchmarks/cantilever/cantilever_figure.py`, the figure of the designs.
+  `benchmarks/cantilever/cantilever_figure.py`, the figure of the designs. One
+  run per method at 56 000 designs: box subdivision with ten intervals
+  C = 82.30, multistart 82.38, classic tunneling 82.92, MMA 84.03, box
+  subdivision with two intervals and the Euclidean trust region 97.18, CMA-ES
+  and IPOP-CMA-ES 525.07; Table 10 of the benchmark page.
 - `REPLICATION.md` and `reproduce/`: the environments and the scripts that
   reproduce every table and figure of the paper.
 

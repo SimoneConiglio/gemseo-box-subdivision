@@ -40,7 +40,9 @@ reproduce/analytic.sh figures          # LaTeX tables and analytic figures
 ```
 
 writes `paper/tables/{baselines,tests,profiles,small}.tex` and
-`paper/figures/{problems,dimensions,data_profiles,variant_profiles,exploration}.pdf`.
+`paper/figures/{problems,dimensions,data_profiles,variant_profiles,exploration}.pdf`,
+and leaves the figures of the documentation, in `docs/_static/figures`, as they
+are.
 
 ```bash
 reproduce/install-ggp.sh ../generalized_geometry_projection   # once
@@ -89,8 +91,12 @@ reproduce/install-ggp.sh ../generalized_geometry_projection
 ```
 
 It clones the GGP repository if needed, checks out the commit, creates the conda
-environment `ggp-paper` from its `environment.yml`, and installs CMA-ES, the
-GEMSEO plugins, the GGP code and this package into it.
+environment `ggp-paper` from its `environment.yml` unless it exists, and
+installs CMA-ES, the GEMSEO plugins, the GGP code and this package into it.
+The runs of the paper were made in the environment recorded in
+`reproduce/ggp-pip-freeze.txt`; the script, which rebuilds an equivalent one,
+has not been run end to end on a clean machine, and a difference with that file
+is the first thing to check if a result differs.
 
 ## 3. Running the experiments
 
@@ -142,11 +148,11 @@ reproduce/cantilever.sh ../generalized_geometry_projection [<method> ...]
 
 Each method stops at 56 000 designs, a design being one finite-element solve
 for the compliance and its gradient. A run writes
-`benchmarks/shards/ggp-cantilever-mna/<method>.json`, its log in `logs/` and
-every analysis in `<method>.cache.bin`. If a run is interrupted, submitting it
-again replays the analyses already made from the cache, with identical results,
-and continues. The methods are independent and can be submitted as separate
-jobs. The figures need all of them.
+`benchmarks/shards/ggp-cantilever-mna/<method>.json`, its log in `logs/`, written
+afresh by each run, and every analysis in `<method>.cache.bin`. If a run is
+interrupted, submitting it again replays the analyses already made from the
+cache, with identical results, and continues. The methods are independent and
+can be submitted as separate jobs. The figures need all of them.
 
 Running a method overwrites its committed result. `git diff
 benchmarks/shards/ggp-cantilever-mna` then compares the new run with the one of
