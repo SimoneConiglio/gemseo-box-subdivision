@@ -38,7 +38,12 @@ and this project adheres to
   `SweptBoxSubdivisionSettings`: the `"triangular"` design probes radius $i$ of
   $m$, from the tightest, at rungs $0$ to $i$ of the ladder, with $m(m+1)/2$
   probes, over radii spread by `radius_span`; `headroom` sets the factor lifting
-  the observed spread of the objective to the top of the ladder.
+  the observed spread of the objective to the top of the ladder. The radii are
+  distinct integers wherever the interval they span holds enough of them, so
+  that no two probes bound the same boxes at the same rung. The three settings
+  are refused where the master sweeps the convexity itself, which would ignore
+  them. The screening runs of `benchmarks/run_screening.py` committed in
+  `benchmarks/shards/screen-*` predate the integer radii.
 
 - The settings `trust_region_metric`, `trust_region_anchor` and
   `trust_region_schedule`: a Euclidean trust region of the master, the squared
@@ -55,6 +60,11 @@ and this project adheres to
   limit of the master, and accept a solve stopped at the node limit.
 - The least squares of the adaptive convexification fall back to the plain SVD
   driver of LAPACK where the divide-and-conquer one fails to converge.
+- Both corrections patch functions shared with every user of SciPy and of the
+  master, so they apply only while `BoxSubdivisionScenario` executes, not from
+  the import of the package; a script driving the master directly enters
+  `gemseo_box_subdivision._master_fixes.master_fixes()` itself. The benchmarks
+  install them for their whole process.
 
 ## 0.3.0 (2026-10-03)
 

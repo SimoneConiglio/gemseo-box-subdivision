@@ -734,7 +734,9 @@ class SweptBoxSubdivisionSettings(BaseBoxSubdivisionSettings):
     headroom: float = 0.0
     """The factor lifting the observed spread to the upper bound of the ladder.
 
-    Zero takes :data:`.HEADROOM`. Used only where :attr:`.max_value` is zero.
+    Zero takes :data:`.HEADROOM`. Used only where :attr:`.max_value` is zero,
+    and only where the master does not sweep the convexity itself, see
+    :data:`.MASTER_SWEEPS_CONVEXITY`.
     """
 
     probe_design: str = "paired"
@@ -748,7 +750,12 @@ class SweptBoxSubdivisionSettings(BaseBoxSubdivisionSettings):
     radius $i$, from the tightest, is probed at rungs $0$ to $i$, so that the
     wide regions are probed both with the raw cuts and with the dominated ones,
     and the tight regions only with the raw cuts. The number of probes is then
-    the triangular number $m(m+1)/2$.
+    the triangular number $m(m+1)/2$. With the Hamming metric of the trust
+    region, the radii are distinct integers where the interval they span holds
+    enough of them, since radii with the same integer part bound the same boxes.
+
+    Any design but ``"paired"`` requires the convexity to be swept from outside
+    the master, see :data:`.MASTER_SWEEPS_CONVEXITY`.
     """
 
     radius_span: float = 0.0
@@ -823,6 +830,18 @@ class SweptBoxSubdivisionSettings(BaseBoxSubdivisionSettings):
             msg = (
                 "The probe design must be 'paired' or 'triangular'; "
                 f"got {self.probe_design!r}."
+            )
+            raise ValueError(msg)
+
+        if MASTER_SWEEPS_CONVEXITY and (
+            self.probe_design != "paired" or self.radius_span or self.headroom
+        ):
+            # These shape the ladder the driver builds, and a master sweeping
+            # on its own builds its own: they would be silently ignored.
+            msg = (
+                "The probe design, the radius span and the headroom apply only "
+                "where the convexity is swept from outside the master, and this "
+                "master sweeps it itself."
             )
             raise ValueError(msg)
 
