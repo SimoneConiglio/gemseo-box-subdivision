@@ -15,7 +15,8 @@
 """Make the solves of HiGHS through SciPy bounded and well conditioned.
 
 Three things go wrong when the master solves its mixed-integer problems with
-HiGHS through :func:`scipy.optimize.milp`, and are corrected around that call:
+HiGHS through :func:`scipy.optimize.milp`, and are corrected around that call,
+within :func:`installed` only:
 
 Negligible coefficients
 : A cut multiplies the slope of the objective by differences of one-hot
@@ -41,20 +42,36 @@ The node limit
 
 from __future__ import annotations
 
+import re
+from contextlib import contextmanager
+from typing import TYPE_CHECKING
 from typing import Any
 
 from gemseo.algos.opt.scipy_milp import scipy_milp as _gemseo_milp
 from numpy import abs as np_abs
+from numpy import arange
 from numpy import asarray
+from numpy import diff
+from numpy import maximum
+from numpy import repeat
 from numpy import where
+from numpy import zeros
 from scipy.optimize import LinearConstraint
+from scipy.sparse import csr_array
 from scipy.sparse import issparse
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 RELATIVE_TOLERANCE = 1e-6
 """The ratio to the largest coefficient of its row below which one is zero."""
 
-_SOLUTION_LIMIT = "HiGHS Status 16"
-"""What the message of a solve stopped at the node limit contains."""
+_SOLUTION_LIMIT = re.compile(r"HiGHS\s+Status\s+16\b", re.IGNORECASE)
+"""What the message of a solve stopped at the node limit matches.
+
+SciPy writes the code of a status it does not recognize into its message; the
+pattern tolerates changes of case and spacing, not of the code.
+"""
 
 _milp = _gemseo_milp.milp
 
@@ -69,21 +86,29 @@ def drop_negligible(constraint: LinearConstraint) -> LinearConstraint:
         The constraint, each coefficient below :data:`RELATIVE_TOLERANCE` times
         the largest one of its row set to zero.
     """
-    matrix = (
-        constraint.A.toarray()
-        if issparse(constraint.A)
-        else asarray(constraint.A, dtype=float)
-    )
-    if matrix.ndim < 2 or not matrix.size:  # noqa: PLR2004
-        return constraint
+    if issparse(constraint.A):
+        # Sparse stays sparse: only the stored coefficients are compared.
+        matrix = csr_array(constraint.A, dtype=float, copy=True)
+        if not matrix.nnz:
+            return constraint
 
-    magnitude = np_abs(matrix)
-    threshold = RELATIVE_TOLERANCE * magnitude.max(axis=1, keepdims=True)
+        rows = repeat(arange(matrix.shape[0]), diff(matrix.indptr))
+        magnitude = np_abs(matrix.data)
+        row_max = zeros(matrix.shape[0])
+        maximum.at(row_max, rows, magnitude)
+        matrix.data[magnitude < RELATIVE_TOLERANCE * row_max[rows]] = 0.0
+        matrix.eliminate_zeros()
+    else:
+        matrix = asarray(constraint.A, dtype=float)
+        if matrix.ndim < 2 or not matrix.size:  # noqa: PLR2004
+            return constraint
+
+        magnitude = np_abs(matrix)
+        threshold = RELATIVE_TOLERANCE * magnitude.max(axis=1, keepdims=True)
+        matrix = where(magnitude < threshold, 0.0, matrix)
+
     return LinearConstraint(
-        where(magnitude < threshold, 0.0, matrix),
-        constraint.lb,
-        constraint.ub,
-        keep_feasible=constraint.keep_feasible,
+        matrix, constraint.lb, constraint.ub, keep_feasible=constraint.keep_feasible
     )
 
 
@@ -113,7 +138,7 @@ def milp(*args: Any, **kwargs: Any) -> Any:
     if (
         result.status == 4  # noqa: PLR2004
         and result.x is not None
-        and _SOLUTION_LIMIT in str(result.message)
+        and _SOLUTION_LIMIT.search(str(result.message))
     ):
         result.status = 1
         result.success = False
@@ -121,4 +146,28 @@ def milp(*args: Any, **kwargs: Any) -> Any:
     return result
 
 
-_gemseo_milp.milp = milp
+_depth = 0
+"""How many :func:`installed` contexts are open."""
+
+
+@contextmanager
+def installed() -> Iterator[None]:
+    """Route the MILP solves of GEMSEO through :func:`milp` within the context.
+
+    The contexts nest: the original function is restored when the outermost
+    one closes, so that the corrections never outlive the runs that asked for
+    them.
+
+    Yields:
+        Nothing.
+    """
+    global _depth  # noqa: PLW0603
+    if not _depth:
+        _gemseo_milp.milp = milp
+    _depth += 1
+    try:
+        yield
+    finally:
+        _depth -= 1
+        if not _depth:
+            _gemseo_milp.milp = _milp

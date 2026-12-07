@@ -29,8 +29,30 @@ def _returning(result):  # noqa: ANN001, ANN202
 
 
 def test_installed() -> None:
-    """The MILP of GEMSEO goes through the mapping."""
-    assert gemseo_milp.milp is _highs_limit.milp
+    """The MILP of GEMSEO goes through the mapping within the context only."""
+    original = gemseo_milp.milp
+    assert original is not _highs_limit.milp
+    with _highs_limit.installed():
+        with _highs_limit.installed():
+            assert gemseo_milp.milp is _highs_limit.milp
+        assert gemseo_milp.milp is _highs_limit.milp
+    assert gemseo_milp.milp is original
+
+
+def test_master_fixes_scoped() -> None:
+    """Both fixes are applied together, and removed together."""
+    from gemseo_bilevel_outer_approximation.algos.opt.core import (  # noqa: PLC0415
+        outer_approximation_optimizer as core,
+    )
+
+    from gemseo_box_subdivision import _lstsq_fallback  # noqa: PLC0415
+    from gemseo_box_subdivision._master_fixes import master_fixes  # noqa: PLC0415
+
+    with master_fixes():
+        assert gemseo_milp.milp is _highs_limit.milp
+        assert core.lstsq is _lstsq_fallback.lstsq
+    assert gemseo_milp.milp is not _highs_limit.milp
+    assert core.lstsq is not _lstsq_fallback.lstsq
 
 
 def test_node_limit_is_a_limit(monkeypatch) -> None:  # noqa: ANN001
@@ -39,7 +61,7 @@ def test_node_limit_is_a_limit(monkeypatch) -> None:  # noqa: ANN001
         status=4,
         x=array([1.0]),
         success=False,
-        message="The HiGHS status code was not recognized. (HiGHS Status 16: x)",
+        message="The HiGHS status code was not recognized. (HiGHS status  16: x)",
     )
     monkeypatch.setattr(_highs_limit, "_milp", _returning(result))
     assert _highs_limit.milp().status == 1
@@ -47,7 +69,11 @@ def test_node_limit_is_a_limit(monkeypatch) -> None:  # noqa: ANN001
 
 def test_other_failures_unchanged(monkeypatch) -> None:  # noqa: ANN001
     """A status 4 without a solution, or for another reason, is kept."""
-    for x, message in ((None, "HiGHS Status 16"), (array([1.0]), "HiGHS Status 4")):
+    for x, message in (
+        (None, "HiGHS Status 16"),
+        (array([1.0]), "HiGHS Status 4"),
+        (array([1.0]), "HiGHS Status 160"),
+    ):
         result = SimpleNamespace(status=4, x=x, success=False, message=message)
         monkeypatch.setattr(_highs_limit, "_milp", _returning(result))
         assert _highs_limit.milp().status == 4
@@ -61,6 +87,22 @@ def test_negligible_coefficients_dropped() -> None:
         LinearConstraint(array([[2.0, 1e-9, 1e-3], [1e-12, 1.0, 0.0]]), -1.0, 1.0)
     )
     assert (array([[2.0, 0.0, 1e-3], [0.0, 1.0, 0.0]]) == constraint.A).all()
+
+
+def test_negligible_coefficients_dropped_sparse() -> None:
+    """A sparse matrix stays sparse, with the same coefficients dropped."""
+    from scipy.optimize import LinearConstraint  # noqa: PLC0415
+    from scipy.sparse import csr_array  # noqa: PLC0415
+    from scipy.sparse import issparse  # noqa: PLC0415
+
+    matrix = csr_array(array([[2.0, 1e-9, 1e-3], [1e-12, 1.0, 0.0], [0, 0, 0]]))
+    constraint = _highs_limit.drop_negligible(LinearConstraint(matrix, -1.0, 1.0))
+    assert issparse(constraint.A)
+    assert constraint.A.nnz == 3
+    assert (
+        array([[2.0, 0.0, 1e-3], [0.0, 1.0, 0.0], [0, 0, 0]]) == constraint.A.toarray()
+    ).all()
+    assert matrix.nnz == 5
 
 
 def test_time_limit_passed(monkeypatch) -> None:  # noqa: ANN001
