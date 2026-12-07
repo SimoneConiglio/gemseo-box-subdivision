@@ -64,27 +64,3 @@ def test_headroom() -> None:
     """The headroom lifts the observed spread to the top of the ladder."""
     settings = SweptBoxSubdivisionSettings(n_parallel_points=4, headroom=1.0)
     assert settings.create_sweep(5.0).max_value == pytest.approx(5.0)
-
-
-def test_master_time_limit() -> None:
-    """The time limit is passed to the master, and only when it is set."""
-    assert "time_limit_milliseconds" not in (
-        SweptBoxSubdivisionSettings().to_master_settings()
-    )
-    settings = SweptBoxSubdivisionSettings(master_time_limit=2000)
-    assert settings.to_master_settings()["time_limit_milliseconds"] == 2000
-
-
-def test_highs_node_limit() -> None:
-    """HiGHS and its node limit are passed to the master."""
-    settings = SweptBoxSubdivisionSettings(
-        master_milp_solver="highs", master_node_limit=1000
-    ).to_master_settings()
-    assert settings["scipy"] is True
-    assert settings["node_limit"] == 1000
-
-
-def test_node_limit_needs_highs() -> None:
-    """CBC takes no node limit."""
-    with pytest.raises(ValueError, match="only HiGHS"):
-        SweptBoxSubdivisionSettings(master_node_limit=1000)

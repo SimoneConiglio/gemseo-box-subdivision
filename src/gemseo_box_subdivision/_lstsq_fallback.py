@@ -22,11 +22,13 @@ rank-deficient. LAPACK's ``gelsd``, the divide-and-conquer SVD behind
 is finite and well scaled, which ends the optimization with a
 :class:`numpy.linalg.LinAlgError`. ``gelss``, the plain SVD, computes the same
 minimum-norm solution; it is used only where ``gelsd`` fails, so that a solve
-that succeeds is unchanged.
+that succeeds is unchanged, and only within :func:`installed`.
 """
 
 from __future__ import annotations
 
+from contextlib import contextmanager
+from typing import TYPE_CHECKING
 from typing import Any
 
 import scipy.linalg
@@ -37,6 +39,9 @@ from numpy import finfo
 from numpy import shape
 from numpy.linalg import LinAlgError
 from numpy.linalg import lstsq as _numpy_lstsq
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 
 def lstsq(a: Any, b: Any, rcond: float | None = None) -> tuple:
@@ -58,4 +63,30 @@ def lstsq(a: Any, b: Any, rcond: float | None = None) -> tuple:
         return scipy.linalg.lstsq(a, b, cond=cond, lapack_driver="gelss")
 
 
-core.lstsq = lstsq
+_original = core.lstsq
+"""The least squares of the master."""
+
+_depth = 0
+"""How many :func:`installed` contexts are open."""
+
+
+@contextmanager
+def installed() -> Iterator[None]:
+    """Make the master solve its least squares with :func:`lstsq` in the context.
+
+    The contexts nest: the original function is restored when the outermost
+    one closes.
+
+    Yields:
+        Nothing.
+    """
+    global _depth  # noqa: PLW0603
+    if not _depth:
+        core.lstsq = lstsq
+    _depth += 1
+    try:
+        yield
+    finally:
+        _depth -= 1
+        if not _depth:
+            core.lstsq = _original

@@ -38,15 +38,23 @@ and this project adheres to
   `SweptBoxSubdivisionSettings`: the `"triangular"` design probes radius $i$ of
   $m$, from the tightest, at rungs $0$ to $i$ of the ladder, with $m(m+1)/2$
   probes, over radii spread by `radius_span`; `headroom` sets the factor lifting
-  the observed spread of the objective to the top of the ladder.
-
+  the observed spread of the objective to the top of the ladder. The radii are
+  distinct integers wherever the interval they span holds enough of them, so
+  that no two probes bound the same boxes at the same rung. The three settings
+  are refused where the master sweeps the convexity itself, which would ignore
+  them. The screening runs of `benchmarks/run_screening.py` committed in
+  `benchmarks/shards/screen-*` predate the integer radii.
 - The settings `trust_region_metric`, `trust_region_anchor` and
   `trust_region_schedule`: a Euclidean trust region of the master, the squared
   distance between box centres being linear in the one-hot variables, with a
   fixed radius or a diameter schedule whose probes span $R/(2\sqrt{n})$ to $R$,
   around the incumbent or as a union of balls around the evaluated boxes. The
-  master has no such option, so it is supplied around its solves. The Hamming
-  metric remains the default.
+  master has no such option, so it is supplied around its solves, after
+  checking the signatures of the private methods it patches; it is not
+  reentrant, and `gemseo-bilevel-outer-approximation` is pinned below 0.2. The
+  Hamming metric remains the default. Under the Euclidean metric the triangular
+  design spreads its radii as the region spreads the probes, real rather than
+  integer, and the diameter schedule keeps them.
 
 - `benchmarks/run_review.py`: ablations of the master problem, a random choice
   of the boxes within the trust region (`random_box`) and cut slopes set to zero
@@ -143,6 +151,11 @@ and this project adheres to
   limit of the master, and accept a solve stopped at the node limit.
 - The least squares of the adaptive convexification fall back to the plain SVD
   driver of LAPACK where the divide-and-conquer one fails to converge.
+- Both corrections patch functions shared with every user of SciPy and of the
+  master, so they apply only while `BoxSubdivisionScenario` executes, not from
+  the import of the package; a script driving the master directly enters
+  `gemseo_box_subdivision._master_fixes.master_fixes()` itself. The benchmarks
+  install them for their whole process.
 
 - The fan-out invariance test of `benchmarks/test_basin_spacing.py` is skipped
   when the installed master lacks merge request 139 of

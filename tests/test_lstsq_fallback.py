@@ -27,8 +27,12 @@ from gemseo_box_subdivision import _lstsq_fallback
 
 
 def test_installed() -> None:
-    """The master solves its least squares with the fallback."""
-    assert core.lstsq is _lstsq_fallback.lstsq
+    """The master solves its least squares with the fallback in the context."""
+    original = core.lstsq
+    assert original is not _lstsq_fallback.lstsq
+    with _lstsq_fallback.installed():
+        assert core.lstsq is _lstsq_fallback.lstsq
+    assert core.lstsq is original
 
 
 def test_unchanged_where_numpy_succeeds() -> None:
