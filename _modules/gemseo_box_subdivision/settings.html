@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=c77ce7de"></script>
+    <script src="../../_static/documentation_options.js?v=e4f5e18b"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -947,6 +947,53 @@
 
 
 
+<div class="viewcode-block" id="triangular_levels">
+<a class="viewcode-back" href="../../_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.triangular_levels">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">triangular_levels</span><span class="p">(</span><span class="n">n_probes</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return the number of radii of a triangular design of some probes.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        n_probes: The number of probes.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        The number $m$ such that ``n_probes`` is $m(m+1)/2$, or ``None`` when</span>
+<span class="sd">        ``n_probes`` is not a triangular number.</span>
+<span class="sd">    """</span>
+    <span class="n">levels</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">while</span> <span class="n">levels</span> <span class="o">*</span> <span class="p">(</span><span class="n">levels</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span> <span class="o">&lt;</span> <span class="n">n_probes</span><span class="p">:</span>
+        <span class="n">levels</span> <span class="o">+=</span> <span class="mi">1</span>
+
+    <span class="k">return</span> <span class="n">levels</span> <span class="k">if</span> <span class="n">levels</span> <span class="o">*</span> <span class="p">(</span><span class="n">levels</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span> <span class="o">==</span> <span class="n">n_probes</span> <span class="k">else</span> <span class="kc">None</span></div>
+
+
+
+<div class="viewcode-block" id="triangular_assignment">
+<a class="viewcode-back" href="../../_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.triangular_assignment">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">triangular_assignment</span><span class="p">(</span><span class="n">n_probes</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">probe</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Return the radius and the rung of a probe of a triangular design.</span>
+
+<span class="sd">    The probes go by increasing radius, and by increasing rung at a radius, so</span>
+<span class="sd">    that the last probe is the widest radius at the top rung, the conservative</span>
+<span class="sd">    end where a solve made outside the probing loop belongs.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        n_probes: The number of probes, a triangular number.</span>
+<span class="sd">        probe: The index of the probe.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        The index of the radius, from the tightest, the index of the rung, from</span>
+<span class="sd">        the lowest, and the number $m$ of radii, which is also that of rungs.</span>
+<span class="sd">    """</span>
+    <span class="n">levels</span> <span class="o">=</span> <span class="n">triangular_levels</span><span class="p">(</span><span class="n">n_probes</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">1</span>
+    <span class="n">probe</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">probe</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">levels</span> <span class="o">*</span> <span class="p">(</span><span class="n">levels</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">radius</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">while</span> <span class="p">(</span><span class="n">radius</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">radius</span> <span class="o">+</span> <span class="mi">2</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span> <span class="o">&lt;=</span> <span class="n">probe</span><span class="p">:</span>
+        <span class="n">radius</span> <span class="o">+=</span> <span class="mi">1</span>
+
+    <span class="k">return</span> <span class="n">radius</span><span class="p">,</span> <span class="n">probe</span> <span class="o">-</span> <span class="n">radius</span> <span class="o">*</span> <span class="p">(</span><span class="n">radius</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span><span class="p">,</span> <span class="n">levels</span></div>
+
+
+
 <div class="viewcode-block" id="SweptBoxSubdivisionSettings">
 <a class="viewcode-back" href="../../_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings">[docs]</a>
 <span class="nd">@dataclass</span><span class="p">(</span><span class="n">kw_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -988,6 +1035,41 @@
 <span class="sd">    objective over the boxes already solved, lifted by :data:`.HEADROOM`. That</span>
 <span class="sd">    spread is a lower estimate of the spread over the design space, and reading</span>
 <span class="sd">    it literally is circular, which is what the headroom answers.</span>
+<span class="sd">    """</span>
+
+    <span class="n">headroom</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+<span class="w">    </span><span class="sd">"""The factor lifting the observed spread to the upper bound of the ladder.</span>
+
+<span class="sd">    Zero takes :data:`.HEADROOM`. Used only where :attr:`.max_value` is zero,</span>
+<span class="sd">    and only where the master does not sweep the convexity itself, see</span>
+<span class="sd">    :data:`.MASTER_SWEEPS_CONVEXITY`.</span>
+<span class="sd">    """</span>
+
+    <span class="n">probe_design</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"paired"</span>
+<span class="w">    </span><span class="sd">"""How the probes of an iteration combine trust-region radii and rungs.</span>
+
+<span class="sd">    ``"paired"`` gives probe $k$ the $k$-th radius of the master and the $k$-th</span>
+<span class="sd">    rung of a ladder of as many rungs as probes, so that the tight region goes</span>
+<span class="sd">    with the raw cuts and the wide region with the dominated ones.</span>
+
+<span class="sd">    ``"triangular"`` decouples the two ladders: with $m$ radii and $m$ rungs,</span>
+<span class="sd">    radius $i$, from the tightest, is probed at rungs $0$ to $i$, so that the</span>
+<span class="sd">    wide regions are probed both with the raw cuts and with the dominated ones,</span>
+<span class="sd">    and the tight regions only with the raw cuts. The number of probes is then</span>
+<span class="sd">    the triangular number $m(m+1)/2$. With the Hamming metric of the trust</span>
+<span class="sd">    region, the radii are distinct integers where the interval they span holds</span>
+<span class="sd">    enough of them, since radii with the same integer part bound the same boxes.</span>
+
+<span class="sd">    Any design but ``"paired"`` requires the convexity to be swept from outside</span>
+<span class="sd">    the master, see :data:`.MASTER_SWEEPS_CONVEXITY`.</span>
+<span class="sd">    """</span>
+
+    <span class="n">radius_span</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>
+<span class="w">    </span><span class="sd">"""The ratio of the widest radius of an iteration to its tightest.</span>
+
+<span class="sd">    Zero keeps the spread of the master, a ratio of two. Used only by the</span>
+<span class="sd">    triangular design, whose radii are then spread over</span>
+<span class="sd">    ``geomspace(max(R / radius_span, R_min), R)``.</span>
 <span class="sd">    """</span>
 
     <span class="n">master_time_limit</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
@@ -1040,6 +1122,42 @@
             <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
                 <span class="s2">"The time limit of the master must be positive, or zero for none; "</span>
                 <span class="sa">f</span><span class="s2">"got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">master_time_limit</span><span class="si">}</span><span class="s2">."</span>
+            <span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">headroom</span> <span class="o">&lt;</span> <span class="mf">0.0</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">radius_span</span> <span class="o">&lt;</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"The headroom and the radius span must be positive, or zero for "</span>
+                <span class="sa">f</span><span class="s2">"the defaults; got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">headroom</span><span class="si">}</span><span class="s2"> and </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">radius_span</span><span class="si">}</span><span class="s2">."</span>
+            <span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">probe_design</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"paired"</span><span class="p">,</span> <span class="s2">"triangular"</span><span class="p">}:</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"The probe design must be 'paired' or 'triangular'; "</span>
+                <span class="sa">f</span><span class="s2">"got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">probe_design</span><span class="si">!r}</span><span class="s2">."</span>
+            <span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">MASTER_SWEEPS_CONVEXITY</span> <span class="ow">and</span> <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">probe_design</span> <span class="o">!=</span> <span class="s2">"paired"</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">radius_span</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">headroom</span>
+        <span class="p">):</span>
+            <span class="c1"># These shape the ladder the driver builds, and a master sweeping</span>
+            <span class="c1"># on its own builds its own: they would be silently ignored.</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"The probe design, the radius span and the headroom apply only "</span>
+                <span class="s2">"where the convexity is swept from outside the master, and this "</span>
+                <span class="s2">"master sweeps it itself."</span>
+            <span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">probe_design</span> <span class="o">==</span> <span class="s2">"triangular"</span>
+            <span class="ow">and</span> <span class="n">triangular_levels</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_parallel_points</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
+        <span class="p">):</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"The triangular design needs a triangular number of probes, "</span>
+                <span class="sa">f</span><span class="s2">"such as 3, 6, 10 or 15; got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">n_parallel_points</span><span class="si">}</span><span class="s2">."</span>
             <span class="p">)</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
 
@@ -1160,7 +1278,8 @@
 <span class="sd">        """</span>
         <span class="c1"># Read from the module, as the driver does, so that a benchmark</span>
         <span class="c1"># changing the headroom changes this ladder too.</span>
-        <span class="n">max_value</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_value</span> <span class="ow">or</span> <span class="n">observed_scale</span> <span class="o">*</span> <span class="n">_policy</span><span class="o">.</span><span class="n">HEADROOM</span>
+        <span class="n">headroom</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">headroom</span> <span class="ow">or</span> <span class="n">_policy</span><span class="o">.</span><span class="n">HEADROOM</span>
+        <span class="n">max_value</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_value</span> <span class="ow">or</span> <span class="n">observed_scale</span> <span class="o">*</span> <span class="n">headroom</span>
         <span class="k">if</span> <span class="n">max_value</span> <span class="o">&lt;=</span> <span class="mf">0.0</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
 

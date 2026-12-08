@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=c77ce7de"></script>
+    <script src="../_static/documentation_options.js?v=e4f5e18b"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -485,6 +485,18 @@ have is refused when the settings are built rather than when the run starts.</p>
 </tbody>
 </table>
 </div>
+<p class="rubric">Functions</p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#gemseo_box_subdivision.settings.triangular_assignment" title="gemseo_box_subdivision.settings.triangular_assignment"><code class="xref py py-obj docutils literal notranslate"><span class="pre">triangular_assignment</span></code></a>(n_probes, probe)</p></td>
+<td><p>Return the radius and the rung of a probe of a triangular design.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#gemseo_box_subdivision.settings.triangular_levels" title="gemseo_box_subdivision.settings.triangular_levels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">triangular_levels</span></code></a>(n_probes)</p></td>
+<td><p>Return the number of radii of a triangular design of some probes.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 <p class="rubric">Classes</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
@@ -899,9 +911,51 @@ distance counts something other than design variables.</p>
 
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="gemseo_box_subdivision.settings.triangular_levels">
+<span class="sig-prename descclassname"><span class="pre">gemseo_box_subdivision.settings.</span></span><span class="sig-name descname"><span class="pre">triangular_levels</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_probes</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/gemseo_box_subdivision/settings.html#triangular_levels"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gemseo_box_subdivision.settings.triangular_levels" title="Link to this definition">#</a></dt>
+<dd><p>Return the number of radii of a triangular design of some probes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>n_probes</strong> (<em>int</em>) – The number of probes.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The number $m$ such that <code class="docutils literal notranslate"><span class="pre">n_probes</span></code> is $m(m+1)/2$, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when
+<code class="docutils literal notranslate"><span class="pre">n_probes</span></code> is not a triangular number.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>int | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="gemseo_box_subdivision.settings.triangular_assignment">
+<span class="sig-prename descclassname"><span class="pre">gemseo_box_subdivision.settings.</span></span><span class="sig-name descname"><span class="pre">triangular_assignment</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_probes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">probe</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/gemseo_box_subdivision/settings.html#triangular_assignment"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gemseo_box_subdivision.settings.triangular_assignment" title="Link to this definition">#</a></dt>
+<dd><p>Return the radius and the rung of a probe of a triangular design.</p>
+<p>The probes go by increasing radius, and by increasing rung at a radius, so
+that the last probe is the widest radius at the top rung, the conservative
+end where a solve made outside the probing loop belongs.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>n_probes</strong> (<em>int</em>) – The number of probes, a triangular number.</p></li>
+<li><p><strong>probe</strong> (<em>int</em>) – The index of the probe.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The index of the radius, from the tightest, the index of the rung, from
+the lowest, and the number $m$ of radii, which is also that of rungs.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[int, int, int]</p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py class">
 <dt class="sig sig-object py" id="gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">gemseo_box_subdivision.settings.</span></span><span class="sig-name descname"><span class="pre">SweptBoxSubdivisionSettings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mechanism</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'adaptive'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trust_region_radius</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_parallel_points</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_iter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">80</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sub_problem_max_iter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">40</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tolerance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0001</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sub_problem_algo_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'SLSQP'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sub_problem_algo_settings</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">master_time_limit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">master_milp_solver</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'cbc'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">master_node_limit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/gemseo_box_subdivision/settings.html#SweptBoxSubdivisionSettings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">gemseo_box_subdivision.settings.</span></span><span class="sig-name descname"><span class="pre">SweptBoxSubdivisionSettings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mechanism</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'adaptive'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trust_region_radius</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_parallel_points</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_iter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">80</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sub_problem_max_iter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">40</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tolerance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0001</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sub_problem_algo_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'SLSQP'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sub_problem_algo_settings</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headroom</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">probe_design</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'paired'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">radius_span</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">master_time_limit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">master_milp_solver</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'cbc'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">master_node_limit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/gemseo_box_subdivision/settings.html#SweptBoxSubdivisionSettings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings" title="gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseBoxSubdivisionSettings</span></code></a></p>
 <p>The settings of a run that <strong>sweeps</strong> the convexity instead of choosing it.</p>
 <p>The convexity is the one quantity of this method with no value that
@@ -940,6 +994,9 @@ supplying one alongside a sweep is the contradiction this split removes.</p>
 <li><p><strong>sub_problem_algo_name</strong> (<em>str</em>)</p></li>
 <li><p><strong>sub_problem_algo_settings</strong> (<em>Mapping</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>)</p></li>
 <li><p><strong>max_value</strong> (<em>float</em>)</p></li>
+<li><p><strong>headroom</strong> (<em>float</em>)</p></li>
+<li><p><strong>probe_design</strong> (<em>str</em>)</p></li>
+<li><p><strong>radius_span</strong> (<em>float</em>)</p></li>
 <li><p><strong>master_time_limit</strong> (<em>int</em>)</p></li>
 <li><p><strong>master_milp_solver</strong> (<em>str</em>)</p></li>
 <li><p><strong>master_node_limit</strong> (<em>int</em>)</p></li>
@@ -954,6 +1011,42 @@ supplying one alongside a sweep is the contradiction this split removes.</p>
 objective over the boxes already solved, lifted by <code class="xref py py-data docutils literal notranslate"><span class="pre">HEADROOM</span></code>. That
 spread is a lower estimate of the spread over the design space, and reading
 it literally is circular, which is what the headroom answers.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings.headroom">
+<span class="sig-name descname"><span class="pre">headroom</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></span><a class="headerlink" href="#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings.headroom" title="Link to this definition">#</a></dt>
+<dd><p>The factor lifting the observed spread to the upper bound of the ladder.</p>
+<p>Zero takes <code class="xref py py-data docutils literal notranslate"><span class="pre">HEADROOM</span></code>. Used only where <a class="reference internal" href="#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings.max_value" title="gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings.max_value"><code class="xref py py-attr docutils literal notranslate"><span class="pre">max_value</span></code></a> is zero,
+and only where the master does not sweep the convexity itself, see
+<a class="reference internal" href="gemseo_box_subdivision.convexity_sweep.html#gemseo_box_subdivision.convexity_sweep.MASTER_SWEEPS_CONVEXITY" title="gemseo_box_subdivision.convexity_sweep.MASTER_SWEEPS_CONVEXITY"><code class="xref py py-data docutils literal notranslate"><span class="pre">MASTER_SWEEPS_CONVEXITY</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings.probe_design">
+<span class="sig-name descname"><span class="pre">probe_design</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'paired'</span></span><a class="headerlink" href="#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings.probe_design" title="Link to this definition">#</a></dt>
+<dd><p>How the probes of an iteration combine trust-region radii and rungs.</p>
+<p><code class="docutils literal notranslate"><span class="pre">&quot;paired&quot;</span></code> gives probe $k$ the $k$-th radius of the master and the $k$-th
+rung of a ladder of as many rungs as probes, so that the tight region goes
+with the raw cuts and the wide region with the dominated ones.</p>
+<p><code class="docutils literal notranslate"><span class="pre">&quot;triangular&quot;</span></code> decouples the two ladders: with $m$ radii and $m$ rungs,
+radius $i$, from the tightest, is probed at rungs $0$ to $i$, so that the
+wide regions are probed both with the raw cuts and with the dominated ones,
+and the tight regions only with the raw cuts. The number of probes is then
+the triangular number $m(m+1)/2$. With the Hamming metric of the trust
+region, the radii are distinct integers where the interval they span holds
+enough of them, since radii with the same integer part bound the same boxes.</p>
+<p>Any design but <code class="docutils literal notranslate"><span class="pre">&quot;paired&quot;</span></code> requires the convexity to be swept from outside
+the master, see <a class="reference internal" href="gemseo_box_subdivision.convexity_sweep.html#gemseo_box_subdivision.convexity_sweep.MASTER_SWEEPS_CONVEXITY" title="gemseo_box_subdivision.convexity_sweep.MASTER_SWEEPS_CONVEXITY"><code class="xref py py-data docutils literal notranslate"><span class="pre">MASTER_SWEEPS_CONVEXITY</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings.radius_span">
+<span class="sig-name descname"><span class="pre">radius_span</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0</span></span><a class="headerlink" href="#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings.radius_span" title="Link to this definition">#</a></dt>
+<dd><p>The ratio of the widest radius of an iteration to its tightest.</p>
+<p>Zero keeps the spread of the master, a ratio of two. Used only by the
+triangular design, whose radii are then spread over
+<code class="docutils literal notranslate"><span class="pre">geomspace(max(R</span> <span class="pre">/</span> <span class="pre">radius_span,</span> <span class="pre">R_min),</span> <span class="pre">R)</span></code>.</p>
 </dd></dl>
 
 <dl class="py attribute">
@@ -1185,8 +1278,13 @@ distance counts something other than design variables.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.BoxSubdivisionSettings.to_master_settings"><code class="docutils literal notranslate"><span class="pre">BoxSubdivisionSettings.to_master_settings()</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.triangular_levels"><code class="docutils literal notranslate"><span class="pre">triangular_levels()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.triangular_assignment"><code class="docutils literal notranslate"><span class="pre">triangular_assignment()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings"><code class="docutils literal notranslate"><span class="pre">SweptBoxSubdivisionSettings</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings.max_value"><code class="docutils literal notranslate"><span class="pre">SweptBoxSubdivisionSettings.max_value</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings.headroom"><code class="docutils literal notranslate"><span class="pre">SweptBoxSubdivisionSettings.headroom</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings.probe_design"><code class="docutils literal notranslate"><span class="pre">SweptBoxSubdivisionSettings.probe_design</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings.radius_span"><code class="docutils literal notranslate"><span class="pre">SweptBoxSubdivisionSettings.radius_span</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings.master_time_limit"><code class="docutils literal notranslate"><span class="pre">SweptBoxSubdivisionSettings.master_time_limit</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings.master_milp_solver"><code class="docutils literal notranslate"><span class="pre">SweptBoxSubdivisionSettings.master_milp_solver</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings.master_node_limit"><code class="docutils literal notranslate"><span class="pre">SweptBoxSubdivisionSettings.master_node_limit</span></code></a></li>

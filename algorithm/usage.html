@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=c77ce7de"></script>
+    <script src="../_static/documentation_options.js?v=e4f5e18b"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -699,7 +699,7 @@ sweep.</p>
 </table>
 </div>
 <p><em>Table 2. Settings of <code class="docutils literal notranslate"><span class="pre">BoxSubdivisionSettings</span></code>.</em></p>
-<p><code class="docutils literal notranslate"><span class="pre">SweptBoxSubdivisionSettings</span></code> adds four settings:</p>
+<p><code class="docutils literal notranslate"><span class="pre">SweptBoxSubdivisionSettings</span></code> adds seven settings:</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>setting</p></th>
@@ -712,15 +712,27 @@ sweep.</p>
 <td><p><span class="math notranslate nohighlight">\(0.0\)</span></p></td>
 <td><p>upper bound of the ladder, or zero to derive it from the objective during the run, with a headroom factor of ten</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">master_time_limit</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">headroom</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0\)</span></p></td>
+<td><p>factor lifting the observed spread of the objective to the upper bound of the ladder, or zero for ten</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">probe_design</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;paired&quot;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;paired&quot;</span></code> gives probe <span class="math notranslate nohighlight">\(k\)</span> the <span class="math notranslate nohighlight">\(k\)</span>-th radius and the <span class="math notranslate nohighlight">\(k\)</span>-th rung; <code class="docutils literal notranslate"><span class="pre">&quot;triangular&quot;</span></code> probes radius <span class="math notranslate nohighlight">\(i\)</span> of <span class="math notranslate nohighlight">\(m\)</span>, from the tightest, at rungs <span class="math notranslate nohighlight">\(0\)</span> to <span class="math notranslate nohighlight">\(i\)</span>, with <span class="math notranslate nohighlight">\(m(m+1)/2\)</span> probes</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">radius_span</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0\)</span></p></td>
+<td><p>ratio of the widest radius to the tightest in the triangular design, or zero for two</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">master_time_limit</span></code></p></td>
 <td><p><span class="math notranslate nohighlight">\(0\)</span></p></td>
 <td><p>time limit of each mixed-integer solve of the master in milliseconds, the best box found being taken at the limit, or zero for none</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">master_milp_solver</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">master_milp_solver</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;cbc&quot;</span></code></p></td>
 <td><p>solver of the mixed-integer problems of the master, <code class="docutils literal notranslate"><span class="pre">&quot;cbc&quot;</span></code> through OR-Tools or <code class="docutils literal notranslate"><span class="pre">&quot;highs&quot;</span></code> through SciPy</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">master_node_limit</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">master_node_limit</span></code></p></td>
 <td><p><span class="math notranslate nohighlight">\(0\)</span></p></td>
 <td><p>node limit of each mixed-integer solve of the master, HiGHS only, the best box found being taken at the limit, or zero for none</p></td>
 </tr>

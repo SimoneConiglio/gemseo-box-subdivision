@@ -14,6 +14,13 @@
       N_PARALLEL_POINTS
       SUB_PROBLEM_ALGO_NAME
    
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      triangular_assignment
+      triangular_levels
+   
    .. rubric:: Classes
 
    .. autosummary::
