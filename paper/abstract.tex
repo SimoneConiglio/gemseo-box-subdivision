@@ -1,0 +1,47 @@
+In this work, a bi-level optimization method is proposed for the solution of
+multimodal design optimization problems with gradient-based local solvers. The
+design space is divided into a Cartesian grid of boxes, and the selection of a
+box is encoded by one categorical variable per design component. A mixed-integer
+master problem selects the box to be explored from outer-approximation cuts
+built on the boxes already solved, and the original problem is then solved
+within the selected box by a local optimizer. The slopes of the cuts are
+obtained by post-optimal sensitivity analysis of the sub-problem, and the size
+of the master problem grows with the sum of the subdivisions instead of their
+product. Since the value function is not convex in the box selection, the cuts
+have to be corrected. A convexification constant and an adaptive repair of the
+slopes are compared, and a sweep of the convexity value over the parallel probes
+of the master is introduced to avoid its calibration. The influence of the
+trust region of the master and of the subdivision density is also studied. The
+method is assessed on four analytic test functions in two and five dimensions,
+and on a fifth, partly multimodal one for the subdivision of some variables,
+against the enumeration of the boxes, multistart, CMA-ES, DIRECT, efficient
+global optimization and tunneling, and is applied to a feature-based topology
+optimization problem with 108 design variables. For the Rastrigin function in
+two dimensions, the global minimum is reached from 19 of 20 starting points at
+an eighth to a third of the cost of the enumeration of the boxes. With a budget
+of 2500 evaluations, the minimum of the Rastrigin function in five dimensions is
+reached from 11 of 20 starting points by the proposed method and by none of the
+baselines, efficient global optimization being limited to 500 evaluations, when
+the subdivision separates the basins of attraction; with 500 evaluations, it is
+reached by no method. Replacing the master problem by a random choice of boxes
+within the trust region gives the same results in two dimensions and lower ones
+in five and twenty. With the same budget in ten and twenty dimensions, DIRECT
+loses the advantage it has in two and five, and the proposed method alone
+solves the Styblinski--Tang function, whose basins are separated by two
+subdivisions per variable. With 500 evaluations per variable, ten subdivisions
+per variable reach the minimum of the Rastrigin function in ten dimensions from
+nine starting points, but in twenty dimensions the advantage of the method is
+restricted to the Styblinski--Tang function, and its area under the data
+profile is smaller than those of most baselines. A configuration for high
+dimensions, with two subdivisions per variable and a Euclidean trust region
+initially covering the design space, has in one hundred dimensions the area of
+CMA-ES and IPOP-CMA-ES and the smallest distances to the minima of the
+Rastrigin and Styblinski--Tang functions, but reaches neither the minimum of the
+Ackley function nor that of the Griewank function. For the topology optimization problem, whose global optimum is
+unknown, single runs of each method with the same budget give a best compliance
+of 82.30 with ten subdivisions of the poses of the bars, against 84.03 from the
+initial design, 82.38 for a multistart approach, 82.92 for the classic
+tunneling method and 525.07 for CMA-ES. With the analyses run one after the
+other, the method reaches a compliance 1\% above the best one first; with nine
+local solves run at once or more, the multistart approach, whose starts are all
+independent, reaches it first.
