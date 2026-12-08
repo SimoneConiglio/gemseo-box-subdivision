@@ -18,7 +18,8 @@ repos:
         --autofix,
         --no-sort-keys,
       ]
-      exclude: \.ipynb
+      # The results of the runs are written by the scripts that make them.
+      exclude: \.ipynb|^benchmarks/shards/|^docs/_static/.*\.json$
     - id: check-toml
     - id: destroyed-symlinks
     - id: check-symlinks

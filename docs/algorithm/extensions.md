@@ -13,8 +13,16 @@ This annex gives the detailed results of the four extensions of the method and
 the repeated runs at larger budgets on which their ranking relies. The main
 findings are summarized in [the results](benchmark.md#extensions).
 
-Unless stated otherwise, the experiments use five variables, $2500$ equivalent
-evaluations and three starting points. The constructions are described in
+Unless stated otherwise, the experiments use five variables and $2500$
+equivalent evaluations. Tables D.1 to D.4, which appear in the paper, were run
+from the twenty starting points of the
+[comparison with the baselines](benchmark.md#comparison-with-the-baselines)
+(`benchmarks/paper_tables.py`), except the positional row of Table D.2; the
+other results of this annex come from an earlier study with three or six
+starting points, in which a difference of one or two starting points is not
+significant. A difference between two configurations run from the twenty
+starting points is called significant when the exact McNemar test gives a
+$p$-value below $0.05$. The constructions are described in
 [the methodology](methodology.md#multi-resolution-encoding) and the tuning of
 their parameters in [annex C](tuning.md).
 
@@ -25,45 +33,49 @@ multimodality is concentrated in these variables and degrades them otherwise,
 since a variable that is not subdivided keeps all its basins within every box. On
 Styblinski-Tang, which is multimodal in every variable, leaving three of the five
 variables undivided reduces the number of starting points reaching the optimum
-from two of three to none.
+from two of three to none in the earlier study.
 
 | subdivision of `partly_multimodal` | boxes | binaries | distance | cost | reached |
 | ------------------------------------ | ------- | ---------- | ----- | ------ | --------- |
-| all 5 variables, $m=2$ | 32 | 10 | $1.99$ | 540 | 0/3 |
-| 3 variables, $m=4$ | 64 | 12 | $0.00$ | 773 | 3/3 |
-| 2 variables, $m=10$ | 100 | 20 | $0.00$ | 858 | 3/3 |
-| 2 variables, $m=5$ | 25 | 10 | $1.99$ | 620 | 0/3 |
-| 1 variable, $m=10$ | 10 | 10 | $3.98$ | 419 | 0/3 |
+| all 5 variables, $m=2$ | 32 | 10 | $1.99$ | 506 | 0/20 |
+| 3 variables, $m=4$ | 64 | 12 | $0.00$ | 758 | 17/20 |
+| 2 variables, $m=10$ | 100 | 20 | $0.00$ | 990 | 20/20 |
+| 2 variables, $m=5$ | 25 | 10 | $1.99$ | 631 | 0/20 |
+| 1 variable, $m=10$ | 10 | 10 | $3.98$ | 420 | 5/20 |
 
-*Table D.1. Subdivision of a subset of the variables of `partly_multimodal`.*
+*Table D.1. Subdivision of a subset of the variables of `partly_multimodal`,
+twenty starting points: median distance, median cost and number of starting
+points reaching the optimum.*
 
-The least expensive successful configuration does not exactly match the
-multimodality. `partly_multimodal` is the Rastrigin function in two variables
-and a paraboloid in three, yet dividing three variables into four is less
-expensive than dividing two into ten, $773$ evaluations against $858$, with
-twelve binaries against twenty; the additional variable costs nothing to
-subdivide since the objective is unimodal in it within every box. The cost is
-governed by the number of binaries.
+A configuration that does not exactly match the multimodality can also succeed.
+`partly_multimodal` is the Rastrigin function in two variables and a paraboloid
+in three; dividing three variables into four reaches the optimum from seventeen
+starting points of twenty for a median of $758$ evaluations, with twelve
+binaries, and dividing the two multimodal variables into ten reaches it from all
+twenty for $990$ evaluations, with twenty binaries. The difference of success is
+not significant, and the cost is governed by the number of binaries.
 
 ## Multi-resolution encoding
 
 The multi-resolution encoding, with one categorical variable per level and the
 box index given by its base-$m$ digits, reduces the number of binaries required
-for a given resolution. Table D.2 gives the median distance to the optimum in
-five variables from three starting points with a budget of $2500$.
+for a given resolution. Table D.2 gives the median distance to the optimum and,
+when non-zero, the number of starting points reaching it, in five variables from
+twenty starting points with a budget of $2500$.
 
 | encoding | binaries | resolution | Rastrigin | Ackley | Styblinski-Tang |
 | ---------- | ---------- | ------------ | ----------- | -------- | ----------------- |
-| flat, $m=10$ | 50 | 10 | $0.00$ · 3/3 | $6.30$† | $14.14$ · 1/3 |
-| flat, $m=16$ | 80 | 16 | $1.99$ | $12.63$† | $0.00$ · 2/3 |
-| levels $m=2$, $L=4$ | 40 | 16 | $2.99$† | $7.08$† | $14.44$ |
-| levels $m=2$, $L=5$ | 50 | 32 | $5.25$ | $14.82$† | $14.70$ |
-| levels $m=4$, $L=2$ | 40 | 16 | $1.99$ · 1/3 | $7.40$ | $0.27$ · 1/3 |
-| levels $m=4$, $L=3$ | 60 | 64 | $3.14$ · 1/3 | $6.28$† | $5.67$ |
+| flat, $m=10$ | 50 | 10 | $0.00$ · 15/20 | $6.30$† · 1/20 | $0.00$ · 15/20 |
+| flat, $m=16$ | 80 | 16 | $1.99$ · 1/20 | $5.53$† · 3/20 | $0.13$ · 10/20 |
+| levels $m=2$, $L=4$ | 40 | 16 | $3.06$† | $13.15$† | $9.32$ · 1/20 |
+| levels $m=2$, $L=5$ | 50 | 32 | $5.61$ | $15.24$† | $19.15$ |
+| levels $m=4$, $L=2$ | 40 | 16 | $2.99$ · 2/20 | $7.40$ | $3.81$ · 2/20 |
+| levels $m=4$, $L=3$ | 60 | 64 | $3.14$ · 1/20 | $6.16$† | $6.08$ |
 | levels $m=2$, $L=4$, positional | 40 | 16 | $7.04$† | $16.81$† | $3.68$ · 1/3 |
 
-*Table D.2. Flat and multi-resolution encodings, $n = 5$. † stopped by the
-budget.*
+*Table D.2. Flat and multi-resolution encodings, $n = 5$, twenty starting
+points, except the positional row, from three starting points of the earlier
+study. † median run stopped by the budget.*
 
 ```{image} ../_static/figures/encodings.svg
 :class: only-light
@@ -78,19 +90,21 @@ budget.*
 *Figure D.1. Number of binaries and results of the multi-resolution encoding.*
 
 Two levels of four subdivisions reach a resolution of sixteen with forty binaries
-instead of the eighty of the flat encoding, without degrading the results at this
-resolution: $1.99$ against $1.99$ on Rastrigin, with one starting point reaching
-the optimum against none for the flat encoding with $m=16$, and $0.27$ against
-$0.00$ on Styblinski-Tang with fewer evaluations, $920$ against $973$. The saving
-increases with the resolution: sixty binaries give sixty-four subdivisions per
-component, which would require $320$ binaries with the flat encoding.
+instead of the eighty of the flat encoding. On Rastrigin the results at this
+resolution are similar, $2.99$ against $1.99$, with two starting points of twenty
+reaching the optimum against one for the flat encoding with $m=16$; on Ackley
+and Styblinski-Tang they are worse, $7.40$ against $5.53$ and $3.81$ against
+$0.13$, the optimum of Styblinski-Tang being reached from two starting points
+instead of ten. The saving of binaries increases with the resolution: sixty
+binaries give sixty-four subdivisions per component, which would require $320$
+binaries with the flat encoding.
 
-The encoding is most useful on Styblinski-Tang, where the density study fails:
-ten subdivisions per variable, the best density for the other problems, give
-$14.14$ and reach the optimum from one starting point of three. Sixteen
-subdivisions correct this, and two levels of four reach a distance of $0.27$ with
-half the binaries of the equivalent flat encoding. The encoding is thus suited to
-problems whose useful density exceeds what the binaries allow.
+In the earlier study, from three starting points, ten subdivisions per variable
+reached the optimum of Styblinski-Tang from one starting point and two levels of
+four approached it, which suggested that the encoding is useful on this problem.
+From twenty starting points, ten subdivisions reach it from fifteen and two
+levels of four from two, so that no problem of this benchmark shows a benefit of
+the encoding at equal budget.
 
 It does not improve the results on problems whose difficulty lies elsewhere. On
 Rastrigin no configuration performs better than the flat encoding with $m=10$,
@@ -99,13 +113,16 @@ stopped by the budget without reaching the optimum, the difficulty being a basin
 too broad for any resolution.
 
 At the same resolution of sixteen and the same forty binaries, two levels of four
-perform better than four levels of two on Rastrigin and Styblinski-Tang, $1.99$
-against $2.99$ and $0.27$ against $14.44$, and comparably on Ackley, $7.40$
-against $7.08$. The cut model is linear in the one-hot variables and can
-represent the contribution of each level but not the dependence of the effect of
-a fine digit on the coarse digit; each additional level adds a dimension over
-which this assumption is incorrect. The five-level configuration gives the worst
-results of the unweighted configurations on two of the three problems.
+give smaller median distances than four levels of two on the three problems,
+$2.99$ against $3.06$ on Rastrigin, $7.40$ against $13.15$ on Ackley and $3.81$
+against $9.32$ on Styblinski-Tang, but neither reaches the optimum from more than
+two starting points of twenty, against ten for the flat encoding at the same
+resolution on Styblinski-Tang. The cut model is linear in the one-hot variables
+and can represent the contribution of each level but not the dependence of the
+effect of a fine digit on the coarse digit; each additional level adds a
+dimension over which this assumption is incorrect. The five-level configuration
+gives the worst results of the unweighted configurations on two of the three
+problems.
 
 The positional weighting gives the worst results on Rastrigin and Ackley by a
 large margin, which confirms, in an independent setting, the conclusion obtained
@@ -115,21 +132,23 @@ proximity that the problem does not have.
 ## Hierarchies
 
 Three shapes of hierarchy were implemented. The deep hierarchy reaches the
-optimum of Ackley from four starting points of six, which no other configuration
-does; none of the shapes performs better than the flat subdivision on the other
-problems.
+optimum of Ackley from twelve starting points of twenty, against at most one for
+the other configurations of Table D.3; none of the shapes performs better than
+the flat subdivision on the other problems.
 
 | method | Rastrigin | Ackley | Styblinski-Tang |
 | -------- | ----------- | -------- | ----------------- |
-| flat $m=2$ | $4.98$ | $14.43$ | $0.00$, 5/6, 486 |
-| flat $m=10$ | $0.00$, 6/6, 1920 | $6.30$, 2500† | $0.00$, 1/6, 532 |
-| two levels, by value | $4.98$ | $6.30$ | $0.00$, 5/6, 872 |
-| two levels, by cuts | $2.45$ | $8.11$ | $0.00$, 5/6, 987 |
-| deep, 4 levels of 2 | $4.98$ | $0.00$, 4/6, 2387 | $0.00$, 5/6, 1494 |
-| frontier, best first | $6.70$, 2500† | $9.71$, 2500† | $0.00$, 6/6, 2500† |
+| flat $m=2$ | $4.98$ | $14.43$ | $0.00$, 16/20, 481 |
+| flat $m=10$ | $0.00$, 15/20, 1757 | $6.30$, 1/20, 2500† | $0.00$, 15/20, 582 |
+| two levels, by value | $4.98$ | $6.30$ | $0.00$, 16/20, 867 |
+| two levels, by cuts | $2.99$ | $9.58$, 2500† | $0.00$, 16/20, 974 |
+| deep, 4 levels of 2 | $4.98$ | $0.00$, 12/20, 2136 | $0.00$, 16/20, 1490 |
+| frontier, best first | $6.70$, 2500† | $9.71$, 2500† | $0.00$, 20/20, 2500† |
 
-*Table D.3. Hierarchies and flat subdivisions, $n = 5$, six starting points.
-† stopped by the budget; the frontier expands boxes until the budget is spent.*
+*Table D.3. Hierarchies and flat subdivisions, $n = 5$, twenty starting points:
+median distance and, when non-zero, number of starting points reaching the
+optimum and median cost. † median run stopped by the budget; the frontier
+expands boxes until the budget is spent.*
 
 ```{image} ../_static/figures/extensions.svg
 :class: only-light
@@ -143,19 +162,20 @@ problems.
 
 *Figure D.2. Hierarchies and flat subdivisions.*
 
-The deep hierarchy reaches the optimum of Ackley in five variables from four
-starting points of six and terminates on its own criterion after $2387$
-evaluations. The flat subdivision at ten intervals gives $6.30$, but four of its
-six runs were stopped by the budget, so that Table D.3 underestimates it: with
-twice the budget it reaches the optimum from two starting points of six, and no
-more with a larger budget. The difference is therefore four against two, as
-[measured below](#effect-of-the-budget).
+The deep hierarchy reaches the optimum of Ackley in five variables from twelve
+starting points of twenty and terminates on its own criterion after a median of
+$2136$ evaluations. The flat subdivision at ten intervals reaches it from one,
+but fourteen of its twenty runs were stopped by the budget, so that Table D.3
+underestimates it: with twice the budget it reaches the optimum from four
+starting points, and no more with a larger budget. The difference, twelve
+against four, remains significant, as [measured below](#effect-of-the-budget).
 
-On Styblinski-Tang all configurations reach the optimum, so that only the cost
-differs; the coarse flat subdivision is the least expensive, $486$ evaluations
-against $872$ to $2500$ for the hierarchies. The frontier is the only shape that
-reaches the optimum from all six starting points, at five times the cost of the
-least expensive configuration reaching it from five.
+On Styblinski-Tang all configurations reach the optimum from fifteen starting
+points or more, so that mainly the cost differs; the coarse flat subdivision is
+the least expensive, $481$ evaluations against $867$ to $2500$ for the
+hierarchies. The frontier is the only shape that reaches the optimum from all
+twenty starting points, at five times the cost of the coarse flat subdivision,
+which reaches it from sixteen.
 
 The frontier, the only shape able to revise a choice, gives the worst result on
 Rastrigin, $6.70$ against $4.98$ for the coarse flat subdivision. This is not due
@@ -175,36 +195,37 @@ preferable in the other cases.
 Several comparisons above involve runs stopped by the budget, which raises the
 question of whether the rankings are properties of the method or of the budget
 of $2500$. This was measured on the most sensitive comparison, Ackley in five
-variables, from six starting points (Table D.4).
+variables, from twenty starting points (Table D.4).
 
 | budget | flat $m=10$ | deep, 4 levels of 2 |
 | -------- | ------------- | --------------------- |
-| $2500$ | $6.30$ · 2500 · 0/6 · 4 of 6 stopped by the budget | $0.00$ · 2387 · 4/6 · none stopped by the budget |
-| $5000$ | $5.62$ · 3306 · 2/6 · none stopped by the budget | $0.00$ · 3093 · 4/6 · none stopped by the budget |
-| $10\,000$ | $5.62$ · 3306 · 2/6 · none stopped by the budget | $0.00$ · 3093 · 4/6 · none stopped by the budget |
+| $2500$ | $6.30$ · 2500 · 1/20 · 14 of 20 stopped by the budget | $0.00$ · 2136 · 12/20 · none stopped by the budget |
+| $5000$ | $4.95$ · 2620 · 4/20 · none stopped by the budget | $0.00$ · 2575 · 12/20 · none stopped by the budget |
+| $10\,000$ | $4.95$ · 2620 · 4/20 · none stopped by the budget | $0.00$ · 2575 · 12/20 · none stopped by the budget |
 
-*Table D.4. Effect of the budget on Ackley, $n = 5$.*
+*Table D.4. Effect of the budget on Ackley, $n = 5$, twenty starting points:
+median distance, median cost and number of starting points reaching the
+optimum.*
 
 The budget concealed part of the result of the flat method: with a budget of
-$2500$ it reaches the optimum from no starting point, and with twice this budget
-from two of six. The earlier statement that only the hierarchy solves Ackley
-compared a truncated run with a terminated one; the correct comparison is four
-starting points of six against two.
+$2500$ it reaches the optimum from one starting point, and with twice this budget
+from four of twenty. A comparison at the budget of $2500$ sets a truncated run
+against a terminated one; the correct comparison is twelve starting points of
+twenty against four, a difference which remains significant ($p = 0.04$).
 
 Beyond this, a larger budget has no effect: the results at $5000$ and $10\,000$
-are identical, both configurations terminating after $3306$ and $3093$
-evaluations respectively, on their own limits, the trust region shrinking to
-infeasibility or the stall counter, described in
+are identical, both configurations terminating on their own limits, the trust
+region shrinking to infeasibility or the stall counter, described in
 [annex C](tuning.md#termination-of-the-runs). On this problem the budget is not
 the binding limit; the stopping rule is.
 
 In general, when a cost is below the budget, the budget was not binding and the
 comparison holds as measured; this applies to most of this annex, including all
-Rastrigin results: the flat subdivision with $m=10$ reaches the optimum from all
-six starting points for $1920$ evaluations with budgets of $2500$, $5000$ and
-$10\,000$. When a cost equals the budget, the value is an upper bound and the
-ranking holds only within that budget until the runs are repeated, as for Ackley
-here.
+Rastrigin results: the flat subdivision with $m=10$ reaches the optimum from
+fifteen starting points of twenty for a median of $1757$ evaluations, no run
+being stopped by the budget of $2500$. When a cost equals the budget, the value
+is an upper bound and the ranking holds only within that budget until the runs
+are repeated, as for Ackley here.
 
 ## Estimation of the density
 
@@ -251,7 +272,7 @@ the ladder of scan rates stopping when the count no longer increases.
 | Ackley | 62 62 62 63 63 | 312 | 25 350 | no |
 | Styblinski-Tang | 2 2 2 2 2 | 10 | 1250 | yes |
 | Griewank | 19 13 11 5 8 | 56 | 12 525 | yes |
-| `partly_multimodal` | 10 10 1 1 1 | 23 | 6100 | yes |
+| `partly_multimodal` | 10 10 1 1 1 | 20 | 6100 | yes |
 
 *Table D.5. Estimated densities, $n = 5$.*
 
@@ -272,43 +293,49 @@ from the landscape.
 ### Value of the proposed density
 
 Each problem is given four times the budget implied by its estimate, so that all
-runs terminate on their own criterion; three starting points (Table D.6).
+runs terminate on their own criterion; twenty starting points, except two rows
+from three starting points of the earlier study (Table D.6). The runs with two
+subdivisions per variable are those of
+[Table 3](benchmark.md#density-of-the-subdivision), none of which reached the
+budget of the proposal.
 
 | problem | density | binaries | predicted | distance | cost | reached |
 | --------- | --------- | ---------- | ----------- | ----- | ------ | --------- |
-| Rastrigin | proposed, 10 ×5 | 50 | 2000 | $0.00$ | 2103 | 3/3 |
-| Rastrigin | 2 ×5 | 10 | 400 | $4.97$ | 823 | 0/3 |
-| Ackley | proposed, 63 ×5 | 314 | 12 560 | $12.75$ | 5372 | 0/3 |
-| Ackley | 2 ×5 | 10 | 400 | $14.43$ | 892 | 0/3 |
-| Ackley | 10 ×5 | 50 | 2000 | $6.30$ | 3385 | 1/3 |
-| Styblinski-Tang | proposed, 2 ×5 | 10 | 400 | $0.00$ | 458 | 2/3 |
-| Styblinski-Tang | 10 ×5 | 50 | 2000 | $14.14$ | 598 | 1/3 |
-| Griewank | proposed, 19 13 11 7 9 | 59 | 2360 | $0.064$ | 3463 | 1/3 |
-| Griewank | 2 ×5 | 10 | 400 | $0.061$ | 1016 | 0/3 |
-| Griewank | 10 ×5 | 50 | 2000 | $0.027$ | 3166 | 0/3 |
-| `partly_multimodal` | proposed, 10 10 1 1 1 | 23 | 920 | $0.00$ | 858 | 3/3 |
-| `partly_multimodal` | 2 ×5 | 10 | 400 | $1.99$ | 540 | 0/3 |
-| `partly_multimodal` | 10 ×5 | 50 | 2000 | $0.00$ | 1554 | 3/3 |
+| Rastrigin | proposed, 10 ×5 | 50 | 2000 | $0.00$ | 1757 | 15/20 |
+| Rastrigin | 2 ×5 | 10 | 400 | $4.98$ | 866 | 0/20 |
+| Ackley | proposed, 62–63 each | ≈ 314 | 12 560 | $14.72$ | 3170 | 0/20 |
+| Ackley | 2 ×5 | 10 | 400 | $14.43$ | 674 | 0/20 |
+| Ackley | 10 ×5 | 50 | 2000 | $4.95$ | 2620 | 4/20 |
+| Styblinski-Tang | proposed, 2 ×5 | 10 | 400 | $0.00$ | 481 | 16/20 |
+| Styblinski-Tang | 10 ×5 | 50 | 2000 | $0.00$ | 582 | 15/20 |
+| Griewank | proposed, 19 13 11 7 9 | 59 | 2360 | $0.034$ | 3631 | 0/20 |
+| Griewank | 2 ×5 | 10 | 400 | $0.061$ | 1015 | 0/20 |
+| Griewank | 10 ×5, earlier study | 50 | 2000 | $0.027$ | 3166 | 0/3 |
+| `partly_multimodal` | proposed, 10 10 1 1 1 | 20 | 920 | $0.00$ | 990 | 20/20 |
+| `partly_multimodal` | 2 ×5 | 10 | 400 | $1.99$ | 506 | 0/20 |
+| `partly_multimodal` | 10 ×5, earlier study | 50 | 2000 | $0.00$ | 1554 | 3/3 |
 
-*Table D.6. Proposed and fixed densities, $n = 5$.*
+*Table D.6. Proposed and fixed densities, $n = 5$: median distance, median cost
+and number of starting points reaching the optimum.*
 
-On all problems whose ladder converged, the proposed density coincides with the
-better of the two fixed densities, and on `partly_multimodal` it improves on
-both: the optimum is reached from all starting points for $858$ evaluations
-against $1554$ with ten subdivisions everywhere, the three unimodal components
-being left undivided. The proposal selects ten subdivisions for Rastrigin and two
-for Styblinski-Tang, which no single fixed density achieves.
+On Rastrigin and `partly_multimodal`, the proposed density reaches the optimum
+significantly more often than two subdivisions per variable; on Styblinski-Tang,
+the proposed two subdivisions and ten subdivisions reach it from sixteen and
+fifteen starting points. On `partly_multimodal` the three unimodal components
+are left undivided, and the optimum is reached from all starting points for a
+median of $990$ evaluations, against $1554$ with ten subdivisions everywhere in
+the earlier study.
 
-The budget implied by the estimate is also consistent with the measured cost:
-$2000$ predicted against $2103$ measured on Rastrigin, $400$ against $458$ on
-Styblinski-Tang, $920$ against $858$ on `partly_multimodal` and $2360$ against
-$3463$ on Griewank. The rule of $\sum_j m_j$ sub-problems agrees within about a
-third on the first three problems, in accordance with the ratio of coefficients
+The budget implied by the estimate is also of the order of the measured cost:
+$2000$ predicted against a median of $1757$ measured on Rastrigin, $400$ against
+$481$ on Styblinski-Tang, $920$ against $990$ on `partly_multimodal` and $2360$
+against $3631$ on Griewank. The rule of $\sum_j m_j$ sub-problems agrees within
+about a fifth on the first three problems, in accordance with the ratio of coefficients
 to cuts discussed in [the methodology](methodology.md#growth-with-the-dimension).
 
 The estimate fails on the problem for which it reports non-convergence. On
 Ackley the ladder does not converge, and the proposed density of sixty-three
-gives worse results than ten, $12.75$ against $6.30$. Its ripples are one unit
+gives worse results than ten, $14.72$ against $4.95$. Its ripples are one unit
 apart over a range of sixty-four, so that a density separating them is correct as
 a count but not useful as a subdivision: on Ackley the global funnel, not the
 ripples, must be resolved, which is the case addressed by
@@ -430,8 +457,9 @@ eighteen times the wall-clock time.
 
 Keeping the floor at the tuned radius improves the results, provided the stall
 counter is increased accordingly. A larger trust region stalls more often than a
-shrinking one, so that the floor alone stops a run earlier: Rastrigin, solved from
-all starting points for $2103$ evaluations, then gives $0.99$ and one of three.
+shrinking one, so that the floor alone stops a run earlier: in the earlier study,
+Rastrigin, solved from all three starting points for $2103$ evaluations, then
+gives $0.99$ and one of three.
 Table D.9 gives the results with `min_step` $= 2$ and `upper_bound_stall`
 $= \sum_j m_j$, in five variables from three starting points, each problem at its
 proposed density and Ackley at ten.
@@ -449,7 +477,8 @@ proposed density and Ackley at ten.
 | `partly_multimodal` | default | $0.0000$ | 858 | 3/3 |
 | `partly_multimodal` | both | $0.0000$ | 730 | 3/3 |
 
-*Table D.9. Default settings and modified trust-region floor and stall counter.*
+*Table D.9. Default settings and modified trust-region floor and stall counter,
+earlier study, three starting points.*
 
 The distance of $4.95$ on Ackley is the best result of a flat subdivision in this
 study, against $6.30$ in [the density study](benchmark.md#density-of-the-subdivision),
@@ -477,72 +506,79 @@ the five problems differ widely (Table D.10).
 
 | problem | range | $100$ as a fraction of the range | optimum reached |
 | --------- | ------- | ---------- | --------------------- |
-| Styblinski-Tang | $549.7$ | 18% | yes |
-| Rastrigin | $186.7$ | 54% | yes |
-| `partly_multimodal` | $164.1$ | 61% | yes |
-| Ackley | $14.5$ | 690% | no |
-| Griewank | $4.9$ | 2045% | no |
+| Styblinski-Tang | $549.7$ | 18% | 16 of 20 |
+| Rastrigin | $186.7$ | 54% | 15 of 20 |
+| `partly_multimodal` | $164.1$ | 61% | 20 of 20 |
+| Ackley | $14.5$ | 690% | 4 of 20, with $m = 10$ |
+| Griewank | $4.9$ | 2045% | none |
 
-*Table D.10. Calibrated margin relative to the range of each problem.*
+*Table D.10. Calibrated margin relative to the range of each problem, and
+number of starting points from which the optimum is reached at the estimated
+density (Table D.6).*
 
 The two problems for which the margin exceeds the range are the two whose optimum
-is never reached. The repair computes `rhs = l_df_k - df_k + min_dfk`, the
-overestimation of a cut plus the margin, and clips it at zero. When the margin is
-several times the range, `l_df_k - df_k` has no effect: the clipping never
-occurs, the least-squares problem is driven by a constant instead of the
+is rarely or never reached. The repair computes `rhs = l_df_k - df_k + min_dfk`,
+the overestimation of a cut plus the margin, and clips it at zero. When the
+margin is several times the range, `l_df_k - df_k` has no effect: the clipping
+never occurs, the least-squares problem is driven by a constant instead of the
 measurements, and all slopes are shifted in the same direction. The cut model
 then ranks the boxes according to the margin rather than the landscape.
 
 Table D.11 gives the results on Ackley with $m = 10$ for several margins, from
-three starting points, all other settings unchanged.
+twenty starting points with a budget of $2500$, all other settings unchanged.
 
 | `min_dfk` | fraction of the range | distance | cost | reached |
 | ----------- | ------------ | ----- | ------ | --------- |
-| $100$ | 690% | $6.3021$ | 3385 | 1/3 |
-| $30$ | 207% | $4.9449$ | 2721 | 1/3 |
-| $10$ | 69% | $0.0000$ | 2450 | 2/3 |
-| $3$ | 21% | $12.8332$ | 1287 | 0/3 |
-| $1$ | 7% | $8.9861$ | 927 | 0/3 |
+| $100$ | 690% | $6.3021$ | 2500 | 1/20 |
+| $30$ | 207% | $4.9449$ | 2420 | 5/20 |
+| $10$ | 69% | $4.9449$ | 1814 | 5/20 |
+| $3$ | 21% | $7.0760$ | 1378 | 6/20 |
+| $1$ | 7% | $13.3230$ | 960 | 0/20 |
 
-*Table D.11. Effect of the convexity margin on Ackley, $m = 10$, $n = 5$.*
+*Table D.11. Effect of the convexity margin on Ackley, $m = 10$, $n = 5$,
+twenty starting points.*
 
-The margin has a useful range rather than a monotone effect.
+The margin has a useful range rather than a monotone effect: the margins from
+$3$ to $30$ reach the optimum from five or six starting points, the margin of
+$100$ from one and the margin of $1$ from none, although only the difference
+between $3$ and $1$ is significant.
 
 ### Estimated density with swept convexity
 
 The [sweep](benchmark.md#swept-convexity) removes this dependence on the margin.
 Table D.12 compares runs at the estimated densities without any supplied value,
 neither margin nor density, with runs at the same densities and the calibrated
-margin.
+margin, from twenty starting points, each problem at four times the budget of
+its density.
 
 | problem | density | swept | calibrated |
 | --- | --- | --- | --- |
-| Styblinski-Tang | 2⁵ | $0.0000$ · 601 · 3/3 | $0.0000$ · 458 · 2/3 |
-| `partly_multimodal` | 10 10 1 1 1 | $0.0000$ · 729 · 3/3 | $0.0000$ · 858 · 3/3 |
-| Ackley | 10⁵ | $0.0000$ · 2622 · 2/3 | $6.3021$ · 3385 · 1/3 |
-| Griewank | 19 13 11 7 9 | $0.0074$ · 3083 · 2/3 | $0.064$ · 3463 · 1/3 |
-| Ackley | 63⁵ (estimated) | $7.6161$ · 3459 · 0/3 | $14.31$ · 2094 · 0/3 |
-| Rastrigin | 10⁵ | $0.9950$ · 1547 · 0/3 | $0.0000$ · 2103 · 3/3 |
+| Styblinski-Tang | 2⁵ | $0.0000$ · 601 · 19/20 | $0.0000$ · 481 · 16/20 |
+| `partly_multimodal` | 10 10 1 1 1 | $0.0000$ · 848 · 20/20 | $0.0000$ · 990 · 20/20 |
+| Ackley | 10⁵ | $0.0000$ · 2662 · 13/20 | $4.9449$ · 2620 · 4/20 |
+| Griewank | 19 13 11 7 9 | $0.0123$ · 3189 · 0/20 | $0.0344$ · 3631 · 0/20 |
+| Ackley | 63⁵ (estimated) | $8.7347$ · 3341 · 0/20 | $14.7190$ · 3170 · 0/20 |
+| Rastrigin | 10⁵ | $0.0000$ · 1756 · 11/20 | $0.0000$ · 1757 · 15/20 |
 
-*Table D.12. Swept and calibrated convexity at the estimated densities, $n = 5$.*
+*Table D.12. Swept and calibrated convexity at the estimated densities, $n = 5$,
+twenty starting points.*
 
-The sweep reaches the optimum of the two problems on which the calibrated margin
-fails: Ackley with ten subdivisions from two starting points of three, the best
-result of a flat subdivision in this annex, and Griewank from two instead of one.
-Neither run required a convexity value or a density, the latter being given by
-the scans.
+The sweep reaches the optimum of Ackley with ten subdivisions from thirteen
+starting points of twenty, against four with the calibrated margin, a
+significant difference and the best result of a flat subdivision in this annex.
+On Griewank neither reaches the optimum within the tolerance of $10^{-4}$, the
+sweep ending closer, $0.012$ against $0.034$. Neither swept run required a
+convexity value or a density, the latter being given by the scans.
 
-The sweep fails on Rastrigin, which the calibrated margin solves from all starting
-points. This qualifies the statement that the swept configuration performs as
-well as the calibrated one on all problems, which was measured at the default
-density of `baselines.py` rather than at ten subdivisions in five variables. The
-calibrated margin is 54% of the range of Rastrigin, within the useful range of
-Table D.11, and was calibrated on this problem. The swept run terminates after
-$1547$ evaluations at a distance of $0.9950$, one basin away from the optimum;
-the reason for this termination has not been investigated.
+On Rastrigin the sweep reaches the optimum from eleven starting points, against
+fifteen with the calibrated margin, a difference which is not significant
+($p = 0.29$). The calibrated margin is 54% of the range of Rastrigin, within the
+useful range of Table D.11, and was calibrated on this problem. The swept runs
+that miss the optimum terminate on their own criterion, one basin away from it;
+this termination is investigated below.
 
 The sweep does not make the estimated density useful either: on Ackley with
-sixty-three subdivisions the distance decreases from $14.31$ to $7.62$, but the
+sixty-three subdivisions the distance decreases from $14.72$ to $8.73$, but the
 optimum is not reached. The non-convergence reported by `estimate_basins` for this
 case is therefore justified independently of the convexity: sixty-three intervals
 separate the ripples, whereas the funnel must be resolved.
@@ -557,6 +593,164 @@ conclusion that the runs terminate on a closed trust region holds only under suc
 a margin. The effect of keeping the trust region open with the sweep has not been
 measured.
 :::
+
+### Termination of the swept runs on Rastrigin
+
+This section investigates the termination of the swept runs. It was obtained in
+the earlier study, from the first three starting points, in which the swept runs
+on Rastrigin reached the optimum from none of them ($0.9950$ · 1547 · 0/3)
+against three with the calibrated margin; the twenty starting points of
+Table D.12 show that this difference was mostly due to these three seeds. The
+section was run with the master installed without the sweep, so that the swept
+runs are driven by the external driver of this package; it reproduces the
+earlier rows of Table D.12 to the evaluation, except Ackley at sixty-three
+subdivisions, which gives $9.6144$ · 2439 · 0/3 instead of
+$7.6161$ · 3459 · 0/3. The released column of Tables D.24 and D.25 refers to
+these earlier rows.
+
+#### Criterion that stops the runs
+
+`benchmarks/sweep_termination.py` records every mixed-integer solve of the master
+without changing it. All three swept runs end on the lower-bound test of the outer
+approximation, $\eta^* > \mathrm{UBD} + \texttt{ub\_tol}$, where $\eta^*$ is the
+smallest optimum of the master over the probes of the iteration (Table D.21).
+
+| seed | iterations | cost | stall counter | $\eta^*$ | UBD | box holding the optimum |
+| --- | --- | --- | --- | --- | --- | --- |
+| 11 | 10 | 1439 | 1/10 | $1.855$ | $0.9950$ | adjacent, never proposed |
+| 101 | 11 | 1547 | 3/10 | $1.151$ | $0.9950$ | adjacent, never proposed |
+| 202 | 16 | 2131 | 3/10 | $1.766$ | $0.9950$ | proposed by the last iteration, not solved |
+
+*Table D.21. Termination of the swept runs of Rastrigin, $m = 10$, $n = 5$.*
+
+The other criteria are ruled out by the same records:
+
+- the ladder is not exhausted: in the last iteration every probe still proposes a
+  box not yet solved, and these proposals are discarded because the test is
+  applied before they are evaluated;
+- the stall counter is at one to three of ten, and the budget at a fifth of the
+  $8000$ evaluations;
+- the trust region is at $1.4$ or $1.68$, above its floor, so that the probes keep
+  distinct radii and rungs, and the box holding the optimum differs from the
+  incumbent in one component, inside every probe's region.
+
+Without the lower-bound test, the run from seed 11 reaches the optimum for $2488$
+evaluations, and the run from seed 101 reaches it at the ninth stalling
+iteration, before the mixed-integer solver stalls on a nearly exhausted trust
+region. The test therefore cannot simply be removed.
+
+#### The margin raises the cuts at unsolved boxes
+
+At the last iteration, every rung predicts the box holding the optimum above the
+incumbent. The low rungs leave the cuts close to their raw slopes, which
+overestimate a non-convex objective. The high rungs should lower the prediction,
+and do not: the repair solves $D_i^\top D_i \mu_i = r_i$ by minimum-norm least
+squares, so that at a box $\alpha$ the margin $\delta$ moves cut $i$ by
+$-\delta\,\mathbf{1}^\top (D_i^\top D_i)^+ D_i^\top(\alpha-\alpha_i)$. This is
+$-\delta$ at a solved box, but its sign at an unsolved box depends on how
+$\alpha - \alpha_i$ decomposes over the solved boxes. At the end of the three
+runs, one, three and five cuts are raised at the box holding the optimum, by up
+to $0.31$, $0.36$ and $0.85$ per unit of margin. Table D.22 gives the cut model at
+that box for the state of seed 11.
+
+| margin | $0$ | $4$ | $20$ | $100$ | $400$ | $1000$ |
+| --- | --- | --- | --- | --- | --- | --- |
+| released repair | $8.94$ | $5.94$ | $8.97$ | $40.19$ | $133.94$ | $321.44$ |
+| non-negative repair | $14.29$ | $10.83$ | $0.995$ | $0.995$ | $0.995$ | $0.995$ |
+
+*Table D.22. Cut model at the box holding the optimum, end of the swept run from
+seed 11, incumbent $0.9950$.*
+
+Replaying the last solve of seed 11 with margins from $0$ to $3000$ terminates the
+run in all cases: the state, not the rung, closes the box. Whether the optimum is
+proposed before such a state is reached depends on the history, which explains the
+lack of a trend in the settings of the ladder (Table D.23): the factor of the
+upper bound, the upper bound itself and the number of probes all change the
+outcome non-monotonically. Five further starting points (seeds 303 to 707) reach
+the optimum from four of five, so that $0/3$ also reflects the three seeds.
+
+| setting | distance · cost · reached |
+| --- | --- |
+| headroom $1$, $3$, $10$, $30$ | $0.0000$ · 1417 · 2/3, $0.9950$ · 1446 · 1/3, $0.9950$ · 1547 · 0/3, $0.0000$ · 1754 · 3/3 |
+| bound $100$, $1000$ | $0.0000$ · 1611 · 2/3, $0.0000$ · 1987 · 3/3 |
+| probes $4$, $6$, $10$ | $0.9950$ · 1547 · 0/3, $0.9950$ · 2155 · 1/3, $0.0000$ · 3064 · 2/3 |
+| calibrated margin $30$, $100$, $400$ | $0.0000$ · 1706 · 2/3, $0.0000$ · 2103 · 3/3, $0.0000$ · 2076 · 3/3 |
+
+*Table D.23. Swept Rastrigin, $m = 10$, $n = 5$, with one setting changed.*
+
+The calibrated runs end on the same test, but after reaching the optimum. A ladder
+assumes that a higher rung explores more; the margin of the least-squares repair
+does not satisfy this, whereas the convexification constant does, since it moves
+cut $i$ at $\alpha$ by $-2\kappa/n$ per component changed.
+
+#### Two corrections, measured
+
+Both corrections below follow from this cause, and neither is tuned on a problem.
+
+- **Non-negative repair.** Solving for $\mu_i \ge 0$ makes the correction of cut
+  $i$ at any box $-\sum_j \mu_{ij}(\alpha-\alpha_i)^\top(\alpha_j-\alpha_i)$,
+  and for one-hot encodings $(\alpha-\alpha_i)^\top(\alpha_j-\alpha_i)$ is
+  $h(\alpha,\alpha_i) + h(\alpha_i,\alpha_j) - h(\alpha,\alpha_j) \ge 0$, with
+  $h$ the number of differing components. The repair then never raises a cut,
+  at the price of a margin met only approximately at the solved boxes. This is a
+  change of the master; it is measured by replacing its repair for the duration
+  of a run, without modifying the installed package.
+- **Swept convexification constant.** `SweptBoxSubdivisionSettings(mechanism=
+  "convexification")`, an existing setting.
+
+The results below were obtained with these corrections and are not those of the
+tables above. Table D.24 gives the swept rows of Table D.12, Table D.25 the swept
+rows of Table C.4 and Table D.26 the five-variable best variant of Table 6, all
+with their seeds, budgets and densities.
+
+| problem | density | released | convexification | non-negative repair |
+| --- | --- | --- | --- | --- |
+| Styblinski-Tang | 2⁵ | $0.0000$ · 601 · 3/3 | $0.0000$ · 603 · 3/3 | $0.0000$ · 596 · 3/3 |
+| `partly_multimodal` | 10 10 1 1 1 | $0.0000$ · 729 · 3/3 | $0.0000$ · 1347 · 3/3 | $0.0000$ · 918 · 3/3 |
+| Ackley | 10⁵ | $0.0000$ · 2622 · 2/3 | $0.0000$ · 3183 · 3/3 | $4.9449$ · 3391 · 1/3 |
+| Griewank | 19 13 11 7 9 | $0.0074$ · 3083 · 2/3 | $0.0123$ · 7264 · 1/3 | $0.0074$ · 5343 · 3/3 |
+| Ackley | 63⁵ | $9.6144$ · 2439 · 0/3 | $6.4223$ · 5320 · 0/3 | $17.3506$ · 2579 · 0/3 |
+| Rastrigin | 10⁵ | $0.9950$ · 1547 · 0/3 | $0.0000$ · 2753 · 3/3 | $0.0000$ · 2666 · 3/3 |
+| Rastrigin, seeds 303–707 | 10⁵ | $0.0000$ · 1809 · 4/5 | $0.0000$ · 2636 · 5/5 | $0.0000$ · 2479 · 5/5 |
+
+*Table D.24. Swept rows of Table D.12 with the corrections, $n = 5$.*
+
+With the calibrated margin, the non-negative repair gives $0.0000$ · 2292 · 2/3 on
+Rastrigin, against $0.0000$ · 2103 · 3/3.
+
+| convexity | Rastrigin: released | convexification | non-negative | Ackley: released | convexification | non-negative |
+| --- | --- | --- | --- | --- | --- | --- |
+| sweep, $\kappa_{\max} = 100$ | $0.000$ · 491 · 6/6 | $0.000$ · 550 · 5/6 | $0.000$ · 586 · 6/6 | $0.000$ · 517 · 5/6 | $0.000$ · 758 · 6/6 | $0.000$ · 528 · 6/6 |
+| sweep, $\kappa_{\max} = 1000$ | $0.000$ · 532 · 6/6 | $0.000$ · 725 · 6/6 | $0.000$ · 566 · 6/6 | $0.000$ · 554 · 5/6 | $0.000$ · 764 · 6/6 | $0.000$ · 674 · 6/6 |
+| sweep, observed spread | $0.000$ · 361 · 6/6 | $0.000$ · 574 · 6/6 | $0.000$ · 538 · 6/6 | $10.415$ · 234 · 1/6 | $10.415$ · 156 · 0/6 | $0.000$ · 216 · 6/6 |
+| sweep, observed spread $\times 10$ | $0.000$ · 489 · 6/6 | $0.000$ · 616 · 6/6 | $0.000$ · 562 · 6/6 | $0.000$ · 601 · 6/6 | $0.000$ · 797 · 6/6 | $0.000$ · 617 · 6/6 |
+
+*Table D.25. Swept rows of Table C.4 with the corrections, $n = 2$. The released
+column is the external driver; its Ackley rows differ from Table C.4 for the
+first three bounds, by one or two starting points.*
+
+| problem | released | convexification | non-negative repair |
+| --- | --- | --- | --- |
+| Rastrigin | $1.00$ · 1650 · 2/5 | $0.00$ · 2500 · 5/5 | $0.00$ · 2500 · 5/5 |
+| Ackley | $0.00$ · 2500 · 3/5 | $0.00$ · 2500 · 4/5 | $6.30$ · 2500 · 1/5 |
+| Styblinski-Tang | $0.00$ · 789 · 5/5 | $0.00$ · 975 · 5/5 | $0.00$ · 1177 · 5/5 |
+| Griewank | $0.027$ · 2118 · 0/5 | $0.052$ · 2500 · 0/5 | $0.027$ · 2500 · 0/5 |
+
+*Table D.26. Best variant of Table 6 with the corrections, $n = 5$.*
+
+Both corrections solve Rastrigin in five variables from every starting point
+measured, and neither is free. The non-negative repair improves Griewank and the
+two-dimensional Ackley with the unscaled bound, but loses Ackley in five
+variables, $1/3$ against $2/3$ and $1/5$ against $3/5$. The swept
+convexification constant improves Ackley in five variables, but loses Griewank,
+$1/3$ against $2/3$ for more than twice the cost, and costs up to $85\%$ more
+evaluations on the rows both configurations solve. Neither is therefore made the
+default; the choice is left open.
+
+```shell
+python -m benchmarks.sweep_termination            # Tables D.21 and D.22
+python -m benchmarks.sweep_termination measure    # Table D.24, non-negative repair
+```
 
 ### Prominence gate
 

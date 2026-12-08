@@ -66,8 +66,9 @@ master, selects the formulation and sets the trust region.
 On the Rastrigin function in two dimensions with $100$ boxes, the method reaches
 the optimum after solving 20 to 36 boxes, at about one third of the cost of
 solving all of them. In five dimensions, with ten subdivisions per variable, it
-reaches the optimum from all starting points for $1920$ evaluations; none of the
-baselines reaches it at the budgets tested.
+reaches the optimum from all three starting points of the density study, and
+from eleven of twenty in the paired comparison with the baselines, none of which
+reaches it from any.
 
 The subdivision must separate the basins of the landscape. The master grows with
 the number of one-hot binaries and not with the number of boxes, so that five
@@ -150,6 +151,11 @@ BoxSubdivisionScenario([d], "f", space, n_subdivisions=4, levels=2)
 
 `refine_deep`, `refine_two_levels` and `refine_frontier` build hierarchies that
 refine a box instead of subdividing the whole space finely.
+
+## Replication of the paper
+
+[REPLICATION.md](REPLICATION.md) explains how to install the environments and
+run the scripts that reproduce every table and figure of the paper.
 
 ## Development
 

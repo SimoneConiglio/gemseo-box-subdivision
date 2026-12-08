@@ -1,0 +1,188 @@
+{
+ "2": {
+  "low": {
+   "area": 0.8523,
+   "reached": 60
+  },
+  "high": {
+   "area": 0.445045625,
+   "reached": 20
+  },
+  "multistart": {
+   "area": 0.734700625,
+   "reached": 42
+  },
+  "cmaes": {
+   "area": 0.71986875,
+   "reached": 37
+  },
+  "ipop_cmaes": {
+   "area": 0.739528125,
+   "reached": 40
+  },
+  "direct": {
+   "area": 0.8963999999999999,
+   "reached": 60
+  },
+  "direct_global": {
+   "area": 0.8276624999999999,
+   "reached": 40
+  },
+  "mlsl": {
+   "area": 0.834430625,
+   "reached": 58
+  },
+  "tunneling": {
+   "area": 0.7397356249999999,
+   "reached": 40
+  }
+ },
+ "5": {
+  "low": {
+   "area": 0.6134094999999999,
+   "reached": 42
+  },
+  "high": {
+   "area": 0.52085925,
+   "reached": 20
+  },
+  "multistart": {
+   "area": 0.52444125,
+   "reached": 20
+  },
+  "cmaes": {
+   "area": 0.63527375,
+   "reached": 27
+  },
+  "ipop_cmaes": {
+   "area": 0.6425575,
+   "reached": 33
+  },
+  "direct": {
+   "area": 0.75934,
+   "reached": 20
+  },
+  "direct_global": {
+   "area": 0.676925,
+   "reached": 0
+  },
+  "mlsl": {
+   "area": 0.471867,
+   "reached": 20
+  },
+  "tunneling": {
+   "area": 0.64477275,
+   "reached": 19
+  }
+ },
+ "10": {
+  "high": {
+   "area": 0.364311375,
+   "reached": 20
+  },
+  "multistart": {
+   "area": 0.482699125,
+   "reached": 23
+  },
+  "cmaes": {
+   "area": 0.562893,
+   "reached": 28
+  },
+  "ipop_cmaes": {
+   "area": 0.582833125,
+   "reached": 38
+  },
+  "direct": {
+   "area": 0.414555,
+   "reached": 0
+  },
+  "direct_global": {
+   "area": 0.3268225,
+   "reached": 0
+  },
+  "mlsl": {
+   "area": 0.5255815,
+   "reached": 20
+  },
+  "tunneling": {
+   "area": 0.406166625,
+   "reached": 6
+  },
+  "low": {
+   "area": 0.401574,
+   "reached": 30
+  }
+ },
+ "20": {
+  "high": {
+   "area": 0.6066321875,
+   "reached": 18
+  },
+  "multistart": {
+   "area": 0.479799375,
+   "reached": 20
+  },
+  "cmaes": {
+   "area": 0.6498134375,
+   "reached": 32
+  },
+  "ipop_cmaes": {
+   "area": 0.6604435625,
+   "reached": 40
+  },
+  "direct": {
+   "area": 0.35513249999999996,
+   "reached": 0
+  },
+  "direct_global": {
+   "area": 0.223285,
+   "reached": 0
+  },
+  "mlsl": {
+   "area": 0.4860903125,
+   "reached": 20
+  },
+  "tunneling": {
+   "area": 0.572388,
+   "reached": 15
+  },
+  "low": {
+   "area": 0.42539618749999997,
+   "reached": 16
+  }
+ },
+ "100": {
+  "high": {
+   "area": 0.5033127375,
+   "reached": 0
+  },
+  "multistart": {
+   "area": 0.30800648750000004,
+   "reached": 19
+  },
+  "cmaes": {
+   "area": 0.4973662,
+   "reached": 40
+  },
+  "ipop_cmaes": {
+   "area": 0.5000244375,
+   "reached": 40
+  },
+  "direct": {
+   "area": 0.13749999999999998,
+   "reached": 0
+  },
+  "direct_global": {
+   "area": 0.13749999999999998,
+   "reached": 0
+  },
+  "mlsl": {
+   "area": 0.32449874999999995,
+   "reached": 20
+  },
+  "tunneling": {
+   "area": 0.39910114999999996,
+   "reached": 15
+  }
+ }
+}

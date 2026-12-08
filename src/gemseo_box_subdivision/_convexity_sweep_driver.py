@@ -36,6 +36,8 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from dataclasses import dataclass
+from math import ceil
+from math import floor
 from typing import TYPE_CHECKING
 from typing import Any
 
@@ -43,14 +45,22 @@ from gemseo_bilevel_outer_approximation.algos.opt.core import (
     outer_approximation_optimizer as core,
 )
 from numpy import argmin
+from numpy import array
 from numpy import atleast_2d
 from numpy import geomspace
+from numpy import rint
 
+from gemseo_box_subdivision._euclidean_trust_region import PROBE_RADIUS_GIVEN
+from gemseo_box_subdivision._euclidean_trust_region import blocks_of
+from gemseo_box_subdivision._master_signatures import check_master_signatures
 from gemseo_box_subdivision.convexity_sweep import objective_scale
+from gemseo_box_subdivision.settings import triangular_assignment
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
     from collections.abc import Iterator
+
+    from numpy import ndarray
 
     from gemseo_box_subdivision.settings import SweptBoxSubdivisionSettings
 
@@ -184,6 +194,123 @@ def _history(
     return history
 
 
+def _triangular_radius(
+    optimizer: Any, settings: SweptBoxSubdivisionSettings, radius: int, levels: int
+) -> float:
+    """Return the radius of a probe of the triangular design.
+
+    Args:
+        optimizer: The master.
+        settings: The swept construction of the run.
+        radius: The index of the radius, from the tightest.
+        levels: The number of radii.
+
+    Returns:
+        The radius, spread as the master spreads its own, over a ratio of two,
+        or over :attr:`.SweptBoxSubdivisionSettings.radius_span`; with the
+        Hamming metric, made a distinct integer where possible, with the
+        Euclidean one, spread as :meth:`.EuclideanTrustRegion.probe_radii`.
+    """
+    region = settings.euclidean_trust_region()
+    if region is not None:
+        # A Euclidean radius is real, in reference widths: it is spread as the
+        # region spreads the probes of the master, from the floor of the region
+        # rather than from the negligible one the master is given.
+        return float(
+            region.probe_radii(
+                optimizer.current_step,
+                levels,
+                len(blocks_of(optimizer)),
+                settings.radius_span,
+            )[radius]
+        )
+
+    span = settings.radius_span or 2.0
+    highest = optimizer.current_step
+    lowest = max(highest / span, optimizer.min_step)
+    if levels <= 1 or lowest >= highest:
+        return float(highest)
+
+    return float(distinct_integer_radii(lowest, highest, levels)[radius])
+
+
+def _with_the_radius_given(solve: Any) -> Any:
+    """Return a solve during which the radius of the probe counts as given.
+
+    Args:
+        solve: The solve.
+
+    Returns:
+        The solve, flagging the master with :data:`.PROBE_RADIUS_GIVEN`.
+    """
+
+    def given(optimizer: Any, *args: Any, **kwargs: Any) -> Any:
+        setattr(optimizer, PROBE_RADIUS_GIVEN, True)
+        try:
+            return solve(optimizer, *args, **kwargs)
+        finally:
+            setattr(optimizer, PROBE_RADIUS_GIVEN, False)
+
+    return given
+
+
+def distinct_integer_radii(lowest: float, highest: float, levels: int) -> ndarray:
+    """Return radii spread geometrically, made distinct integers where possible.
+
+    The trust region of the master bounds a Hamming distance, an integer, so
+    two radii with the same integer part bound the same boxes, and two probes
+    given them at the same rung would solve the same problem. The geometric
+    spread is therefore rounded to integers, raised or lowered by the least
+    that makes them strictly increasing within ``[lowest, highest]``.
+
+    Args:
+        lowest: The tightest radius.
+        highest: The widest radius.
+        levels: The number of radii.
+
+    Returns:
+        The radii, from the tightest. Where the interval holds fewer integers
+        than ``levels``, they cannot be distinct, and the geometric spread is
+        returned unchanged.
+    """
+    spread = geomspace(lowest, highest, num=levels)
+    low, high = ceil(lowest - _INTEGER_TOLERANCE), floor(highest + _INTEGER_TOLERANCE)
+    if high - low + 1 < levels:
+        return spread
+
+    radii = [int(value) for value in rint(spread)]
+    radii[0] = max(radii[0], low)
+    for i in range(1, levels):
+        radii[i] = max(radii[i], radii[i - 1] + 1)
+    radii[-1] = min(radii[-1], high)
+    for i in range(levels - 2, -1, -1):
+        radii[i] = min(radii[i], radii[i + 1] - 1)
+    return array(radii, dtype=float)
+
+
+_INTEGER_TOLERANCE = 1e-9
+"""How far from an integer a radius computed in floats is taken as that integer."""
+
+
+def _with_step(
+    args: tuple[Any, ...], kwargs: dict[str, Any], step: float
+) -> tuple[tuple[Any, ...], dict[str, Any]]:
+    """Return the arguments of a solve with another trust-region radius.
+
+    Args:
+        args: The positional arguments.
+        kwargs: The keyword arguments.
+        step: The radius.
+
+    Returns:
+        The arguments, with the radius replaced.
+    """
+    if "current_step" in kwargs or len(args) <= _CURRENT_STEP:
+        return args, {**kwargs, "current_step": step}
+
+    return (*args[:_CURRENT_STEP], step, *args[_CURRENT_STEP + 1 :]), kwargs
+
+
 _ADAPTIVE_GATE = "use_adaptative_convexification"
 """The attribute behind which the master reads the convexity margin.
 
@@ -262,6 +389,7 @@ def drive_the_sweep(
     setting_name = settings.convexity_setting_name
     gated = settings.mechanism == "adaptive"
     switched_off = "convexification_constant" if gated else "min_dfk"
+    check_master_signatures(("_solve_milp",))
     original = core.OuterApproximationOptimizer._solve_milp
     trace: list[Deployment] = []
 
@@ -302,18 +430,37 @@ def drive_the_sweep(
         # The settings build the ladder, from the probes this master actually
         # runs: one rung per probe is the construction, and counting them here
         # as well is how the two came to disagree.
-        sweep = settings.create_sweep(objective_scale(solved), self.n_parallel_points)
-        if sweep is None:
-            # Nothing has been solved yet, so the objective has no scale to read
-            # the upper bound off: leave the master its own value.
-            return getattr(patched, _DELEGATE)(self, *args, **kwargs)
+        probe = _probe(self, current_step)
+        delegate = getattr(patched, _DELEGATE)
+        if settings.probe_design == "triangular":
+            # The radius and the rung are decoupled: the probe is given a radius
+            # of its own spread and a rung of a ladder of as many rungs as radii.
+            radius, index, levels = triangular_assignment(self.n_parallel_points, probe)
+            if current_step is not None and self.n_parallel_points > 1:
+                args, kwargs = _with_step(
+                    args, kwargs, _triangular_radius(self, settings, radius, levels)
+                )
+                # A wrapper below this one that spreads the probes itself, as the
+                # Euclidean trust region does, keeps the radius chosen here.
+                delegate = _with_the_radius_given(delegate)
+            sweep = settings.create_sweep(objective_scale(solved), levels)
+            if sweep is None:
+                return delegate(self, *args, **kwargs)
+        else:
+            sweep = settings.create_sweep(
+                objective_scale(solved), self.n_parallel_points
+            )
+            if sweep is None:
+                # Nothing has been solved yet, so the objective has no scale to
+                # read the upper bound off: leave the master its own value.
+                return getattr(patched, _DELEGATE)(self, *args, **kwargs)
 
-        index = sweep.probe_index(self.n_parallel_points, _probe(self, current_step))
+            index = sweep.probe_index(self.n_parallel_points, probe)
         result = None
         try:
             for value in sweep.rungs(index):
                 setattr(self, setting_name, value)
-                result = getattr(patched, _DELEGATE)(self, *args, **kwargs)
+                result = delegate(self, *args, **kwargs)
                 alpha, _, is_feasible = result
                 if not is_feasible:
                     # The master is infeasible on its trust region and its

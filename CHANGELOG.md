@@ -26,6 +26,146 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+
+- The settings `master_milp_solver`, `master_time_limit` and `master_node_limit`
+  of `SweptBoxSubdivisionSettings`: the mixed-integer problems of the master can
+  be solved by HiGHS through SciPy rather than by CBC, with a time limit or, with
+  HiGHS, a node limit, the best box found being taken at the limit.
+- The settings `probe_design`, `radius_span` and `headroom` of
+  `SweptBoxSubdivisionSettings`: the `"triangular"` design probes radius $i$ of
+  $m$, from the tightest, at rungs $0$ to $i$ of the ladder, with $m(m+1)/2$
+  probes, over radii spread by `radius_span`; `headroom` sets the factor lifting
+  the observed spread of the objective to the top of the ladder. The radii are
+  distinct integers wherever the interval they span holds enough of them, so
+  that no two probes bound the same boxes at the same rung. The three settings
+  are refused where the master sweeps the convexity itself, which would ignore
+  them. The screening runs of `benchmarks/run_screening.py` committed in
+  `benchmarks/shards/screen-*` predate the integer radii.
+- The settings `trust_region_metric`, `trust_region_anchor` and
+  `trust_region_schedule`: a Euclidean trust region of the master, the squared
+  distance between box centres being linear in the one-hot variables, with a
+  fixed radius or a diameter schedule whose probes span $R/(2\sqrt{n})$ to $R$,
+  around the incumbent or as a union of balls around the evaluated boxes. The
+  master has no such option, so it is supplied around its solves, after
+  checking the signatures of the private methods it patches; it is not
+  reentrant, and `gemseo-bilevel-outer-approximation` is pinned below 0.2. The
+  Hamming metric remains the default. Under the Euclidean metric the triangular
+  design spreads its radii as the region spreads the probes, real rather than
+  integer, and the diameter schedule keeps them.
+
+- `benchmarks/run_review.py`: ablations of the master problem, a random choice
+  of the boxes within the trust region (`random_box`) and cut slopes set to zero
+  before the repair (`zero_slopes`), and baselines spending their budget, DIRECT
+  without local bias (`direct_global`) and IPOP-CMA-ES (`ipop_cmaes`), compared
+  with the configuration from the twenty starting points; summaries in
+  `docs/_static/review.json`.
+- Variants of five variables at ten subdivisions per variable: the calibrated
+  margin, eight and sixteen probes and the ladder up to 30
+  (`density_10_margin_100`, `density_10_probes_8`, `density_10_probes_16`,
+  `density_10_ceiling_30`), profiled against the published targets.
+- `benchmarks/cantilever/polish.py`: MMA without the box bounds from the best
+  design of a cantilever run, with the number of subdivided variables on a face
+  of their box.
+- `benchmarks/exploration_path.py`: the exploration of the swept method on the
+  Rastrigin function in two dimensions, drawn from the master problems recorded
+  during one run: the initial boxes and their values, the prediction of the
+  outer approximation in the trust region of each probe of the second iteration
+  with the box it selects, and the boxes solved during the run. It replaces
+  Fig. 9 of the paper.
+- `benchmarks/cantilever/port_box_subdivision.py`: the box subdivision on the
+  short cantilever of a NumPy port of `GGP_main.m`, with the probes solved over
+  several processes and every evaluation logged, so that runs with different
+  numbers of probes are compared at the same number of designs evaluated. It
+  belongs to the earlier campaign of the benchmark page; the runs of the paper
+  are those of `benchmarks/cantilever/ggp_study.py`, below.
+- `benchmarks/paper_tables.py`: every other table of the paper, from the
+  enumeration of the boxes to the effect of the budget, run again from the
+  twenty starting points of the comparison with the baselines, with the same
+  tolerance on the success; the summaries are in `docs/_static/paper_tables.json`,
+  from which the paper, Tables 1, 3, 4 and 5 of the benchmark page, Tables C.1,
+  C.2b, C.3, C.5b and C.6 of annex C, Tables D.1 to D.4, D.6, D.11 and D.12 of
+  annex D, and the figures of the density, the encodings and the hierarchies are
+  drawn. Claims which no longer hold from twenty starting points were corrected,
+  among them the failure of the swept convexity on Rastrigin in five dimensions
+  (eleven starting points against fifteen for the calibrated margin, not
+  significant), the benefit of the multi-resolution encoding on
+  Styblinski-Tang, and the failure of ten subdivisions on Styblinski-Tang. The
+  remaining tables of the annexes are labelled as coming from the earlier study.
+- `benchmarks/run_statistics.py` and `benchmarks/statistics.py`: the comparison
+  with the baselines from twenty starting points per problem, with the exact
+  McNemar test on the success, the Wilcoxon signed-rank test on the final
+  distance, both corrected by Holm, and a paired bootstrap interval on the area
+  under the data profile; the per-run results are in
+  `docs/_static/statistics.json`, and Tables 6 to 8 of the benchmark page and
+  the data profiles of the baselines are drawn from them.
+- `python -m benchmarks.run_statistics --variants` runs every variant from the
+  same twenty starting points, `benchmarks.statistics` compares each with the
+  configuration and names those clearly better, and
+  `benchmarks/confirm_challenger.py` reruns a selected one on twenty new
+  starting points; the variants table of the paper and Table 2 of the benchmark
+  page, and Figure 1, are drawn from these runs. Sixteen probes are confirmed
+  better on the area in two variables, not on the success, and the
+  configuration with four probes is kept.
+- `benchmarks/small_budget_statistics.py`: the comparison at $500$ evaluations
+  from the twenty starting points with the paired tests, written to
+  `docs/_static/small_budget.json`; `data_profiles.collect` takes a budget for
+  every method. Table 9 of the benchmark page and the table of the paper are
+  drawn from it.
+- `benchmarks/tunneling.py`, the classic tunneling method of Levy and Montalvo
+  (1985) as a baseline, with SLSQP in both phases, analytic gradients of the
+  tunneling function charged to the same budgeted counter, and settings fixed
+  across problems; `benchmarks/run_tunneling.py` runs it under the protocols of
+  Tables 6 to 8 and profiles it against the published targets, which it leaves
+  unchanged. The variant of Zhang and Norato (2018) is not implemented, its
+  formulation not having been verified from an accessible source.
+- `benchmarks/cantilever/classic_tunneling.py`, the classic constrained
+  tunneling method on the GGP short cantilever, MMA with the preset's settings
+  in both phases, four tunneling searches in parallel, at the budget of the box
+  subdivision, resumable from its logs. On the preset `short_cantilever_mna` in
+  the GGP environment it reaches C = 82.92 after 39 877 of 56 000 designs, the
+  row of Table 10 of the benchmark page and of the paper; the earlier run on a
+  NumPy port of `GGP_main.m`, C = 82.8, is kept in Table 11 with its figure and
+  data in `docs/_static/cantilever_tunneling.json`. The settings recalled from
+  Levy and Montalvo (1985) rather than read from the article are marked as
+  such in both drivers and in annex B.
+- `benchmarks/sweep_termination.py`, which records why a swept run of the master
+  stops, and the explanation of the early termination of the swept Rastrigin
+  runs of Table D.12 in annex D.
+- `docs/figures.py` draws the manuscript's data profiles, tunneling included.
+- `benchmarks/euclidean_trust_region.py` and Tables C.11 to C.20 of annex C,
+  which compare the Euclidean trust region with the Hamming one.
+- `benchmarks/cantilever/ggp_study.py`, the comparison on the short cantilever
+  of the GGP package with its preset `short_cantilever_mna`,
+  `benchmarks/cantilever/parallel_time.py`, the time of these runs against the
+  number of local solves run at once, and
+  `benchmarks/cantilever/cantilever_figure.py`, the figure of the designs. One
+  run per method at 56 000 designs: box subdivision with ten intervals
+  C = 82.30, multistart 82.38, classic tunneling 82.92, MMA 84.03, box
+  subdivision with two intervals and the Euclidean trust region 97.18, CMA-ES
+  and IPOP-CMA-ES 525.07; Table 10 of the benchmark page.
+- `REPLICATION.md` and `reproduce/`: the environments and the scripts that
+  reproduce every table and figure of the paper.
+
+### Fixed
+
+- The solves of HiGHS through SciPy drop the coefficients of a cut negligible
+  beside the largest of its row, on which HiGHS could stall, receive the time
+  limit of the master, and accept a solve stopped at the node limit.
+- The least squares of the adaptive convexification fall back to the plain SVD
+  driver of LAPACK where the divide-and-conquer one fails to converge.
+- Both corrections patch functions shared with every user of SciPy and of the
+  master, so they apply only while `BoxSubdivisionScenario` executes, not from
+  the import of the package; a script driving the master directly enters
+  `gemseo_box_subdivision._master_fixes.master_fixes()` itself. The benchmarks
+  install them for their whole process.
+
+- The fan-out invariance test of `benchmarks/test_basin_spacing.py` is skipped
+  when the installed master lacks merge request 139 of
+  `gemseo-bilevel-outer-approximation`, which it requires.
+
 ## 0.3.0 (2026-10-03)
 
 ### Added

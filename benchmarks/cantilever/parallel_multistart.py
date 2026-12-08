@@ -43,6 +43,9 @@ import numpy as np
 sys.path.insert(0, str(Path("benchmarks").resolve()))
 import sc2d_box_subdivision as sc2d  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ggp_presets import select_preset  # noqa: E402
+
 POSE = (0, 1, 4)
 """The slots of a bar's pose: the centre and the angle."""
 
@@ -65,7 +68,7 @@ def solve(task: tuple[int, np.ndarray, str, int]) -> dict:
     from gemseo import create_scenario
 
     index, x0, preset, max_iter = task
-    sc2d.select_preset(preset)
+    select_preset(sc2d, preset)
     spec = sc2d.load_spec()
     geometry, physics, _, _ = sc2d.build_disciplines(spec)
     history = sc2d._History(geometry, physics)
@@ -110,7 +113,7 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=Path("benchmarks/box_subdivision"))
     args = parser.parse_args()
 
-    sc2d.select_preset(args.preset)
+    select_preset(sc2d, args.preset)
     _, _, x_init, _ = sc2d.build_disciplines(sc2d.load_spec())
     args.out.mkdir(parents=True, exist_ok=True)
     path = args.out / f"multistart_{args.starts}.jsonl"

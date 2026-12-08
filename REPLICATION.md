@@ -1,0 +1,195 @@
+<!--
+ Copyright 2026 Simone Coniglio
+
+ This work is licensed under the Creative Commons Attribution-ShareAlike 4.0
+ International License. To view a copy of this license, visit
+ http://creativecommons.org/licenses/by-sa/4.0/ or send a letter to Creative
+ Commons, PO Box 1866, Mountain View, CA 94042, USA.
+-->
+
+# Replication of the results of the paper
+
+This page explains how to reproduce every table and figure of the paper
+*Box-subdivision outer approximation: a bi-level mixed-integer method for
+multimodal design optimization*. Two independent environments are needed:
+
+- the **analytic environment**, for the analytic test problems (Rastrigin,
+  Ackley, Styblinski-Tang, Griewank and the partly multimodal problem) in 2 to
+  100 variables;
+- the **GGP environment**, for the short cantilever, which needs FEniCS 2019.1.0
+  and the code of the generalized geometry projection (GGP).
+
+Every script resumes: each run is appended to a file as soon as it ends, so
+that a job killed, or submitted again, makes only its missing runs.
+
+## 1. What can be checked without running the experiments
+
+The raw results of the runs are committed, so the tables and the figures can be
+regenerated in a few minutes from them:
+
+| Results | Location |
+|---------|----------|
+| Summaries of the analytic studies | `docs/_static/*.json` |
+| Runs in 10, 20 and 100 variables | `benchmarks/shards/scaled-*.jsonl` |
+| Cantilever runs, one file per method | `benchmarks/shards/ggp-cantilever-mna/` |
+
+```bash
+reproduce/install-analytic.sh          # once
+source .venv-paper/bin/activate
+reproduce/analytic.sh figures          # LaTeX tables and analytic figures
+```
+
+writes `paper/tables/{baselines,tests,profiles,small}.tex` and
+`paper/figures/{problems,dimensions,data_profiles,variant_profiles,exploration}.pdf`,
+and leaves the figures of the documentation, in `docs/_static/figures`, as they
+are.
+
+```bash
+reproduce/install-ggp.sh ../generalized_geometry_projection   # once
+conda activate ggp-paper
+reproduce/cantilever.sh ../generalized_geometry_projection figures
+```
+
+writes `paper/figures/cantilever_ggp.png`, `cantilever_parallel.png` and
+`cantilever_parallel_history.png`, and prints the times to the targets quoted
+in the section on the local solves run at once.
+
+## 2. Environments
+
+### Analytic environment
+
+Python 3.12 on Linux. `reproduce/requirements-analytic.txt` pins every package
+of the runs, among them:
+
+| Package | Version |
+|---------|---------|
+| gemseo | 6.3.3 |
+| gemseo-bilevel-outer-approximation | 0.1.1 |
+| gemseo-benchmark | 4.0.1 |
+| ortools (CBC) | 9.15.6755 |
+| scipy (HiGHS, DIRECT, SLSQP) | 1.15.2 |
+| numpy | 2.3.3 |
+| cma | 4.6.0 |
+| egobox | 0.38.1 |
+
+```bash
+PYTHON=python3.12 reproduce/install-analytic.sh
+```
+
+creates `.venv-paper`, installs the pinned packages and this package, and runs
+the unit tests.
+
+### GGP environment
+
+Python 3.10 with FEniCS 2019.1.0 from conda-forge, the GGP repository at commit
+`c03c4c9`, which defines the preset `short_cantilever_mna`, and the packages of
+`reproduce/ggp-pip-freeze.txt`. The script needs `conda`, `mamba` or
+`micromamba`:
+
+```bash
+reproduce/install-ggp.sh ../generalized_geometry_projection
+```
+
+It clones the GGP repository if needed, checks out the commit, creates the conda
+environment `ggp-paper` from its `environment.yml` unless it exists, and
+installs CMA-ES, the GEMSEO plugins, the GGP code and this package into it.
+The runs of the paper were made in the environment recorded in
+`reproduce/ggp-pip-freeze.txt`; the script, which rebuilds an equivalent one,
+has not been run end to end on a clean machine, and a difference with that file
+is the first thing to check if a result differs.
+
+## 3. Running the experiments
+
+All the commands are run from the root of this repository, in the environment
+of the section. The analytic runs use every processor, one thread per run. The
+cantilever runs are sequential, one process per method, four for the tunneling
+method.
+
+### Analytic problems
+
+```bash
+source .venv-paper/bin/activate
+reproduce/analytic.sh <step> [<step> ...]     # or: reproduce/analytic.sh all
+```
+
+| Step | Paper | Main outputs |
+|------|-------|--------------|
+| `baselines` | Tables of the comparison with the baselines (`tab:baselines`, `tab:tests`, `tab:profiles`), Fig. of the data profiles | `docs/_static/statistics.json`, `data_profiles.json` |
+| `variants` | `tab:variants`, `tab:variants-all`, Fig. of the variants | `docs/_static/statistics.json`, `confirmation_2_probes_16.json` |
+| `tables` | `tab:enum`, `tab:density`, `tab:sweep`, `tab:margin`, `tab:margin-ackley`, `tab:constant`, `tab:metric`, `tab:radius`, `tab:partial`, `tab:multires`, `tab:hierarchies`, `tab:budget` | `docs/_static/paper_tables.json` |
+| `review` | `tab:ablation` | `docs/_static/review.json` |
+| `small` | The comparison at 500 evaluations | `docs/_static/small_budget.json` |
+| `dimensions` | `tab:dimensions`, `tab:dimensions-scaled`, Fig. of the dimensions | `docs/_static/dimensions*.json`, `benchmarks/shards/scaled-*` |
+| `figures` | The LaTeX tables and the figures from the outputs above | `paper/tables/`, `paper/figures/` |
+
+The steps can be run in any order, except `figures`, which reads the outputs of
+the others. The per-run files are kept in `benchmarks/.statistics/`, which is
+not versioned; deleting it reruns everything from scratch. The `dimensions`
+step is by far the longest, the 100-variable runs being stopped at their own
+time and memory limits.
+
+### Short cantilever
+
+```bash
+conda activate ggp-paper
+reproduce/cantilever.sh ../generalized_geometry_projection [<method> ...]
+```
+
+| Method | Paper |
+|--------|-------|
+| `mma` | MMA from the initial design of the preset |
+| `multistart` | MMA from the initial design, then from random poses |
+| `box_low` | Box subdivision, ten intervals per pose variable |
+| `box_high` | Box subdivision, two intervals per pose variable |
+| `cmaes` | CMA-ES and IPOP-CMA-ES (the two runs are identical, no restart occurs) |
+| `ipop_cmaes` | Same as `cmaes`, with restarts doubling the population |
+| `tunneling` | Classic tunneling method, four searches at once |
+| `figures` | `tab:cantilever` summary, Fig. of the designs, Figs. of the local solves run at once |
+
+Each method stops at 56 000 designs, a design being one finite-element solve
+for the compliance and its gradient. A run writes
+`benchmarks/shards/ggp-cantilever-mna/<method>.json`, its log in `logs/`, written
+afresh by each run, and every analysis in `<method>.cache.bin`. If a run is
+interrupted, submitting it again replays the analyses already made from the
+cache, with identical results, and continues. The methods are independent and
+can be submitted as separate jobs. The figures need all of them.
+
+Running a method overwrites its committed result. `git diff
+benchmarks/shards/ggp-cantilever-mna` then compares the new run with the one of
+the paper.
+
+## 4. Submitting to a cluster
+
+The scripts are plain Bash and need no scheduler. With SLURM, for example, one
+job per cantilever method:
+
+```bash
+for m in mma multistart box_low box_high cmaes ipop_cmaes; do
+  sbatch --job-name="$m" --cpus-per-task=1 --time=7-00:00:00 \
+    --wrap="conda run -n ggp-paper reproduce/cantilever.sh $GGP_DIR $m"
+done
+sbatch --job-name=tunneling --cpus-per-task=4 --time=7-00:00:00 \
+  --wrap="conda run -n ggp-paper reproduce/cantilever.sh $GGP_DIR tunneling"
+```
+
+and one job per analytic step, on a node of many processors:
+
+```bash
+for s in baselines variants tables review small dimensions; do
+  sbatch --job-name="$s" --exclusive --time=7-00:00:00 \
+    --wrap="source .venv-paper/bin/activate && reproduce/analytic.sh $s"
+done
+```
+
+Since every step resumes, a job that reaches its time limit is simply
+submitted again.
+
+## 5. Determinism
+
+- **Analytic problems.** Each run is fixed by its seed: the twenty seeds of
+  `benchmarks.run_statistics.SEEDS` for the analytic problems, and the seeds of
+  each driver elsewhere. The master problems of the high-dimensional runs are
+  solved by HiGHS with a node limit rather than a time limit, so that their
+  search does not depend on the speed of the machine.
+- **Cantilever.** The runs are deterministic in the GGP environment above. A
+  replay from the cache reproduced each run exactly.

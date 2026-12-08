@@ -63,6 +63,7 @@ from itertools import product
 from pathlib import Path
 from statistics import median
 from typing import TYPE_CHECKING
+from typing import Any
 
 from gemseo_benchmark.data_profiles.data_profile import DataProfile
 from gemseo_benchmark.data_profiles.target_values import TargetValues
@@ -95,6 +96,15 @@ SEEDS = (11, 101, 202, 303, 404)
 BASELINES = ("multistart", "cmaes", "direct", "egobox")
 """The baselines, compared with the best variant only."""
 
+LATE_BASELINES = ("tunneling",)
+"""The baselines added after the targets were published.
+
+They are profiled against the targets but kept out of the pool of histories the
+targets are generated from, so that adding one moves no published number: the
+fraction of the targets a method reaches depends only on its own runs and on the
+targets. See :mod:`benchmarks.run_tunneling`.
+"""
+
 FLAT_VARIANTS = (
     "swept",
     "margin_100",
@@ -114,12 +124,32 @@ VARIANTS = {
     # Two subdivisions per variable, the default in five, resolve the basins of
     # two problems of four, so the ladder is measured again at the density that
     # resolves Rastrigin; in two variables the default is ten. Sixteen probes
-    # at that density is left out: with fifty binaries a master iteration of
-    # sixteen probes is so slow that half its runs had not spent their budget
-    # after five hours, and the half that had were worse than four probes.
+    # at that density was added later, as a late variant.
     5: (*FLAT_VARIANTS, "density_10", "density_10_ceiling_10"),
 }
 """The variants of each dimension."""
+
+LATE_VARIANTS = {
+    2: ("euclidean_diameter", "euclidean_nearest"),
+    5: (
+        "density_10_euclidean_diameter",
+        "density_10_euclidean_nearest",
+        "density_10_probes_16",
+        "density_10_margin_100",
+        "density_10_probes_8",
+        "density_10_ceiling_30",
+    ),
+}
+"""The variants added after the targets were published, by dimension.
+
+The Euclidean trust regions, in two variables at the default density and in five
+at ten subdivisions per variable, the density at which the trust region decides
+which basin is reached, and in five variables the number of probes, the ladder
+and the calibrated margin at ten subdivisions per variable. As
+:data:`.LATE_BASELINES`, they are profiled against the published targets and
+kept out of the pool of histories the targets are generated from; see
+:mod:`benchmarks.run_late_variants`.
+"""
 
 N_TARGETS = 20
 """The number of target values of each problem."""
@@ -164,17 +194,20 @@ def _single_threaded() -> None:
         os.environ[name] = "1"
 
 
-def _run(arguments: tuple[str, str, int, int]) -> Result:
+def _run(arguments: tuple[str, str, int, int], budget: int | None = None) -> Result:
     """Run one method on one problem, in a worker process.
 
     Args:
         arguments: The method, the problem, the dimension and the seed.
+        budget: The budget.
+            If ``None``, use the budget of the method in the profiles.
 
     Returns:
         The outcome of the run.
     """
     method, name, dimension, seed = arguments
-    budget = budget_of(method, dimension)
+    if budget is None:
+        budget = budget_of(method, dimension)
     if method in variants.VARIANTS:
         return variants.run(method, PROBLEMS[name], dimension, seed, budget)
 
@@ -193,6 +226,65 @@ def _key(result: Result) -> tuple[str, str, int, int]:
     return result.method, result.problem, result.dimension, result.seed
 
 
+COMPACT_HISTORY = os.environ.get("BENCHMARK_COMPACT_HISTORY") == "1"
+"""Whether the runs written to a cache keep their history as its changes.
+
+A history is the best value after each evaluation, so it is constant over long
+stretches; kept as the evaluations at which it changes and the values it takes
+there, with its length, it is restored exactly by :func:`expand_history`. Set
+by the environment variable ``BENCHMARK_COMPACT_HISTORY=1``, for the studies
+whose histories would otherwise make files too large to keep.
+"""
+
+
+def compact_history(history: Iterable[float]) -> dict[str, Any]:
+    """Return a history as the evaluations at which it changes.
+
+    Args:
+        history: The best value after each evaluation.
+
+    Returns:
+        Its length and, for each change, the evaluation and the new value.
+    """
+    history = list(history)
+    changes = [
+        [index, value]
+        for index, value in enumerate(history)
+        if index == 0 or value != history[index - 1]
+    ]
+    return {"length": len(history), "changes": changes}
+
+
+def expand_history(history: Any) -> tuple[float, ...]:
+    """Return a history, whether kept in full or as its changes.
+
+    Args:
+        history: The history, a sequence of values or a mapping of
+            :func:`compact_history`.
+
+    Returns:
+        The best value after each evaluation.
+    """
+    if not isinstance(history, dict):
+        return tuple(history)
+
+    values = []
+    changes = history["changes"]
+    for (index, value), following in zip(
+        changes, [*changes[1:], [history["length"], None]], strict=True
+    ):
+        values += [value] * (following[0] - index)
+    return tuple(values)
+
+
+def _record(result: Result) -> dict[str, Any]:
+    """Return a run as it is written to a cache."""
+    data = asdict(result)
+    if COMPACT_HISTORY:
+        data["history"] = compact_history(data["history"])
+    return data
+
+
 def _read_cache(path: Path) -> dict[tuple[str, str, int, int], Result]:
     """Return the runs a previous study finished.
 
@@ -208,7 +300,7 @@ def _read_cache(path: Path) -> dict[tuple[str, str, int, int], Result]:
     results = {}
     for line in path.read_text(encoding="utf-8").splitlines():
         data = json.loads(line)
-        data["history"] = tuple(data["history"])
+        data["history"] = expand_history(data["history"])
         result = Result(**data)
         results[_key(result)] = result
 
@@ -222,6 +314,7 @@ def collect(
     seeds: Iterable[int] = SEEDS,
     max_workers: int | None = None,
     cache: Path | None = None,
+    budget: int | None = None,
 ) -> list[Result]:
     """Run every method on every problem and from every starting point.
 
@@ -234,6 +327,8 @@ def collect(
             If ``None``, use as many as there are processors.
         cache: The file keeping the finished runs.
             If ``None``, keep none.
+        budget: The budget of every method.
+            If ``None``, use the budget of each method in the profiles.
 
     Returns:
         The outcome of every run, each carrying its history.
@@ -250,13 +345,13 @@ def collect(
             cache.parent.mkdir(parents=True, exist_ok=True)
 
         with ProcessPoolExecutor(max_workers, initializer=_single_threaded) as executor:
-            futures = [executor.submit(_run, task) for task in missing]
+            futures = [executor.submit(_run, task, budget) for task in missing]
             for future in as_completed(futures):
                 result = future.result()
                 done[_key(result)] = result
                 if cache:
                     with cache.open("a", encoding="utf-8") as file:
-                        file.write(json.dumps(asdict(result)) + "\n")
+                        file.write(json.dumps(_record(result)) + "\n")
 
     return [done[task] for task in tasks]
 
@@ -449,9 +544,12 @@ def main() -> None:
     }
     for dimension in DIMENSIONS:
         budget = BUDGET_PER_VARIABLE * dimension
-        methods = (*VARIANTS[dimension], *BASELINES)
+        late = (*LATE_VARIANTS[dimension], *LATE_BASELINES)
+        methods = (*VARIANTS[dimension], *BASELINES, *late)
         results = collect(dimension, methods, cache=CACHE / f"{dimension}.jsonl")
-        targets = compute_targets(results)
+        targets = compute_targets(
+            result for result in results if result.method not in late
+        )
         profiles = compute_profiles(results, targets)
         ranking = sorted(
             VARIANTS[dimension],
@@ -476,7 +574,7 @@ def main() -> None:
         print(f"{dimension} variables, best target the optimum on {optimal}")  # noqa: T201
         checkpoints = [budget // 10, budget // 4, budget // 2, budget]
         print(f"{'':>22} {'area':>5} " + " ".join(f"{c:>5}" for c in checkpoints))  # noqa: T201
-        for name in (*ranking, *BASELINES):
+        for name in (*ranking, *LATE_VARIANTS[dimension], *BASELINES, *LATE_BASELINES):
             profile = _padded(profiles[name], budget)
             cells = " ".join(f"{profile[c - 1]:>5.0%}" for c in checkpoints)
             print(f"{name:>22} {area(profile, budget):>5.2f} {cells}")  # noqa: T201

@@ -36,6 +36,7 @@ from gemseo.core.chains.chain import MDOChain
 from gemseo.scenarios.mdo_scenario import MDOScenario
 from gemseo.settings.formulations import DisciplinaryOpt_Settings
 
+from gemseo_box_subdivision._master_fixes import master_fixes
 from gemseo_box_subdivision.constraints import guard_renamed_constraints
 from gemseo_box_subdivision.design_spaces import create_box_design_space
 from gemseo_box_subdivision.design_spaces import create_normalized_box_design_space
@@ -377,8 +378,20 @@ class BoxSubdivisionScenario(MDOScenario):
         """
         # Whatever the run supplies its master applies to every execution, not
         # only to the one this class configures: settings given here override
-        # what the master is told, never what the run needs of it.
-        with self.box_settings.drive_the_master():
+        # what the master is told, never what the run needs of it. The fixes of
+        # the master last for the run only, not for the process.
+        if (
+            isinstance(self.subdivision, MultiResolution)
+            and self.box_settings.trust_region_metric == "euclidean"
+        ):
+            msg = (
+                "The Euclidean trust region measures the distance between box "
+                "centres, which the digits of a multi-resolution encoding do not "
+                "encode; use the Hamming trust region with this encoding."
+            )
+            raise ValueError(msg)
+
+        with master_fixes(), self.box_settings.drive_the_master():
             if algo_settings_model is None and not algo_settings:
                 radius = None
                 if isinstance(self.subdivision, MultiResolution):
