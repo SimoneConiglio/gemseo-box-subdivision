@@ -26,6 +26,8 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
 ## 0.4.0 (2026-12-08)
 
 The master of the swept construction can be solved by HiGHS with a time or node
@@ -154,7 +156,8 @@ which `REPLICATION.md` explains how to reproduce.
   and IPOP-CMA-ES 525.07; Table 10 of the benchmark page.
 - `REPLICATION.md` and `reproduce/`: the environments and the scripts that
   reproduce every table and figure of the paper.
-- `paper/`: the manuscript, with its tables and figures.
+- `paper/`: the manuscript, with its tables and figures, left out of the source
+  distribution.
 
 ### Fixed
 
