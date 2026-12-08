@@ -34,6 +34,16 @@ and this project adheres to
   of `SweptBoxSubdivisionSettings`: the mixed-integer problems of the master can
   be solved by HiGHS through SciPy rather than by CBC, with a time limit or, with
   HiGHS, a node limit, the best box found being taken at the limit.
+- The settings `probe_design`, `radius_span` and `headroom` of
+  `SweptBoxSubdivisionSettings`: the `"triangular"` design probes radius $i$ of
+  $m$, from the tightest, at rungs $0$ to $i$ of the ladder, with $m(m+1)/2$
+  probes, over radii spread by `radius_span`; `headroom` sets the factor lifting
+  the observed spread of the objective to the top of the ladder. The radii are
+  distinct integers wherever the interval they span holds enough of them, so
+  that no two probes bound the same boxes at the same rung. The three settings
+  are refused where the master sweeps the convexity itself, which would ignore
+  them. The screening runs of `benchmarks/run_screening.py` committed in
+  `benchmarks/shards/screen-*` predate the integer radii.
 
 ### Fixed
 

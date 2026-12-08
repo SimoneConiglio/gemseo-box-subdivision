@@ -225,11 +225,14 @@ Eight settings are common to both classes:
 
 *Table 2. Settings of `BoxSubdivisionSettings`.*
 
-`SweptBoxSubdivisionSettings` adds four settings:
+`SweptBoxSubdivisionSettings` adds seven settings:
 
 | setting | default | description |
 |---------|---------|-------------|
 | `max_value` | $0.0$ | upper bound of the ladder, or zero to derive it from the objective during the run, with a headroom factor of ten |
+| `headroom` | $0.0$ | factor lifting the observed spread of the objective to the upper bound of the ladder, or zero for ten |
+| `probe_design` | `"paired"` | `"paired"` gives probe $k$ the $k$-th radius and the $k$-th rung; `"triangular"` probes radius $i$ of $m$, from the tightest, at rungs $0$ to $i$, with $m(m+1)/2$ probes |
+| `radius_span` | $0.0$ | ratio of the widest radius to the tightest in the triangular design, or zero for two |
 | `master_time_limit` | $0$ | time limit of each mixed-integer solve of the master in milliseconds, the best box found being taken at the limit, or zero for none |
 | `master_milp_solver` | `"cbc"` | solver of the mixed-integer problems of the master, `"cbc"` through OR-Tools or `"highs"` through SciPy |
 | `master_node_limit` | $0$ | node limit of each mixed-integer solve of the master, HiGHS only, the best box found being taken at the limit, or zero for none |
