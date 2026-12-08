@@ -327,6 +327,13 @@ variable of the master per evaluated box. The master of
 it around the master's solves; it is refused with another master and with the
 multi-resolution encoding, whose digits are not positions of boxes.
 
+The Hamming metric remains the default. In
+[annex C](tuning.md#euclidean-trust-region), the diameter schedule with the swept
+convexity reaches the optimum of Rastrigin in five variables from more starting
+points, at a higher cost and with a slightly smaller area under the data
+profile, and the union of balls around the evaluated boxes is not better than
+the Hamming region.
+
 ## Multi-resolution encoding
 
 When the required density would need more binaries than the budget can identify,

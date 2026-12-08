@@ -36,7 +36,9 @@ transparency, and the data profiles are drawn from the file
 
 from __future__ import annotations
 
+import json
 import sys
+from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -125,6 +127,14 @@ is why every figure using them is accompanied by its table.
 
 SERIES_DARK = ("#3987e5", "#d95926", "#199e70", "#c98500", "#d55181")
 """The same five hues stepped for a dark surface, not an automatic flip."""
+
+LATE_HUES = {"#24292f": "#7b5fc9", "#c9d1d9": "#9a7fe6"}
+"""The hue of tunneling, the baseline added after the others, by theme.
+
+A sixth categorical slot after :data:`.SERIES_LIGHT` and :data:`.SERIES_DARK`,
+validated with them on each surface; its curve is also dashed, so that it is
+told apart without its colour.
+"""
 
 METHOD_LABELS = (
     "box subdivision",
@@ -635,7 +645,7 @@ def draw_partial_refinement(foreground: str):
     return figure
 
 
-def draw_problems(foreground: str):
+def draw_problems(foreground: str, label: bool = True):
     """Draw the benchmark problems in two dimensions."""
     problems = (
         ("Rastrigin", rastrigin, -4.1, 5.9, (0.0, 0.0)),
@@ -671,11 +681,13 @@ def draw_problems(foreground: str):
         axes.set_yticks([])
         axes.set_aspect("equal")
 
-    figure.supxlabel(
-        "logarithmic colour scale, the star marking the global optimum",
-        color=foreground,
-        fontsize=8.5,
-    )
+    if label:
+        # The manuscript says this in its caption instead.
+        figure.supxlabel(
+            "logarithmic colour scale, the star marking the global optimum",
+            color=foreground,
+            fontsize=8.5,
+        )
     return figure
 
 
@@ -795,8 +807,20 @@ def draw_sampling(foreground: str):
     return figure
 
 
+COMPARED = {"2": "swept", "5": "density_10"}
+"""The configuration compared with the baselines, by dimension.
+
+The same in both: the swept convexity, four probes and ten subdivisions per
+variable, the default in two variables and the default with ten subdivisions in
+five, rather than the best variant of each dimension.
+"""
+
+COMPARED_LABEL = "box subdivision, swept, 10 per variable"
+"""The label of the configuration compared with the baselines."""
+
+
 def draw_results(foreground: str):
-    """Draw the cost of the best variant and of the baselines, per problem."""
+    """Draw the cost of the method and of the baselines, per problem."""
     data = _read_profiles()
     names = {"rastrigin": "Rastrigin", "ackley": "Ackley"}
     names |= {"styblinski_tang": "Styblinski", "griewank": "Griewank"}
@@ -805,7 +829,7 @@ def draw_results(foreground: str):
     ]
     labels = [f"{names[problem]} {dimension}" for problem, dimension in cells]
     hues = series(foreground)
-    methods = {"best variant": None} | {
+    methods = {"box subdivision": None} | {
         name: label for name, label in BASELINE_LABELS.items() if name != "egobox"
     }
     figure, axes = plt.subplots(figsize=(8.6, 3.6))
@@ -815,7 +839,7 @@ def draw_results(foreground: str):
         values, reached, budgets = [], [], []
         for problem, dimension in cells:
             entry = data["dimensions"][dimension]
-            name = entry["ranking"][0] if label is None else method
+            name = COMPARED[dimension] if label is None else method
             _, cost, count = entry["summary"][name][problem]
             values.append(cost)
             reached.append(count)
@@ -826,7 +850,7 @@ def draw_results(foreground: str):
             values,
             width,
             color=hues[index],
-            label="box subdivision, best variant" if label is None else label,
+            label=COMPARED_LABEL if label is None else label,
         )
         for bar, count, cost, budget in zip(
             bars, reached, values, budgets, strict=True
@@ -869,36 +893,76 @@ def draw_results(foreground: str):
 EXTENSIONS_BUDGET = 2500
 """The budget of the comparison of the extensions."""
 
-EXTENSIONS = {
-    "Rastrigin": {
-        "flat $m=2$": (4.975, 888, 0),
-        "flat $m=10$": (0.0, 1920, 6),
-        "2 then 5, value": (4.975, 1986, 0),
-        "2 then 5, cuts": (2.452, 1947, 0),
-        "deep, 4 of 2": (4.975, 1672, 0),
-        "frontier": (6.700, 2500, 0),
-    },
-    "Ackley": {
-        "flat $m=2$": (14.430, 873, 0),
-        "flat $m=10$": (6.302, 2500, 0),
-        "2 then 5, value": (6.302, 2417, 0),
-        "2 then 5, cuts": (8.107, 2458, 0),
-        "deep, 4 of 2": (0.0, 2387, 4),
-        "frontier": (9.714, 2500, 0),
-    },
-    "Styblinski-Tang": {
-        "flat $m=2$": (0.0, 486, 5),
-        "flat $m=10$": (0.0, 532, 1),
-        "2 then 5, value": (0.0, 872, 5),
-        "2 then 5, cuts": (0.0, 987, 5),
-        "deep, 4 of 2": (0.0, 1494, 5),
-        "frontier": (0.0, 2500, 6),
-    },
+PAPER_TABLES = Path(__file__).parent / "_static" / "paper_tables.json"
+"""The cells of the tables of the paper, written by ``benchmarks.paper_tables``."""
+
+PROBLEM_NAMES = {
+    "rastrigin": "Rastrigin",
+    "ackley": "Ackley",
+    "styblinski_tang": "Styblinski-Tang",
+    "griewank": "Griewank",
 }
+"""The display name of each problem."""
+
+
+def _paper_cells(table: str) -> dict[tuple[str, str], dict]:
+    """Return the cells of a table of the paper, by row and problem.
+
+    Args:
+        table: The name of the table in ``paper_tables.json``.
+
+    Returns:
+        The summary of each cell over the twenty starting points.
+    """
+    cells = json.loads(PAPER_TABLES.read_text())["cells"]
+    return {
+        (str(cell["row"]), cell["problem"]): cell
+        for cell in cells
+        if cell["table"] == table
+    }
+
+
+def _rows_of(table: str, rows: dict[str, str]) -> dict[str, dict]:
+    """Return the median distance, median cost and successes of some rows.
+
+    Args:
+        table: The name of the table in ``paper_tables.json``.
+        rows: The label of each row in the figure, by its name in the table.
+
+    Returns:
+        By problem, then by label, the median distance, the median cost and the
+        number of starting points from which the optimum was reached.
+    """
+    cells = _paper_cells(table)
+    problems = dict.fromkeys(problem for _, problem in cells)
+    return {
+        PROBLEM_NAMES[problem]: {
+            label: (
+                cells[row, problem]["median_gap"],
+                cells[row, problem]["median_cost"],
+                cells[row, problem]["reached"],
+            )
+            for row, label in rows.items()
+        }
+        for problem in problems
+    }
+
+
+EXTENSIONS = _rows_of(
+    "hierarchies",
+    {
+        "flat, 2": "flat $m=2$",
+        "flat, 10": "flat $m=10$",
+        "two levels, value": "2 then 5, value",
+        "two levels, cuts": "2 then 5, cuts",
+        "deep": "deep, 4 of 2",
+        "frontier": "frontier",
+    },
+)
 """The hierarchies against the flat subdivisions, by problem.
 
 Each entry is the median distance to the optimum, the median cost and the number
-of the six starting points from which the optimum was reached.
+of the twenty starting points from which the optimum was reached.
 """
 
 
@@ -944,15 +1008,16 @@ def draw_extensions(foreground: str):
                     axes.text(
                         bar.get_x() + bar.get_width() / 2,
                         max(drawn) * 0.02 + value,
-                        "\u2713" * count,
+                        f"{count}/20",
                         ha="center",
                         fontsize=6.5,
                         color=colours[list(bars).index(bar)],
                     )
 
-            if row == 0 and max(drawn) <= 1e-6:
-                # Every run solved the problem: a bar chart of zeros says
-                # nothing, so the panel says it in words.
+            if row == 0 and max(drawn) <= 1e-3:
+                # Every median is within the tolerance of the optimum, which is
+                # relative to its magnitude: a bar chart of zeros says nothing,
+                # so the panel says it in words.
                 axes.set_ylim(0.0, 1.0)
                 axes.text(
                     positions.mean(),
@@ -976,9 +1041,9 @@ def draw_extensions(foreground: str):
                 axes.set_xticklabels(methods, rotation=35, ha="right", fontsize=8)
 
     figure.suptitle(
-        "Five variables, one budget of 2500, median over six starting points, "
-        "a tick per run reaching the optimum;\nhatched costs are runs the budget "
-        "stopped, whose gap above is an upper bound",
+        "Five variables, one budget of 2500, median over twenty starting points, "
+        "with the starting points reaching the optimum;\nhatched costs are "
+        "medians the budget stopped, whose gap above is an upper bound",
         fontsize=9.5,
     )
     figure.tight_layout()
@@ -988,39 +1053,33 @@ def draw_extensions(foreground: str):
 ENCODINGS_BUDGET = 2500
 """The budget of the comparison of the encodings."""
 
+ENCODING_ROWS = {
+    "flat, 10": ("flat $m=10$", 50, 10),
+    "flat, 16": ("flat $m=16$", 80, 16),
+    "2, 4": ("$m=2$, $L=4$", 40, 16),
+    "2, 5": ("$m=2$, $L=5$", 50, 32),
+    "4, 2": ("$m=4$, $L=2$", 40, 16),
+    "4, 3": ("$m=4$, $L=3$", 60, 64),
+}
+"""The label, the binaries and the resolution of each encoding."""
+
 ENCODINGS = {
-    "Rastrigin": {
-        "flat $m=10$": (0.000, 50, 10, 2103, 3),
-        "flat $m=16$": (1.990, 80, 16, 1706, 0),
-        "$m=2$, $L=4$": (2.985, 40, 16, 2500, 0),
-        "$m=2$, $L=5$": (5.252, 50, 32, 2338, 0),
-        "$m=4$, $L=2$": (1.990, 40, 16, 1953, 1),
-        "$m=4$, $L=3$": (3.142, 60, 64, 1409, 1),
-        "$m=2$, $L=4$, pos.": (7.043, 40, 16, 2500, 0),
-    },
-    "Ackley": {
-        "flat $m=10$": (6.302, 50, 10, 2500, 0),
-        "flat $m=16$": (12.632, 80, 16, 2500, 0),
-        "$m=2$, $L=4$": (7.076, 40, 16, 2500, 0),
-        "$m=2$, $L=5$": (14.819, 50, 32, 2500, 0),
-        "$m=4$, $L=2$": (7.398, 40, 16, 2457, 0),
-        "$m=4$, $L=3$": (6.280, 60, 64, 2500, 0),
-        "$m=2$, $L=4$, pos.": (16.807, 40, 16, 2500, 0),
-    },
-    "Styblinski-Tang": {
-        "flat $m=10$": (14.137, 50, 10, 598, 1),
-        "flat $m=16$": (0.000, 80, 16, 973, 2),
-        "$m=2$, $L=4$": (14.435, 40, 16, 1281, 0),
-        "$m=2$, $L=5$": (14.700, 50, 32, 1280, 0),
-        "$m=4$, $L=2$": (0.266, 40, 16, 920, 1),
-        "$m=4$, $L=3$": (5.667, 60, 64, 840, 0),
-        "$m=2$, $L=4$, pos.": (3.675, 40, 16, 1656, 1),
-    },
+    problem: {
+        ENCODING_ROWS[row][0]: (
+            cell["median_gap"],
+            *ENCODING_ROWS[row][1:],
+            cell["median_cost"],
+            cell["reached"],
+        )
+        for (row, name), cell in _paper_cells("multires").items()
+        if PROBLEM_NAMES[name] == problem
+    }
+    for problem in ("Rastrigin", "Ackley", "Styblinski-Tang")
 }
 """The encodings against the flat subdivisions, by problem.
 
 Each entry is the median distance to the optimum, the binaries of the master, the
-subdivisions per component reached, the median cost, and the number of the three
+subdivisions per component reached, the median cost, and the number of the twenty
 starting points from which the optimum was reached.
 """
 
@@ -1064,7 +1123,7 @@ def draw_encodings(foreground: str):
                 axes.text(
                     bar.get_x() + bar.get_width() / 2,
                     bar.get_height() + max(gaps) * 0.02,
-                    "\u2713" * count,
+                    f"{count}/20",
                     ha="center",
                     fontsize=6.5,
                     color=foreground,
@@ -1083,8 +1142,8 @@ def draw_encodings(foreground: str):
             axes.set_ylabel("binaries of the master")
 
     figure.suptitle(
-        "Five variables, one budget of 2500, median over three starting points. "
-        "The encodings reach\ntheir resolution on fewer binaries; hatched runs "
+        "Five variables, one budget of 2500, median over twenty starting points. "
+        "The encodings reach\ntheir resolution on fewer binaries; hatched medians "
         "were stopped by the budget",
         fontsize=9.5,
     )
@@ -1235,13 +1294,14 @@ def draw_density(foreground: str):  # noqa: ARG001
     """Draw what the subdivision density does at five variables."""
     figure, axes = plt.subplots(figsize=(7.2, 3.4))
     labels = ("Rastrigin", "Ackley", "Styblinski-Tang", "Griewank")
-    # Median distance to the optimum, five variables, budget 2500.
+    # Median distance to the optimum over twenty starting points, five
+    # variables, budget 2500.
+    cells = _paper_cells("density")
     gaps = {
-        2: (4.975, 14.430, 0.0, 0.061),
-        4: (6.700, 12.632, 0.0, 0.224),
-        10: (0.0, 6.302, 14.137, 0.027),
-        16: (1.990, 12.632, 0.0, 0.054),
-        24: (3.589, 8.526, 14.435, 0.084),
+        density: tuple(
+            cells[str(density), problem]["median_gap"] for problem in PROBLEM_NAMES
+        )
+        for density in (2, 4, 10, 16, 24)
     }
     colours = ("#adb5bd", SECOND, ACCENT, THIRD, "#862e9c")
     positions = arange(len(labels))
@@ -1268,6 +1328,8 @@ def draw_density(foreground: str):  # noqa: ARG001
 
 
 DATA_PROFILES = Path(__file__).parent / "_static" / "data_profiles.json"
+STATISTICS = DATA_PROFILES.with_name("statistics.json")
+"""The per-run results over twenty starting points, of the baseline comparison."""
 """The profiles written by ``python -m benchmarks.data_profiles``."""
 
 BASELINE_LABELS = {
@@ -1278,12 +1340,57 @@ BASELINE_LABELS = {
 }
 """The label of each baseline of the data profiles."""
 
+LATE_BASELINE_STYLES = {
+    "multistart_10": ("multistart", "--", "multistart, 10 starting points"),
+    "ipop_cmaes": ("cmaes", "--", "IPOP-CMA-ES"),
+    "direct_global": ("direct", "--", "DIRECT, not locally biased"),
+    "mlsl": ("tunneling", ":", "MLSL"),
+}
+"""The baselines added later: the baseline whose hue they take, their line
+style and their label."""
+
 
 def _read_profiles() -> dict:
     """Return what ``python -m benchmarks.data_profiles`` wrote."""
     import json
 
     return json.loads(DATA_PROFILES.read_text(encoding="utf-8"))
+
+
+def _profiles_of_the_runs(
+    runs: list[dict], targets: dict[str, list[float]], budget: int
+) -> dict[str, list[list[float]]]:
+    """Return the profile of each method from its runs and the published targets.
+
+    Args:
+        runs: The runs, with the history of the best value at each change.
+        targets: The target values of each problem.
+        budget: The budget of the panel.
+
+    Returns:
+        The evaluation and the fraction of the targets at each change, by method.
+    """
+    profiles = {}
+    for method in {run["method"] for run in runs}:
+        own = [run for run in runs if run["method"] == method]
+        steps: dict[int, list[tuple[int, float]]] = {}
+        for index, run in enumerate(own):
+            problem_targets = targets[run["problem"]]
+            for evaluation, value in run["history"]:
+                fraction = sum(value <= t for t in problem_targets) / len(
+                    problem_targets
+                )
+                steps.setdefault(int(evaluation), []).append((index, fraction))
+        current = [0.0] * len(own)
+        points = []
+        for evaluation in sorted(steps):
+            for index, fraction in steps[evaluation]:
+                current[index] = fraction
+            points.append([evaluation, sum(current) / len(own)])
+        end = max(run["cost"] for run in own)
+        points.append([min(max(end, points[-1][0]), budget), points[-1][1]])
+        profiles[method] = points
+    return profiles
 
 
 def _plot_profile(axes, points, **settings) -> None:  # noqa: ANN001
@@ -1329,12 +1436,31 @@ RESOLVING = (
 )
 """The variants changing what the subdivision resolves, a hue each."""
 
-AT_DENSITY_10 = {"density_10_ceiling_10": "ceiling_10"}
+AT_DENSITY_10 = {
+    "density_10_ceiling_10": "ceiling_10",
+    "density_10_probes_16": "probes_16",
+    "density_10_margin_100": "margin_100",
+    "density_10_probes_8": "probes_8",
+    "density_10_ceiling_30": "ceiling_30",
+}
 """The exploring variants measured again at ten subdivisions per variable."""
 
+EUCLIDEAN_VARIANTS = {
+    "euclidean_diameter": "-",
+    "euclidean_nearest": ":",
+    "density_10_euclidean_diameter": "--",
+    "density_10_euclidean_nearest": ":",
+}
+"""The variants of the Euclidean trust region, with their line styles."""
 
-def draw_variant_profiles(foreground: str):
-    """Draw the profiles of the variants, one row per dimension."""
+
+def draw_variant_profiles(foreground: str, exclude: tuple[str, ...] = ()):
+    """Draw the profiles of the variants, one row per dimension.
+
+    Args:
+        foreground: The colour of the text and of the configuration.
+        exclude: The variants not to draw.
+    """
     data = _read_profiles()
     labels = data["labels"]
     hues = series(foreground)
@@ -1346,9 +1472,20 @@ def draw_variant_profiles(foreground: str):
         sharey=True,
         squeeze=False,
     )
+    statistics = (
+        json.loads(STATISTICS.read_text(encoding="utf-8"))["dimensions"]
+        if STATISTICS.exists()
+        else {}
+    )
     for row, (dimension, entry) in zip(axes_grid, dimensions.items(), strict=True):
         profiles = entry["profiles"]
         budget = entry["budget"]
+        if "variants" in statistics.get(dimension, {}):
+            # The twenty starting points of the comparison of the variants
+            # with the configuration, against the same targets.
+            profiles = _profiles_of_the_runs(
+                statistics[dimension]["runs"], entry["targets"], budget
+            )
         for axes, names, title in (
             (row[0], EXPLORING, "how the master explores"),
             (row[1], RESOLVING, "what the subdivision resolves"),
@@ -1361,7 +1498,7 @@ def draw_variant_profiles(foreground: str):
                 label=labels["swept"],
             )
             for hue, name in zip(hues, names, strict=False):
-                if name in profiles:
+                if name in profiles and name not in exclude:
                     _plot_profile(
                         axes,
                         profiles[name],
@@ -1395,20 +1532,35 @@ def draw_variant_profiles(foreground: str):
                     label=labels[name],
                 )
 
+        # The Euclidean trust regions, added after the targets were published,
+        # in the sixth hue: the diameter schedule solid, or dashed at the
+        # density resolving Rastrigin, and the union of balls dotted.
+        for name, style in EUCLIDEAN_VARIANTS.items():
+            if name in profiles:
+                _plot_profile(
+                    row[0],
+                    profiles[name],
+                    color=LATE_HUES[foreground],
+                    linestyle=style,
+                    label=labels[name],
+                )
+
         row[0].set_ylabel("targets reached")
 
     for axes in axes_grid[-1]:
         axes.set_xlabel("equivalent evaluations")
-        axes.legend(fontsize=7, loc="lower right", ncols=1)
 
-    axes_grid[0][0].legend(fontsize=7, loc="lower right")
-    axes_grid[0][1].legend(fontsize=7, loc="lower right")
+    # The exploring panels hold the most curves, so their legends take two
+    # columns and sit under the profiles, which have all risen by then.
+    for row in axes_grid:
+        for axes, ncols in zip(row, (2, 1), strict=True):
+            axes.legend(fontsize=6.5, loc="lower right", ncols=ncols)
     figure.tight_layout()
     return figure
 
 
 def draw_data_profiles(foreground: str):
-    """Draw the best variant against the baselines, one panel per dimension."""
+    """Draw the method against the baselines, one panel per dimension."""
     data = _read_profiles()
     hues = series(foreground)
     dimensions = data["dimensions"]
@@ -1416,15 +1568,25 @@ def draw_data_profiles(foreground: str):
         1, len(dimensions), figsize=(9.6, 3.6), sharey=True, squeeze=False
     )
     axes_row = axes_grid[0]
+    statistics = (
+        json.loads(STATISTICS.read_text(encoding="utf-8"))["dimensions"]
+        if STATISTICS.exists()
+        else {}
+    )
     for axes, (dimension, entry) in zip(axes_row, dimensions.items(), strict=True):
         profiles = entry["profiles"]
-        best = entry["ranking"][0]
+        if dimension in statistics:
+            # The twenty starting points of the paired statistics replace the
+            # five of the published profiles, against the same targets.
+            profiles = _profiles_of_the_runs(
+                statistics[dimension]["runs"], entry["targets"], entry["budget"]
+            )
         _plot_profile(
             axes,
-            profiles[best],
+            profiles[COMPARED[dimension]],
             color=hues[0],
             linewidth=2.2,
-            label=f"box subdivision: {data['labels'][best]}",
+            label=COMPARED_LABEL,
         )
         for hue, (name, label) in zip(hues[1:], BASELINE_LABELS.items(), strict=True):
             _plot_profile(axes, profiles[name], color=hue, label=label)
@@ -1434,18 +1596,113 @@ def draw_data_profiles(foreground: str):
             if end < entry["budget"]:
                 axes.plot(end, ratio, marker="o", color=hue, markersize=4)
 
+        if "tunneling" in profiles:
+            _plot_profile(
+                axes,
+                profiles["tunneling"],
+                color=LATE_HUES[foreground],
+                linestyle="--",
+                label="tunneling",
+            )
+
+        hue_of = dict(zip(BASELINE_LABELS, hues[1:], strict=False))
+        hue_of["tunneling"] = LATE_HUES[foreground]
+        for name, (parent, style, label) in LATE_BASELINE_STYLES.items():
+            if name in profiles:
+                _plot_profile(
+                    axes,
+                    profiles[name],
+                    color=hue_of[parent],
+                    linestyle=style,
+                    label=label,
+                )
+
         optimal = len(entry["best_target_is_the_optimum"])
         _profile_axes(
             axes,
             dimension,
             entry["budget"],
-            f"best target the optimum on {optimal} of {len(data['problems'])}",
+            f"global minimum reached on {optimal} of {len(data['problems'])} problems",
         )
         axes.set_xlabel("equivalent evaluations")
-        axes.legend(fontsize=7, loc="lower right")
+        axes.legend(fontsize=6, loc="lower right", ncols=2)
 
     axes_row[0].set_ylabel("targets reached")
     figure.tight_layout()
+    return figure
+
+
+DIMENSIONS_FILE = STATISTICS.with_name("configurations_by_dimension.json")
+"""The summaries of :mod:`benchmarks.configurations_by_dimension`."""
+
+DIMENSION_LABELS = {
+    "low": ("box subdivision, low dimensions", "-"),
+    "high": ("box subdivision, high dimensions", "--"),
+    "multistart": ("multistart", "-"),
+    "cmaes": ("CMA-ES", "-"),
+    "ipop_cmaes": ("IPOP-CMA-ES", "--"),
+    "direct": ("DIRECT", "-"),
+    "direct_global": ("DIRECT, not locally biased", "--"),
+    "mlsl": ("MLSL", ":"),
+    "tunneling": ("tunneling", "-"),
+}
+"""The label and line style of each method of the figure of the dimensions."""
+
+
+def draw_dimensions(foreground: str):
+    """Draw the area and the successes of each method against the dimension.
+
+    The two configurations of the method are drawn in the same hue, the one for
+    low dimensions with a solid line and the one for high dimensions with a
+    dashed line; each is drawn where it was run.
+    """
+    data = json.loads(DIMENSIONS_FILE.read_text(encoding="utf-8"))
+    dimensions = sorted(int(n) for n in data)
+    hues = series(foreground)
+    hue_of = {
+        "low": hues[0],
+        "high": hues[0],
+        "multistart": hues[1],
+        "cmaes": hues[2],
+        "ipop_cmaes": hues[2],
+        "direct": hues[3],
+        "direct_global": hues[3],
+        "mlsl": LATE_HUES[foreground],
+        "tunneling": hues[4],
+    }
+    figure, (left, right) = plt.subplots(1, 2, figsize=(9.6, 3.4))
+    for name, (label, style) in DIMENSION_LABELS.items():
+        ran = [n for n in dimensions if name in data[str(n)]]
+        areas = [data[str(n)][name]["area"] for n in ran]
+        successes = [data[str(n)][name]["reached"] for n in ran]
+        width = 2.2 if name in {"low", "high"} else 1.3
+        for axes, values in ((left, areas), (right, successes)):
+            axes.plot(
+                ran,
+                values,
+                marker="o",
+                markersize=3.5,
+                linestyle=style,
+                linewidth=width,
+                color=hue_of[name],
+                label=label,
+            )
+    for axes, title in (
+        (left, "area under the data profile"),
+        (right, "runs reaching the optimum, out of 80"),
+    ):
+        axes.set_xscale("log")
+        axes.set_xticks(dimensions)
+        axes.set_xticklabels([str(n) for n in dimensions])
+        axes.minorticks_off()
+        axes.set_xlabel("number of variables")
+        axes.set_title(title, fontsize=9)
+        axes.grid(alpha=0.25)
+    handles, labels = left.get_legend_handles_labels()
+    figure.legend(
+        handles, labels, fontsize=7, loc="lower center", ncols=5, frameon=False
+    )
+    figure.tight_layout(rect=(0, 0.13, 1, 1))
     return figure
 
 
@@ -1729,6 +1986,32 @@ ANIMATIONS = {"solve": animate_solve}
 """The animations, by name, each written as a GIF."""
 
 
+PAPER = Path(__file__).parents[1] / "paper" / "figures"
+"""The figures of the manuscript drawn by this module, in the light theme."""
+
+PAPER_FIGURES = {
+    "problems": partial(draw_problems, label=False),
+    "dimensions": draw_dimensions,
+    "data_profiles": draw_data_profiles,
+    "variant_profiles": partial(
+        draw_variant_profiles,
+        exclude=("proposed_density", "proposed_density_free"),
+    ),
+}
+"""The figures of the manuscript, by name, each written as a PDF."""
+
+
+def write_paper_figures() -> None:
+    """Write the figures of the manuscript, in the light theme, as PDF."""
+    PAPER.mkdir(parents=True, exist_ok=True)
+    for name, draw in PAPER_FIGURES.items():
+        with plt.rc_context(_style(LIGHT)):
+            figure = draw(LIGHT)
+            figure.savefig(PAPER / f"{name}.pdf", bbox_inches="tight", format="pdf")
+            plt.close(figure)
+        print(f"paper/figures/{name}.pdf")  # noqa: T201
+
+
 def main(names: Sequence[str] = ()) -> None:
     """Write the figures and the animations, for both themes.
 
@@ -1745,6 +2028,14 @@ def main(names: Sequence[str] = ()) -> None:
             animate(name)
             print(f"{name}.gif")  # noqa: T201
 
+    if not names or set(names) & set(PAPER_FIGURES):
+        write_paper_figures()
+
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    # ``--paper`` writes the figures of the manuscript only, leaving those of the
+    # documentation in ``docs/_static/figures`` as they are.
+    if sys.argv[1:] == ["--paper"]:
+        write_paper_figures()
+    else:
+        main(sys.argv[1:])
