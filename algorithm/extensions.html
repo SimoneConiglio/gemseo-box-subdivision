@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=e4f5e18b"></script>
+    <script src="../_static/documentation_options.js?v=11ac0ff9"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -454,8 +454,16 @@
 <p>This annex gives the detailed results of the four extensions of the method and
 the repeated runs at larger budgets on which their ranking relies. The main
 findings are summarized in <a class="reference internal" href="benchmark.html#extensions"><span class="std std-ref">the results</span></a>.</p>
-<p>Unless stated otherwise, the experiments use five variables, <span class="math notranslate nohighlight">\(2500\)</span> equivalent
-evaluations and three starting points. The constructions are described in
+<p>Unless stated otherwise, the experiments use five variables and <span class="math notranslate nohighlight">\(2500\)</span>
+equivalent evaluations. Tables D.1 to D.4, which appear in the paper, were run
+from the twenty starting points of the
+<a class="reference internal" href="benchmark.html#comparison-with-the-baselines"><span class="std std-ref">comparison with the baselines</span></a>
+(<code class="docutils literal notranslate"><span class="pre">benchmarks/paper_tables.py</span></code>), except the positional row of Table D.2; the
+other results of this annex come from an earlier study with three or six
+starting points, in which a difference of one or two starting points is not
+significant. A difference between two configurations run from the twenty
+starting points is called significant when the exact McNemar test gives a
+<span class="math notranslate nohighlight">\(p\)</span>-value below <span class="math notranslate nohighlight">\(0.05\)</span>. The constructions are described in
 <a class="reference internal" href="methodology.html#multi-resolution-encoding"><span class="std std-ref">the methodology</span></a> and the tuning of
 their parameters in <a class="reference internal" href="tuning.html"><span class="std std-doc">annex C</span></a>.</p>
 <section id="subdivision-of-a-subset-of-the-variables">
@@ -465,7 +473,7 @@ multimodality is concentrated in these variables and degrades them otherwise,
 since a variable that is not subdivided keeps all its basins within every box. On
 Styblinski-Tang, which is multimodal in every variable, leaving three of the five
 variables undivided reduces the number of starting points reaching the optimum
-from two of three to none.</p>
+from two of three to none in the earlier study.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>subdivision of <code class="docutils literal notranslate"><span class="pre">partly_multimodal</span></code></p></th>
@@ -481,55 +489,58 @@ from two of three to none.</p>
 <td><p>32</p></td>
 <td><p>10</p></td>
 <td><p><span class="math notranslate nohighlight">\(1.99\)</span></p></td>
-<td><p>540</p></td>
-<td><p>0/3</p></td>
+<td><p>506</p></td>
+<td><p>0/20</p></td>
 </tr>
 <tr class="row-odd"><td><p>3 variables, <span class="math notranslate nohighlight">\(m=4\)</span></p></td>
 <td><p>64</p></td>
 <td><p>12</p></td>
 <td><p><span class="math notranslate nohighlight">\(0.00\)</span></p></td>
-<td><p>773</p></td>
-<td><p>3/3</p></td>
+<td><p>758</p></td>
+<td><p>17/20</p></td>
 </tr>
 <tr class="row-even"><td><p>2 variables, <span class="math notranslate nohighlight">\(m=10\)</span></p></td>
 <td><p>100</p></td>
 <td><p>20</p></td>
 <td><p><span class="math notranslate nohighlight">\(0.00\)</span></p></td>
-<td><p>858</p></td>
-<td><p>3/3</p></td>
+<td><p>990</p></td>
+<td><p>20/20</p></td>
 </tr>
 <tr class="row-odd"><td><p>2 variables, <span class="math notranslate nohighlight">\(m=5\)</span></p></td>
 <td><p>25</p></td>
 <td><p>10</p></td>
 <td><p><span class="math notranslate nohighlight">\(1.99\)</span></p></td>
-<td><p>620</p></td>
-<td><p>0/3</p></td>
+<td><p>631</p></td>
+<td><p>0/20</p></td>
 </tr>
 <tr class="row-even"><td><p>1 variable, <span class="math notranslate nohighlight">\(m=10\)</span></p></td>
 <td><p>10</p></td>
 <td><p>10</p></td>
 <td><p><span class="math notranslate nohighlight">\(3.98\)</span></p></td>
-<td><p>419</p></td>
-<td><p>0/3</p></td>
+<td><p>420</p></td>
+<td><p>5/20</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p><em>Table D.1. Subdivision of a subset of the variables of <code class="docutils literal notranslate"><span class="pre">partly_multimodal</span></code>.</em></p>
-<p>The least expensive successful configuration does not exactly match the
-multimodality. <code class="docutils literal notranslate"><span class="pre">partly_multimodal</span></code> is the Rastrigin function in two variables
-and a paraboloid in three, yet dividing three variables into four is less
-expensive than dividing two into ten, <span class="math notranslate nohighlight">\(773\)</span> evaluations against <span class="math notranslate nohighlight">\(858\)</span>, with
-twelve binaries against twenty; the additional variable costs nothing to
-subdivide since the objective is unimodal in it within every box. The cost is
-governed by the number of binaries.</p>
+<p><em>Table D.1. Subdivision of a subset of the variables of <code class="docutils literal notranslate"><span class="pre">partly_multimodal</span></code>,
+twenty starting points: median distance, median cost and number of starting
+points reaching the optimum.</em></p>
+<p>A configuration that does not exactly match the multimodality can also succeed.
+<code class="docutils literal notranslate"><span class="pre">partly_multimodal</span></code> is the Rastrigin function in two variables and a paraboloid
+in three; dividing three variables into four reaches the optimum from seventeen
+starting points of twenty for a median of <span class="math notranslate nohighlight">\(758\)</span> evaluations, with twelve
+binaries, and dividing the two multimodal variables into ten reaches it from all
+twenty for <span class="math notranslate nohighlight">\(990\)</span> evaluations, with twenty binaries. The difference of success is
+not significant, and the cost is governed by the number of binaries.</p>
 </section>
 <section id="multi-resolution-encoding">
 <h2>Multi-resolution encoding<a class="headerlink" href="#multi-resolution-encoding" title="Link to this heading">#</a></h2>
 <p>The multi-resolution encoding, with one categorical variable per level and the
 box index given by its base-<span class="math notranslate nohighlight">\(m\)</span> digits, reduces the number of binaries required
-for a given resolution. Table D.2 gives the median distance to the optimum in
-five variables from three starting points with a budget of <span class="math notranslate nohighlight">\(2500\)</span>.</p>
+for a given resolution. Table D.2 gives the median distance to the optimum and,
+when non-zero, the number of starting points reaching it, in five variables from
+twenty starting points with a budget of <span class="math notranslate nohighlight">\(2500\)</span>.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>encoding</p></th>
@@ -544,44 +555,44 @@ five variables from three starting points with a budget of <span class="math not
 <tr class="row-even"><td><p>flat, <span class="math notranslate nohighlight">\(m=10\)</span></p></td>
 <td><p>50</p></td>
 <td><p>10</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.00\)</span> · 3/3</p></td>
-<td><p><span class="math notranslate nohighlight">\(6.30\)</span>†</p></td>
-<td><p><span class="math notranslate nohighlight">\(14.14\)</span> · 1/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.00\)</span> · 15/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(6.30\)</span>† · 1/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.00\)</span> · 15/20</p></td>
 </tr>
 <tr class="row-odd"><td><p>flat, <span class="math notranslate nohighlight">\(m=16\)</span></p></td>
 <td><p>80</p></td>
 <td><p>16</p></td>
-<td><p><span class="math notranslate nohighlight">\(1.99\)</span></p></td>
-<td><p><span class="math notranslate nohighlight">\(12.63\)</span>†</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.00\)</span> · 2/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(1.99\)</span> · 1/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(5.53\)</span>† · 3/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.13\)</span> · 10/20</p></td>
 </tr>
 <tr class="row-even"><td><p>levels <span class="math notranslate nohighlight">\(m=2\)</span>, <span class="math notranslate nohighlight">\(L=4\)</span></p></td>
 <td><p>40</p></td>
 <td><p>16</p></td>
-<td><p><span class="math notranslate nohighlight">\(2.99\)</span>†</p></td>
-<td><p><span class="math notranslate nohighlight">\(7.08\)</span>†</p></td>
-<td><p><span class="math notranslate nohighlight">\(14.44\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(3.06\)</span>†</p></td>
+<td><p><span class="math notranslate nohighlight">\(13.15\)</span>†</p></td>
+<td><p><span class="math notranslate nohighlight">\(9.32\)</span> · 1/20</p></td>
 </tr>
 <tr class="row-odd"><td><p>levels <span class="math notranslate nohighlight">\(m=2\)</span>, <span class="math notranslate nohighlight">\(L=5\)</span></p></td>
 <td><p>50</p></td>
 <td><p>32</p></td>
-<td><p><span class="math notranslate nohighlight">\(5.25\)</span></p></td>
-<td><p><span class="math notranslate nohighlight">\(14.82\)</span>†</p></td>
-<td><p><span class="math notranslate nohighlight">\(14.70\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(5.61\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(15.24\)</span>†</p></td>
+<td><p><span class="math notranslate nohighlight">\(19.15\)</span></p></td>
 </tr>
 <tr class="row-even"><td><p>levels <span class="math notranslate nohighlight">\(m=4\)</span>, <span class="math notranslate nohighlight">\(L=2\)</span></p></td>
 <td><p>40</p></td>
 <td><p>16</p></td>
-<td><p><span class="math notranslate nohighlight">\(1.99\)</span> · 1/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(2.99\)</span> · 2/20</p></td>
 <td><p><span class="math notranslate nohighlight">\(7.40\)</span></p></td>
-<td><p><span class="math notranslate nohighlight">\(0.27\)</span> · 1/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(3.81\)</span> · 2/20</p></td>
 </tr>
 <tr class="row-odd"><td><p>levels <span class="math notranslate nohighlight">\(m=4\)</span>, <span class="math notranslate nohighlight">\(L=3\)</span></p></td>
 <td><p>60</p></td>
 <td><p>64</p></td>
-<td><p><span class="math notranslate nohighlight">\(3.14\)</span> · 1/3</p></td>
-<td><p><span class="math notranslate nohighlight">\(6.28\)</span>†</p></td>
-<td><p><span class="math notranslate nohighlight">\(5.67\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(3.14\)</span> · 1/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(6.16\)</span>†</p></td>
+<td><p><span class="math notranslate nohighlight">\(6.08\)</span></p></td>
 </tr>
 <tr class="row-even"><td><p>levels <span class="math notranslate nohighlight">\(m=2\)</span>, <span class="math notranslate nohighlight">\(L=4\)</span>, positional</p></td>
 <td><p>40</p></td>
@@ -593,37 +604,43 @@ five variables from three starting points with a budget of <span class="math not
 </tbody>
 </table>
 </div>
-<p><em>Table D.2. Flat and multi-resolution encodings, <span class="math notranslate nohighlight">\(n = 5\)</span>. † stopped by the
-budget.</em></p>
+<p><em>Table D.2. Flat and multi-resolution encodings, <span class="math notranslate nohighlight">\(n = 5\)</span>, twenty starting
+points, except the positional row, from three starting points of the earlier
+study. † median run stopped by the budget.</em></p>
 <img alt="Binaries and results of the multi-resolution encoding" class="only-light" src="../_images/encodings.svg" />
 <img alt="Binaries and results of the multi-resolution encoding" class="only-dark" src="../_images/encodings-dark.svg" />
 <p><em>Figure D.1. Number of binaries and results of the multi-resolution encoding.</em></p>
 <p>Two levels of four subdivisions reach a resolution of sixteen with forty binaries
-instead of the eighty of the flat encoding, without degrading the results at this
-resolution: <span class="math notranslate nohighlight">\(1.99\)</span> against <span class="math notranslate nohighlight">\(1.99\)</span> on Rastrigin, with one starting point reaching
-the optimum against none for the flat encoding with <span class="math notranslate nohighlight">\(m=16\)</span>, and <span class="math notranslate nohighlight">\(0.27\)</span> against
-<span class="math notranslate nohighlight">\(0.00\)</span> on Styblinski-Tang with fewer evaluations, <span class="math notranslate nohighlight">\(920\)</span> against <span class="math notranslate nohighlight">\(973\)</span>. The saving
-increases with the resolution: sixty binaries give sixty-four subdivisions per
-component, which would require <span class="math notranslate nohighlight">\(320\)</span> binaries with the flat encoding.</p>
-<p>The encoding is most useful on Styblinski-Tang, where the density study fails:
-ten subdivisions per variable, the best density for the other problems, give
-<span class="math notranslate nohighlight">\(14.14\)</span> and reach the optimum from one starting point of three. Sixteen
-subdivisions correct this, and two levels of four reach a distance of <span class="math notranslate nohighlight">\(0.27\)</span> with
-half the binaries of the equivalent flat encoding. The encoding is thus suited to
-problems whose useful density exceeds what the binaries allow.</p>
+instead of the eighty of the flat encoding. On Rastrigin the results at this
+resolution are similar, <span class="math notranslate nohighlight">\(2.99\)</span> against <span class="math notranslate nohighlight">\(1.99\)</span>, with two starting points of twenty
+reaching the optimum against one for the flat encoding with <span class="math notranslate nohighlight">\(m=16\)</span>; on Ackley
+and Styblinski-Tang they are worse, <span class="math notranslate nohighlight">\(7.40\)</span> against <span class="math notranslate nohighlight">\(5.53\)</span> and <span class="math notranslate nohighlight">\(3.81\)</span> against
+<span class="math notranslate nohighlight">\(0.13\)</span>, the optimum of Styblinski-Tang being reached from two starting points
+instead of ten. The saving of binaries increases with the resolution: sixty
+binaries give sixty-four subdivisions per component, which would require <span class="math notranslate nohighlight">\(320\)</span>
+binaries with the flat encoding.</p>
+<p>In the earlier study, from three starting points, ten subdivisions per variable
+reached the optimum of Styblinski-Tang from one starting point and two levels of
+four approached it, which suggested that the encoding is useful on this problem.
+From twenty starting points, ten subdivisions reach it from fifteen and two
+levels of four from two, so that no problem of this benchmark shows a benefit of
+the encoding at equal budget.</p>
 <p>It does not improve the results on problems whose difficulty lies elsewhere. On
 Rastrigin no configuration performs better than the flat encoding with <span class="math notranslate nohighlight">\(m=10\)</span>,
 which does not require a higher resolution, and on Ackley all configurations are
 stopped by the budget without reaching the optimum, the difficulty being a basin
 too broad for any resolution.</p>
 <p>At the same resolution of sixteen and the same forty binaries, two levels of four
-perform better than four levels of two on Rastrigin and Styblinski-Tang, <span class="math notranslate nohighlight">\(1.99\)</span>
-against <span class="math notranslate nohighlight">\(2.99\)</span> and <span class="math notranslate nohighlight">\(0.27\)</span> against <span class="math notranslate nohighlight">\(14.44\)</span>, and comparably on Ackley, <span class="math notranslate nohighlight">\(7.40\)</span>
-against <span class="math notranslate nohighlight">\(7.08\)</span>. The cut model is linear in the one-hot variables and can
-represent the contribution of each level but not the dependence of the effect of
-a fine digit on the coarse digit; each additional level adds a dimension over
-which this assumption is incorrect. The five-level configuration gives the worst
-results of the unweighted configurations on two of the three problems.</p>
+give smaller median distances than four levels of two on the three problems,
+<span class="math notranslate nohighlight">\(2.99\)</span> against <span class="math notranslate nohighlight">\(3.06\)</span> on Rastrigin, <span class="math notranslate nohighlight">\(7.40\)</span> against <span class="math notranslate nohighlight">\(13.15\)</span> on Ackley and <span class="math notranslate nohighlight">\(3.81\)</span>
+against <span class="math notranslate nohighlight">\(9.32\)</span> on Styblinski-Tang, but neither reaches the optimum from more than
+two starting points of twenty, against ten for the flat encoding at the same
+resolution on Styblinski-Tang. The cut model is linear in the one-hot variables
+and can represent the contribution of each level but not the dependence of the
+effect of a fine digit on the coarse digit; each additional level adds a
+dimension over which this assumption is incorrect. The five-level configuration
+gives the worst results of the unweighted configurations on two of the three
+problems.</p>
 <p>The positional weighting gives the worst results on Rastrigin and Ackley by a
 large margin, which confirms, in an independent setting, the conclusion obtained
 for the trust-region metric: weighting an interval by its index expresses a
@@ -632,9 +649,9 @@ proximity that the problem does not have.</p>
 <section id="hierarchies">
 <h2>Hierarchies<a class="headerlink" href="#hierarchies" title="Link to this heading">#</a></h2>
 <p>Three shapes of hierarchy were implemented. The deep hierarchy reaches the
-optimum of Ackley from four starting points of six, which no other configuration
-does; none of the shapes performs better than the flat subdivision on the other
-problems.</p>
+optimum of Ackley from twelve starting points of twenty, against at most one for
+the other configurations of Table D.3; none of the shapes performs better than
+the flat subdivision on the other problems.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>method</p></th>
@@ -647,53 +664,56 @@ problems.</p>
 <tr class="row-even"><td><p>flat <span class="math notranslate nohighlight">\(m=2\)</span></p></td>
 <td><p><span class="math notranslate nohighlight">\(4.98\)</span></p></td>
 <td><p><span class="math notranslate nohighlight">\(14.43\)</span></p></td>
-<td><p><span class="math notranslate nohighlight">\(0.00\)</span>, 5/6, 486</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.00\)</span>, 16/20, 481</p></td>
 </tr>
 <tr class="row-odd"><td><p>flat <span class="math notranslate nohighlight">\(m=10\)</span></p></td>
-<td><p><span class="math notranslate nohighlight">\(0.00\)</span>, 6/6, 1920</p></td>
-<td><p><span class="math notranslate nohighlight">\(6.30\)</span>, 2500†</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.00\)</span>, 1/6, 532</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.00\)</span>, 15/20, 1757</p></td>
+<td><p><span class="math notranslate nohighlight">\(6.30\)</span>, 1/20, 2500†</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.00\)</span>, 15/20, 582</p></td>
 </tr>
 <tr class="row-even"><td><p>two levels, by value</p></td>
 <td><p><span class="math notranslate nohighlight">\(4.98\)</span></p></td>
 <td><p><span class="math notranslate nohighlight">\(6.30\)</span></p></td>
-<td><p><span class="math notranslate nohighlight">\(0.00\)</span>, 5/6, 872</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.00\)</span>, 16/20, 867</p></td>
 </tr>
 <tr class="row-odd"><td><p>two levels, by cuts</p></td>
-<td><p><span class="math notranslate nohighlight">\(2.45\)</span></p></td>
-<td><p><span class="math notranslate nohighlight">\(8.11\)</span></p></td>
-<td><p><span class="math notranslate nohighlight">\(0.00\)</span>, 5/6, 987</p></td>
+<td><p><span class="math notranslate nohighlight">\(2.99\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(9.58\)</span>, 2500†</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.00\)</span>, 16/20, 974</p></td>
 </tr>
 <tr class="row-even"><td><p>deep, 4 levels of 2</p></td>
 <td><p><span class="math notranslate nohighlight">\(4.98\)</span></p></td>
-<td><p><span class="math notranslate nohighlight">\(0.00\)</span>, 4/6, 2387</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.00\)</span>, 5/6, 1494</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.00\)</span>, 12/20, 2136</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.00\)</span>, 16/20, 1490</p></td>
 </tr>
 <tr class="row-odd"><td><p>frontier, best first</p></td>
 <td><p><span class="math notranslate nohighlight">\(6.70\)</span>, 2500†</p></td>
 <td><p><span class="math notranslate nohighlight">\(9.71\)</span>, 2500†</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.00\)</span>, 6/6, 2500†</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.00\)</span>, 20/20, 2500†</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p><em>Table D.3. Hierarchies and flat subdivisions, <span class="math notranslate nohighlight">\(n = 5\)</span>, six starting points.
-† stopped by the budget; the frontier expands boxes until the budget is spent.</em></p>
+<p><em>Table D.3. Hierarchies and flat subdivisions, <span class="math notranslate nohighlight">\(n = 5\)</span>, twenty starting points:
+median distance and, when non-zero, number of starting points reaching the
+optimum and median cost. † median run stopped by the budget; the frontier
+expands boxes until the budget is spent.</em></p>
 <img alt="The hierarchies against the flat subdivisions" class="only-light" src="../_images/extensions.svg" />
 <img alt="The hierarchies against the flat subdivisions" class="only-dark" src="../_images/extensions-dark.svg" />
 <p><em>Figure D.2. Hierarchies and flat subdivisions.</em></p>
-<p>The deep hierarchy reaches the optimum of Ackley in five variables from four
-starting points of six and terminates on its own criterion after <span class="math notranslate nohighlight">\(2387\)</span>
-evaluations. The flat subdivision at ten intervals gives <span class="math notranslate nohighlight">\(6.30\)</span>, but four of its
-six runs were stopped by the budget, so that Table D.3 underestimates it: with
-twice the budget it reaches the optimum from two starting points of six, and no
-more with a larger budget. The difference is therefore four against two, as
-<a class="reference internal" href="#effect-of-the-budget">measured below</a>.</p>
-<p>On Styblinski-Tang all configurations reach the optimum, so that only the cost
-differs; the coarse flat subdivision is the least expensive, <span class="math notranslate nohighlight">\(486\)</span> evaluations
-against <span class="math notranslate nohighlight">\(872\)</span> to <span class="math notranslate nohighlight">\(2500\)</span> for the hierarchies. The frontier is the only shape that
-reaches the optimum from all six starting points, at five times the cost of the
-least expensive configuration reaching it from five.</p>
+<p>The deep hierarchy reaches the optimum of Ackley in five variables from twelve
+starting points of twenty and terminates on its own criterion after a median of
+<span class="math notranslate nohighlight">\(2136\)</span> evaluations. The flat subdivision at ten intervals reaches it from one,
+but fourteen of its twenty runs were stopped by the budget, so that Table D.3
+underestimates it: with twice the budget it reaches the optimum from four
+starting points, and no more with a larger budget. The difference, twelve
+against four, remains significant, as <a class="reference internal" href="#effect-of-the-budget">measured below</a>.</p>
+<p>On Styblinski-Tang all configurations reach the optimum from fifteen starting
+points or more, so that mainly the cost differs; the coarse flat subdivision is
+the least expensive, <span class="math notranslate nohighlight">\(481\)</span> evaluations against <span class="math notranslate nohighlight">\(867\)</span> to <span class="math notranslate nohighlight">\(2500\)</span> for the
+hierarchies. The frontier is the only shape that reaches the optimum from all
+twenty starting points, at five times the cost of the coarse flat subdivision,
+which reaches it from sixteen.</p>
 <p>The frontier, the only shape able to revise a choice, gives the worst result on
 Rastrigin, <span class="math notranslate nohighlight">\(6.70\)</span> against <span class="math notranslate nohighlight">\(4.98\)</span> for the coarse flat subdivision. This is not due
 to backtracking but to its cost: each node restarts a master and discards its
@@ -711,7 +731,7 @@ preferable in the other cases.</p>
 <p>Several comparisons above involve runs stopped by the budget, which raises the
 question of whether the rankings are properties of the method or of the budget
 of <span class="math notranslate nohighlight">\(2500\)</span>. This was measured on the most sensitive comparison, Ackley in five
-variables, from six starting points (Table D.4).</p>
+variables, from twenty starting points (Table D.4).</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>budget</p></th>
@@ -721,39 +741,40 @@ variables, from six starting points (Table D.4).</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><span class="math notranslate nohighlight">\(2500\)</span></p></td>
-<td><p><span class="math notranslate nohighlight">\(6.30\)</span> · 2500 · 0/6 · 4 of 6 stopped by the budget</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.00\)</span> · 2387 · 4/6 · none stopped by the budget</p></td>
+<td><p><span class="math notranslate nohighlight">\(6.30\)</span> · 2500 · 1/20 · 14 of 20 stopped by the budget</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.00\)</span> · 2136 · 12/20 · none stopped by the budget</p></td>
 </tr>
 <tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(5000\)</span></p></td>
-<td><p><span class="math notranslate nohighlight">\(5.62\)</span> · 3306 · 2/6 · none stopped by the budget</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.00\)</span> · 3093 · 4/6 · none stopped by the budget</p></td>
+<td><p><span class="math notranslate nohighlight">\(4.95\)</span> · 2620 · 4/20 · none stopped by the budget</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.00\)</span> · 2575 · 12/20 · none stopped by the budget</p></td>
 </tr>
 <tr class="row-even"><td><p><span class="math notranslate nohighlight">\(10\,000\)</span></p></td>
-<td><p><span class="math notranslate nohighlight">\(5.62\)</span> · 3306 · 2/6 · none stopped by the budget</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.00\)</span> · 3093 · 4/6 · none stopped by the budget</p></td>
+<td><p><span class="math notranslate nohighlight">\(4.95\)</span> · 2620 · 4/20 · none stopped by the budget</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.00\)</span> · 2575 · 12/20 · none stopped by the budget</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p><em>Table D.4. Effect of the budget on Ackley, <span class="math notranslate nohighlight">\(n = 5\)</span>.</em></p>
+<p><em>Table D.4. Effect of the budget on Ackley, <span class="math notranslate nohighlight">\(n = 5\)</span>, twenty starting points:
+median distance, median cost and number of starting points reaching the
+optimum.</em></p>
 <p>The budget concealed part of the result of the flat method: with a budget of
-<span class="math notranslate nohighlight">\(2500\)</span> it reaches the optimum from no starting point, and with twice this budget
-from two of six. The earlier statement that only the hierarchy solves Ackley
-compared a truncated run with a terminated one; the correct comparison is four
-starting points of six against two.</p>
+<span class="math notranslate nohighlight">\(2500\)</span> it reaches the optimum from one starting point, and with twice this budget
+from four of twenty. A comparison at the budget of <span class="math notranslate nohighlight">\(2500\)</span> sets a truncated run
+against a terminated one; the correct comparison is twelve starting points of
+twenty against four, a difference which remains significant (<span class="math notranslate nohighlight">\(p = 0.04\)</span>).</p>
 <p>Beyond this, a larger budget has no effect: the results at <span class="math notranslate nohighlight">\(5000\)</span> and <span class="math notranslate nohighlight">\(10\,000\)</span>
-are identical, both configurations terminating after <span class="math notranslate nohighlight">\(3306\)</span> and <span class="math notranslate nohighlight">\(3093\)</span>
-evaluations respectively, on their own limits, the trust region shrinking to
-infeasibility or the stall counter, described in
+are identical, both configurations terminating on their own limits, the trust
+region shrinking to infeasibility or the stall counter, described in
 <a class="reference internal" href="tuning.html#termination-of-the-runs"><span class="std std-ref">annex C</span></a>. On this problem the budget is not
 the binding limit; the stopping rule is.</p>
 <p>In general, when a cost is below the budget, the budget was not binding and the
 comparison holds as measured; this applies to most of this annex, including all
-Rastrigin results: the flat subdivision with <span class="math notranslate nohighlight">\(m=10\)</span> reaches the optimum from all
-six starting points for <span class="math notranslate nohighlight">\(1920\)</span> evaluations with budgets of <span class="math notranslate nohighlight">\(2500\)</span>, <span class="math notranslate nohighlight">\(5000\)</span> and
-<span class="math notranslate nohighlight">\(10\,000\)</span>. When a cost equals the budget, the value is an upper bound and the
-ranking holds only within that budget until the runs are repeated, as for Ackley
-here.</p>
+Rastrigin results: the flat subdivision with <span class="math notranslate nohighlight">\(m=10\)</span> reaches the optimum from
+fifteen starting points of twenty for a median of <span class="math notranslate nohighlight">\(1757\)</span> evaluations, no run
+being stopped by the budget of <span class="math notranslate nohighlight">\(2500\)</span>. When a cost equals the budget, the value
+is an upper bound and the ranking holds only within that budget until the runs
+are repeated, as for Ackley here.</p>
 </section>
 <section id="estimation-of-the-density">
 <h2>Estimation of the density<a class="headerlink" href="#estimation-of-the-density" title="Link to this heading">#</a></h2>
@@ -822,7 +843,7 @@ the ladder of scan rates stopping when the count no longer increases.</p>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">partly_multimodal</span></code></p></td>
 <td><p>10 10 1 1 1</p></td>
-<td><p>23</p></td>
+<td><p>20</p></td>
 <td><p>6100</p></td>
 <td><p>yes</p></td>
 </tr>
@@ -846,7 +867,11 @@ from the landscape.</p>
 <section id="value-of-the-proposed-density">
 <h3>Value of the proposed density<a class="headerlink" href="#value-of-the-proposed-density" title="Link to this heading">#</a></h3>
 <p>Each problem is given four times the budget implied by its estimate, so that all
-runs terminate on their own criterion; three starting points (Table D.6).</p>
+runs terminate on their own criterion; twenty starting points, except two rows
+from three starting points of the earlier study (Table D.6). The runs with two
+subdivisions per variable are those of
+<a class="reference internal" href="benchmark.html#density-of-the-subdivision"><span class="std std-ref">Table 3</span></a>, none of which reached the
+budget of the proposal.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>problem</p></th>
@@ -864,75 +889,75 @@ runs terminate on their own criterion; three starting points (Table D.6).</p>
 <td><p>50</p></td>
 <td><p>2000</p></td>
 <td><p><span class="math notranslate nohighlight">\(0.00\)</span></p></td>
-<td><p>2103</p></td>
-<td><p>3/3</p></td>
+<td><p>1757</p></td>
+<td><p>15/20</p></td>
 </tr>
 <tr class="row-odd"><td><p>Rastrigin</p></td>
 <td><p>2 ×5</p></td>
 <td><p>10</p></td>
 <td><p>400</p></td>
-<td><p><span class="math notranslate nohighlight">\(4.97\)</span></p></td>
-<td><p>823</p></td>
-<td><p>0/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(4.98\)</span></p></td>
+<td><p>866</p></td>
+<td><p>0/20</p></td>
 </tr>
 <tr class="row-even"><td><p>Ackley</p></td>
-<td><p>proposed, 63 ×5</p></td>
-<td><p>314</p></td>
+<td><p>proposed, 62–63 each</p></td>
+<td><p>≈ 314</p></td>
 <td><p>12 560</p></td>
-<td><p><span class="math notranslate nohighlight">\(12.75\)</span></p></td>
-<td><p>5372</p></td>
-<td><p>0/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(14.72\)</span></p></td>
+<td><p>3170</p></td>
+<td><p>0/20</p></td>
 </tr>
 <tr class="row-odd"><td><p>Ackley</p></td>
 <td><p>2 ×5</p></td>
 <td><p>10</p></td>
 <td><p>400</p></td>
 <td><p><span class="math notranslate nohighlight">\(14.43\)</span></p></td>
-<td><p>892</p></td>
-<td><p>0/3</p></td>
+<td><p>674</p></td>
+<td><p>0/20</p></td>
 </tr>
 <tr class="row-even"><td><p>Ackley</p></td>
 <td><p>10 ×5</p></td>
 <td><p>50</p></td>
 <td><p>2000</p></td>
-<td><p><span class="math notranslate nohighlight">\(6.30\)</span></p></td>
-<td><p>3385</p></td>
-<td><p>1/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(4.95\)</span></p></td>
+<td><p>2620</p></td>
+<td><p>4/20</p></td>
 </tr>
 <tr class="row-odd"><td><p>Styblinski-Tang</p></td>
 <td><p>proposed, 2 ×5</p></td>
 <td><p>10</p></td>
 <td><p>400</p></td>
 <td><p><span class="math notranslate nohighlight">\(0.00\)</span></p></td>
-<td><p>458</p></td>
-<td><p>2/3</p></td>
+<td><p>481</p></td>
+<td><p>16/20</p></td>
 </tr>
 <tr class="row-even"><td><p>Styblinski-Tang</p></td>
 <td><p>10 ×5</p></td>
 <td><p>50</p></td>
 <td><p>2000</p></td>
-<td><p><span class="math notranslate nohighlight">\(14.14\)</span></p></td>
-<td><p>598</p></td>
-<td><p>1/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.00\)</span></p></td>
+<td><p>582</p></td>
+<td><p>15/20</p></td>
 </tr>
 <tr class="row-odd"><td><p>Griewank</p></td>
 <td><p>proposed, 19 13 11 7 9</p></td>
 <td><p>59</p></td>
 <td><p>2360</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.064\)</span></p></td>
-<td><p>3463</p></td>
-<td><p>1/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.034\)</span></p></td>
+<td><p>3631</p></td>
+<td><p>0/20</p></td>
 </tr>
 <tr class="row-even"><td><p>Griewank</p></td>
 <td><p>2 ×5</p></td>
 <td><p>10</p></td>
 <td><p>400</p></td>
 <td><p><span class="math notranslate nohighlight">\(0.061\)</span></p></td>
-<td><p>1016</p></td>
-<td><p>0/3</p></td>
+<td><p>1015</p></td>
+<td><p>0/20</p></td>
 </tr>
 <tr class="row-odd"><td><p>Griewank</p></td>
-<td><p>10 ×5</p></td>
+<td><p>10 ×5, earlier study</p></td>
 <td><p>50</p></td>
 <td><p>2000</p></td>
 <td><p><span class="math notranslate nohighlight">\(0.027\)</span></p></td>
@@ -941,22 +966,22 @@ runs terminate on their own criterion; three starting points (Table D.6).</p>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">partly_multimodal</span></code></p></td>
 <td><p>proposed, 10 10 1 1 1</p></td>
-<td><p>23</p></td>
+<td><p>20</p></td>
 <td><p>920</p></td>
 <td><p><span class="math notranslate nohighlight">\(0.00\)</span></p></td>
-<td><p>858</p></td>
-<td><p>3/3</p></td>
+<td><p>990</p></td>
+<td><p>20/20</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">partly_multimodal</span></code></p></td>
 <td><p>2 ×5</p></td>
 <td><p>10</p></td>
 <td><p>400</p></td>
 <td><p><span class="math notranslate nohighlight">\(1.99\)</span></p></td>
-<td><p>540</p></td>
-<td><p>0/3</p></td>
+<td><p>506</p></td>
+<td><p>0/20</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">partly_multimodal</span></code></p></td>
-<td><p>10 ×5</p></td>
+<td><p>10 ×5, earlier study</p></td>
 <td><p>50</p></td>
 <td><p>2000</p></td>
 <td><p><span class="math notranslate nohighlight">\(0.00\)</span></p></td>
@@ -966,22 +991,24 @@ runs terminate on their own criterion; three starting points (Table D.6).</p>
 </tbody>
 </table>
 </div>
-<p><em>Table D.6. Proposed and fixed densities, <span class="math notranslate nohighlight">\(n = 5\)</span>.</em></p>
-<p>On all problems whose ladder converged, the proposed density coincides with the
-better of the two fixed densities, and on <code class="docutils literal notranslate"><span class="pre">partly_multimodal</span></code> it improves on
-both: the optimum is reached from all starting points for <span class="math notranslate nohighlight">\(858\)</span> evaluations
-against <span class="math notranslate nohighlight">\(1554\)</span> with ten subdivisions everywhere, the three unimodal components
-being left undivided. The proposal selects ten subdivisions for Rastrigin and two
-for Styblinski-Tang, which no single fixed density achieves.</p>
-<p>The budget implied by the estimate is also consistent with the measured cost:
-<span class="math notranslate nohighlight">\(2000\)</span> predicted against <span class="math notranslate nohighlight">\(2103\)</span> measured on Rastrigin, <span class="math notranslate nohighlight">\(400\)</span> against <span class="math notranslate nohighlight">\(458\)</span> on
-Styblinski-Tang, <span class="math notranslate nohighlight">\(920\)</span> against <span class="math notranslate nohighlight">\(858\)</span> on <code class="docutils literal notranslate"><span class="pre">partly_multimodal</span></code> and <span class="math notranslate nohighlight">\(2360\)</span> against
-<span class="math notranslate nohighlight">\(3463\)</span> on Griewank. The rule of <span class="math notranslate nohighlight">\(\sum_j m_j\)</span> sub-problems agrees within about a
-third on the first three problems, in accordance with the ratio of coefficients
+<p><em>Table D.6. Proposed and fixed densities, <span class="math notranslate nohighlight">\(n = 5\)</span>: median distance, median cost
+and number of starting points reaching the optimum.</em></p>
+<p>On Rastrigin and <code class="docutils literal notranslate"><span class="pre">partly_multimodal</span></code>, the proposed density reaches the optimum
+significantly more often than two subdivisions per variable; on Styblinski-Tang,
+the proposed two subdivisions and ten subdivisions reach it from sixteen and
+fifteen starting points. On <code class="docutils literal notranslate"><span class="pre">partly_multimodal</span></code> the three unimodal components
+are left undivided, and the optimum is reached from all starting points for a
+median of <span class="math notranslate nohighlight">\(990\)</span> evaluations, against <span class="math notranslate nohighlight">\(1554\)</span> with ten subdivisions everywhere in
+the earlier study.</p>
+<p>The budget implied by the estimate is also of the order of the measured cost:
+<span class="math notranslate nohighlight">\(2000\)</span> predicted against a median of <span class="math notranslate nohighlight">\(1757\)</span> measured on Rastrigin, <span class="math notranslate nohighlight">\(400\)</span> against
+<span class="math notranslate nohighlight">\(481\)</span> on Styblinski-Tang, <span class="math notranslate nohighlight">\(920\)</span> against <span class="math notranslate nohighlight">\(990\)</span> on <code class="docutils literal notranslate"><span class="pre">partly_multimodal</span></code> and <span class="math notranslate nohighlight">\(2360\)</span>
+against <span class="math notranslate nohighlight">\(3631\)</span> on Griewank. The rule of <span class="math notranslate nohighlight">\(\sum_j m_j\)</span> sub-problems agrees within
+about a fifth on the first three problems, in accordance with the ratio of coefficients
 to cuts discussed in <a class="reference internal" href="methodology.html#growth-with-the-dimension"><span class="std std-ref">the methodology</span></a>.</p>
 <p>The estimate fails on the problem for which it reports non-convergence. On
 Ackley the ladder does not converge, and the proposed density of sixty-three
-gives worse results than ten, <span class="math notranslate nohighlight">\(12.75\)</span> against <span class="math notranslate nohighlight">\(6.30\)</span>. Its ripples are one unit
+gives worse results than ten, <span class="math notranslate nohighlight">\(14.72\)</span> against <span class="math notranslate nohighlight">\(4.95\)</span>. Its ripples are one unit
 apart over a range of sixty-four, so that a density separating them is correct as
 a count but not useful as a subdivision: on Ackley the global funnel, not the
 ripples, must be resolved, which is the case addressed by
@@ -1130,8 +1157,9 @@ sixty-three subdivisions it changes the distance from <span class="math notransl
 eighteen times the wall-clock time.</p>
 <p>Keeping the floor at the tuned radius improves the results, provided the stall
 counter is increased accordingly. A larger trust region stalls more often than a
-shrinking one, so that the floor alone stops a run earlier: Rastrigin, solved from
-all starting points for <span class="math notranslate nohighlight">\(2103\)</span> evaluations, then gives <span class="math notranslate nohighlight">\(0.99\)</span> and one of three.
+shrinking one, so that the floor alone stops a run earlier: in the earlier study,
+Rastrigin, solved from all three starting points for <span class="math notranslate nohighlight">\(2103\)</span> evaluations, then
+gives <span class="math notranslate nohighlight">\(0.99\)</span> and one of three.
 Table D.9 gives the results with <code class="docutils literal notranslate"><span class="pre">min_step</span></code> <span class="math notranslate nohighlight">\(= 2\)</span> and <code class="docutils literal notranslate"><span class="pre">upper_bound_stall</span></code>
 <span class="math notranslate nohighlight">\(= \sum_j m_j\)</span>, in five variables from three starting points, each problem at its
 proposed density and Ackley at ten.</p>
@@ -1208,7 +1236,8 @@ proposed density and Ackley at ten.</p>
 </tbody>
 </table>
 </div>
-<p><em>Table D.9. Default settings and modified trust-region floor and stall counter.</em></p>
+<p><em>Table D.9. Default settings and modified trust-region floor and stall counter,
+earlier study, three starting points.</em></p>
 <p>The distance of <span class="math notranslate nohighlight">\(4.95\)</span> on Ackley is the best result of a flat subdivision in this
 study, against <span class="math notranslate nohighlight">\(6.30\)</span> in <a class="reference internal" href="benchmark.html#density-of-the-subdivision"><span class="std std-ref">the density study</span></a>,
 and is due to a setting rather than a mechanism. The results improve on three of
@@ -1242,41 +1271,43 @@ the five problems differ widely (Table D.10).</p>
 <tr class="row-even"><td><p>Styblinski-Tang</p></td>
 <td><p><span class="math notranslate nohighlight">\(549.7\)</span></p></td>
 <td><p>18%</p></td>
-<td><p>yes</p></td>
+<td><p>16 of 20</p></td>
 </tr>
 <tr class="row-odd"><td><p>Rastrigin</p></td>
 <td><p><span class="math notranslate nohighlight">\(186.7\)</span></p></td>
 <td><p>54%</p></td>
-<td><p>yes</p></td>
+<td><p>15 of 20</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">partly_multimodal</span></code></p></td>
 <td><p><span class="math notranslate nohighlight">\(164.1\)</span></p></td>
 <td><p>61%</p></td>
-<td><p>yes</p></td>
+<td><p>20 of 20</p></td>
 </tr>
 <tr class="row-odd"><td><p>Ackley</p></td>
 <td><p><span class="math notranslate nohighlight">\(14.5\)</span></p></td>
 <td><p>690%</p></td>
-<td><p>no</p></td>
+<td><p>4 of 20, with <span class="math notranslate nohighlight">\(m = 10\)</span></p></td>
 </tr>
 <tr class="row-even"><td><p>Griewank</p></td>
 <td><p><span class="math notranslate nohighlight">\(4.9\)</span></p></td>
 <td><p>2045%</p></td>
-<td><p>no</p></td>
+<td><p>none</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p><em>Table D.10. Calibrated margin relative to the range of each problem.</em></p>
+<p><em>Table D.10. Calibrated margin relative to the range of each problem, and
+number of starting points from which the optimum is reached at the estimated
+density (Table D.6).</em></p>
 <p>The two problems for which the margin exceeds the range are the two whose optimum
-is never reached. The repair computes <code class="docutils literal notranslate"><span class="pre">rhs</span> <span class="pre">=</span> <span class="pre">l_df_k</span> <span class="pre">-</span> <span class="pre">df_k</span> <span class="pre">+</span> <span class="pre">min_dfk</span></code>, the
-overestimation of a cut plus the margin, and clips it at zero. When the margin is
-several times the range, <code class="docutils literal notranslate"><span class="pre">l_df_k</span> <span class="pre">-</span> <span class="pre">df_k</span></code> has no effect: the clipping never
-occurs, the least-squares problem is driven by a constant instead of the
+is rarely or never reached. The repair computes <code class="docutils literal notranslate"><span class="pre">rhs</span> <span class="pre">=</span> <span class="pre">l_df_k</span> <span class="pre">-</span> <span class="pre">df_k</span> <span class="pre">+</span> <span class="pre">min_dfk</span></code>,
+the overestimation of a cut plus the margin, and clips it at zero. When the
+margin is several times the range, <code class="docutils literal notranslate"><span class="pre">l_df_k</span> <span class="pre">-</span> <span class="pre">df_k</span></code> has no effect: the clipping
+never occurs, the least-squares problem is driven by a constant instead of the
 measurements, and all slopes are shifted in the same direction. The cut model
 then ranks the boxes according to the margin rather than the landscape.</p>
 <p>Table D.11 gives the results on Ackley with <span class="math notranslate nohighlight">\(m = 10\)</span> for several margins, from
-three starting points, all other settings unchanged.</p>
+twenty starting points with a budget of <span class="math notranslate nohighlight">\(2500\)</span>, all other settings unchanged.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">min_dfk</span></code></p></th>
@@ -1290,45 +1321,50 @@ three starting points, all other settings unchanged.</p>
 <tr class="row-even"><td><p><span class="math notranslate nohighlight">\(100\)</span></p></td>
 <td><p>690%</p></td>
 <td><p><span class="math notranslate nohighlight">\(6.3021\)</span></p></td>
-<td><p>3385</p></td>
-<td><p>1/3</p></td>
+<td><p>2500</p></td>
+<td><p>1/20</p></td>
 </tr>
 <tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(30\)</span></p></td>
 <td><p>207%</p></td>
 <td><p><span class="math notranslate nohighlight">\(4.9449\)</span></p></td>
-<td><p>2721</p></td>
-<td><p>1/3</p></td>
+<td><p>2420</p></td>
+<td><p>5/20</p></td>
 </tr>
 <tr class="row-even"><td><p><span class="math notranslate nohighlight">\(10\)</span></p></td>
 <td><p>69%</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.0000\)</span></p></td>
-<td><p>2450</p></td>
-<td><p>2/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(4.9449\)</span></p></td>
+<td><p>1814</p></td>
+<td><p>5/20</p></td>
 </tr>
 <tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(3\)</span></p></td>
 <td><p>21%</p></td>
-<td><p><span class="math notranslate nohighlight">\(12.8332\)</span></p></td>
-<td><p>1287</p></td>
-<td><p>0/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(7.0760\)</span></p></td>
+<td><p>1378</p></td>
+<td><p>6/20</p></td>
 </tr>
 <tr class="row-even"><td><p><span class="math notranslate nohighlight">\(1\)</span></p></td>
 <td><p>7%</p></td>
-<td><p><span class="math notranslate nohighlight">\(8.9861\)</span></p></td>
-<td><p>927</p></td>
-<td><p>0/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(13.3230\)</span></p></td>
+<td><p>960</p></td>
+<td><p>0/20</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p><em>Table D.11. Effect of the convexity margin on Ackley, <span class="math notranslate nohighlight">\(m = 10\)</span>, <span class="math notranslate nohighlight">\(n = 5\)</span>.</em></p>
-<p>The margin has a useful range rather than a monotone effect.</p>
+<p><em>Table D.11. Effect of the convexity margin on Ackley, <span class="math notranslate nohighlight">\(m = 10\)</span>, <span class="math notranslate nohighlight">\(n = 5\)</span>,
+twenty starting points.</em></p>
+<p>The margin has a useful range rather than a monotone effect: the margins from
+<span class="math notranslate nohighlight">\(3\)</span> to <span class="math notranslate nohighlight">\(30\)</span> reach the optimum from five or six starting points, the margin of
+<span class="math notranslate nohighlight">\(100\)</span> from one and the margin of <span class="math notranslate nohighlight">\(1\)</span> from none, although only the difference
+between <span class="math notranslate nohighlight">\(3\)</span> and <span class="math notranslate nohighlight">\(1\)</span> is significant.</p>
 </section>
 <section id="estimated-density-with-swept-convexity">
 <h3>Estimated density with swept convexity<a class="headerlink" href="#estimated-density-with-swept-convexity" title="Link to this heading">#</a></h3>
 <p>The <a class="reference internal" href="benchmark.html#swept-convexity"><span class="std std-ref">sweep</span></a> removes this dependence on the margin.
 Table D.12 compares runs at the estimated densities without any supplied value,
 neither margin nor density, with runs at the same densities and the calibrated
-margin.</p>
+margin, from twenty starting points, each problem at four times the budget of
+its density.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>problem</p></th>
@@ -1340,53 +1376,53 @@ margin.</p>
 <tbody>
 <tr class="row-even"><td><p>Styblinski-Tang</p></td>
 <td><p>2⁵</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.0000\)</span> · 601 · 3/3</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.0000\)</span> · 458 · 2/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0000\)</span> · 601 · 19/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0000\)</span> · 481 · 16/20</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">partly_multimodal</span></code></p></td>
 <td><p>10 10 1 1 1</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.0000\)</span> · 729 · 3/3</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.0000\)</span> · 858 · 3/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0000\)</span> · 848 · 20/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0000\)</span> · 990 · 20/20</p></td>
 </tr>
 <tr class="row-even"><td><p>Ackley</p></td>
 <td><p>10⁵</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.0000\)</span> · 2622 · 2/3</p></td>
-<td><p><span class="math notranslate nohighlight">\(6.3021\)</span> · 3385 · 1/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0000\)</span> · 2662 · 13/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(4.9449\)</span> · 2620 · 4/20</p></td>
 </tr>
 <tr class="row-odd"><td><p>Griewank</p></td>
 <td><p>19 13 11 7 9</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.0074\)</span> · 3083 · 2/3</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.064\)</span> · 3463 · 1/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0123\)</span> · 3189 · 0/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0344\)</span> · 3631 · 0/20</p></td>
 </tr>
 <tr class="row-even"><td><p>Ackley</p></td>
 <td><p>63⁵ (estimated)</p></td>
-<td><p><span class="math notranslate nohighlight">\(7.6161\)</span> · 3459 · 0/3</p></td>
-<td><p><span class="math notranslate nohighlight">\(14.31\)</span> · 2094 · 0/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(8.7347\)</span> · 3341 · 0/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(14.7190\)</span> · 3170 · 0/20</p></td>
 </tr>
 <tr class="row-odd"><td><p>Rastrigin</p></td>
 <td><p>10⁵</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.9950\)</span> · 1547 · 0/3</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.0000\)</span> · 2103 · 3/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0000\)</span> · 1756 · 11/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0000\)</span> · 1757 · 15/20</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p><em>Table D.12. Swept and calibrated convexity at the estimated densities, <span class="math notranslate nohighlight">\(n = 5\)</span>.</em></p>
-<p>The sweep reaches the optimum of the two problems on which the calibrated margin
-fails: Ackley with ten subdivisions from two starting points of three, the best
-result of a flat subdivision in this annex, and Griewank from two instead of one.
-Neither run required a convexity value or a density, the latter being given by
-the scans.</p>
-<p>The sweep fails on Rastrigin, which the calibrated margin solves from all starting
-points. This qualifies the statement that the swept configuration performs as
-well as the calibrated one on all problems, which was measured at the default
-density of <code class="docutils literal notranslate"><span class="pre">baselines.py</span></code> rather than at ten subdivisions in five variables. The
-calibrated margin is 54% of the range of Rastrigin, within the useful range of
-Table D.11, and was calibrated on this problem. The swept run terminates after
-<span class="math notranslate nohighlight">\(1547\)</span> evaluations at a distance of <span class="math notranslate nohighlight">\(0.9950\)</span>, one basin away from the optimum;
-the reason for this termination has not been investigated.</p>
+<p><em>Table D.12. Swept and calibrated convexity at the estimated densities, <span class="math notranslate nohighlight">\(n = 5\)</span>,
+twenty starting points.</em></p>
+<p>The sweep reaches the optimum of Ackley with ten subdivisions from thirteen
+starting points of twenty, against four with the calibrated margin, a
+significant difference and the best result of a flat subdivision in this annex.
+On Griewank neither reaches the optimum within the tolerance of <span class="math notranslate nohighlight">\(10^{-4}\)</span>, the
+sweep ending closer, <span class="math notranslate nohighlight">\(0.012\)</span> against <span class="math notranslate nohighlight">\(0.034\)</span>. Neither swept run required a
+convexity value or a density, the latter being given by the scans.</p>
+<p>On Rastrigin the sweep reaches the optimum from eleven starting points, against
+fifteen with the calibrated margin, a difference which is not significant
+(<span class="math notranslate nohighlight">\(p = 0.29\)</span>). The calibrated margin is 54% of the range of Rastrigin, within the
+useful range of Table D.11, and was calibrated on this problem. The swept runs
+that miss the optimum terminate on their own criterion, one basin away from it;
+this termination is investigated below.</p>
 <p>The sweep does not make the estimated density useful either: on Ackley with
-sixty-three subdivisions the distance decreases from <span class="math notranslate nohighlight">\(14.31\)</span> to <span class="math notranslate nohighlight">\(7.62\)</span>, but the
+sixty-three subdivisions the distance decreases from <span class="math notranslate nohighlight">\(14.72\)</span> to <span class="math notranslate nohighlight">\(8.73\)</span>, but the
 optimum is not reached. The non-convergence reported by <code class="docutils literal notranslate"><span class="pre">estimate_basins</span></code> for this
 case is therefore justified independently of the convexity: sixty-three intervals
 separate the ripples, whereas the funnel must be resolved.</p>
@@ -1401,6 +1437,335 @@ conclusion that the runs terminate on a closed trust region holds only under suc
 a margin. The effect of keeping the trust region open with the sweep has not been
 measured.</p>
 </div>
+</section>
+<section id="termination-of-the-swept-runs-on-rastrigin">
+<h3>Termination of the swept runs on Rastrigin<a class="headerlink" href="#termination-of-the-swept-runs-on-rastrigin" title="Link to this heading">#</a></h3>
+<p>This section investigates the termination of the swept runs. It was obtained in
+the earlier study, from the first three starting points, in which the swept runs
+on Rastrigin reached the optimum from none of them (<span class="math notranslate nohighlight">\(0.9950\)</span> · 1547 · 0/3)
+against three with the calibrated margin; the twenty starting points of
+Table D.12 show that this difference was mostly due to these three seeds. The
+section was run with the master installed without the sweep, so that the swept
+runs are driven by the external driver of this package; it reproduces the
+earlier rows of Table D.12 to the evaluation, except Ackley at sixty-three
+subdivisions, which gives <span class="math notranslate nohighlight">\(9.6144\)</span> · 2439 · 0/3 instead of
+<span class="math notranslate nohighlight">\(7.6161\)</span> · 3459 · 0/3. The released column of Tables D.24 and D.25 refers to
+these earlier rows.</p>
+<section id="criterion-that-stops-the-runs">
+<h4>Criterion that stops the runs<a class="headerlink" href="#criterion-that-stops-the-runs" title="Link to this heading">#</a></h4>
+<p><code class="docutils literal notranslate"><span class="pre">benchmarks/sweep_termination.py</span></code> records every mixed-integer solve of the master
+without changing it. All three swept runs end on the lower-bound test of the outer
+approximation, <span class="math notranslate nohighlight">\(\eta^* &gt; \mathrm{UBD} + \texttt{ub\_tol}\)</span>, where <span class="math notranslate nohighlight">\(\eta^*\)</span> is the
+smallest optimum of the master over the probes of the iteration (Table D.21).</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>seed</p></th>
+<th class="head"><p>iterations</p></th>
+<th class="head"><p>cost</p></th>
+<th class="head"><p>stall counter</p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\eta^*\)</span></p></th>
+<th class="head"><p>UBD</p></th>
+<th class="head"><p>box holding the optimum</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>11</p></td>
+<td><p>10</p></td>
+<td><p>1439</p></td>
+<td><p>1/10</p></td>
+<td><p><span class="math notranslate nohighlight">\(1.855\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(0.9950\)</span></p></td>
+<td><p>adjacent, never proposed</p></td>
+</tr>
+<tr class="row-odd"><td><p>101</p></td>
+<td><p>11</p></td>
+<td><p>1547</p></td>
+<td><p>3/10</p></td>
+<td><p><span class="math notranslate nohighlight">\(1.151\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(0.9950\)</span></p></td>
+<td><p>adjacent, never proposed</p></td>
+</tr>
+<tr class="row-even"><td><p>202</p></td>
+<td><p>16</p></td>
+<td><p>2131</p></td>
+<td><p>3/10</p></td>
+<td><p><span class="math notranslate nohighlight">\(1.766\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(0.9950\)</span></p></td>
+<td><p>proposed by the last iteration, not solved</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table D.21. Termination of the swept runs of Rastrigin, <span class="math notranslate nohighlight">\(m = 10\)</span>, <span class="math notranslate nohighlight">\(n = 5\)</span>.</em></p>
+<p>The other criteria are ruled out by the same records:</p>
+<ul class="simple">
+<li><p>the ladder is not exhausted: in the last iteration every probe still proposes a
+box not yet solved, and these proposals are discarded because the test is
+applied before they are evaluated;</p></li>
+<li><p>the stall counter is at one to three of ten, and the budget at a fifth of the
+<span class="math notranslate nohighlight">\(8000\)</span> evaluations;</p></li>
+<li><p>the trust region is at <span class="math notranslate nohighlight">\(1.4\)</span> or <span class="math notranslate nohighlight">\(1.68\)</span>, above its floor, so that the probes keep
+distinct radii and rungs, and the box holding the optimum differs from the
+incumbent in one component, inside every probe’s region.</p></li>
+</ul>
+<p>Without the lower-bound test, the run from seed 11 reaches the optimum for <span class="math notranslate nohighlight">\(2488\)</span>
+evaluations, and the run from seed 101 reaches it at the ninth stalling
+iteration, before the mixed-integer solver stalls on a nearly exhausted trust
+region. The test therefore cannot simply be removed.</p>
+</section>
+<section id="the-margin-raises-the-cuts-at-unsolved-boxes">
+<h4>The margin raises the cuts at unsolved boxes<a class="headerlink" href="#the-margin-raises-the-cuts-at-unsolved-boxes" title="Link to this heading">#</a></h4>
+<p>At the last iteration, every rung predicts the box holding the optimum above the
+incumbent. The low rungs leave the cuts close to their raw slopes, which
+overestimate a non-convex objective. The high rungs should lower the prediction,
+and do not: the repair solves <span class="math notranslate nohighlight">\(D_i^\top D_i \mu_i = r_i\)</span> by minimum-norm least
+squares, so that at a box <span class="math notranslate nohighlight">\(\alpha\)</span> the margin <span class="math notranslate nohighlight">\(\delta\)</span> moves cut <span class="math notranslate nohighlight">\(i\)</span> by
+<span class="math notranslate nohighlight">\(-\delta\,\mathbf{1}^\top (D_i^\top D_i)^+ D_i^\top(\alpha-\alpha_i)\)</span>. This is
+<span class="math notranslate nohighlight">\(-\delta\)</span> at a solved box, but its sign at an unsolved box depends on how
+<span class="math notranslate nohighlight">\(\alpha - \alpha_i\)</span> decomposes over the solved boxes. At the end of the three
+runs, one, three and five cuts are raised at the box holding the optimum, by up
+to <span class="math notranslate nohighlight">\(0.31\)</span>, <span class="math notranslate nohighlight">\(0.36\)</span> and <span class="math notranslate nohighlight">\(0.85\)</span> per unit of margin. Table D.22 gives the cut model at
+that box for the state of seed 11.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>margin</p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(0\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(4\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(20\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(100\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(400\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(1000\)</span></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>released repair</p></td>
+<td><p><span class="math notranslate nohighlight">\(8.94\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(5.94\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(8.97\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(40.19\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(133.94\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(321.44\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>non-negative repair</p></td>
+<td><p><span class="math notranslate nohighlight">\(14.29\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(10.83\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(0.995\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(0.995\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(0.995\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(0.995\)</span></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table D.22. Cut model at the box holding the optimum, end of the swept run from
+seed 11, incumbent <span class="math notranslate nohighlight">\(0.9950\)</span>.</em></p>
+<p>Replaying the last solve of seed 11 with margins from <span class="math notranslate nohighlight">\(0\)</span> to <span class="math notranslate nohighlight">\(3000\)</span> terminates the
+run in all cases: the state, not the rung, closes the box. Whether the optimum is
+proposed before such a state is reached depends on the history, which explains the
+lack of a trend in the settings of the ladder (Table D.23): the factor of the
+upper bound, the upper bound itself and the number of probes all change the
+outcome non-monotonically. Five further starting points (seeds 303 to 707) reach
+the optimum from four of five, so that <span class="math notranslate nohighlight">\(0/3\)</span> also reflects the three seeds.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>setting</p></th>
+<th class="head"><p>distance · cost · reached</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>headroom <span class="math notranslate nohighlight">\(1\)</span>, <span class="math notranslate nohighlight">\(3\)</span>, <span class="math notranslate nohighlight">\(10\)</span>, <span class="math notranslate nohighlight">\(30\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0000\)</span> · 1417 · 2/3, <span class="math notranslate nohighlight">\(0.9950\)</span> · 1446 · 1/3, <span class="math notranslate nohighlight">\(0.9950\)</span> · 1547 · 0/3, <span class="math notranslate nohighlight">\(0.0000\)</span> · 1754 · 3/3</p></td>
+</tr>
+<tr class="row-odd"><td><p>bound <span class="math notranslate nohighlight">\(100\)</span>, <span class="math notranslate nohighlight">\(1000\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0000\)</span> · 1611 · 2/3, <span class="math notranslate nohighlight">\(0.0000\)</span> · 1987 · 3/3</p></td>
+</tr>
+<tr class="row-even"><td><p>probes <span class="math notranslate nohighlight">\(4\)</span>, <span class="math notranslate nohighlight">\(6\)</span>, <span class="math notranslate nohighlight">\(10\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(0.9950\)</span> · 1547 · 0/3, <span class="math notranslate nohighlight">\(0.9950\)</span> · 2155 · 1/3, <span class="math notranslate nohighlight">\(0.0000\)</span> · 3064 · 2/3</p></td>
+</tr>
+<tr class="row-odd"><td><p>calibrated margin <span class="math notranslate nohighlight">\(30\)</span>, <span class="math notranslate nohighlight">\(100\)</span>, <span class="math notranslate nohighlight">\(400\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0000\)</span> · 1706 · 2/3, <span class="math notranslate nohighlight">\(0.0000\)</span> · 2103 · 3/3, <span class="math notranslate nohighlight">\(0.0000\)</span> · 2076 · 3/3</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table D.23. Swept Rastrigin, <span class="math notranslate nohighlight">\(m = 10\)</span>, <span class="math notranslate nohighlight">\(n = 5\)</span>, with one setting changed.</em></p>
+<p>The calibrated runs end on the same test, but after reaching the optimum. A ladder
+assumes that a higher rung explores more; the margin of the least-squares repair
+does not satisfy this, whereas the convexification constant does, since it moves
+cut <span class="math notranslate nohighlight">\(i\)</span> at <span class="math notranslate nohighlight">\(\alpha\)</span> by <span class="math notranslate nohighlight">\(-2\kappa/n\)</span> per component changed.</p>
+</section>
+<section id="two-corrections-measured">
+<h4>Two corrections, measured<a class="headerlink" href="#two-corrections-measured" title="Link to this heading">#</a></h4>
+<p>Both corrections below follow from this cause, and neither is tuned on a problem.</p>
+<ul class="simple">
+<li><p><strong>Non-negative repair.</strong> Solving for <span class="math notranslate nohighlight">\(\mu_i \ge 0\)</span> makes the correction of cut
+<span class="math notranslate nohighlight">\(i\)</span> at any box <span class="math notranslate nohighlight">\(-\sum_j \mu_{ij}(\alpha-\alpha_i)^\top(\alpha_j-\alpha_i)\)</span>,
+and for one-hot encodings <span class="math notranslate nohighlight">\((\alpha-\alpha_i)^\top(\alpha_j-\alpha_i)\)</span> is
+<span class="math notranslate nohighlight">\(h(\alpha,\alpha_i) + h(\alpha_i,\alpha_j) - h(\alpha,\alpha_j) \ge 0\)</span>, with
+<span class="math notranslate nohighlight">\(h\)</span> the number of differing components. The repair then never raises a cut,
+at the price of a margin met only approximately at the solved boxes. This is a
+change of the master; it is measured by replacing its repair for the duration
+of a run, without modifying the installed package.</p></li>
+<li><p><strong>Swept convexification constant.</strong> <code class="docutils literal notranslate"><span class="pre">SweptBoxSubdivisionSettings(mechanism=</span> <span class="pre">&quot;convexification&quot;)</span></code>, an existing setting.</p></li>
+</ul>
+<p>The results below were obtained with these corrections and are not those of the
+tables above. Table D.24 gives the swept rows of Table D.12, Table D.25 the swept
+rows of Table C.4 and Table D.26 the five-variable best variant of Table 6, all
+with their seeds, budgets and densities.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>problem</p></th>
+<th class="head"><p>density</p></th>
+<th class="head"><p>released</p></th>
+<th class="head"><p>convexification</p></th>
+<th class="head"><p>non-negative repair</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Styblinski-Tang</p></td>
+<td><p>2⁵</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0000\)</span> · 601 · 3/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0000\)</span> · 603 · 3/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0000\)</span> · 596 · 3/3</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">partly_multimodal</span></code></p></td>
+<td><p>10 10 1 1 1</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0000\)</span> · 729 · 3/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0000\)</span> · 1347 · 3/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0000\)</span> · 918 · 3/3</p></td>
+</tr>
+<tr class="row-even"><td><p>Ackley</p></td>
+<td><p>10⁵</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0000\)</span> · 2622 · 2/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0000\)</span> · 3183 · 3/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(4.9449\)</span> · 3391 · 1/3</p></td>
+</tr>
+<tr class="row-odd"><td><p>Griewank</p></td>
+<td><p>19 13 11 7 9</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0074\)</span> · 3083 · 2/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0123\)</span> · 7264 · 1/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0074\)</span> · 5343 · 3/3</p></td>
+</tr>
+<tr class="row-even"><td><p>Ackley</p></td>
+<td><p>63⁵</p></td>
+<td><p><span class="math notranslate nohighlight">\(9.6144\)</span> · 2439 · 0/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(6.4223\)</span> · 5320 · 0/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(17.3506\)</span> · 2579 · 0/3</p></td>
+</tr>
+<tr class="row-odd"><td><p>Rastrigin</p></td>
+<td><p>10⁵</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.9950\)</span> · 1547 · 0/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0000\)</span> · 2753 · 3/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0000\)</span> · 2666 · 3/3</p></td>
+</tr>
+<tr class="row-even"><td><p>Rastrigin, seeds 303–707</p></td>
+<td><p>10⁵</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0000\)</span> · 1809 · 4/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0000\)</span> · 2636 · 5/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0000\)</span> · 2479 · 5/5</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table D.24. Swept rows of Table D.12 with the corrections, <span class="math notranslate nohighlight">\(n = 5\)</span>.</em></p>
+<p>With the calibrated margin, the non-negative repair gives <span class="math notranslate nohighlight">\(0.0000\)</span> · 2292 · 2/3 on
+Rastrigin, against <span class="math notranslate nohighlight">\(0.0000\)</span> · 2103 · 3/3.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>convexity</p></th>
+<th class="head"><p>Rastrigin: released</p></th>
+<th class="head"><p>convexification</p></th>
+<th class="head"><p>non-negative</p></th>
+<th class="head"><p>Ackley: released</p></th>
+<th class="head"><p>convexification</p></th>
+<th class="head"><p>non-negative</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>sweep, <span class="math notranslate nohighlight">\(\kappa_{\max} = 100\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 491 · 6/6</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 550 · 5/6</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 586 · 6/6</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 517 · 5/6</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 758 · 6/6</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 528 · 6/6</p></td>
+</tr>
+<tr class="row-odd"><td><p>sweep, <span class="math notranslate nohighlight">\(\kappa_{\max} = 1000\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 532 · 6/6</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 725 · 6/6</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 566 · 6/6</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 554 · 5/6</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 764 · 6/6</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 674 · 6/6</p></td>
+</tr>
+<tr class="row-even"><td><p>sweep, observed spread</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 361 · 6/6</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 574 · 6/6</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 538 · 6/6</p></td>
+<td><p><span class="math notranslate nohighlight">\(10.415\)</span> · 234 · 1/6</p></td>
+<td><p><span class="math notranslate nohighlight">\(10.415\)</span> · 156 · 0/6</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 216 · 6/6</p></td>
+</tr>
+<tr class="row-odd"><td><p>sweep, observed spread <span class="math notranslate nohighlight">\(\times 10\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 489 · 6/6</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 616 · 6/6</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 562 · 6/6</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 601 · 6/6</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 797 · 6/6</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 617 · 6/6</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table D.25. Swept rows of Table C.4 with the corrections, <span class="math notranslate nohighlight">\(n = 2\)</span>. The released
+column is the external driver; its Ackley rows differ from Table C.4 for the
+first three bounds, by one or two starting points.</em></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>problem</p></th>
+<th class="head"><p>released</p></th>
+<th class="head"><p>convexification</p></th>
+<th class="head"><p>non-negative repair</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Rastrigin</p></td>
+<td><p><span class="math notranslate nohighlight">\(1.00\)</span> · 1650 · 2/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.00\)</span> · 2500 · 5/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.00\)</span> · 2500 · 5/5</p></td>
+</tr>
+<tr class="row-odd"><td><p>Ackley</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.00\)</span> · 2500 · 3/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.00\)</span> · 2500 · 4/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(6.30\)</span> · 2500 · 1/5</p></td>
+</tr>
+<tr class="row-even"><td><p>Styblinski-Tang</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.00\)</span> · 789 · 5/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.00\)</span> · 975 · 5/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.00\)</span> · 1177 · 5/5</p></td>
+</tr>
+<tr class="row-odd"><td><p>Griewank</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.027\)</span> · 2118 · 0/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.052\)</span> · 2500 · 0/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.027\)</span> · 2500 · 0/5</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table D.26. Best variant of Table 6 with the corrections, <span class="math notranslate nohighlight">\(n = 5\)</span>.</em></p>
+<p>Both corrections solve Rastrigin in five variables from every starting point
+measured, and neither is free. The non-negative repair improves Griewank and the
+two-dimensional Ackley with the unscaled bound, but loses Ackley in five
+variables, <span class="math notranslate nohighlight">\(1/3\)</span> against <span class="math notranslate nohighlight">\(2/3\)</span> and <span class="math notranslate nohighlight">\(1/5\)</span> against <span class="math notranslate nohighlight">\(3/5\)</span>. The swept
+convexification constant improves Ackley in five variables, but loses Griewank,
+<span class="math notranslate nohighlight">\(1/3\)</span> against <span class="math notranslate nohighlight">\(2/3\)</span> for more than twice the cost, and costs up to <span class="math notranslate nohighlight">\(85\%\)</span> more
+evaluations on the rows both configurations solve. Neither is therefore made the
+default; the choice is left open.</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>benchmarks.sweep_termination<span class="w">            </span><span class="c1"># Tables D.21 and D.22</span>
+python<span class="w"> </span>-m<span class="w"> </span>benchmarks.sweep_termination<span class="w"> </span>measure<span class="w">    </span><span class="c1"># Table D.24, non-negative repair</span>
+</pre></div>
+</div>
+</section>
 </section>
 <section id="prominence-gate">
 <h3>Prominence gate<a class="headerlink" href="#prominence-gate" title="Link to this heading">#</a></h3>
@@ -1959,6 +2324,12 @@ design space.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#trust-region-floor-and-stall-counter">Trust-region floor and stall counter</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#convexity-margin-on-ackley-and-griewank">Convexity margin on Ackley and Griewank</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#estimated-density-with-swept-convexity">Estimated density with swept convexity</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#termination-of-the-swept-runs-on-rastrigin">Termination of the swept runs on Rastrigin</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#criterion-that-stops-the-runs">Criterion that stops the runs</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#the-margin-raises-the-cuts-at-unsolved-boxes">The margin raises the cuts at unsolved boxes</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#two-corrections-measured">Two corrections, measured</a></li>
+</ul>
+</li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#prominence-gate">Prominence gate</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#number-of-probes">Number of probes</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#evaluation-counting-in-parallel-runs">Evaluation counting in parallel runs</a><ul class="nav section-nav flex-column">

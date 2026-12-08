@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=e4f5e18b"></script>
+    <script src="../_static/documentation_options.js?v=11ac0ff9"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -621,7 +621,7 @@ those listed for the outer approximation in
 general class designates the master and the sub-problem solver and requires a
 calibrated convexity; the swept class configures the master that implements the
 sweep.</p>
-<p>Eight settings are common to both classes:</p>
+<p>Eleven settings are common to both classes:</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>setting</p></th>
@@ -636,29 +636,41 @@ sweep.</p>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">trust_region_radius</span></code></p></td>
 <td><p><span class="math notranslate nohighlight">\(2\)</span></p></td>
-<td><p>radius of the trust region of the master, in number of changed components</p></td>
+<td><p>radius of the trust region of the master, in number of changed components; with the Euclidean metric, in widths of the coarsest interval</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">n_parallel_points</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">trust_region_metric</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;hamming&quot;</span></code></p></td>
+<td><p>distance bounded by the trust region, <code class="docutils literal notranslate"><span class="pre">hamming</span></code> (changed components) or <code class="docutils literal notranslate"><span class="pre">euclidean</span></code> (distance between box centres)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">trust_region_anchor</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;incumbent&quot;</span></code></p></td>
+<td><p>Euclidean metric only: distance from the incumbent box, or from the <code class="docutils literal notranslate"><span class="pre">nearest</span></code> evaluated box</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">trust_region_schedule</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;fixed&quot;</span></code></p></td>
+<td><p>Euclidean metric only: <code class="docutils literal notranslate"><span class="pre">fixed</span></code> radius schedule, or <code class="docutils literal notranslate"><span class="pre">diameter</span></code>, starting at the diameter of the subdivision</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">n_parallel_points</span></code></p></td>
 <td><p><span class="math notranslate nohighlight">\(4\)</span></p></td>
 <td><p>number of trust-region radii probed per iteration; with the swept class also the number of rungs. The pure convexification probes a single point unless a sweep is used</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">max_iter</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">max_iter</span></code></p></td>
 <td><p><span class="math notranslate nohighlight">\(80\)</span></p></td>
 <td><p>iterations of the master, not of the sub-problems</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sub_problem_max_iter</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sub_problem_max_iter</span></code></p></td>
 <td><p><span class="math notranslate nohighlight">\(40\)</span></p></td>
 <td><p>iterations of each sub-problem</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tolerance</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tolerance</span></code></p></td>
 <td><p><span class="math notranslate nohighlight">\(10^{-4}\)</span></p></td>
 <td><p>tolerance on the upper bound of the master</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sub_problem_algo_name</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sub_problem_algo_name</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;SLSQP&quot;</span></code></p></td>
 <td><p>algorithm solving each sub-problem</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sub_problem_algo_settings</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sub_problem_algo_settings</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">{}</span></code></p></td>
 <td><p>other settings of this algorithm; takes precedence over <code class="docutils literal notranslate"><span class="pre">sub_problem_max_iter</span></code></p></td>
 </tr>
@@ -815,6 +827,37 @@ are not subdivided, whose basins all remain within every box. In
 <a class="reference internal" href="tuning.html#subdivision-of-a-subset-of-the-variables"><span class="std std-ref">annex C</span></a> it solves a
 problem that a coarse subdivision of all variables does not, and degrades the
 results on problems that are multimodal in all variables.</p>
+</section>
+<section id="euclidean-trust-region">
+<h2>Euclidean trust region<a class="headerlink" href="#euclidean-trust-region" title="Link to this heading">#</a></h2>
+<p>The trust region of the master bounds by default the number of components a
+candidate box changes, a Hamming distance. It can instead bound the Euclidean
+distance between the centres of the boxes, in the design space scaled to the unit
+hypercube and in widths of the coarsest interval:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gemseo_box_subdivision</span><span class="w"> </span><span class="kn">import</span> <span class="n">SweptBoxSubdivisionSettings</span>
+
+<span class="n">settings</span> <span class="o">=</span> <span class="n">SweptBoxSubdivisionSettings</span><span class="p">(</span>
+    <span class="n">trust_region_metric</span><span class="o">=</span><span class="s2">"euclidean"</span><span class="p">,</span>
+    <span class="c1"># The region starts at the diameter of the subdivision, and the probes</span>
+    <span class="c1"># spread from R / (2 sqrt(n)) to R, floored at one interval width.</span>
+    <span class="n">trust_region_schedule</span><span class="o">=</span><span class="s2">"diameter"</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>With <code class="docutils literal notranslate"><span class="pre">trust_region_schedule=&quot;fixed&quot;</span></code>, the radius starts at <code class="docutils literal notranslate"><span class="pre">trust_region_radius</span></code>
+and follows the shrink and growth of the master. With
+<code class="docutils literal notranslate"><span class="pre">trust_region_anchor=&quot;nearest&quot;</span></code>, a box is admitted within the radius of any
+evaluated box rather than of the incumbent, at the cost of one more binary
+variable of the master per evaluated box. The master of
+<code class="docutils literal notranslate"><span class="pre">gemseo-bilevel-outer-approximation</span></code> has no such option, so the package supplies
+it around the master’s solves; it is refused with another master and with the
+multi-resolution encoding, whose digits are not positions of boxes.</p>
+<p>The Hamming metric remains the default. In
+<a class="reference internal" href="tuning.html#euclidean-trust-region"><span class="std std-ref">annex C</span></a>, the diameter schedule with the swept
+convexity reaches the optimum of Rastrigin in five variables from more starting
+points, at a higher cost and with a slightly smaller area under the data
+profile, and the union of balls around the evaluated boxes is not better than
+the Hamming region.</p>
 </section>
 <section id="multi-resolution-encoding">
 <h2>Multi-resolution encoding<a class="headerlink" href="#multi-resolution-encoding" title="Link to this heading">#</a></h2>
@@ -1322,6 +1365,7 @@ indicates whether the installed master declares them.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#settings-and-defaults">Settings and defaults</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choice-of-the-construction">Choice of the construction</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#subdivision-of-a-subset-of-the-variables">Subdivision of a subset of the variables</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#euclidean-trust-region">Euclidean trust region</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#multi-resolution-encoding">Multi-resolution encoding</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#refinement-of-a-box-and-hierarchies">Refinement of a box and hierarchies</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#constraints-of-the-original-problem">Constraints of the original problem</a><ul class="pst-show_toc_level nav section-nav flex-column">

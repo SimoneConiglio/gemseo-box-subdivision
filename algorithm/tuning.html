@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=e4f5e18b"></script>
+    <script src="../_static/documentation_options.js?v=11ac0ff9"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -457,9 +457,16 @@ mechanisms that keep the cuts valid, the sweep that avoids choosing between thei
 values, the trust region that limits the region searched by the master, the two
 limits that terminate a run, and the dependence of these settings on the size of
 the boxes.</p>
-<p>All experiments use the problems of <a class="reference internal" href="problems.html"><span class="std std-doc">annex A</span></a>, with eight starting
-points in two dimensions and three in five; the conclusions apply to these
-landscapes and are not general rules.</p>
+<p>All experiments use the problems of <a class="reference internal" href="problems.html"><span class="std std-doc">annex A</span></a>; the conclusions
+apply to these landscapes and are not general rules. Tables C.1, C.2b, C.3 and
+C.6, which appear in the paper, were run from the twenty starting points of the
+<a class="reference internal" href="benchmark.html#comparison-with-the-baselines"><span class="std std-ref">comparison with the baselines</span></a>
+(<code class="docutils literal notranslate"><span class="pre">benchmarks/paper_tables.py</span></code>). The other tables of this annex come from an
+earlier study with eight starting points in two dimensions and three, five or
+six in five, as stated in their captions; with so few starting points, a
+difference of one or two starting points is not significant. A difference
+between two configurations run from the twenty starting points is called
+significant below when the exact McNemar test gives a <span class="math notranslate nohighlight">\(p\)</span>-value below <span class="math notranslate nohighlight">\(0.05\)</span>.</p>
 <section id="the-two-convexity-mechanisms">
 <h2>The two convexity mechanisms<a class="headerlink" href="#the-two-convexity-mechanisms" title="Link to this heading">#</a></h2>
 <p>Outer-approximation cuts are supporting hyperplanes only if the value function is
@@ -483,9 +490,9 @@ already evaluated, so that no cut overestimates an observed value. Controlled by
 <section id="adaptive-repair">
 <h3>Adaptive repair<a class="headerlink" href="#adaptive-repair" title="Link to this heading">#</a></h3>
 <p>Table C.1 reports the results on Rastrigin with ten subdivisions per variable and
-no convexification constant, in two variables, from eight starting points, with a
-budget of <span class="math notranslate nohighlight">\(1000\)</span>: number of starting points from which the optimum is reached and
-median cost.</p>
+no convexification constant, in two variables, from twenty starting points, with
+a budget of <span class="math notranslate nohighlight">\(1000\)</span>: number of starting points from which the optimum is reached
+and, when at least fifteen, median cost.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>parallel points</p></th>
@@ -498,25 +505,25 @@ median cost.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>1</p></td>
-<td><p>0/8</p></td>
-<td><p>0/8</p></td>
-<td><p>2/8</p></td>
-<td><p>6/8 (294)</p></td>
-<td><p>5/8 (294)</p></td>
+<td><p>0/20</p></td>
+<td><p>0/20</p></td>
+<td><p>5/20</p></td>
+<td><p>11/20</p></td>
+<td><p>12/20</p></td>
 </tr>
 <tr class="row-odd"><td><p>4</p></td>
-<td><p>1/8</p></td>
-<td><p>5/8</p></td>
-<td><p>7/8</p></td>
-<td><p>8/8 (543)</p></td>
-<td><p>8/8 (550)</p></td>
+<td><p>2/20</p></td>
+<td><p>10/20</p></td>
+<td><p>19/20 (360)</p></td>
+<td><p>19/20 (541)</p></td>
+<td><p>20/20 (550)</p></td>
 </tr>
 <tr class="row-even"><td><p>8</p></td>
-<td><p>1/8</p></td>
-<td><p>1/8</p></td>
-<td><p>8/8 (907)</p></td>
-<td><p>8/8 (1000)</p></td>
-<td><p>7/8 (1000)</p></td>
+<td><p>4/20</p></td>
+<td><p>6/20</p></td>
+<td><p>20/20 (905)</p></td>
+<td><p>20/20 (1000)</p></td>
+<td><p>19/20 (1000)</p></td>
 </tr>
 </tbody>
 </table>
@@ -525,8 +532,9 @@ median cost.</p>
 <p>Two settings matter.</p>
 <p>Number of parallel points. The master probes one trust-region radius per point,
 over <code class="docutils literal notranslate"><span class="pre">geomspace(step</span> <span class="pre">/</span> <span class="pre">2,</span> <span class="pre">step)</span></code>, so that a feasible master problem remains
-available. Four points reach the optimum from all starting points; a single point
-from six of eight; eight points from all starting points but at nearly twice the
+available. With a margin of <span class="math notranslate nohighlight">\(100\)</span>, four points reach the optimum from nineteen
+starting points of twenty, significantly more often than a single point, from
+eleven; eight points reach it from all starting points but at nearly twice the
 cost, the budget being spent on probes rather than boxes. The choice of four is
 therefore a matter of cost rather than feasibility. With the earlier trust region
 based on the catalogue values, a single point stopped a run after two or three
@@ -534,9 +542,10 @@ boxes; this was due to the metric, not to the probing.</p>
 <p>Convexity margin. <code class="docutils literal notranslate"><span class="pre">min_dfk</span></code> is subtracted from a difference of objective values,
 so that it is an absolute quantity in the units of the objective. Its effect
 increases up to a threshold and then saturates: for an objective with a range of
-about eighty, the optimum is reached from one starting point with a margin of <span class="math notranslate nohighlight">\(1\)</span>,
-five with <span class="math notranslate nohighlight">\(10\)</span>, seven with <span class="math notranslate nohighlight">\(30\)</span> and all eight with <span class="math notranslate nohighlight">\(100\)</span> and <span class="math notranslate nohighlight">\(300\)</span>. Table C.2
-shows the same behaviour in five variables.</p>
+about eighty and four points, the optimum is reached from two starting points of
+twenty with a margin of <span class="math notranslate nohighlight">\(1\)</span>, ten with <span class="math notranslate nohighlight">\(10\)</span>, and nineteen or twenty from <span class="math notranslate nohighlight">\(30\)</span>
+upwards. Table C.2, from three starting points, shows the same behaviour on
+Rastrigin in five variables.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">min_dfk</span></code></p></th>
@@ -566,12 +575,37 @@ shows the same behaviour in five variables.</p>
 </table>
 </div>
 <p><em>Table C.2. Median distance and number of starting points reaching the optimum
-against the convexity margin, <span class="math notranslate nohighlight">\(n = 5\)</span>.</em></p>
-<p>An overestimated margin costs sub-problems rather than quality, so that the
-default is set to the first saturating value. On Ackley, whose objective has a
-range of about twenty-two instead of eighty, the most useful margin is the
-smallest one tested, which illustrates that the margin depends on the units of
-the objective.</p>
+against the convexity margin, <span class="math notranslate nohighlight">\(n = 5\)</span>, earlier study, three starting points.</em></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">min_dfk</span></code></p></th>
+<th class="head"><p>1</p></th>
+<th class="head"><p>3</p></th>
+<th class="head"><p>10</p></th>
+<th class="head"><p>30</p></th>
+<th class="head"><p>100</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Ackley, <span class="math notranslate nohighlight">\(n=5\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(13.32\)</span> · 0/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(7.08\)</span> · 6/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(4.95\)</span> · 5/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(4.95\)</span> · 5/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(6.30\)</span> · 1/20</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table C.2b. Median distance and number of starting points reaching the optimum
+against the convexity margin, Ackley, <span class="math notranslate nohighlight">\(n = 5\)</span>, twenty starting points.</em></p>
+<p>An overestimated margin costs sub-problems rather than quality on Rastrigin, so
+that the default is set to the first saturating value. On Ackley in five
+variables, whose objective has a range of <span class="math notranslate nohighlight">\(14.5\)</span> instead of eighty, the margin of
+<span class="math notranslate nohighlight">\(100\)</span> reaches the optimum from one starting point of twenty, the margins from
+<span class="math notranslate nohighlight">\(3\)</span> to <span class="math notranslate nohighlight">\(30\)</span> from five or six and the margin of <span class="math notranslate nohighlight">\(1\)</span> from none (Table C.2b); only
+the difference between <span class="math notranslate nohighlight">\(3\)</span> and <span class="math notranslate nohighlight">\(1\)</span> is significant. The margin depends on the
+units of the objective.</p>
 </section>
 <section id="pure-convexification">
 <h3>Pure convexification<a class="headerlink" href="#pure-convexification" title="Link to this heading">#</a></h3>
@@ -594,34 +628,37 @@ disabled and one parallel point.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><span class="math notranslate nohighlight">\(n=2\)</span>, budget <span class="math notranslate nohighlight">\(1000\)</span></p></td>
-<td><p><span class="math notranslate nohighlight">\(6.97\)</span> · 0/8</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.00\)</span> · 6/8 (456)</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.00\)</span> · 5/8</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.00\)</span> · 6/8 (466)</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.50\)</span> · 4/8</p></td>
+<td><p><span class="math notranslate nohighlight">\(11.44\)</span> · 0/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.00\)</span> · 18/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.00\)</span> · 14/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.00\)</span> · 15/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.00\)</span> · 12/20</p></td>
 </tr>
 <tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(n=5\)</span>, budget <span class="math notranslate nohighlight">\(2500\)</span></p></td>
-<td><p><span class="math notranslate nohighlight">\(33.41\)</span> · 0/3</p></td>
-<td><p><span class="math notranslate nohighlight">\(30.84\)</span> · 0/3</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.00\)</span> · 2/3</p></td>
-<td><p><span class="math notranslate nohighlight">\(1.92\)</span> · 0/3</p></td>
-<td><p><span class="math notranslate nohighlight">\(9.09\)</span> · 0/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(34.61\)</span> · 0/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(19.19\)</span> · 1/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(1.99\)</span> · 5/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(1.99\)</span> · 2/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(2.99\)</span> · 2/20</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p><em>Table C.3. Pure convexification on Rastrigin.</em></p>
-<p>The useful range narrows as the dimension increases. In two variables a factor of
-three on the constant has little effect, and the optimum is reached from five or
-six starting points of eight. In five variables only the constant <span class="math notranslate nohighlight">\(50\)</span> reaches it,
-the smaller values leaving the cuts invalid and the larger ones making the ranking
-uninformative. On Ackley the best constant is <span class="math notranslate nohighlight">\(100\)</span>, with much worse results at
-<span class="math notranslate nohighlight">\(200\)</span>.</p>
-<p>The adaptive repair reaches the same optima from eight starting points of eight in
-two variables and three of three in five, so that the pure convexification is
-dominated on these problems. It is retained because it corresponds to the
-theoretical argument of the outer approximation and requires no observed pairs,
-but it is not the default.</p>
+<p><em>Table C.3. Pure convexification on Rastrigin, twenty starting points: median
+distance and number of starting points reaching the optimum.</em></p>
+<p>The useful range narrows as the dimension increases. In two variables the
+constants from <span class="math notranslate nohighlight">\(30\)</span> to <span class="math notranslate nohighlight">\(200\)</span> reach the optimum from twelve to eighteen starting
+points of twenty, and <span class="math notranslate nohighlight">\(10\)</span> from none. In five variables no constant reaches it
+from more than five starting points, the smaller values leaving the cuts invalid
+and the larger ones making the ranking uninformative.</p>
+<p>With one point, the adaptive repair with a margin of <span class="math notranslate nohighlight">\(100\)</span> reaches the optimum
+of Rastrigin in two variables from eleven starting points of twenty
+(Table C.1), against eighteen with the constant <span class="math notranslate nohighlight">\(30\)</span>, a difference which is not
+significant. With four points, it reaches it from nineteen in two variables and
+fifteen in five (<a class="reference internal" href="benchmark.html#density-of-the-subdivision"><span class="std std-ref">Table 3</span></a>), against at
+most five with the constant in five variables. The pure convexification is
+retained because it corresponds to the theoretical argument of the outer
+approximation and requires no observed pairs, but it is not the default.</p>
 <p>The useful constants are of the order of the variation of the objective over the
 design space, as is the convexity margin of the adaptive repair: both mechanisms
 are calibrated against the non-convexity they must dominate, and neither is
@@ -672,9 +709,9 @@ the integer points and would make the gap meaningful.</p>
 <p>The convexity margin and the convexification constant are absolute quantities in
 the units of the objective, and the suitable value is of the order of the
 variation of the objective over the design space, which is unknown to the user. A
-margin of <span class="math notranslate nohighlight">\(100\)</span> reaches the optimum from all starting points on Rastrigin, whose
-range is about eighty, and gives the worst result among the tested values on
-Ackley, whose range is about twenty-two.</p>
+margin of <span class="math notranslate nohighlight">\(100\)</span> reaches the optimum from nineteen starting points of twenty on
+Rastrigin in two variables, whose range is about eighty, and from one on Ackley
+in five variables, whose range is <span class="math notranslate nohighlight">\(14.5\)</span> (Tables C.1 and C.2b).</p>
 <p>The master already avoids choosing its trust-region radius: it probes one radius
 per parallel point over <code class="docutils literal notranslate"><span class="pre">geomspace(step</span> <span class="pre">/</span> <span class="pre">2,</span> <span class="pre">step)</span></code>, so that the parallel points
 form a sweep. The same probes can carry a ladder of convexity values:</p>
@@ -708,7 +745,8 @@ below can be reproduced with both.</p>
 <section id="results">
 <h4>Results<a class="headerlink" href="#results" title="Link to this heading">#</a></h4>
 <p>Table C.4 reports the results on Rastrigin and Ackley in two dimensions with ten
-subdivisions, a budget of <span class="math notranslate nohighlight">\(1000\)</span>, six starting points and the adaptive repair:
+subdivisions, a budget of <span class="math notranslate nohighlight">\(1000\)</span>, six starting points of the earlier study and
+the adaptive repair:
 median distance, median cost and number of starting points from which the optimum
 is reached. The first three rows correspond to a manual calibration of the margin;
 the swept rows use no margin.</p>
@@ -751,10 +789,15 @@ the swept rows use no margin.</p>
 </tbody>
 </table>
 </div>
-<p><em>Table C.4. Fixed and swept convexity, <span class="math notranslate nohighlight">\(n = 2\)</span>.</em></p>
-<p>No fixed margin reaches the optimum of both problems from all starting points. The
-best fixed margin, <span class="math notranslate nohighlight">\(100\)</span>, reaches Ackley from four starting points of six, and the
-sweep with the same bound from six. The sweep is also less sensitive to its bound:
+<p><em>Table C.4. Fixed and swept convexity, <span class="math notranslate nohighlight">\(n = 2\)</span>, earlier study, six starting
+points. <a class="reference internal" href="benchmark.html#swept-convexity"><span class="std std-ref">Table 5</span></a> gives four of these rows from
+twenty starting points.</em></p>
+<p>In this earlier study, no fixed margin reaches the optimum of both problems from
+all starting points. The best fixed margin, <span class="math notranslate nohighlight">\(100\)</span>, reaches Ackley from four
+starting points of six, and the sweep with the same bound from six; from twenty
+starting points, these counts become seventeen and nineteen, a difference which
+is not significant, and the only significant difference of Table 5 is the lower
+success of the margin of <span class="math notranslate nohighlight">\(10\)</span>. The sweep is also less sensitive to its bound:
 a bound ten times too large costs <span class="math notranslate nohighlight">\(532\)</span> evaluations against <span class="math notranslate nohighlight">\(491\)</span> on Rastrigin
 without changing the number of starting points reaching the optimum, whereas a
 margin ten times too small reaches it from one of six. On Ackley the overestimated
@@ -859,10 +902,11 @@ is the number of components changed by a candidate.</p>
 <section id="comparison-of-the-metrics">
 <h3>Comparison of the metrics<a class="headerlink" href="#comparison-of-the-metrics" title="Link to this heading">#</a></h3>
 <p>Table C.5 compares four metrics in two variables with ten subdivisions, a budget
-of <span class="math notranslate nohighlight">\(1000\)</span> and eight starting points. <code class="docutils literal notranslate"><span class="pre">indexes</span></code> is the former default based on the
-catalogue values, <code class="docutils literal notranslate"><span class="pre">unit</span></code> the Hamming distance now used, <code class="docutils literal notranslate"><span class="pre">none</span></code> sets all weights to
-zero so that the constraint is inactive, and <code class="docutils literal notranslate"><span class="pre">proximity</span></code> replaces the constraint
-by <span class="math notranslate nohighlight">\(|v^\top\alpha' - v^\top\alpha| \le \texttt{max\_step}\)</span> on the catalogue values
+of <span class="math notranslate nohighlight">\(1000\)</span> and eight starting points of the earlier study. <code class="docutils literal notranslate"><span class="pre">indexes</span></code> is the
+former default based on the catalogue values, <code class="docutils literal notranslate"><span class="pre">unit</span></code> the Hamming distance now
+used, <code class="docutils literal notranslate"><span class="pre">none</span></code> sets all weights to zero so that the constraint is inactive, and
+<code class="docutils literal notranslate"><span class="pre">proximity</span></code> replaces the constraint by
+<span class="math notranslate nohighlight">\(|v^\top\alpha' - v^\top\alpha| \le \texttt{max\_step}\)</span> on the catalogue values
 <span class="math notranslate nohighlight">\(v\)</span>, implemented in the master by the stub of <code class="docutils literal notranslate"><span class="pre">benchmarks/trust_region.py</span></code>.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
@@ -911,15 +955,47 @@ by <span class="math notranslate nohighlight">\(|v^\top\alpha' - v^\top\alpha| \
 </tbody>
 </table>
 </div>
-<p><em>Table C.5. Comparison of the trust-region metrics, <span class="math notranslate nohighlight">\(n = 2\)</span>.</em></p>
-<p>The unit metric with a radius of one gives the best result in every column: it is
-the only configuration reaching Ackley from all eight starting points, the least
-expensive on Rastrigin, and the closest on Griewank, which no configuration
-solves.</p>
+<p><em>Table C.5. Comparison of the trust-region metrics, <span class="math notranslate nohighlight">\(n = 2\)</span>, earlier study,
+eight starting points.</em></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>metric</p></th>
+<th class="head"><p>Rastrigin</p></th>
+<th class="head"><p>Ackley</p></th>
+<th class="head"><p>Griewank</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">unit</span></code>, step 2</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 541 · 19/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 528 · 17/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.007\)</span> · 743 · 0/20</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">unit</span></code>, step 1</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 458 · 20/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 454 · 20/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.007\)</span> · 530 · 0/20</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">none</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 845 · 20/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 591 · 15/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.007\)</span> · 1000 · 0/20</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">proximity</span></code>, step 3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 1000 · 20/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 644 · 20/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.007\)</span> · 1000 · 0/20</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table C.5b. Four rows of Table C.5 from twenty starting points.</em></p>
+<p>The unit metric with a radius of one reaches the optimum of Rastrigin and Ackley
+from all twenty starting points at the lowest cost of Table C.5b, and is among
+the closest on Griewank, which no configuration solves.</p>
 <p>The ordinal proximity, described in the upstream documentation, also reaches
-Ackley from eight starting points when its radius is small, but for <span class="math notranslate nohighlight">\(753\)</span>
-evaluations against <span class="math notranslate nohighlight">\(496\)</span>; on Rastrigin it reaches the optimum from all starting
-points with both radii, for <span class="math notranslate nohighlight">\(822\)</span> or <span class="math notranslate nohighlight">\(990\)</span> evaluations against <span class="math notranslate nohighlight">\(452\)</span>. The
+Rastrigin and Ackley from all twenty starting points when its radius is small,
+but for <span class="math notranslate nohighlight">\(1000\)</span> and <span class="math notranslate nohighlight">\(644\)</span> evaluations against <span class="math notranslate nohighlight">\(458\)</span> and <span class="math notranslate nohighlight">\(454\)</span>. The
 reliability is therefore due to a small neighbourhood, which is expressed at
 lowest cost by counting components. The ordinal interpretation of the interval
 indices brings no improvement on a multimodal landscape, where a neighbouring box
@@ -929,7 +1005,8 @@ rather than an ordinal choice.</p>
 <section id="radius-of-the-trust-region">
 <h3>Radius of the trust region<a class="headerlink" href="#radius-of-the-trust-region" title="Link to this heading">#</a></h3>
 <p>Table C.6 gives the results in five variables with ten subdivisions, a budget of
-<span class="math notranslate nohighlight">\(2500\)</span> and three starting points.</p>
+<span class="math notranslate nohighlight">\(2500\)</span> and twenty starting points: median distance, median cost and number of
+starting points reaching the optimum.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>radius</p></th>
@@ -941,55 +1018,586 @@ rather than an ordinal choice.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>1</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 1230 · 2/3</p></td>
-<td><p><span class="math notranslate nohighlight">\(4.95\)</span> · 2500</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 497 · 1/3</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.025\)</span> · 2500</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.995\)</span> · 1232 · 7/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(6.01\)</span> · 2386 · 3/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 395 · 16/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.027\)</span> · 2408</p></td>
 </tr>
 <tr class="row-odd"><td><p>2</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 2103 · 3/3</p></td>
-<td><p><span class="math notranslate nohighlight">\(6.30\)</span> · 2500</p></td>
-<td><p><span class="math notranslate nohighlight">\(14.14\)</span> · 598 · 1/3</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.027\)</span> · 2500</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 1757 · 15/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(6.30\)</span> · 2500 · 1/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 582 · 15/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.052\)</span> · 2500</p></td>
 </tr>
 <tr class="row-even"><td><p>3</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.995\)</span> · 1895 · 1/3</p></td>
-<td><p><span class="math notranslate nohighlight">\(7.08\)</span> · 2500</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 951 · 2/3</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.025\)</span> · 2500</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 2049 · 15/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(7.08\)</span> · 2500 · 1/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 773 · 20/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.036\)</span> · 2500</p></td>
 </tr>
 <tr class="row-odd"><td><p>5</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 2500 · 2/3</p></td>
-<td><p><span class="math notranslate nohighlight">\(14.93\)</span> · 2500</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 1026 · 2/3</p></td>
-<td><p><span class="math notranslate nohighlight">\(0.111\)</span> · 2500</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 2500 · 15/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(9.06\)</span> · 2500 · 0/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 860 · 20/20</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.067\)</span> · 2500</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p><em>Table C.6. Effect of the trust-region radius, <span class="math notranslate nohighlight">\(n = 5\)</span>.</em></p>
-<p>The radius must be small. The distance on Ackley increases monotonically with the
-radius, and Rastrigin gives the best results with a radius of two, from all
-starting points. With six starting points, the same Rastrigin configuration
-reaches the optimum from six of six for <span class="math notranslate nohighlight">\(1920\)</span> evaluations, against three of six
-with a radius of five, two of six with the diameter of the design space and one
-of six without trust region. The default radius is therefore two
-(<code class="docutils literal notranslate"><span class="pre">TRUST_REGION_RADIUS</span></code>).</p>
+<p><em>Table C.6. Effect of the trust-region radius, <span class="math notranslate nohighlight">\(n = 5\)</span>, twenty starting points.</em></p>
+<p>A radius of one reaches the optimum of Rastrigin from seven starting points,
+significantly less often than a radius of two, from fifteen; larger radii reach
+it as often, at a higher cost. The median distance on Ackley increases with the
+radius. The default radius is two (<code class="docutils literal notranslate"><span class="pre">TRUST_REGION_RADIUS</span></code>).</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
-<p>Styblinski-Tang is an exception: at this density a radius of two is its worst
-setting, with a distance of <span class="math notranslate nohighlight">\(14.14\)</span> against <span class="math notranslate nohighlight">\(0.000\)</span> for radii of one, three and
-five. The same configuration stands out in the density study below. The default
-radius is a good average over these problems and not a general rule; when the
-runs of a problem stop early, the neighbouring radii should be tested first.</p>
+<p>On Styblinski-Tang, a radius of two reaches the optimum from fifteen starting
+points, against twenty with radii of three and five, a difference which is not
+significant. The default radius is a compromise over these problems and not a
+general rule; when the runs of a problem stop early, the neighbouring radii
+should be tested first.</p>
 </div>
 <p>Disabling the shrinking of the trust region, by setting
 <code class="docutils literal notranslate"><span class="pre">step_decreasing_activation</span></code> above the number of iterations, does not help: the
 run then terminates on the stall counter, reaching the optimum from six starting
-points of eight for <span class="math notranslate nohighlight">\(\kappa = 100\)</span>, with identical results for index and unit
-weights, which indicates that the trust region is inactive in both cases. The two
-limits replace each other, so that neither the constant nor the radius alone
-recovers the guarantee.</p>
+points of eight of the earlier study for <span class="math notranslate nohighlight">\(\kappa = 100\)</span>, with identical results
+for index and unit weights, which indicates that the trust region is inactive in
+both cases. The two limits replace each other, so that neither the constant nor
+the radius alone recovers the guarantee.</p>
+</section>
+<section id="euclidean-trust-region">
+<h3>Euclidean trust region<a class="headerlink" href="#euclidean-trust-region" title="Link to this heading">#</a></h3>
+<p>The Hamming region admits any interval along the components it changes, so that a
+radius of two lets a step cross the whole design space along two axes. The
+alternative is to bound the Euclidean distance between the centre of the
+incumbent box and the centre of the candidate box. With <span class="math notranslate nohighlight">\(c_{j,k}\)</span> the centre of
+interval <span class="math notranslate nohighlight">\(k\)</span> of component <span class="math notranslate nohighlight">\(j\)</span> and <span class="math notranslate nohighlight">\(\bar c_j\)</span> that of the incumbent interval,</p>
+<div class="math notranslate nohighlight">
+\[d^2(\alpha) = \sum_j \sum_k \alpha_{j,k} \, (c_{j,k} - \bar c_j)^2 \ \le\ R^2,\]</div>
+<p>which is linear in <span class="math notranslate nohighlight">\(\alpha\)</span>, since exactly one <span class="math notranslate nohighlight">\(\alpha_{j,k}\)</span> is one per
+component, and remains a single constraint of the mixed-integer master. It is
+implemented by patching the master in <code class="docutils literal notranslate"><span class="pre">benchmarks/euclidean_trust_region.py</span></code>,
+with the catalogue weights at zero so that the built-in constraint is inactive;
+the elimination of the boxes already solved and the relaxed problem solved when
+the master is infeasible are those of the master, the ball being added to both.</p>
+<p>The centres are expressed in the design space scaled to <span class="math notranslate nohighlight">\([0, 1]^n\)</span>, and the radii
+in units of the coarsest interval width, <span class="math notranslate nohighlight">\(1 / \min_j m_j\)</span>. A geometric ball then
+covers the same fraction of every component whatever its density, and a step to
+the face neighbour of the coarsest component costs one. With the equal densities
+used here this coincides with counting intervals per component. The schedule is
+that of the master expressed in these units: a floor of one width, so that the
+face neighbours remain admissible, a shrink by <span class="math notranslate nohighlight">\(0.7\)</span> after three stalled
+iterations, a growth by <span class="math notranslate nohighlight">\(1.2\)</span> up to the initial radius when a step lands within
+one width of the border, and parallel probes over
+<code class="docutils literal notranslate"><span class="pre">geomspace(max(R</span> <span class="pre">/</span> <span class="pre">2,</span> <span class="pre">1),</span> <span class="pre">R)</span></code>.</p>
+<p>The initial radius sets the reach. From an interior box of a <span class="math notranslate nohighlight">\(10^5\)</span> subdivision,
+the Hamming radii one and two admit <span class="math notranslate nohighlight">\(46\)</span> and <span class="math notranslate nohighlight">\(856\)</span> boxes, the Euclidean radii
+<span class="math notranslate nohighlight">\(1.5\)</span>, <span class="math notranslate nohighlight">\(2\)</span> and <span class="math notranslate nohighlight">\(3\)</span> admit <span class="math notranslate nohighlight">\(51\)</span>, <span class="math notranslate nohighlight">\(221\)</span> and <span class="math notranslate nohighlight">\(1343\)</span>; in two variables, <span class="math notranslate nohighlight">\(19\)</span> and <span class="math notranslate nohighlight">\(100\)</span>
+against <span class="math notranslate nohighlight">\(9\)</span>, <span class="math notranslate nohighlight">\(13\)</span> and <span class="math notranslate nohighlight">\(29\)</span>. The Euclidean radii <span class="math notranslate nohighlight">\(2\)</span> to <span class="math notranslate nohighlight">\(3\)</span> are therefore the
+counterpart of the default Hamming radius, <span class="math notranslate nohighlight">\(1.5\)</span> that of a Hamming radius of one,
+and <span class="math notranslate nohighlight">\(5\)</span> is a wide region. The Euclidean tables below come from the earlier
+study: their rows <code class="docutils literal notranslate"><span class="pre">hamming</span></code> reproduce Table C.5 and the earlier versions of
+Table C.6 and of Table 6, with the same seeds and budgets.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>trust region</p></th>
+<th class="head"><p>Rastrigin</p></th>
+<th class="head"><p>Ackley</p></th>
+<th class="head"><p>Griewank</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hamming</span></code>, radius 2</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 543 · 8/8</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 560 · 6/8</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.007\)</span> · 618 · 0/8</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hamming</span></code>, radius 1</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 452 · 8/8</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 496 · 8/8</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.007\)</span> · 526 · 0/8</p></td>
+</tr>
+<tr class="row-even"><td><p>Euclidean, radius 1.5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 326 · 8/8</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 356 · 8/8</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.007\)</span> · 500 · 0/8</p></td>
+</tr>
+<tr class="row-odd"><td><p>Euclidean, radius 2</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 444 · 8/8</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 345 · 8/8</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.007\)</span> · 530 · 0/8</p></td>
+</tr>
+<tr class="row-even"><td><p>Euclidean, radius 3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 547 · 8/8</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 494 · 8/8</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.007\)</span> · 596 · 0/8</p></td>
+</tr>
+<tr class="row-odd"><td><p>Euclidean, radius 5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 812 · 8/8</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 513 · 8/8</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.007\)</span> · 964 · 0/8</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table C.11. Hamming and Euclidean trust regions, <span class="math notranslate nohighlight">\(n = 2\)</span>, budget <span class="math notranslate nohighlight">\(1000\)</span>, eight
+starting points.</em></p>
+<p>In two variables, every Euclidean radius reaches Ackley from all eight starting
+points, against six for the default Hamming radius, and the radii <span class="math notranslate nohighlight">\(1.5\)</span> and <span class="math notranslate nohighlight">\(2\)</span>
+are the least expensive configurations on all three problems, <span class="math notranslate nohighlight">\(326\)</span> evaluations
+on Rastrigin against <span class="math notranslate nohighlight">\(452\)</span> for the best Hamming radius. The cost grows with the
+radius, as with the Hamming metric.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>trust region</p></th>
+<th class="head"><p>Rastrigin</p></th>
+<th class="head"><p>Ackley</p></th>
+<th class="head"><p>Styblinski-Tang</p></th>
+<th class="head"><p>Griewank</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hamming</span></code>, radius 2</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 2103 · 3/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(6.302\)</span> · 2500 · 0/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(14.137\)</span> · 598 · 1/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.027\)</span> · 2500 · 0/3</p></td>
+</tr>
+<tr class="row-odd"><td><p>Euclidean, radius 1.5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 1468 · 3/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 2500 · 3/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(28.273\)</span> · 609 · 0/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.022\)</span> · 2388 · 0/3</p></td>
+</tr>
+<tr class="row-even"><td><p>Euclidean, radius 2</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 1588 · 2/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(4.945\)</span> · 1830 · 1/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(28.273\)</span> · 706 · 0/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.025\)</span> · 2051 · 0/3</p></td>
+</tr>
+<tr class="row-odd"><td><p>Euclidean, radius 3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 2459 · 3/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(4.945\)</span> · 2500 · 0/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(28.273\)</span> · 1052 · 0/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.074\)</span> · 2500 · 0/3</p></td>
+</tr>
+<tr class="row-even"><td><p>Euclidean, radius 5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 2500 · 3/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(7.228\)</span> · 2500 · 0/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(14.137\)</span> · 951 · 0/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.094\)</span> · 2500 · 0/3</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table C.12. Hamming and Euclidean trust regions, <span class="math notranslate nohighlight">\(n = 5\)</span>, ten subdivisions,
+budget <span class="math notranslate nohighlight">\(2500\)</span>, three starting points, convexity margin <span class="math notranslate nohighlight">\(100\)</span>.</em></p>
+<p>In five variables the result depends on the problem. The radius <span class="math notranslate nohighlight">\(1.5\)</span> reaches
+Ackley from all three starting points, which no radius achieved in the earlier
+version of Table C.6,
+although within the budget only, and Rastrigin from all
+three for <span class="math notranslate nohighlight">\(1468\)</span> evaluations against <span class="math notranslate nohighlight">\(2103\)</span>; Griewank is marginally closer. On
+Styblinski-Tang every Euclidean radius fails from every starting point, with a
+distance of <span class="math notranslate nohighlight">\(28.27\)</span>, two components left in the wrong basin, against one
+starting point of three for the Hamming region. The two basins of each component
+lie five intervals apart: the Hamming region moves a component from one basin to
+the other in a single step, a ball of radius below five cannot, and the cuts give
+no reason to cross the intervals between them. The Euclidean region is local in
+the sense of the landscape, which helps on the regular lattices of Rastrigin and
+Ackley and prevents the long axial moves that Styblinski-Tang requires. The
+radius again has to be small: from <span class="math notranslate nohighlight">\(1.5\)</span> to <span class="math notranslate nohighlight">\(5\)</span>, the results degrade on every
+problem except Styblinski-Tang.</p>
+<p>The same comparison with the convexity swept, in the setting of Table 6 of the
+results, five starting points and four probes, gives the same pattern.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>trust region</p></th>
+<th class="head"><p>Rastrigin</p></th>
+<th class="head"><p>Ackley</p></th>
+<th class="head"><p>Styblinski-Tang</p></th>
+<th class="head"><p>Griewank</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hamming</span></code>, radius 2</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.995\)</span> · 1650 · 2/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 2500 · 3/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 789 · 4/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.027\)</span> · 2118 · 0/5</p></td>
+</tr>
+<tr class="row-odd"><td><p>Euclidean, radius 1.5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 1375 · 4/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 2500 · 5/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(28.273\)</span> · 759 · 0/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.025\)</span> · 2214 · 0/5</p></td>
+</tr>
+<tr class="row-even"><td><p>Euclidean, radius 2</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 1450 · 4/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 1912 · 5/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(28.273\)</span> · 665 · 0/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.025\)</span> · 2033 · 0/5</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table C.13. Hamming and Euclidean trust regions with swept convexity, <span class="math notranslate nohighlight">\(n = 5\)</span>,
+ten subdivisions, budget <span class="math notranslate nohighlight">\(2500\)</span>, five starting points.</em></p>
+<p>The <code class="docutils literal notranslate"><span class="pre">hamming</span></code> row is that of Table 6; one Styblinski-Tang run ends at a distance
+of <span class="math notranslate nohighlight">\(2  imes 10^{-4}\)</span>, counted as reached by the relative tolerance of the data
+profiles and not by the absolute tolerance of <span class="math notranslate nohighlight">\(10^{-4}\)</span> used here. Both Euclidean
+radii reach Rastrigin from four starting points of five and Ackley from all five,
+against two and three, and lose Styblinski-Tang entirely.</p>
+<p>The Euclidean region is therefore better on the problems whose basins are
+regularly spaced at the scale of the subdivision, Rastrigin and Ackley, at equal
+or lower cost, comparable on Griewank, and worse on a problem whose basins are
+far apart in interval index. It does not replace the Hamming region as the
+default: the failure on Styblinski-Tang is systematic rather than a matter of
+radius, and the density study shows that this problem already suffers from a
+fine subdivision. A region admitting both the ball and the long axial moves,
+the union of a Euclidean ball and a Hamming region of radius one, is a natural
+next step; a union is not a single linear constraint and needs one more binary
+variable in the master, and it was not evaluated.</p>
+</section>
+<section id="euclidean-trust-region-spanning-the-design-space">
+<h3>Euclidean trust region spanning the design space<a class="headerlink" href="#euclidean-trust-region-spanning-the-design-space" title="Link to this heading">#</a></h3>
+<p>A second schedule starts the ball at the diameter of the subdivision and lets
+the probes rather than the radius provide the locality:</p>
+<ul class="simple">
+<li><p>the initial and maximum radius are the distance between the centres of two
+opposite corner boxes, <span class="math notranslate nohighlight">\(\sqrt{\sum_j (m_j - 1)^2 s_j^2}\)</span> in reference widths,
+<span class="math notranslate nohighlight">\(9\sqrt{n}\)</span> with ten subdivisions. This is the smallest radius admitting every
+box from every incumbent; the diameter <span class="math notranslate nohighlight">\(\sqrt{n}\)</span> of <span class="math notranslate nohighlight">\([0, 1]^n\)</span>, <span class="math notranslate nohighlight">\(10\sqrt{n}\)</span>
+widths, admits no further box;</p></li>
+<li><p>with current radius <span class="math notranslate nohighlight">\(R\)</span>, the probes are spread over
+<code class="docutils literal notranslate"><span class="pre">geomspace(max(R</span> <span class="pre">/</span> <span class="pre">(2</span> <span class="pre">sqrt(n)),</span> <span class="pre">1),</span> <span class="pre">R)</span></code>, every probe radius, and <span class="math notranslate nohighlight">\(R\)</span> after a
+shrink, being floored at one width. With equal densities the lowest probe at
+the diameter is <span class="math notranslate nohighlight">\((m - 1)/2\)</span>, <span class="math notranslate nohighlight">\(4.5\)</span> widths whatever <span class="math notranslate nohighlight">\(n\)</span>;</p></li>
+<li><p>the shrink by <span class="math notranslate nohighlight">\(0.7\)</span> and the growth by <span class="math notranslate nohighlight">\(1.2\)</span> are kept.</p></li>
+</ul>
+<p>The master identifies a probe by the position of its radius in its own spread;
+it is therefore given a negligible floor, so that this spread never collapses,
+and each probe is solved at the radius of the same position in the spread above,
+where the floor of one width applies (<code class="docutils literal notranslate"><span class="pre">schedule=&quot;diameter&quot;</span></code> in
+<code class="docutils literal notranslate"><span class="pre">benchmarks/euclidean_trust_region.py</span></code>). Probes at the floor still propose
+distinct boxes, since the boxes proposed earlier in the iteration are eliminated.</p>
+<p>The radius no longer terminates a run. Over the <span class="math notranslate nohighlight">\(24\)</span> runs of Table C.14, the
+diameter schedule ends <span class="math notranslate nohighlight">\(10\)</span> runs on the bound test of the master, the cut model
+over the ball exceeding the best value, <span class="math notranslate nohighlight">\(10\)</span> on the budget and <span class="math notranslate nohighlight">\(4\)</span> when no probe
+proposes a new box; none ends on the stall counter or on an infeasible master.
+With the default radius of two, the Hamming region ends <span class="math notranslate nohighlight">\(23\)</span> runs of <span class="math notranslate nohighlight">\(24\)</span> on the
+bound test. The shrink does conflict with the schedule: it applies after three
+stalled iterations and the run stops after ten, so that the radius decreases at
+most three times between two improvements, to <span class="math notranslate nohighlight">\(0.34\)</span> of the diameter, and in
+practice stays close to it; the locality is that of the lowest probe.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>trust region</p></th>
+<th class="head"><p>Rastrigin</p></th>
+<th class="head"><p>Ackley</p></th>
+<th class="head"><p>Griewank</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hamming</span></code>, radius 2</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 543 · 8/8</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 560 · 6/8</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.007\)</span> · 618 · 0/8</p></td>
+</tr>
+<tr class="row-odd"><td><p>Euclidean, radius 1.5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 326 · 8/8</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 356 · 8/8</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.007\)</span> · 500 · 0/8</p></td>
+</tr>
+<tr class="row-even"><td><p>Euclidean, radius 2</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 444 · 8/8</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 345 · 8/8</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.007\)</span> · 530 · 0/8</p></td>
+</tr>
+<tr class="row-odd"><td><p>Euclidean, diameter</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 920 · 8/8</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 580 · 7/8</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.007\)</span> · 1000 · 0/8</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table C.14. Diameter schedule against the rows of Table C.11, <span class="math notranslate nohighlight">\(n = 2\)</span>.</em></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>trust region</p></th>
+<th class="head"><p>Rastrigin</p></th>
+<th class="head"><p>Ackley</p></th>
+<th class="head"><p>Styblinski-Tang</p></th>
+<th class="head"><p>Griewank</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hamming</span></code>, radius 2</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 2103 · 3/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(6.302\)</span> · 2500 · 0/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(14.137\)</span> · 598 · 1/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.027\)</span> · 2500 · 0/3</p></td>
+</tr>
+<tr class="row-odd"><td><p>Euclidean, radius 1.5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 1468 · 3/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 2500 · 3/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(28.273\)</span> · 609 · 0/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.022\)</span> · 2388 · 0/3</p></td>
+</tr>
+<tr class="row-even"><td><p>Euclidean, diameter</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.995\)</span> · 2500 · 1/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(15.974\)</span> · 2500 · 0/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 868 · 2/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.175\)</span> · 2500 · 0/3</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table C.15. Diameter schedule against the rows of Table C.12, <span class="math notranslate nohighlight">\(n = 5\)</span>,
+convexity margin <span class="math notranslate nohighlight">\(100\)</span>.</em></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>trust region</p></th>
+<th class="head"><p>Rastrigin</p></th>
+<th class="head"><p>Ackley</p></th>
+<th class="head"><p>Styblinski-Tang</p></th>
+<th class="head"><p>Griewank</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hamming</span></code>, radius 2</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.995\)</span> · 1650 · 2/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 2500 · 3/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 789 · 4/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.027\)</span> · 2118 · 0/5</p></td>
+</tr>
+<tr class="row-odd"><td><p>Euclidean, radius 2</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 1450 · 4/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 1912 · 5/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(28.273\)</span> · 665 · 0/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.025\)</span> · 2033 · 0/5</p></td>
+</tr>
+<tr class="row-even"><td><p>Euclidean, diameter</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 2500 · 4/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 2500 · 3/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 1462 · 4/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.044\)</span> · 2500 · 0/5</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table C.16. Diameter schedule against the rows of Table C.13, swept convexity,
+<span class="math notranslate nohighlight">\(n = 5\)</span>, five starting points. As in Table C.13, a Styblinski-Tang run ending
+<span class="math notranslate nohighlight">\(2.16 \cdot 10^{-4}\)</span> from the optimum is not counted as reaching it.</em></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>problem</p></th>
+<th class="head"><p>density</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">hamming</span></code>, radius 2</p></th>
+<th class="head"><p>Euclidean, diameter</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Styblinski-Tang</p></td>
+<td><p><span class="math notranslate nohighlight">\(2^{\times 5}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 601 · 3/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 603 · 3/3</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">partly_multimodal</span></code></p></td>
+<td><p>10, 10, 1, 1, 1</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 729 · 3/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 730 · 3/3</p></td>
+</tr>
+<tr class="row-even"><td><p>Ackley</p></td>
+<td><p><span class="math notranslate nohighlight">\(10^{\times 5}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 2622 · 2/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 4023 · 2/3</p></td>
+</tr>
+<tr class="row-odd"><td><p>Griewank</p></td>
+<td><p>19, 13, 11, 7, 9</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.007\)</span> · 3083 · 2/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.007\)</span> · 5170 · 3/3</p></td>
+</tr>
+<tr class="row-even"><td><p>Rastrigin</p></td>
+<td><p><span class="math notranslate nohighlight">\(10^{\times 5}\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(0.995\)</span> · 1547 · 0/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 3086 · 3/3</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table C.17. Diameter schedule with swept convexity at the estimated densities of
+the earlier rows of Table D.12, three starting points, a distance below
+<span class="math notranslate nohighlight">\(10^{-2}\)</span> counting as reaching the optimum.</em></p>
+<p>With swept convexity, the diameter schedule reaches the optimum at least as
+often as the Hamming region on every problem of Tables C.16 and C.17, and more
+often on Rastrigin, from four starting points of five against two and from three
+of three against none, and on Griewank at the estimated density. It does so at a
+higher cost, the runs going to the budget in Table C.16 and costing up to twice
+as much in Table C.17, and with the calibrated margin of Table C.15 it is worse
+than the Hamming region on Rastrigin and Ackley. The Hamming region of radius
+two therefore remains the default; the diameter schedule is the Euclidean
+variant worth considering together with the swept convexity, when the budget
+allows runs to the end.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p><span class="math notranslate nohighlight">\(n\)</span></p></th>
+<th class="head"><p>trust region</p></th>
+<th class="head"><p>area</p></th>
+<th class="head"><p>at a tenth</p></th>
+<th class="head"><p>at a quarter</p></th>
+<th class="head"><p>at a half</p></th>
+<th class="head"><p>at the budget</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">hamming</span></code>, radius 2</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.87\)</span></p></td>
+<td><p>43%</p></td>
+<td><p>90%</p></td>
+<td><p>96%</p></td>
+<td><p>99%</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>Euclidean, diameter</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.88\)</span></p></td>
+<td><p>68%</p></td>
+<td><p>88%</p></td>
+<td><p>94%</p></td>
+<td><p>99%</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">hamming</span></code>, radius 2</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.64\)</span></p></td>
+<td><p>30%</p></td>
+<td><p>62%</p></td>
+<td><p>73%</p></td>
+<td><p>84%</p></td>
+</tr>
+<tr class="row-odd"><td><p>5</p></td>
+<td><p>Euclidean, diameter</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.61\)</span></p></td>
+<td><p>40%</p></td>
+<td><p>51%</p></td>
+<td><p>68%</p></td>
+<td><p>84%</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table C.20. Data profiles of the swept configuration, four probes and ten
+subdivisions per variable, with either trust region, against the targets of
+Table 7 of the results; five starting points, budget <span class="math notranslate nohighlight">\(500n\)</span>. The Hamming rows
+reproduce the published areas.</em></p>
+<p>Measured by the area under the data profile, the diameter schedule is level with
+the Hamming region in two variables and slightly behind in five (Table C.20):
+it starts faster, but its gains on Rastrigin come late in the budget, and both
+end at the same fraction of the targets. It reaches the optimum more often, not
+sooner.</p>
+</section>
+<section id="euclidean-trust-region-around-the-evaluated-boxes">
+<h3>Euclidean trust region around the evaluated boxes<a class="headerlink" href="#euclidean-trust-region-around-the-evaluated-boxes" title="Link to this heading">#</a></h3>
+<p>A third variant measures the distance of a candidate from the nearest evaluated
+box rather than from the incumbent: a box is admitted when it lies within the
+radius of at least one box already solved, feasible or not. The region is then
+the union of the balls centred on the evaluated boxes, which is not a single
+linear constraint. It is written with one binary <span class="math notranslate nohighlight">\(z_i\)</span> per evaluated box <span class="math notranslate nohighlight">\(i\)</span>,</p>
+<div class="math notranslate nohighlight">
+\[d_i^2(\alpha) + (M_i - R^2)\, z_i \le M_i, \qquad \sum_i z_i \ge 1,\]</div>
+<p><span class="math notranslate nohighlight">\(M_i\)</span> being the largest squared distance from box <span class="math notranslate nohighlight">\(i\)</span>, so that the master
+remains a mixed-integer linear problem with one more binary per evaluated box
+(<code class="docutils literal notranslate"><span class="pre">anchor=&quot;nearest&quot;</span></code> in <code class="docutils literal notranslate"><span class="pre">benchmarks/euclidean_trust_region.py</span></code>). The radius
+schedule is the fixed one of Tables C.11 to C.13.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>trust region</p></th>
+<th class="head"><p>Rastrigin</p></th>
+<th class="head"><p>Ackley</p></th>
+<th class="head"><p>Griewank</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hamming</span></code>, radius 1</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 452 · 8/8</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 496 · 8/8</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.007\)</span> · 526 · 0/8</p></td>
+</tr>
+<tr class="row-odd"><td><p>Euclidean, radius 1.5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 326 · 8/8</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 356 · 8/8</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.007\)</span> · 500 · 0/8</p></td>
+</tr>
+<tr class="row-even"><td><p>nearest box, radius 1.5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 1000 · 8/8</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 585 · 8/8</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.007\)</span> · 1000 · 0/8</p></td>
+</tr>
+<tr class="row-odd"><td><p>nearest box, radius 2</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 993 · 8/8</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 725 · 5/8</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.007\)</span> · 1000 · 0/8</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table C.18. Trust region around the nearest evaluated box, <span class="math notranslate nohighlight">\(n = 2\)</span>, budget
+<span class="math notranslate nohighlight">\(1000\)</span>, eight starting points.</em></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>trust region</p></th>
+<th class="head"><p>Rastrigin</p></th>
+<th class="head"><p>Ackley</p></th>
+<th class="head"><p>Styblinski-Tang</p></th>
+<th class="head"><p>Griewank</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>swept, <code class="docutils literal notranslate"><span class="pre">hamming</span></code>, radius 2</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.995\)</span> · 1650 · 2/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 2500 · 3/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 789 · 4/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.027\)</span> · 2118 · 0/5</p></td>
+</tr>
+<tr class="row-odd"><td><p>swept, nearest box, radius 1.5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 2500 · 5/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(12.350\)</span> · 2500 · 2/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(14.140\)</span> · 1138 · 0/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.025\)</span> · 2500 · 0/5</p></td>
+</tr>
+<tr class="row-even"><td><p>swept, nearest box, radius 2</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.995\)</span> · 2500 · 2/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(7.076\)</span> · 2500 · 2/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(14.140\)</span> · 1526 · 0/5</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.027\)</span> · 2500 · 0/5</p></td>
+</tr>
+<tr class="row-odd"><td><p>margin 100, <code class="docutils literal notranslate"><span class="pre">hamming</span></code>, radius 2</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.000\)</span> · 2103 · 3/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(6.302\)</span> · 2500 · 0/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(14.137\)</span> · 598 · 1/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.027\)</span> · 2500 · 0/3</p></td>
+</tr>
+<tr class="row-even"><td><p>margin 100, nearest box, radius 1.5</p></td>
+<td><p><span class="math notranslate nohighlight">\(1.920\)</span> · 2500 · 1/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(17.770\)</span> · 2500 · 0/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(28.270\)</span> · 1283 · 0/3</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.256\)</span> · 2500 · 0/3</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table C.19. Trust region around the nearest evaluated box, <span class="math notranslate nohighlight">\(n = 5\)</span>, ten
+subdivisions, budget <span class="math notranslate nohighlight">\(2500\)</span>: the swept rows in the setting of Table C.13, five
+starting points, and the calibrated rows in that of Table C.12, three starting
+points.</em></p>
+<p>The union of balls reaches the optimum as often as the other regions in two
+variables, but almost every run spends the whole budget: the region grows with
+every evaluated box and never shrinks, so that the run no longer terminates on
+its own. In five variables, it is the only configuration reaching the optimum
+of Rastrigin from the five starting points of the swept setting, with a radius
+of 1.5, but it loses on Ackley and never reaches the optimum of Styblinski-Tang,
+and with the calibrated margin it is the worst region on all four problems. It
+is not retained.</p>
 </section>
 </section>
 <section id="settings-in-five-variables">
@@ -1395,6 +2003,9 @@ method does not identify these variables by itself.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#constraint">Constraint</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#comparison-of-the-metrics">Comparison of the metrics</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#radius-of-the-trust-region">Radius of the trust region</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#euclidean-trust-region">Euclidean trust region</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#euclidean-trust-region-spanning-the-design-space">Euclidean trust region spanning the design space</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#euclidean-trust-region-around-the-evaluated-boxes">Euclidean trust region around the evaluated boxes</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#settings-in-five-variables">Settings in five variables</a><ul class="pst-show_toc_level nav section-nav flex-column">

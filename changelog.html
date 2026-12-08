@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=e4f5e18b"></script>
+    <script src="_static/documentation_options.js?v=11ac0ff9"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -456,6 +456,109 @@ that no two probes bound the same boxes at the same rung. The three settings
 are refused where the master sweeps the convexity itself, which would ignore
 them. The screening runs of <code class="docutils literal notranslate"><span class="pre">benchmarks/run_screening.py</span></code> committed in
 <code class="docutils literal notranslate"><span class="pre">benchmarks/shards/screen-*</span></code> predate the integer radii.</p></li>
+<li><p>The settings <code class="docutils literal notranslate"><span class="pre">trust_region_metric</span></code>, <code class="docutils literal notranslate"><span class="pre">trust_region_anchor</span></code> and
+<code class="docutils literal notranslate"><span class="pre">trust_region_schedule</span></code>: a Euclidean trust region of the master, the squared
+distance between box centres being linear in the one-hot variables, with a
+fixed radius or a diameter schedule whose probes span <span class="math notranslate nohighlight">\(R/(2\sqrt{n})\)</span> to <span class="math notranslate nohighlight">\(R\)</span>,
+around the incumbent or as a union of balls around the evaluated boxes. The
+master has no such option, so it is supplied around its solves, after
+checking the signatures of the private methods it patches; it is not
+reentrant, and <code class="docutils literal notranslate"><span class="pre">gemseo-bilevel-outer-approximation</span></code> is pinned below 0.2. The
+Hamming metric remains the default. Under the Euclidean metric the triangular
+design spreads its radii as the region spreads the probes, real rather than
+integer, and the diameter schedule keeps them.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">benchmarks/run_review.py</span></code>: ablations of the master problem, a random choice
+of the boxes within the trust region (<code class="docutils literal notranslate"><span class="pre">random_box</span></code>) and cut slopes set to zero
+before the repair (<code class="docutils literal notranslate"><span class="pre">zero_slopes</span></code>), and baselines spending their budget, DIRECT
+without local bias (<code class="docutils literal notranslate"><span class="pre">direct_global</span></code>) and IPOP-CMA-ES (<code class="docutils literal notranslate"><span class="pre">ipop_cmaes</span></code>), compared
+with the configuration from the twenty starting points; summaries in
+<code class="docutils literal notranslate"><span class="pre">docs/_static/review.json</span></code>.</p></li>
+<li><p>Variants of five variables at ten subdivisions per variable: the calibrated
+margin, eight and sixteen probes and the ladder up to 30
+(<code class="docutils literal notranslate"><span class="pre">density_10_margin_100</span></code>, <code class="docutils literal notranslate"><span class="pre">density_10_probes_8</span></code>, <code class="docutils literal notranslate"><span class="pre">density_10_probes_16</span></code>,
+<code class="docutils literal notranslate"><span class="pre">density_10_ceiling_30</span></code>), profiled against the published targets.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">benchmarks/cantilever/polish.py</span></code>: MMA without the box bounds from the best
+design of a cantilever run, with the number of subdivided variables on a face
+of their box.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">benchmarks/exploration_path.py</span></code>: the exploration of the swept method on the
+Rastrigin function in two dimensions, drawn from the master problems recorded
+during one run: the initial boxes and their values, the prediction of the
+outer approximation in the trust region of each probe of the second iteration
+with the box it selects, and the boxes solved during the run. It replaces
+Fig. 9 of the paper.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">benchmarks/cantilever/port_box_subdivision.py</span></code>: the box subdivision on the
+short cantilever of a NumPy port of <code class="docutils literal notranslate"><span class="pre">GGP_main.m</span></code>, with the probes solved over
+several processes and every evaluation logged, so that runs with different
+numbers of probes are compared at the same number of designs evaluated. It
+belongs to the earlier campaign of the benchmark page; the runs of the paper
+are those of <code class="docutils literal notranslate"><span class="pre">benchmarks/cantilever/ggp_study.py</span></code>, below.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">benchmarks/paper_tables.py</span></code>: every other table of the paper, from the
+enumeration of the boxes to the effect of the budget, run again from the
+twenty starting points of the comparison with the baselines, with the same
+tolerance on the success; the summaries are in <code class="docutils literal notranslate"><span class="pre">docs/_static/paper_tables.json</span></code>,
+from which the paper, Tables 1, 3, 4 and 5 of the benchmark page, Tables C.1,
+C.2b, C.3, C.5b and C.6 of annex C, Tables D.1 to D.4, D.6, D.11 and D.12 of
+annex D, and the figures of the density, the encodings and the hierarchies are
+drawn. Claims which no longer hold from twenty starting points were corrected,
+among them the failure of the swept convexity on Rastrigin in five dimensions
+(eleven starting points against fifteen for the calibrated margin, not
+significant), the benefit of the multi-resolution encoding on
+Styblinski-Tang, and the failure of ten subdivisions on Styblinski-Tang. The
+remaining tables of the annexes are labelled as coming from the earlier study.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">benchmarks/run_statistics.py</span></code> and <code class="docutils literal notranslate"><span class="pre">benchmarks/statistics.py</span></code>: the comparison
+with the baselines from twenty starting points per problem, with the exact
+McNemar test on the success, the Wilcoxon signed-rank test on the final
+distance, both corrected by Holm, and a paired bootstrap interval on the area
+under the data profile; the per-run results are in
+<code class="docutils literal notranslate"><span class="pre">docs/_static/statistics.json</span></code>, and Tables 6 to 8 of the benchmark page and
+the data profiles of the baselines are drawn from them.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">benchmarks.run_statistics</span> <span class="pre">--variants</span></code> runs every variant from the
+same twenty starting points, <code class="docutils literal notranslate"><span class="pre">benchmarks.statistics</span></code> compares each with the
+configuration and names those clearly better, and
+<code class="docutils literal notranslate"><span class="pre">benchmarks/confirm_challenger.py</span></code> reruns a selected one on twenty new
+starting points; the variants table of the paper and Table 2 of the benchmark
+page, and Figure 1, are drawn from these runs. Sixteen probes are confirmed
+better on the area in two variables, not on the success, and the
+configuration with four probes is kept.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">benchmarks/small_budget_statistics.py</span></code>: the comparison at <span class="math notranslate nohighlight">\(500\)</span> evaluations
+from the twenty starting points with the paired tests, written to
+<code class="docutils literal notranslate"><span class="pre">docs/_static/small_budget.json</span></code>; <code class="docutils literal notranslate"><span class="pre">data_profiles.collect</span></code> takes a budget for
+every method. Table 9 of the benchmark page and the table of the paper are
+drawn from it.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">benchmarks/tunneling.py</span></code>, the classic tunneling method of Levy and Montalvo
+(1985) as a baseline, with SLSQP in both phases, analytic gradients of the
+tunneling function charged to the same budgeted counter, and settings fixed
+across problems; <code class="docutils literal notranslate"><span class="pre">benchmarks/run_tunneling.py</span></code> runs it under the protocols of
+Tables 6 to 8 and profiles it against the published targets, which it leaves
+unchanged. The variant of Zhang and Norato (2018) is not implemented, its
+formulation not having been verified from an accessible source.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">benchmarks/cantilever/classic_tunneling.py</span></code>, the classic constrained
+tunneling method on the GGP short cantilever, MMA with the preset’s settings
+in both phases, four tunneling searches in parallel, at the budget of the box
+subdivision, resumable from its logs. On the preset <code class="docutils literal notranslate"><span class="pre">short_cantilever_mna</span></code> in
+the GGP environment it reaches C = 82.92 after 39 877 of 56 000 designs, the
+row of Table 10 of the benchmark page and of the paper; the earlier run on a
+NumPy port of <code class="docutils literal notranslate"><span class="pre">GGP_main.m</span></code>, C = 82.8, is kept in Table 11 with its figure and
+data in <code class="docutils literal notranslate"><span class="pre">docs/_static/cantilever_tunneling.json</span></code>. The settings recalled from
+Levy and Montalvo (1985) rather than read from the article are marked as
+such in both drivers and in annex B.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">benchmarks/sweep_termination.py</span></code>, which records why a swept run of the master
+stops, and the explanation of the early termination of the swept Rastrigin
+runs of Table D.12 in annex D.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">docs/figures.py</span></code> draws the manuscript’s data profiles, tunneling included.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">benchmarks/euclidean_trust_region.py</span></code> and Tables C.11 to C.20 of annex C,
+which compare the Euclidean trust region with the Hamming one.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">benchmarks/cantilever/ggp_study.py</span></code>, the comparison on the short cantilever
+of the GGP package with its preset <code class="docutils literal notranslate"><span class="pre">short_cantilever_mna</span></code>,
+<code class="docutils literal notranslate"><span class="pre">benchmarks/cantilever/parallel_time.py</span></code>, the time of these runs against the
+number of local solves run at once, and
+<code class="docutils literal notranslate"><span class="pre">benchmarks/cantilever/cantilever_figure.py</span></code>, the figure of the designs. One
+run per method at 56 000 designs: box subdivision with ten intervals
+C = 82.30, multistart 82.38, classic tunneling 82.92, MMA 84.03, box
+subdivision with two intervals and the Euclidean trust region 97.18, CMA-ES
+and IPOP-CMA-ES 525.07; Table 10 of the benchmark page.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">REPLICATION.md</span></code> and <code class="docutils literal notranslate"><span class="pre">reproduce/</span></code>: the environments and the scripts that
+reproduce every table and figure of the paper.</p></li>
 </ul>
 </section>
 <section id="fixed">
@@ -471,6 +574,9 @@ master, so they apply only while <code class="docutils literal notranslate"><spa
 the import of the package; a script driving the master directly enters
 <code class="docutils literal notranslate"><span class="pre">gemseo_box_subdivision._master_fixes.master_fixes()</span></code> itself. The benchmarks
 install them for their whole process.</p></li>
+<li><p>The fan-out invariance test of <code class="docutils literal notranslate"><span class="pre">benchmarks/test_basin_spacing.py</span></code> is skipped
+when the installed master lacks merge request 139 of
+<code class="docutils literal notranslate"><span class="pre">gemseo-bilevel-outer-approximation</span></code>, which it requires.</p></li>
 </ul>
 </section>
 </section>

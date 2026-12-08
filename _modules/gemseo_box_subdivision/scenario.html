@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=e4f5e18b"></script>
+    <script src="../../_static/documentation_options.js?v=11ac0ff9"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -790,6 +790,17 @@
         <span class="c1"># only to the one this class configures: settings given here override</span>
         <span class="c1"># what the master is told, never what the run needs of it. The fixes of</span>
         <span class="c1"># the master last for the run only, not for the process.</span>
+        <span class="k">if</span> <span class="p">(</span>
+            <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">subdivision</span><span class="p">,</span> <span class="n">MultiResolution</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">box_settings</span><span class="o">.</span><span class="n">trust_region_metric</span> <span class="o">==</span> <span class="s2">"euclidean"</span>
+        <span class="p">):</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"The Euclidean trust region measures the distance between box "</span>
+                <span class="s2">"centres, which the digits of a multi-resolution encoding do not "</span>
+                <span class="s2">"encode; use the Hamming trust region with this encoding."</span>
+            <span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
         <span class="k">with</span> <span class="n">master_fixes</span><span class="p">(),</span> <span class="bp">self</span><span class="o">.</span><span class="n">box_settings</span><span class="o">.</span><span class="n">drive_the_master</span><span class="p">():</span>
             <span class="k">if</span> <span class="n">algo_settings_model</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">algo_settings</span><span class="p">:</span>
                 <span class="n">radius</span> <span class="o">=</span> <span class="kc">None</span>

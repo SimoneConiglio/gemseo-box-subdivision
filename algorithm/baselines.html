@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=e4f5e18b"></script>
+    <script src="../_static/documentation_options.js?v=11ac0ff9"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -456,7 +456,8 @@ is not an alternative a practitioner would use. The comparison therefore include
 methods that address bound-constrained multimodal nonlinear problems, one for
 each of the main families of the class: a restarted local solver, a stochastic
 search and a deterministic partitioning method, complemented by Bayesian
-optimization. They are run by <code class="docutils literal notranslate"><span class="pre">benchmarks/baselines.py</span></code>.</p>
+optimization and by tunneling, a sequence of local solutions each started below
+the level of the last minimum. They are run by <code class="docutils literal notranslate"><span class="pre">benchmarks/baselines.py</span></code>.</p>
 <img alt="Points at which each method evaluates the objective on Rastrigin" class="only-light" src="../_images/sampling.png" />
 <img alt="Points at which each method evaluates the objective on Rastrigin" class="only-dark" src="../_images/sampling-dark.png" />
 <p><em>Figure B.1. Points evaluated on the Rastrigin function by the box subdivision,
@@ -571,6 +572,113 @@ models the landscape, and the run terminates after <span class="math notranslate
 evaluations, at a distance of <span class="math notranslate nohighlight">\(0.286\)</span> from the optimum. A cost below the budget
 therefore indicates termination on this criterion.</p>
 </section>
+<section id="tunneling">
+<h2>Tunneling<a class="headerlink" href="#tunneling" title="Link to this heading">#</a></h2>
+<p><strong>Principle.</strong> The tunneling method (Levy and Montalvo, 1985; Levy and Gómez,
+1985) alternates two phases. A <em>minimization</em> phase runs a local solver from the
+current point and gives a local minimizer <span class="math notranslate nohighlight">\(x^*\)</span> of value <span class="math notranslate nohighlight">\(f^*\)</span>. A <em>tunneling</em>
+phase then looks for a point <span class="math notranslate nohighlight">\(x \neq x^*\)</span> of the design space at the same level
+or below, <span class="math notranslate nohighlight">\(f(x) \le f^*\)</span>, as a non-positive value of the tunneling function</p>
+<div class="math notranslate nohighlight">
+\[T(x) = \frac{f(x) - f^*}
+{\left[(x - x^*)^T (x - x^*)\right]^{\lambda^*}
+\prod_i \left[(x - x_m^i)^T (x - x_m^i)\right]^{\lambda_m}},\]</div>
+<p>minimized by a gradient-based solver from points perturbed around <span class="math notranslate nohighlight">\(x^*\)</span>. The
+pole at <span class="math notranslate nohighlight">\(x^*\)</span> cancels the zero of the numerator there, so that the search does
+not return to the minimizer it starts from. When the search converges to a
+stationary point <span class="math notranslate nohighlight">\(x_m\)</span> of <span class="math notranslate nohighlight">\(T\)</span> with <span class="math notranslate nohighlight">\(T(x_m) &gt; 0\)</span>, a <em>mobile</em> pole is placed at
+<span class="math notranslate nohighlight">\(x_m\)</span> and the search starts again next to it. A point with <span class="math notranslate nohighlight">\(T \le 0\)</span> starts the
+next minimization phase, so that the sequence of minima is non-increasing,
+which Levy and Montalvo call the generalized descent property.</p>
+<p><strong>Information used.</strong> The value of the best minimum found, which sets the
+level the tunneling phase must reach, and the positions of that minimizer and of
+the stationary points of the current tunneling search, which the poles exclude.
+The minima found before are not used. Unlike the multistart, the method is
+sequential and deterministic for a given set of perturbation directions.</p>
+<p><strong>Implementation.</strong> <code class="docutils literal notranslate"><span class="pre">benchmarks/tunneling.py</span></code>, with GEMSEO’s SLSQP, under its
+default settings, in both phases, as for the multistart and the sub-problems of
+the box subdivision. The design variables are bounded, and the bounds are
+handled by SLSQP in both phases. The gradient of <span class="math notranslate nohighlight">\(T\)</span> is analytic,</p>
+<div class="math notranslate nohighlight">
+\[\nabla T = \frac{\nabla f - (f - f^*)\, \nabla \ln D}{D},
+\qquad
+\nabla \ln D = \sum_j 2 \lambda_j \frac{x - x_j}{\|x - x_j\|^2},\]</div>
+<p>with <span class="math notranslate nohighlight">\(D\)</span> the denominator of <span class="math notranslate nohighlight">\(T\)</span> and <span class="math notranslate nohighlight">\(x_j\)</span> its poles, and each evaluation of <span class="math notranslate nohighlight">\(T\)</span>
+or <span class="math notranslate nohighlight">\(\nabla T\)</span> charges the evaluations of <span class="math notranslate nohighlight">\(f\)</span> or <span class="math notranslate nohighlight">\(\nabla f\)</span> it needs, at most one
+of each per point, to the same budgeted counter as the other methods. The
+settings are the same on every problem and were not tuned:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>setting</p></th>
+<th class="head"><p>value</p></th>
+<th class="head"><p>source</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>form of <span class="math notranslate nohighlight">\(T\)</span>, pole at <span class="math notranslate nohighlight">\(x^*\)</span>, mobile poles</p></td>
+<td><p>as above</p></td>
+<td><p>Levy and Montalvo (1985)</p></td>
+</tr>
+<tr class="row-odd"><td><p>initial strength <span class="math notranslate nohighlight">\(\lambda^*\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(1\)</span>, the order of the zero of <span class="math notranslate nohighlight">\(f - f^*\)</span> at a non-degenerate minimizer</p></td>
+<td><p>recalled from Levy and Montalvo (1985), not verified</p></td>
+</tr>
+<tr class="row-even"><td><p>increase of <span class="math notranslate nohighlight">\(\lambda^*\)</span></p></td>
+<td><p>by <span class="math notranslate nohighlight">\(0.1\)</span> until <span class="math notranslate nohighlight">\(\nabla T \cdot (x_0 - x^*) &lt; 0\)</span> at the starting point <span class="math notranslate nohighlight">\(x_0\)</span>, at most <span class="math notranslate nohighlight">\(10\)</span></p></td>
+<td><p>recalled from Levy and Montalvo (1985), not verified; the cap is chosen here</p></td>
+</tr>
+<tr class="row-odd"><td><p>strength <span class="math notranslate nohighlight">\(\lambda_m\)</span> of a mobile pole</p></td>
+<td><p><span class="math notranslate nohighlight">\(1\)</span></p></td>
+<td><p>recalled from Levy and Montalvo (1985), not verified</p></td>
+</tr>
+<tr class="row-even"><td><p>perturbation of <span class="math notranslate nohighlight">\(x^*\)</span> or <span class="math notranslate nohighlight">\(x_m\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(1\%\)</span> of the range of each variable, in a random direction, reflected into the bounds</p></td>
+<td><p>chosen here</p></td>
+</tr>
+<tr class="row-odd"><td><p>mobile poles per tunneling search</p></td>
+<td><p><span class="math notranslate nohighlight">\(n\)</span>, after which a new direction is drawn</p></td>
+<td><p>chosen here</p></td>
+</tr>
+<tr class="row-even"><td><p>tunneling searches per minimizer</p></td>
+<td><p>no limit, the run stopping at the budget</p></td>
+<td><p>chosen here, see below</p></td>
+</tr>
+<tr class="row-odd"><td><p>acceptance of a tunneling point</p></td>
+<td><p><span class="math notranslate nohighlight">\(f(x) &lt; f^*\)</span>, as soon as it is evaluated</p></td>
+<td><p><span class="math notranslate nohighlight">\(T \le 0\)</span> of Levy and Montalvo, made strict</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The rows marked <em>recalled</em> were taken from the descriptions of the method as
+remembered when it was implemented: neither the original articles nor a
+secondary source giving these values could be consulted from the environments
+in which the baseline was written and reviewed, so that they are to be checked
+against the text. Only the form of <span class="math notranslate nohighlight">\(T\)</span>, its poles and the alternation of the
+two phases are certain. The method’s
+own stopping rule ends a run when every tunneling search from a minimizer has
+failed, after a fixed number of searches. The benchmark sets no such number, so
+that the run stops at its budget like the other methods. With two searches per
+variable, run apart as a check of sensitivity from the first five starting
+points of <a class="reference internal" href="benchmark.html#comparison-with-the-baselines"><span class="std std-ref">Table 6</span></a> and from those
+of Table 9, the distances are unchanged except on Griewank in five variables,
+<span class="math notranslate nohighlight">\(0.160\)</span> instead of <span class="math notranslate nohighlight">\(0.123\)</span>, while the median costs of the two-dimensional runs
+over the budget of <span class="math notranslate nohighlight">\(500\)</span> evaluations per variable fall to
+between <span class="math notranslate nohighlight">\(477\)</span> and <span class="math notranslate nohighlight">\(603\)</span> evaluations of their <span class="math notranslate nohighlight">\(1000\)</span>.</p>
+<p><strong>On the cantilever.</strong> The constrained short cantilever of the
+<a class="reference internal" href="benchmark.html#application-to-the-ggp-short-cantilever"><span class="std std-ref">application</span></a> is solved
+by the same method with MMA in both phases, the volume constraint kept in the
+tunneling phase as in Levy and Gómez (1985), poles at every minimizer found,
+and four searches in parallel; its settings, and where they depart from these,
+are given there.</p>
+<p><strong>Variant of Zhang and Norato.</strong> Zhang and Norato (2018) combine a
+gradient-based tunneling method with the geometry projection method in topology
+optimization, and a later article reports that they adapted the method of moving
+asymptotes to it (Papadopoulos, Farrell and Surowiec, 2021). Their tunneling
+function, the type and strength of their poles, their treatment of the
+constraints and their stopping rules could not be verified from an accessible
+source, and this variant is therefore not implemented.</p>
+</section>
 <section id="summary-of-the-methods">
 <h2>Summary of the methods<a class="headerlink" href="#summary-of-the-methods" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -580,6 +688,7 @@ therefore indicates termination on this criterion.</p>
 <th class="head"><p>CMA-ES</p></th>
 <th class="head"><p>DIRECT</p></th>
 <th class="head"><p>EGO</p></th>
+<th class="head"><p>tunneling</p></th>
 <th class="head"><p>box subdivision</p></th>
 </tr>
 </thead>
@@ -589,6 +698,7 @@ therefore indicates termination on this criterion.</p>
 <td><p>no</p></td>
 <td><p>no</p></td>
 <td><p>no</p></td>
+<td><p>yes, in both phases</p></td>
 <td><p>yes, in each sub-problem</p></td>
 </tr>
 <tr class="row-odd"><td><p>stochastic</p></td>
@@ -596,6 +706,7 @@ therefore indicates termination on this criterion.</p>
 <td><p>yes</p></td>
 <td><p>no</p></td>
 <td><p>initial design</p></td>
+<td><p>perturbation directions</p></td>
 <td><p>no</p></td>
 </tr>
 <tr class="row-even"><td><p>use of past evaluations</p></td>
@@ -603,6 +714,7 @@ therefore indicates termination on this criterion.</p>
 <td><p>covariance</p></td>
 <td><p>partition</p></td>
 <td><p>surrogate over all points</p></td>
+<td><p>best level, current poles</p></td>
 <td><p>cuts of all solved boxes</p></td>
 </tr>
 <tr class="row-odd"><td><p>asymptotic guarantee</p></td>
@@ -610,6 +722,7 @@ therefore indicates termination on this criterion.</p>
 <td><p>none</p></td>
 <td><p>dense sampling</p></td>
 <td><p>dense sampling</p></td>
+<td><p>none</p></td>
 <td><p>not attained, see <a class="reference internal" href="tuning.html#termination-of-the-runs"><span class="std std-ref">annex C</span></a></p></td>
 </tr>
 <tr class="row-even"><td><p>parallelism</p></td>
@@ -617,6 +730,7 @@ therefore indicates termination on this criterion.</p>
 <td><p>population</p></td>
 <td><p>potentially optimal rectangles</p></td>
 <td><p>batch of the acquisition</p></td>
+<td><p>tunneling searches</p></td>
 <td><p>boxes of an iteration</p></td>
 </tr>
 <tr class="row-odd"><td><p>own cost per iteration</p></td>
@@ -624,6 +738,7 @@ therefore indicates termination on this criterion.</p>
 <td><p>negligible</p></td>
 <td><p>negligible</p></td>
 <td><p>cubic in the number of points</p></td>
+<td><p>negligible</p></td>
 <td><p>one mixed-integer solution</p></td>
 </tr>
 <tr class="row-even"><td><p>intended use</p></td>
@@ -631,6 +746,7 @@ therefore indicates termination on this criterion.</p>
 <td><p>rippled landscapes, no gradient</p></td>
 <td><p>low dimension</p></td>
 <td><p>expensive objective, small budget</p></td>
+<td><p>escaping a local minimum with gradients</p></td>
 <td><p>expensive sub-problem with adjoint</p></td>
 </tr>
 </tbody>
@@ -716,6 +832,18 @@ optimization without the Lipschitz constant.</em> Journal of Optimization Theory
 and Applications, 79(1), 157-181.</p></li>
 <li><p>Virtanen, P., et al. (2020). <em>SciPy 1.0: fundamental algorithms for scientific
 computing in Python.</em> Nature Methods, 17, 261-272.</p></li>
+<li><p>Levy, A. V., &amp; Montalvo, A. (1985). <em>The tunneling algorithm for the global
+minimization of functions.</em> SIAM Journal on Scientific and Statistical
+Computing, 6(1), 15-29.</p></li>
+<li><p>Levy, A. V., &amp; Gómez, S. (1985). <em>The tunneling method applied to global
+optimization.</em> In P. T. Boggs, R. H. Byrd &amp; R. B. Schnabel (Eds.), Numerical
+Optimization 1984 (pp. 213-244). SIAM.</p></li>
+<li><p>Zhang, S., &amp; Norato, J. A. (2018). <em>Finding better local optima in topology
+optimization via tunneling.</em> ASME IDETC/CIE 2018, DETC2018-86116.</p></li>
+<li><p>Papadopoulos, I. P. A., Farrell, P. E., &amp; Surowiec, T. M. (2021). <em>Computing
+multiple solutions of topology optimization problems.</em> SIAM Journal on
+Scientific Computing, 43(3), A1555-A1582; preprint 2021-03 of the
+Mathematical Institute, University of Oxford.</p></li>
 <li><p>Gallard, F., et al. (2018). <em>GEMS: a Python library for automation of
 multidisciplinary design optimization process generation.</em> AIAA/ASCE/AHS/ASC
 Structures, Structural Dynamics, and Materials Conference.</p></li>
@@ -774,6 +902,7 @@ Structures, Structural Dynamics, and Materials Conference.</p></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cma-es">CMA-ES</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#direct">DIRECT</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ego">EGO</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tunneling">Tunneling</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#summary-of-the-methods">Summary of the methods</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#budget-accounting">Budget accounting</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#methods-not-included">Methods not included</a></li>
