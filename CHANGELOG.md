@@ -26,7 +26,13 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.4.0 (2026-12-08)
+
+The master of the swept construction can be solved by HiGHS with a time or node
+limit, its probes laid out in a triangular design, and its trust region measured
+by the Euclidean distance between box centres rather than by the Hamming one.
+The benchmarks gain the runs, the statistics and the scripts behind the paper,
+which `REPLICATION.md` explains how to reproduce.
 
 ### Added
 
@@ -148,6 +154,7 @@ and this project adheres to
   and IPOP-CMA-ES 525.07; Table 10 of the benchmark page.
 - `REPLICATION.md` and `reproduce/`: the environments and the scripts that
   reproduce every table and figure of the paper.
+- `paper/`: the manuscript, with its tables and figures.
 
 ### Fixed
 
