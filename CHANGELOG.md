@@ -44,6 +44,17 @@ and this project adheres to
   are refused where the master sweeps the convexity itself, which would ignore
   them. The screening runs of `benchmarks/run_screening.py` committed in
   `benchmarks/shards/screen-*` predate the integer radii.
+- The settings `trust_region_metric`, `trust_region_anchor` and
+  `trust_region_schedule`: a Euclidean trust region of the master, the squared
+  distance between box centres being linear in the one-hot variables, with a
+  fixed radius or a diameter schedule whose probes span $R/(2\sqrt{n})$ to $R$,
+  around the incumbent or as a union of balls around the evaluated boxes. The
+  master has no such option, so it is supplied around its solves, after
+  checking the signatures of the private methods it patches; it is not
+  reentrant, and `gemseo-bilevel-outer-approximation` is pinned below 0.2. The
+  Hamming metric remains the default. Under the Euclidean metric the triangular
+  design spreads its radii as the region spreads the probes, real rather than
+  integer, and the diameter schedule keeps them.
 
 ### Fixed
 
