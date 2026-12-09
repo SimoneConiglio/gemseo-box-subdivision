@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=beea4f70"></script>
+    <script src="_static/documentation_options.js?v=2d6a4103"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -439,6 +439,14 @@ and this project adheres to
 <a class="reference external" href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
 <section id="unreleased">
 <h2>Unreleased<a class="headerlink" href="#unreleased" title="Link to this heading">#</a></h2>
+</section>
+<section id="id1">
+<span id="040-2026-12-08"></span><h2>0.4.0 (2026-12-08)<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<p>The master of the swept construction can be solved by HiGHS with a time or node
+limit, its probes laid out in a triangular design, and its trust region measured
+by the Euclidean distance between box centres rather than by the Hamming one.
+The benchmarks gain the runs, the statistics and the scripts behind the paper,
+which <code class="docutils literal notranslate"><span class="pre">REPLICATION.md</span></code> explains how to reproduce.</p>
 <section id="added">
 <h3>Added<a class="headerlink" href="#added" title="Link to this heading">#</a></h3>
 <ul class="simple">
@@ -559,6 +567,8 @@ subdivision with two intervals and the Euclidean trust region 97.18, CMA-ES
 and IPOP-CMA-ES 525.07; Table 10 of the benchmark page.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">REPLICATION.md</span></code> and <code class="docutils literal notranslate"><span class="pre">reproduce/</span></code>: the environments and the scripts that
 reproduce every table and figure of the paper.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">paper/</span></code>: the manuscript, with its tables and figures, left out of the source
+distribution.</p></li>
 </ul>
 </section>
 <section id="fixed">
@@ -580,10 +590,10 @@ when the installed master lacks merge request 139 of
 </ul>
 </section>
 </section>
-<section id="id1">
-<span id="030-2026-10-03"></span><h2>0.3.0 (2026-10-03)<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
 <section id="id2">
-<span id="added-1"></span><h3>Added<a class="headerlink" href="#id2" title="Link to this heading">#</a></h3>
+<span id="030-2026-10-03"></span><h2>0.3.0 (2026-10-03)<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
+<section id="id3">
+<span id="added-1"></span><h3>Added<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">benchmarks/basin_spacing.py</span></code>, which <strong>proposes the number of subdivisions
 per variable</strong> instead of requiring it declared. The density was the one
@@ -686,8 +696,8 @@ table and figure are rebuilt from the runs of the profiles, five starting
 points instead of three.</p></li>
 </ul>
 </section>
-<section id="id3">
-<span id="fixed-1"></span><h3>Fixed<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
+<section id="id4">
+<span id="fixed-1"></span><h3>Fixed<a class="headerlink" href="#id4" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>The constraint formulation no longer fails when only some of the variables
 are subdivided: the adapter starting a sub-problem inside its box sets the
@@ -792,8 +802,8 @@ gets a feed-forward evaluation and no warning.</p></li>
 </ul>
 </section>
 </section>
-<section id="id4">
-<span id="020-2026-09-19"></span><h2>0.2.0 (2026-09-19)<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
+<section id="id5">
+<span id="020-2026-09-19"></span><h2>0.2.0 (2026-09-19)<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
 <p>The settings, in two entry points: the general construction, which names the
 master and the solver running inside a box, and the swept one, which asks the
 master to sweep the convexity rather than asking its user for a margin in the
@@ -806,8 +816,8 @@ calibrated one on every problem of the benchmark, and reaches it from more
 starting points on two of them. The numbers this release reports are therefore
 the ones a user gets without first tuning the method to the problem they are
 about to solve.</p>
-<section id="id5">
-<span id="added-2"></span><h3>Added<a class="headerlink" href="#id5" title="Link to this heading">#</a></h3>
+<section id="id6">
+<span id="added-2"></span><h3>Added<a class="headerlink" href="#id6" title="Link to this heading">#</a></h3>
 <ul>
 <li><p>The algorithm of each of the two levels is a setting, with its own settings:
 <code class="docutils literal notranslate"><span class="pre">BoxSubdivisionSettings.master_algo_name</span></code> and <code class="docutils literal notranslate"><span class="pre">master_algo_settings</span></code> for the
@@ -858,8 +868,8 @@ sweep.</p>
 </li>
 </ul>
 </section>
-<section id="id6">
-<span id="changed-1"></span><h3>Changed<a class="headerlink" href="#id6" title="Link to this heading">#</a></h3>
+<section id="id7">
+<span id="changed-1"></span><h3>Changed<a class="headerlink" href="#id7" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p><strong>Every setting is given by name.</strong> The three settings classes are keyword-only,
 since which one holds which setting follows what applies to what rather than an
@@ -917,8 +927,8 @@ published. See <code class="docutils literal notranslate"><span class="pre">CONT
 old name still works, and warns; given both, <code class="docutils literal notranslate"><span class="pre">master_algo_settings</span></code> wins.</p></li>
 </ul>
 </section>
-<section id="id7">
-<span id="fixed-2"></span><h3>Fixed<a class="headerlink" href="#id7" title="Link to this heading">#</a></h3>
+<section id="id8">
+<span id="fixed-2"></span><h3>Fixed<a class="headerlink" href="#id8" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>A variable of size <span class="math notranslate nohighlight">\(s\)</span> subdivided into <span class="math notranslate nohighlight">\(m\)</span> was always <span class="math notranslate nohighlight">\(s\)</span> independent choices
 of one subdivision out of <span class="math notranslate nohighlight">\(m\)</span>, one one-hot group per component, and it still
@@ -931,15 +941,15 @@ the same master.</p></li>
 </ul>
 </section>
 </section>
-<section id="id8">
-<span id="010-2026-09-15"></span><h2>0.1.0 (2026-09-15)<a class="headerlink" href="#id8" title="Link to this heading">#</a></h2>
+<section id="id9">
+<span id="010-2026-09-15"></span><h2>0.1.0 (2026-09-15)<a class="headerlink" href="#id9" title="Link to this heading">#</a></h2>
 <p>First public release.</p>
 <p>The method, its four constructions and the benchmark that measures them. The
 results are measurements on the problems reported, not a claim of generalization:
 the settings were tuned on those very problems, and the convexity margin is in
 the units of the objective, so it does not transfer between them unchanged.</p>
-<section id="id9">
-<span id="added-3"></span><h3>Added<a class="headerlink" href="#id9" title="Link to this heading">#</a></h3>
+<section id="id10">
+<span id="added-3"></span><h3>Added<a class="headerlink" href="#id10" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>EGO, the Bayesian optimization of <code class="docutils literal notranslate"><span class="pre">egobox</span></code>, is a fifth baseline, and with it a
 comparison at one budget of five hundred evaluations that every method can
@@ -1008,8 +1018,8 @@ formulation solving the sub-problem in the normalized variables of the box.</p><
 formulations, and the convexification tuned for each of them.</p></li>
 </ul>
 </section>
-<section id="id10">
-<span id="changed-2"></span><h3>Changed<a class="headerlink" href="#id10" title="Link to this heading">#</a></h3>
+<section id="id11">
+<span id="changed-2"></span><h3>Changed<a class="headerlink" href="#id11" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>The multi-resolution encoding, one categorical variable per level, is part of
 the package rather than of the benchmarks: <code class="docutils literal notranslate"><span class="pre">MultiResolution</span></code> and
@@ -1063,8 +1073,8 @@ GitHub Pages by a dedicated workflow.</p></li>
 navigation, a page outline and cards on the landing pages.</p></li>
 </ul>
 </section>
-<section id="id11">
-<span id="fixed-3"></span><h3>Fixed<a class="headerlink" href="#id11" title="Link to this heading">#</a></h3>
+<section id="id12">
+<span id="fixed-3"></span><h3>Fixed<a class="headerlink" href="#id12" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>The trust region of the master measures a distance. The design spaces of this
 package now weigh every subdivision alike, so that the distance between two
@@ -1148,29 +1158,30 @@ CDNs, or a local build, left unreachable.</p></li>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unreleased">Unreleased</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unreleased">Unreleased</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">0.4.0 (2026-12-08)</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#added">Added</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fixed">Fixed</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">0.3.0 (2026-10-03)</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">Added</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">0.3.0 (2026-10-03)</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Added</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#changed">Changed</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Fixed</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">Fixed</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#documentation">Documentation</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">0.2.0 (2026-09-19)</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">Added</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">Changed</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">0.2.0 (2026-09-19)</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">Added</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">Changed</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#deprecated">Deprecated</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">Fixed</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">Fixed</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">0.1.0 (2026-09-15)</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">Added</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">Changed</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">Fixed</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">0.1.0 (2026-09-15)</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">Added</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">Changed</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">Fixed</a></li>
 </ul>
 </li>
 </ul>
