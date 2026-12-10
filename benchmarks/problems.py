@@ -24,18 +24,21 @@ method for a reason that has nothing to do with the method.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import cache
 from functools import partial
 from typing import TYPE_CHECKING
 from typing import Any
 from typing import Final
 
 from gemseo.core.discipline import Discipline
+from numpy import abs as np_abs
 from numpy import arange
 from numpy import array
 from numpy import atleast_2d
 from numpy import cos
 from numpy import e
 from numpy import exp
+from numpy import linspace
 from numpy import ndarray
 from numpy import pi
 from numpy import prod
@@ -43,6 +46,8 @@ from numpy import sin
 from numpy import sqrt
 from numpy import sum as np_sum
 from numpy import zeros
+from scipy.optimize import minimize_scalar
+from scipy.stats import ortho_group
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -193,6 +198,281 @@ class Problem:
     """The global minimum, as a function of the dimension."""
 
 
+SCHWEFEL_CONSTANT: Final[float] = 418.9828872724338
+"""The constant of the Schwefel function per variable, the maximum of
+$x \\sin\\sqrt{|x|}$ over $[-500, 500]$ to the precision of the literature."""
+
+
+def schwefel(x: ndarray) -> float:
+    """Schwefel 2.26, whose optimum is near the bound, far from the second best.
+
+    The second best local minimum is at the other end of the domain, so that a
+    search drawn toward the best minima found so far is led away from the
+    optimum.
+
+    Args:
+        x: The design value.
+
+    Returns:
+        The objective value.
+    """
+    return float(SCHWEFEL_CONSTANT * x.size - np_sum(x * sin(sqrt(np_abs(x)))))
+
+
+def schwefel_gradient(x: ndarray) -> ndarray:
+    """The gradient of :func:`.schwefel`.
+
+    Args:
+        x: The design value.
+
+    Returns:
+        The gradient.
+    """
+    root = sqrt(np_abs(x))
+    return -(sin(root) + 0.5 * root * cos(root))
+
+
+@cache
+def _schwefel_term_minimum() -> float:
+    """Return the minimum of one term of :func:`.schwefel` over its bounds."""
+    solution = minimize_scalar(
+        lambda t: -t * float(sin(sqrt(abs(t)))),
+        bounds=(400.0, 450.0),
+        method="bounded",
+        options={"xatol": 1e-12},
+    )
+    return SCHWEFEL_CONSTANT + float(solution.fun)
+
+
+def _levy_w(x: ndarray) -> ndarray:
+    """Return the change of variable of :func:`.levy`."""
+    return 1.0 + (x - 1.0) / 4.0
+
+
+def levy(x: ndarray) -> float:
+    """Levy, in its form coupling each variable with the next one.
+
+    The widespread form multiplies the term of each variable by a function of
+    the same variable, which makes it separable; this one, that of Levy and
+    Montalvo, multiplies it by a function of the next variable.
+
+    Args:
+        x: The design value.
+
+    Returns:
+        The objective value.
+    """
+    w = _levy_w(x)
+    return float(
+        sin(pi * w[0]) ** 2
+        + np_sum((w[:-1] - 1.0) ** 2 * (1.0 + 10.0 * sin(pi * w[1:]) ** 2))
+        + (w[-1] - 1.0) ** 2 * (1.0 + sin(2.0 * pi * w[-1]) ** 2)
+    )
+
+
+def levy_gradient(x: ndarray) -> ndarray:
+    """The gradient of :func:`.levy`.
+
+    Args:
+        x: The design value.
+
+    Returns:
+        The gradient.
+    """
+    w = _levy_w(x)
+    gradient = zeros(x.size)
+    gradient[0] = 2.0 * pi * sin(pi * w[0]) * cos(pi * w[0])
+    gradient[:-1] += 2.0 * (w[:-1] - 1.0) * (1.0 + 10.0 * sin(pi * w[1:]) ** 2)
+    gradient[1:] += (w[:-1] - 1.0) ** 2 * 20.0 * pi * sin(pi * w[1:]) * cos(pi * w[1:])
+    last = w[-1] - 1.0
+    gradient[-1] += 2.0 * last * (1.0 + sin(2.0 * pi * w[-1]) ** 2) + last**2 * (
+        4.0 * pi * sin(2.0 * pi * w[-1]) * cos(2.0 * pi * w[-1])
+    )
+    return gradient / 4.0
+
+
+LUNACEK_CENTER: Final[float] = 2.5
+"""The center of the funnel of the global minimum of :func:`.lunacek`."""
+
+
+def _lunacek_parameters(n: int) -> tuple[float, float]:
+    """Return the scale and the center of the second funnel of :func:`.lunacek`."""
+    scale = 1.0 - 1.0 / (2.0 * float(sqrt(n + 20.0)) - 8.2)
+    return scale, -float(sqrt((LUNACEK_CENTER**2 - 1.0) / scale))
+
+
+def lunacek(x: ndarray) -> float:
+    """Lunacek bi-Rastrigin, a Rastrigin function on two funnels.
+
+    The funnel of the global minimum is the narrower one, so that a search
+    following the overall trend of the function is led to the other one. The
+    minimum of the two funnels couples the variables.
+
+    Args:
+        x: The design value.
+
+    Returns:
+        The objective value.
+    """
+    n = x.size
+    scale, center = _lunacek_parameters(n)
+    return float(
+        min(
+            np_sum((x - LUNACEK_CENTER) ** 2),
+            n + scale * np_sum((x - center) ** 2),
+        )
+        + 10.0 * np_sum(1.0 - cos(2.0 * pi * (x - LUNACEK_CENTER)))
+    )
+
+
+def lunacek_gradient(x: ndarray) -> ndarray:
+    """The gradient of :func:`.lunacek`, where the active funnel is unique.
+
+    Args:
+        x: The design value.
+
+    Returns:
+        The gradient.
+    """
+    n = x.size
+    scale, center = _lunacek_parameters(n)
+    first = np_sum((x - LUNACEK_CENTER) ** 2)
+    second = n + scale * np_sum((x - center) ** 2)
+    funnel = (
+        2.0 * (x - LUNACEK_CENTER) if first <= second else 2.0 * scale * (x - center)
+    )
+    return funnel + 20.0 * pi * sin(2.0 * pi * (x - LUNACEK_CENTER))
+
+
+MICHALEWICZ_STEEPNESS: Final[int] = 10
+"""The steepness of the valleys of :func:`.michalewicz`."""
+
+
+def michalewicz(x: ndarray) -> float:
+    """Michalewicz, whose minima lie in narrow valleys of different widths.
+
+    Args:
+        x: The design value.
+
+    Returns:
+        The objective value.
+    """
+    indexes = arange(1, x.size + 1)
+    return float(
+        -np_sum(sin(x) * sin(indexes * x**2 / pi) ** (2 * MICHALEWICZ_STEEPNESS))
+    )
+
+
+def michalewicz_gradient(x: ndarray) -> ndarray:
+    """The gradient of :func:`.michalewicz`.
+
+    Args:
+        x: The design value.
+
+    Returns:
+        The gradient.
+    """
+    m = 2 * MICHALEWICZ_STEEPNESS
+    indexes = arange(1, x.size + 1)
+    inner = indexes * x**2 / pi
+    return -(
+        cos(x) * sin(inner) ** m
+        + sin(x) * m * sin(inner) ** (m - 1) * cos(inner) * 2.0 * indexes * x / pi
+    )
+
+
+@cache
+def michalewicz_minimum(n: int) -> float:
+    r"""Return the global minimum of :func:`.michalewicz`.
+
+    The function is a sum of terms of one variable each, so that its minimum is
+    the sum of the minima of the terms, each found on a fine grid of $[0, \\pi]$
+    and refined by a bounded scalar minimization.
+
+    Args:
+        n: The number of variables.
+
+    Returns:
+        The global minimum.
+    """
+    m = 2 * MICHALEWICZ_STEEPNESS
+    grid = linspace(0.0, pi, 200001)
+    total = 0.0
+    for i in range(1, n + 1):
+
+        def term(t: float, i: int = i) -> float:
+            return -float(sin(t) * sin(i * t**2 / pi) ** m)
+
+        values = -sin(grid) * sin(i * grid**2 / pi) ** m
+        k = int(values.argmin())
+        step = grid[1] - grid[0]
+        solution = minimize_scalar(
+            term,
+            bounds=(max(0.0, grid[k] - step), min(pi, grid[k] + step)),
+            method="bounded",
+            options={"xatol": 1e-12},
+        )
+        total += min(float(solution.fun), float(values[k]))
+    return total
+
+
+ROTATION_SEED: Final[int] = 20260
+"""The seed of the rotations of the rotated problems."""
+
+
+@cache
+def rotation(n: int) -> ndarray:
+    """Return the rotation of the rotated problems in a dimension.
+
+    Args:
+        n: The number of variables.
+
+    Returns:
+        A random orthogonal matrix, the same at every call.
+    """
+    return ortho_group.rvs(n, random_state=ROTATION_SEED)
+
+
+def _rotated_value(
+    function: Callable[[ndarray], float], center: float, x: ndarray
+) -> float:
+    """Return a function of the rotation of a point about its minimizer.
+
+    Args:
+        function: The function.
+        center: The value of every component of the minimizer.
+        x: The design value.
+
+    Returns:
+        The value.
+    """
+    return function(center + rotation(x.size) @ (x - center))
+
+
+def _rotated_gradient(
+    gradient: Callable[[ndarray], ndarray], center: float, x: ndarray
+) -> ndarray:
+    """Return the gradient of :func:`._rotated_value`.
+
+    Args:
+        gradient: The gradient of the function.
+        center: The value of every component of the minimizer.
+        x: The design value.
+
+    Returns:
+        The gradient.
+    """
+    matrix = rotation(x.size)
+    return matrix.T @ gradient(center + matrix @ (x - center))
+
+
+STYBLINSKI_TANG_MINIMIZER: Final[float] = -2.903534027771177
+"""Every component of the minimizer of :func:`.styblinski_tang`."""
+
+STYBLINSKI_TANG_MINIMUM: Final[float] = -39.16616570377142
+"""The minimum of :func:`.styblinski_tang` per variable."""
+
+
 N_MULTIMODAL: Final[int] = 2
 """The number of multimodal variables of :func:`.partly_multimodal`."""
 
@@ -281,7 +561,7 @@ PROBLEMS: dict[str, Problem] = {
             styblinski_tang_gradient,
             -4.9,
             5.1,
-            lambda n: -39.16616570377142 * n,
+            lambda n: STYBLINSKI_TANG_MINIMUM * n,
         ),
         Problem(
             "griewank",
@@ -301,6 +581,56 @@ PROBLEMS: dict[str, Problem] = {
                 lambda n: 0.0,  # noqa: ARG005
             )
             for label, scale in RASTRIGIN_SCALES.items()
+        ),
+        Problem(
+            "schwefel",
+            schwefel,
+            schwefel_gradient,
+            -497.3,
+            502.7,
+            lambda n: n * _schwefel_term_minimum(),
+        ),
+        Problem(
+            "levy",
+            levy,
+            levy_gradient,
+            -9.7,
+            10.3,
+            lambda n: 0.0,  # noqa: ARG005
+        ),
+        Problem(
+            "lunacek",
+            lunacek,
+            lunacek_gradient,
+            -4.9,
+            5.1,
+            lambda n: 0.0,  # noqa: ARG005
+        ),
+        Problem(
+            "michalewicz",
+            michalewicz,
+            michalewicz_gradient,
+            0.0,
+            pi,
+            michalewicz_minimum,
+        ),
+        Problem(
+            "rastrigin_rotated",
+            partial(_rotated_value, rastrigin, 0.0),
+            partial(_rotated_gradient, rastrigin_gradient, 0.0),
+            RASTRIGIN_LOWER_BOUND,
+            RASTRIGIN_UPPER_BOUND,
+            lambda n: 0.0,  # noqa: ARG005
+        ),
+        Problem(
+            "styblinski_tang_rotated",
+            partial(_rotated_value, styblinski_tang, STYBLINSKI_TANG_MINIMIZER),
+            partial(
+                _rotated_gradient, styblinski_tang_gradient, STYBLINSKI_TANG_MINIMIZER
+            ),
+            -4.9,
+            5.1,
+            lambda n: STYBLINSKI_TANG_MINIMUM * n,
         ),
         Problem(
             "partly_multimodal",

@@ -789,6 +789,40 @@ def _result(
     )
 
 
+def run_local(
+    problem: Problem, dimension: int, seed: int, budget: int, adjoint: bool
+) -> Result:
+    """Run a single local optimization from the starting point.
+
+    Its success rate measures how often the optimum is reached without any
+    global search, that is how easy the problem is for a local solver.
+
+    Args:
+        problem: The problem.
+        dimension: The number of design variables.
+        seed: The seed of the starting point.
+        budget: The budget in equivalent objective evaluations.
+        adjoint: Whether a gradient costs one objective evaluation.
+
+    Returns:
+        The outcome of the run.
+    """
+    counter = BudgetedCounter(problem, dimension, budget, adjoint)
+    design_space = _design_space(
+        problem, dimension, _starting_point(problem, dimension, seed)
+    )
+    optimization_problem = OptimizationProblem(design_space)
+    optimization_problem.objective = MDOFunction(
+        counter.objective, "f", jac=counter.gradient
+    )
+    with suppress(BudgetExceededError):
+        OptimizationLibraryFactory().execute(
+            optimization_problem, algo_name="SLSQP", max_iter=10000
+        )
+
+    return _result("local", problem, dimension, seed, counter, adjoint)
+
+
 RUNNERS = {
     "box_subdivision": run_box_subdivision,
     "box_subdivision_swept": run_swept_box_subdivision,
@@ -801,6 +835,7 @@ RUNNERS = {
     "ipop_cmaes": run_ipop_cmaes,
     "multistart_10": run_multistart_10,
     "mlsl": run_mlsl,
+    "local": run_local,
 }
 """The runner of each method."""
 
