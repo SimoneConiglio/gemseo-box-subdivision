@@ -217,6 +217,58 @@ def _master_replaced(mode: str, seed: int) -> Iterator[None]:
         core.OuterApproximationOptimizer._solve_milp = original
 
 
+@contextmanager
+def _initial_design_seeded(seed: int) -> Iterator[None]:
+    """Draw the initial boxes of the master with a given seed.
+
+    The master draws its initial design, one box per probe, with the default
+    seed of GEMSEO, so that every starting point shares all but the box that
+    contains it. Here the seed is that of the starting point.
+
+    Args:
+        seed: The seed of the initial design.
+
+    Yields:
+        Nothing.
+    """
+    import gemseo  # noqa: PLC0415
+
+    original = gemseo.compute_doe
+
+    def compute_doe(*args, **settings):  # noqa: ANN002, ANN003, ANN202
+        settings.setdefault("seed", seed)
+        return original(*args, **settings)
+
+    gemseo.compute_doe = compute_doe
+    try:
+        yield
+    finally:
+        gemseo.compute_doe = original
+
+
+def run_seeded(
+    problem: Problem, dimension: int, seed: int, budget: int, name: str = "seeded"
+) -> Result:
+    """Run the configuration with its initial boxes drawn from the starting point.
+
+    Args:
+        problem: The problem.
+        dimension: The number of design variables.
+        seed: The seed of the starting point and of the initial design.
+        budget: The budget in equivalent evaluations.
+        name: The name of the variant.
+
+    Returns:
+        The outcome of the run.
+    """
+    n_subdivisions = 10 if dimension == 5 else 0
+    with _initial_design_seeded(seed):
+        result = run_swept_box_subdivision(
+            problem, dimension, seed, budget, True, n_subdivisions=n_subdivisions
+        )
+    return replace(result, method=name)
+
+
 def run_ablation(
     mode: str, problem: Problem, dimension: int, seed: int, budget: int
 ) -> Result:
@@ -386,6 +438,7 @@ EUCLIDEAN_NEAREST = {
 VARIANTS: dict[str, tuple[str, Callable[[Problem, int, int, int], Result]]] = {
     "swept": ("swept, 4 probes", partial(run_swept, "swept")),
     "margin_100": ("calibrated, margin 100", run_calibrated),
+    "seeded": ("configuration, initial boxes seeded by the start", run_seeded),
     "probes_8": (
         "swept, 8 probes",
         partial(run_swept, "probes_8", n_parallel_points=8),

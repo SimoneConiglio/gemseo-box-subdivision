@@ -665,7 +665,11 @@ def draw_problems(foreground: str, label: bool = True):
         values = function(grid_x, grid_y)
         # A logarithmic scale, the linear one hiding the basins of the flat
         # problems behind the growth of their envelope.
-        axes.contourf(grid_x, grid_y, log1p(values - values.min()), 60, cmap="viridis")
+        # Rasterized: the filled contours of five problems would otherwise make a
+        # vector file of several megabytes.
+        axes.contourf(
+            grid_x, grid_y, log1p(values - values.min()), 60, cmap="viridis"
+        ).set_rasterized(True)
         axes.plot(
             [optimum[0]],
             [optimum[1]],
@@ -2007,7 +2011,9 @@ def write_paper_figures() -> None:
     for name, draw in PAPER_FIGURES.items():
         with plt.rc_context(_style(LIGHT)):
             figure = draw(LIGHT)
-            figure.savefig(PAPER / f"{name}.pdf", bbox_inches="tight", format="pdf")
+            figure.savefig(
+                PAPER / f"{name}.pdf", bbox_inches="tight", format="pdf", dpi=300
+            )
             plt.close(figure)
         print(f"paper/figures/{name}.pdf")  # noqa: T201
 

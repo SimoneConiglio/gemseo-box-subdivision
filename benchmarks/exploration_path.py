@@ -26,7 +26,7 @@ itself, so that the figure shows what the master problem solved:
   approximation in every box of its trust region and the box it selects;
 - the boxes solved during the whole run, in the order of the rounds.
 
-    python benchmarks/exploration_path.py --seed 12 \
+    python benchmarks/exploration_path.py --seed 11 \
         --out paper/figures/exploration.pdf
 """
 
@@ -311,7 +311,7 @@ def draw(masters: list[dict[str, Any]], path: Path) -> None:
 def main() -> None:
     """Parse the command line, run and draw."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--seed", type=int, default=12)
+    parser.add_argument("--seed", type=int, default=11)
     parser.add_argument("--out", type=Path, default=Path("exploration.pdf"))
     parser.add_argument("--json", type=Path)
     args = parser.parse_args()

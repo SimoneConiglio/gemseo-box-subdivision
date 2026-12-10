@@ -28,6 +28,22 @@ and this project adheres to
 
 ## Unreleased
 
+### Added
+
+- `benchmarks/run_round2.py`: the configuration compared with the baselines,
+  its initial boxes drawn with the seed of the starting point (`seeded`), since
+  the master draws them with the default seed of GEMSEO so that every starting
+  point shares all but one; and the Rastrigin function multiplied by $10^{-3}$
+  and $10^3$ (`rastrigin_milli`, `rastrigin_kilo`), solved by the swept and the
+  calibrated convexity. Summaries in `docs/_static/round2.json`.
+
+### Changed
+
+- The figure of the exploration of the method is drawn for the first of the
+  twenty starting points, seed 11, instead of seed 12, which is not one of them.
+- The figures of the manuscript are saved at 300 dpi, and the filled contours
+  of the test problems are rasterized: the figure took 11.6 MB.
+
 ## 0.4.0 (2026-12-08)
 
 The master of the swept construction can be solved by HiGHS with a time or node

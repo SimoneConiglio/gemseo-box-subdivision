@@ -24,7 +24,9 @@ method for a reason that has nothing to do with the method.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import partial
 from typing import TYPE_CHECKING
+from typing import Any
 from typing import Final
 
 from gemseo.core.discipline import Discipline
@@ -231,6 +233,29 @@ def partly_multimodal_gradient(x: ndarray) -> ndarray:
     return gradient
 
 
+RASTRIGIN_SCALES: Final[dict[str, float]] = {"milli": 1e-3, "kilo": 1e3}
+"""The factors of the scaled Rastrigin functions, by the suffix of their name.
+
+They test whether a setting of the method expressed relative to the spread of
+the objective, as the headroom factor of the swept convexity, holds when the
+range of the objective changes by three decades either way.
+"""
+
+
+def _scaled(function: Callable[[ndarray], Any], scale: float, x: ndarray) -> Any:
+    """Return a function or a gradient multiplied by a factor.
+
+    Args:
+        function: The function or the gradient.
+        scale: The factor.
+        x: The design value.
+
+    Returns:
+        The scaled value.
+    """
+    return scale * function(x)
+
+
 PROBLEMS: dict[str, Problem] = {
     problem.name: problem
     for problem in (
@@ -265,6 +290,17 @@ PROBLEMS: dict[str, Problem] = {
             -58.1,
             61.9,
             lambda n: 0.0,  # noqa: ARG005
+        ),
+        *(
+            Problem(
+                f"rastrigin_{label}",
+                partial(_scaled, rastrigin, scale),
+                partial(_scaled, rastrigin_gradient, scale),
+                RASTRIGIN_LOWER_BOUND,
+                RASTRIGIN_UPPER_BOUND,
+                lambda n: 0.0,  # noqa: ARG005
+            )
+            for label, scale in RASTRIGIN_SCALES.items()
         ),
         Problem(
             "partly_multimodal",
