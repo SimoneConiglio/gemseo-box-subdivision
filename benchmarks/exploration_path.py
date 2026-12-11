@@ -203,9 +203,9 @@ def draw(masters: list[dict[str, Any]], path: Path) -> None:
         axis.set_ylim(LOW, LOW + N_SUBDIVISIONS * width)
         axis.set_xticks(range(-4, 6, 2))
         axis.set_yticks(range(-4, 6, 2))
-        axis.tick_params(labelsize=6)
+        axis.tick_params(labelsize=7.5)
         axis.set_aspect("equal")
-        axis.set_title(title, fontsize=7)
+        axis.set_title(title, fontsize=9)
         for k in range(N_SUBDIVISIONS + 1):
             axis.axhline(LOW + k * width, color="0.88", linewidth=0.3)
             axis.axvline(LOW + k * width, color="0.88", linewidth=0.3)
@@ -221,7 +221,7 @@ def draw(masters: list[dict[str, Any]], path: Path) -> None:
 
     cmap = plt.get_cmap("viridis")
     pmap = plt.get_cmap("magma")
-    figure, axes = plt.subplots(2, 3, figsize=(7.2, 5.0), constrained_layout=True)
+    figure, axes = plt.subplots(2, 3, figsize=(7.6, 5.4), constrained_layout=True)
     axes = axes.ravel()
 
     # Initial design of experiments, coloured by the value of each box.
@@ -234,7 +234,7 @@ def draw(masters: list[dict[str, Any]], path: Path) -> None:
     outline(axes[0], incumbent[0], incumbent[1], "black")
     figure.colorbar(
         plt.cm.ScalarMappable(norm=norm, cmap=cmap), ax=axes[0], shrink=0.7
-    ).ax.tick_params(labelsize=6)
+    ).ax.tick_params(labelsize=7.5)
 
     # Probes of the second round: prediction in the trust region, box selected.
     for k, solves in enumerate(probes[:4], start=1):
@@ -277,8 +277,8 @@ def draw(masters: list[dict[str, Any]], path: Path) -> None:
         bar = figure.colorbar(
             plt.cm.ScalarMappable(norm=pnorm, cmap=pmap), ax=axis, shrink=0.7
         )
-        bar.ax.tick_params(labelsize=6)
-        bar.set_label("prediction", fontsize=6)
+        bar.ax.tick_params(labelsize=7.5)
+        bar.set_label("prediction", fontsize=8)
 
     # Whole run: boxes solved, coloured by value, numbered by round.
     axis = axes[5]
@@ -293,7 +293,7 @@ def draw(masters: list[dict[str, Any]], path: Path) -> None:
             str(number),
             ha="center",
             va="center",
-            fontsize=5,
+            fontsize=6.5,
             zorder=6,
             color="black" if norm(value) > 0.6 else "white",
         )
@@ -302,7 +302,7 @@ def draw(masters: list[dict[str, Any]], path: Path) -> None:
     axis.plot(0.0, 0.0, "*", color="orange", markersize=8, zorder=7)
     figure.colorbar(
         plt.cm.ScalarMappable(norm=norm, cmap=cmap), ax=axis, shrink=0.7
-    ).ax.tick_params(labelsize=6)
+    ).ax.tick_params(labelsize=7.5)
 
     path.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(path)

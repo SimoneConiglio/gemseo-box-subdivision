@@ -144,6 +144,9 @@ class Result:
     history: tuple[float, ...] = field(default=(), repr=False, compare=False)
     """The best value after each equivalent evaluation, under the adjoint
     convention, which is what :mod:`benchmarks.data_profiles` compares."""
+    ends: tuple[int, ...] = ()
+    """The cost at which each successive run ended, for a method restarted
+    until its budget is spent."""
 
     @property
     def truncated(self) -> bool:
@@ -320,6 +323,8 @@ def run_swept_box_subdivision(
     levels: int = 1,
     trust_region: Mapping[str, Any] = MappingProxyType({}),
     sweep: Mapping[str, Any] = MappingProxyType({}),
+    counter: BudgetedCounter | None = None,
+    start: ndarray | None = None,
 ) -> Result:
     """Run the method with the convexity swept rather than calibrated.
 
@@ -353,14 +358,19 @@ def run_swept_box_subdivision(
             ``trust_region_schedule`` and ``trust_region_radius``.
         sweep: The settings of the sweep to change, among ``probe_design``,
             ``headroom`` and ``radius_span``.
+        counter: The counter of the calls, shared by successive runs.
+            If ``None``, create one with the budget.
+        start: The starting point.
+            If ``None``, draw it with the seed.
 
     Returns:
         The outcome of the run.
     """
-    counter = BudgetedCounter(problem, dimension, budget, adjoint)
-    design_space = _design_space(
-        problem, dimension, _starting_point(problem, dimension, seed)
-    )
+    if counter is None:
+        counter = BudgetedCounter(problem, dimension, budget, adjoint)
+    if start is None:
+        start = _starting_point(problem, dimension, seed)
+    design_space = _design_space(problem, dimension, start)
     scenario = BoxSubdivisionScenario(
         [Objective(counter, dimension)],
         "f",

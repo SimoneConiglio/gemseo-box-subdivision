@@ -48,9 +48,20 @@ and this project adheres to
   identify the problems that a local solver solves.
 - `benchmarks/test_problems.py`: the gradients, minima and rotations of the new
   problems.
+- `benchmarks/run_round3.py`: the configuration restarted from random points
+  until its budget is spent (`restarted`), its initial boxes seeded by the
+  starting point on the added problems, and the four first problems with bounds
+  shifted so that their minimizer lies neither near a face nor near the centre
+  of its box (`*_shifted`). Summaries in `docs/_static/round3.json`.
 
 ### Changed
 
+- The bounds of the Michalewicz, Levy and Lunacek functions and of the rotated
+  functions place every component of their minimizer between 15 and 35 % or
+  between 65 and 85 % of its interval with two and ten subdivisions; the
+  components of the Michalewicz minimizer stay at least 2.8 % of an interval
+  from a face. The Michalewicz minimizer had a component on a face, and the
+  Lunacek one lay near the centre of its box.
 - The manuscript is organized around three questions, with the detail of the
   settings, variants and per-problem results moved to an online resource
   (`paper/supplement.tex`).

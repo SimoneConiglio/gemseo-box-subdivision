@@ -44,6 +44,7 @@ from typing import TYPE_CHECKING
 from typing import Any
 
 from numpy import array
+from numpy.random import default_rng
 
 from benchmarks import baselines
 from benchmarks.baselines import BudgetedCounter
@@ -269,6 +270,65 @@ def run_seeded(
     return replace(result, method=name)
 
 
+def run_restarted(
+    problem: Problem, dimension: int, seed: int, budget: int, name: str = "restarted"
+) -> Result:
+    """Run the configuration again from random points until the budget is spent.
+
+    The first run is that of the configuration. When a run stops on its own
+    criteria before the budget is spent, the next one starts from a point drawn
+    at random in the bounds, with its initial boxes drawn with another seed, and
+    the runs share the budget.
+
+    Args:
+        problem: The problem.
+        dimension: The number of design variables.
+        seed: The seed of the starting point.
+        budget: The budget in equivalent evaluations.
+        name: The name of the variant.
+
+    Returns:
+        The outcome of the runs.
+    """
+    n_subdivisions = 10 if dimension == 5 else 0
+    counter = BudgetedCounter(problem, dimension, budget, True)
+    restart = 0
+    ends = []
+    while counter.cost(dimension, True) < budget:
+        spent = counter.cost(dimension, True)
+        if restart == 0:
+            run_swept_box_subdivision(
+                problem,
+                dimension,
+                seed,
+                budget,
+                True,
+                n_subdivisions=n_subdivisions,
+                counter=counter,
+            )
+        else:
+            restart_seed = 1000 * seed + restart
+            start = default_rng(restart_seed).uniform(
+                problem.lower_bound, problem.upper_bound, dimension
+            )
+            with _initial_design_seeded(restart_seed):
+                run_swept_box_subdivision(
+                    problem,
+                    dimension,
+                    seed,
+                    budget,
+                    True,
+                    n_subdivisions=n_subdivisions,
+                    counter=counter,
+                    start=start,
+                )
+        ends.append(min(counter.cost(dimension, True), budget))
+        if ends[-1] == spent:
+            break
+        restart += 1
+    return replace(_result(name, problem, dimension, seed, counter), ends=tuple(ends))
+
+
 def run_ablation(
     mode: str, problem: Problem, dimension: int, seed: int, budget: int
 ) -> Result:
@@ -439,6 +499,10 @@ VARIANTS: dict[str, tuple[str, Callable[[Problem, int, int, int], Result]]] = {
     "swept": ("swept, 4 probes", partial(run_swept, "swept")),
     "margin_100": ("calibrated, margin 100", run_calibrated),
     "seeded": ("configuration, initial boxes seeded by the start", run_seeded),
+    "restarted": (
+        "configuration, restarted until the budget is spent",
+        run_restarted,
+    ),
     "probes_8": (
         "swept, 8 probes",
         partial(run_swept, "probes_8", n_parallel_points=8),

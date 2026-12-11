@@ -536,6 +536,37 @@ def _scaled(function: Callable[[ndarray], Any], scale: float, x: ndarray) -> Any
     return scale * function(x)
 
 
+MICHALEWICZ_LOWER_BOUND = -0.55
+"""The lower bound of the Michalewicz benchmark.
+
+The function is defined on $[0, \\pi]$, where its second component has its
+minimizer at $\\pi/2$, the face between two boxes for an even number of
+subdivisions. Outside this interval every term is non-negative, so that the
+bounds can be widened without changing the minimum; with $[-0.55, 3.35]$, every
+component of the minimizer in up to twenty dimensions lies at least $2.8\\%$ of
+an interval from a face of its box, with two or ten subdivisions."""
+
+MICHALEWICZ_UPPER_BOUND = 3.35
+"""The upper bound of the Michalewicz benchmark."""
+
+SHIFTED_LOWER_BOUND = -4.6
+"""The lower bound of the shifted Styblinski-Tang benchmarks.
+
+With the bounds $[-4.9, 5.1]$ of the other studies and ten subdivisions, the
+minimizer $-2.9035$ lies $0.0035$ from a face of its box; with $[-4.6, 5.4]$, it
+lies at $0.30$ of its interval with ten subdivisions and $0.34$ with two.
+
+The bounds of the problems suffixed ``_shifted`` and of the problems added for
+:mod:`benchmarks.run_problems` place every component of the minimizer between
+$15\\%$ and $35\\%$ or between $65\\%$ and $85\\%$ of its interval, with two
+and with ten subdivisions, so that it lies neither near a face nor near the
+centre of its box, from which the sub-problems start; the Michalewicz function,
+whose components cluster near $\\pi/2$, is the exception."""
+
+SHIFTED_UPPER_BOUND = 5.4
+"""The upper bound of the shifted Styblinski-Tang benchmarks."""
+
+
 PROBLEMS: dict[str, Problem] = {
     problem.name: problem
     for problem in (
@@ -594,32 +625,32 @@ PROBLEMS: dict[str, Problem] = {
             "levy",
             levy,
             levy_gradient,
-            -9.7,
-            10.3,
+            -11.6,
+            8.4,
             lambda n: 0.0,  # noqa: ARG005
         ),
         Problem(
             "lunacek",
             lunacek,
             lunacek_gradient,
-            -4.9,
-            5.1,
+            -3.8,
+            6.2,
             lambda n: 0.0,  # noqa: ARG005
         ),
         Problem(
             "michalewicz",
             michalewicz,
             michalewicz_gradient,
-            0.0,
-            pi,
+            MICHALEWICZ_LOWER_BOUND,
+            MICHALEWICZ_UPPER_BOUND,
             michalewicz_minimum,
         ),
         Problem(
             "rastrigin_rotated",
             partial(_rotated_value, rastrigin, 0.0),
             partial(_rotated_gradient, rastrigin_gradient, 0.0),
-            RASTRIGIN_LOWER_BOUND,
-            RASTRIGIN_UPPER_BOUND,
+            -3.3,
+            6.7,
             lambda n: 0.0,  # noqa: ARG005
         ),
         Problem(
@@ -628,8 +659,40 @@ PROBLEMS: dict[str, Problem] = {
             partial(
                 _rotated_gradient, styblinski_tang_gradient, STYBLINSKI_TANG_MINIMIZER
             ),
-            -4.9,
-            5.1,
+            SHIFTED_LOWER_BOUND,
+            SHIFTED_UPPER_BOUND,
+            lambda n: STYBLINSKI_TANG_MINIMUM * n,
+        ),
+        Problem(
+            "rastrigin_shifted",
+            rastrigin,
+            rastrigin_gradient,
+            -3.3,
+            6.7,
+            lambda n: 0.0,  # noqa: ARG005
+        ),
+        Problem(
+            "ackley_shifted",
+            ackley,
+            ackley_gradient,
+            -23.8,
+            39.8,
+            lambda n: 0.0,  # noqa: ARG005
+        ),
+        Problem(
+            "griewank_shifted",
+            griewank,
+            griewank_gradient,
+            -15.0,
+            105.0,
+            lambda n: 0.0,  # noqa: ARG005
+        ),
+        Problem(
+            "styblinski_tang_shifted",
+            styblinski_tang,
+            styblinski_tang_gradient,
+            SHIFTED_LOWER_BOUND,
+            SHIFTED_UPPER_BOUND,
             lambda n: STYBLINSKI_TANG_MINIMUM * n,
         ),
         Problem(

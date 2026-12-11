@@ -18,6 +18,9 @@ from __future__ import annotations
 
 import pytest
 from numpy import eye
+from numpy import linspace
+from numpy import pi
+from numpy import sin
 from numpy import full
 from numpy.random import default_rng
 from numpy.testing import assert_allclose
@@ -77,3 +80,49 @@ def test_local() -> None:
     result = baselines.run("local", PROBLEMS["rastrigin"], 2, 11, 500)
     assert result.method == "local"
     assert result.cost_adjoint <= 500
+
+
+PLACED = {
+    **MINIMIZERS,
+    "rastrigin_shifted": 0.0,
+    "ackley_shifted": 0.0,
+    "styblinski_tang_shifted": STYBLINSKI_TANG_MINIMIZER,
+    "griewank_shifted": 0.0,
+}
+
+
+@pytest.mark.parametrize("name", PLACED)
+@pytest.mark.parametrize("n_subdivisions", [2, 10])
+def test_minimizer_off_faces_and_centres(name: str, n_subdivisions: int) -> None:
+    """The minimizer is neither on a face nor at the centre of its box."""
+    problem = PROBLEMS[name]
+    width = (problem.upper_bound - problem.lower_bound) / n_subdivisions
+    fraction = (PLACED[name] - problem.lower_bound) / width % 1
+    assert 0.15 <= fraction <= 0.85
+    assert abs(fraction - 0.5) >= 0.15
+
+
+def test_michalewicz_minimizer_off_faces() -> None:
+    """Every component of the Michalewicz minimizer is away from the faces."""
+    problem = PROBLEMS["michalewicz"]
+    grid = linspace(0.0, pi, 400001)
+    for index in range(20):
+        term = -sin(grid) * sin((index + 1) * grid**2 / pi) ** 20
+        x = grid[term.argmin()]
+        for n_subdivisions in (2, 10):
+            width = (problem.upper_bound - problem.lower_bound) / n_subdivisions
+            fraction = (x - problem.lower_bound) / width % 1
+            assert 0.02 < fraction < 0.98
+
+
+def test_restarted_spends_the_budget() -> None:
+    """The restarted configuration spends its budget, its first run unchanged."""
+    from benchmarks import variants  # noqa: PLC0415
+
+    problem = PROBLEMS["styblinski_tang"]
+    first = variants.run("swept", problem, 2, 11, 2000)
+    restarted = variants.run("restarted", problem, 2, 11, 2000)
+    assert first.cost_adjoint < 2000
+    assert restarted.ends[0] == first.cost_adjoint
+    assert restarted.cost_adjoint == 2000
+    assert min(restarted.history[: restarted.ends[0]]) == first.best
