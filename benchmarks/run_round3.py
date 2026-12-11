@@ -180,6 +180,7 @@ def main() -> None:
         aborts = [a for group in executor.map(run_problems._group, _tasks()) for a in group]
     aborts = [list(a) for a in {tuple(a) for a in known + aborts}]
     ABORTS.write_text(json.dumps(sorted(aborts)) + "\n")
+    aborts += json.loads(run_problems.ABORTS.read_text())
     output = {
         "aborts": aborts,
         "restarted": _restarted(aborts),
