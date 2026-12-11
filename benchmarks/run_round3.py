@@ -105,7 +105,9 @@ def _restarted(aborts: list[list]) -> dict:
         for problem in problems:
             results = [runs[problem, seed] for seed in SEEDS]
             first = [
-                _reached(problem, dimension, r.history[min(r.ends[0], len(r.history)) - 1])
+                _reached(
+                    problem, dimension, r.history[min(r.ends[0], len(r.history)) - 1]
+                )
                 for r in results
             ]
             restarted = [_reached(problem, dimension, r.best) for r in results]
@@ -120,10 +122,14 @@ def _restarted(aborts: list[list]) -> dict:
                 "p_success": p_value,
             }
         for row, corrected in zip(
-            rows.values(), holm([row["p_success"] for row in rows.values()]), strict=True
+            rows.values(),
+            holm([row["p_success"] for row in rows.values()]),
+            strict=True,
         ):
             row["p_success_holm"] = corrected
-        baselines = tuple(m for m in run_problems.METHODS[dimension][1:] if m != "local")
+        baselines = tuple(
+            m for m in run_problems.METHODS[dimension][1:] if m != "local"
+        )
         new = tuple(p for p in run_problems.NEW_PROBLEMS if p in problems)
         table, _ = run_problems._table(
             run_problems._runs(dimension, ("restarted", *baselines), new),
@@ -177,7 +183,9 @@ def main() -> None:
     run_problems.main()
     known = json.loads(ABORTS.read_text()) if ABORTS.exists() else []
     with ThreadPoolExecutor(4) as executor:
-        aborts = [a for group in executor.map(run_problems._group, _tasks()) for a in group]
+        aborts = [
+            a for group in executor.map(run_problems._group, _tasks()) for a in group
+        ]
     aborts = [list(a) for a in {tuple(a) for a in known + aborts}]
     ABORTS.write_text(json.dumps(sorted(aborts)) + "\n")
     aborts += json.loads(run_problems.ABORTS.read_text())

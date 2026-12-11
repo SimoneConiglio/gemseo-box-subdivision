@@ -3,19 +3,22 @@ gradient-based solvers. The design space is divided into a grid of boxes,
 encoded by one categorical variable per component. A mixed-integer master
 problem selects boxes from cuts whose slopes come from post-optimal sensitivity
 analysis, and a local optimizer solves the problem within each box; the master
-problem grows with the sum of the subdivisions, not their product. The cuts, invalid for a non-convex value function, are repaired with a
-convexity margin swept over parallel probes instead of being calibrated. Three questions are examined on ten analytic
-functions in two to twenty dimensions and on a topology optimization problem.
+problem grows with the sum of the subdivisions, not their product. The cuts,
+invalid for a non-convex value function, are repaired with a convexity margin
+swept over parallel probes instead of being calibrated. Three questions are examined on ten analytic functions in five to twenty
+dimensions, four of them also in two, and on a topology optimization problem.
 First, the master problem selects better boxes than a random choice when the
 boxes outnumber the affordable sub-problems. Second, with 2500 evaluations,
 the method reaches the global minimum more often than multistart, CMA-ES,
-DIRECT, MLSL, tunneling and efficient global optimization on separable functions
-whose basins the subdivision separates, such as the Rastrigin, Schwefel and
-Michalewicz functions in five dimensions; this advantage is not observed on
-rotated, non-separable functions, and the baselines are better on functions
-solved by local searches or by CMA-ES. Third, with the swept margin, the minimum of the Rastrigin function multiplied
-by one thousand is reached at least as often as unscaled, whereas a calibrated
-margin fails. On
+DIRECT, MLSL, tunneling and efficient global optimization on functions whose
+basins the subdivision separates, such as the Rastrigin, Schwefel, Michalewicz
+and Lunacek functions in five dimensions; this requires a subdivision density
+chosen with a knowledge of the basins, and the baselines are better on
+functions solved by local searches or by CMA-ES. Third, with the swept margin,
+the minimum of the Rastrigin function in five dimensions is reached from eleven
+to fifteen starting points out of twenty when the function is multiplied by
+$10^{-3}$, $1$ or $10^{3}$, whereas a margin calibrated on the unscaled function
+reaches it from none when it is multiplied by $10^{3}$. On
 a feature-based topology optimization problem with 108 variables, single runs of
 the method, a multistart approach and tunneling give compliances within 1\% of
 one another.

@@ -570,7 +570,7 @@ of ten is referred to as the headroom factor. It compensates for the
 underestimation of the spread when the first boxes are few and similar. A
 ladder may also be given a fixed upper bound, in the units of the objective, as
 in the variants ``ladder up to $10$'' and ``up to $30$'' of
-Section~\ref{S-sec:variants}; the ladder bounded by the spread is referred to as
+Online Resource~1, Section~\ref{S-sec:variants}; the ladder bounded by the spread is referred to as
 unbounded in Section~\ref{sec:sweep-results}, since no value is specified for
 it. A no-good constraint on the box already solved would exclude it but leave
 the cut model unchanged, so that the master problem would propose the next box
@@ -613,7 +613,7 @@ $m$ intervals each (Fig.~\ref{S-fig:trust} in Online Resource~1, Section~\ref{S-
 selection as a categorical choice; an ordinal and a Euclidean distance are
 considered in Online Resource~1, Section~\ref{S-app:variants}.
 
-The initial radius is set to $\Delta = 2$ (Section~\ref{S-sec:mechanisms}). The
+The initial radius is set to $\Delta = 2$ (Online Resource~1, Section~\ref{S-sec:mechanisms}). The
 radius is multiplied by $0.7$ after every three consecutive iterations without
 improvement of the incumbent, down to a minimum value of one, and by $1.2$, up to
 its initial value, when the improving box lies on the border of the trust
@@ -645,13 +645,14 @@ are used, and the run stops as soon as one of them is met.
     the repair lowers the cuts only at the boxes already solved, and may raise
     them elsewhere (Section~\ref{sec:convexification}), this criterion can be
     met while better boxes remain, within or outside the trust regions.
-  \item \emph{No new box.} The run stops when every box proposed by the probes
-    has already been solved, after the ladder has been climbed and the no-good
-    constraints have been added (Section~\ref{sec:convexification}): the
-    exploration of the trust regions is exhausted.
-  \item \emph{Infeasible master problem.} The run stops when no admissible box
-    remains for any probe, i.e. when the trust regions contain only boxes which
-    have been solved or excluded.
+  \item \emph{No new box.} The run stops when a probe, after the ladder has
+    been climbed (Section~\ref{sec:convexification}), proposes again a box
+    already solved which it has already excluded by a no-good constraint in
+    the same iteration, so that the iteration has no new box to solve.
+  \item \emph{Infeasible master problem.} The run stops when the master
+    problem of a probe has no admissible solution, i.e. when its trust region
+    contains only boxes which have been solved or excluded. Criterion 2 stops
+    the run on a box proposed again, criterion 3 on the absence of any box.
   \item \emph{Stall.} The run stops when the incumbent value has not decreased
     for ten consecutive iterations. Since the radius of the trust region is
     reduced after every three of these iterations (Section~\ref{sec:trust}),
@@ -692,7 +693,7 @@ rests on the margin and on the post-optimal slopes rather than on the observed
 values. This heuristic argument bounds the admissible density by the ratio
 between the number of binary variables and the number of affordable
 sub-problems, and not by the number of boxes; it is assessed empirically in
-Section~\ref{S-sec:density-results}.
+Online Resource~1, Section~\ref{S-sec:density-results}.
 
 \paragraph{Lower bound.} The subdivision must separate the basins of attraction.
 For instance, minima one unit apart over a range of ten require about ten
@@ -728,7 +729,7 @@ box of smallest value, ties being resolved in favour of the box solved first. Ea
 that the result does not depend on the order in which the boxes are solved. The
 two safeguards against non-convexity of Section~\ref{sec:convexification} are
 used separately: when one of them is selected, the parameter of the other one is
-set to zero by default.
+set to zero by default. 
 
 %% ---------------------------------------------------------------------------
 \section{Experimental setup}\label{sec:protocol}
@@ -739,8 +740,9 @@ a known global minimum and an analytic gradient
 \citep{rastrigin1974,torn1989}, Ackley \citep{ackley1987}, Styblinski--Tang
 \citep{styblinski1990} and Griewank \citep{griewank1981} functions, are used in
 two and five dimensions to select and assess the settings of the method. Since
-the Ackley and Griewank functions become easier for local searches as the
-dimension grows \citep{locatelli2003}, and since the Rastrigin and
+the Griewank function becomes easier for local searches as the dimension grows
+\citep{locatelli2003}, since the Ackley function has a global trend that
+evolution strategies follow, and since the Rastrigin and
 Styblinski--Tang functions are separable, a structure aligned with the boxes of
 the subdivision, six functions were added for the comparison with the
 baselines, none of which was used to select the settings: the separable Schwefel
@@ -750,8 +752,16 @@ each variable is weighted by a function of the next one, the Lunacek
 bi-Rastrigin function \citep{lunacek2008}, whose two funnels are coupled by a
 minimum, and the Rastrigin and Styblinski--Tang functions rotated about their
 minimizer by a fixed random orthogonal matrix, as in the benchmark of
-\citet{hansen2009bbob}. The bounds are shifted so that the global minimizer lies
-neither at the centre nor on the boundary of a box.
+\citet{hansen2009bbob}. The sub-problems start at the centre of their box, so
+that a minimizer near this centre, or on a face shared by two boxes, favours the
+method. The bounds of the added functions are therefore chosen so that every
+component of the global minimizer lies between $15$ and $35\%$ or between $65$
+and $85\%$ of its interval, with two and with ten subdivisions; the components
+of the Michalewicz function, which cluster near $\pi/2$, lie at least $2.8\%$
+of an interval from a face. The bounds of the four first functions, kept from
+the selection of the settings, do not satisfy this condition for every density
+(Appendix~\ref{app:problems}); these functions are therefore also solved in
+five dimensions with shifted bounds.
 
 The difficulty of each problem for a local solver is measured by a single SLSQP
 run from each starting point, with the budget of the other methods. A problem is
@@ -813,7 +823,7 @@ function in two dimensions with $10\times 10$ boxes, the enumeration of the boxe
 with the same sub-problems, reaches the optimum after $1267$ evaluations
 (Table~\ref{tab:enum}). The outer approximation reaches it from nineteen of the
 twenty starting points after solving $12$ to $32\%$ of the boxes, i.e.\ at a
-median cost of a quarter of that of the enumeration, and at a quarter to two
+median cost of $312$ evaluations, a quarter of that of the enumeration, and at a quarter to two
 thirds of the expected cost of an enumeration in random order, $(100+1)/2$
 boxes. A run is illustrated in Fig.~\ref{fig:solve}: at the second iteration,
 the four probes select boxes at different distances from the incumbent, and the
@@ -823,18 +833,19 @@ second one selects the box of the global minimizer, the sixth box solved.
   \centering
   \caption{Enumeration of the boxes and outer approximation for the Rastrigin
     function, $n=2$, $100$ boxes, twenty starting points: median objective
-    value, range over the starting points of the number of boxes solved and of
+    value, range over the starting points of the number of boxes solved, median and range of
     the number of evaluations of the objective function, and number of starting
     points from which the optimum is reached. The outer approximation uses the
     adaptive repair with a calibrated margin $\delta = 100$, four probes and a
-    trust-region radius of two, without budget.}
+    trust-region radius of two, without budget; the swept convexity is assessed
+    on the same problem in Table~\ref{tab:sweep}.}
   \label{tab:enum}
   \begin{tabular}{lrrrr}
     \toprule
     method & objective & boxes solved & evaluations & reached \\
     \midrule
-    enumeration          & $0.0$ & 100      & 1267     & 20/20 \\
-    outer approximation  & $0.0$ & 12--32   & 158--412 & 19/20 \\
+    enumeration          & $0.0$ & 100      & 1267             & 20/20 \\
+    outer approximation  & $0.0$ & 12--32   & 312 (158--412)   & 19/20 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -868,8 +879,10 @@ region and the probes suffice to explore the subdivision. In five dimensions,
 with $10^5$ boxes, the random choice decreases the area by $0.09$ and reaches
 the optimum of the Ackley function from four starting points instead of
 thirteen, a significant difference. With two subdivisions per variable, it
-decreases the area by $0.01$ in ten dimensions and by $0.05$ in twenty (Online
-Resource~1, Section~\ref{S-sec:dimensions}). The slopes set to zero or random
+decreases the area by $0.01$ [$0.01$, $0.02$] in ten dimensions and by $0.05$
+[$0.03$, $0.07$] in twenty (Online Resource~1, Section~\ref{S-sec:dimensions}).
+Since the density differs between these configurations, the effect of the
+number of boxes is not separated from that of the dimension. The slopes set to zero or random
 change the success in no dimension and decrease the area by at most $0.04$.
 
 \begin{table}[t]
@@ -900,8 +913,9 @@ change the success in no dimension and decrease the area by at most $0.04$.
   \end{tabular}
 \end{table}
 \paragraph{Answer.} The master problem contributes when the boxes are many with
-respect to the sub-problems that the budget allows, and its contribution grows
-with the number of boxes. The ranking of the boxes rests mainly on the observed
+respect to the sub-problems that the budget allows: the random choice decreases
+the area significantly in five and twenty dimensions, marginally in ten, and not
+in two. The ranking of the boxes rests mainly on the observed
 values, through the repair, rather than on the post-optimal slopes.
 
 \subsection{Problems on which the method reaches the global minimum (Q2)}\label{sec:q2}
@@ -928,59 +942,63 @@ and~\ref{S-sec:added}. Three groups of problems appear.
     Rastrigin & 0 & 0 & 11$^+$ & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
     Styblinski--Tang & 1 & 19 & 18 & 20 & 0 & 19$^+$ & 18 & 2 & 0 & 10 & 1 & 0 \\
     Schwefel & 0 & 5 & 14$^+$ & 2 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
-    Michalewicz & 1 & 0 & 17$^+$ & 2 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+    Michalewicz & 1 & 0 & 15$^+$ & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
     \midrule
     \multicolumn{13}{l}{\emph{not separable}} \\
     Ackley & 0 & 0 & 13 & 19 & 0 & 0$^-$ & 0 & 20 & 0 & 0 & 0 & 0 \\
     Griewank & 0 & 0 & 0 & 0 & 3 & 0$^-$ & 0 & 20 & \cellcolor{black!12}15 & 0$^-$ & 0 & 20 \\
-    Levy & \cellcolor{black!12}11 & 0 & 10 & 20 & \cellcolor{black!12}11 & 0$^-$ & 2 & 20 & \cellcolor{black!12}16 & 0$^-$ & 0 & 20 \\
-    Lunacek & 0 & 9 & 6 & 7 & 0 & 0 & 0 & 1 & 0 & 8 & 0 & 0 \\
+    Levy & 6 & 18 & 15 & 20 & 5 & 19 & 0 & 20 & \cellcolor{black!12}13 & 0$^-$ & 0 & 20 \\
+    Lunacek & 0 & 13 & 12$^+$ & 0 & 0 & 2 & 0 & 1 & 0 & 0 & 0 & 0 \\
     rotated Rastrigin & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
-    rotated Styblinski--Tang & \cellcolor{black!12}15 & 20 & 13 & 20 & 0 & 10 & 0 & 8 & 0 & 0 & 0 & 1 \\
+    rotated Styblinski--Tang & \cellcolor{black!12}15 & 20 & 8$^-$ & 20 & 0 & 20$^+$ & 0 & 9 & 0 & 0 & 0 & 1 \\
     \bottomrule
   \end{tabular}
 \end{table}
-\paragraph{Separable problems whose basins the subdivision separates.} With ten
-intervals per variable in five dimensions, the method reaches the global minimum
-of the Rastrigin, Schwefel and Michalewicz functions from eleven, fourteen and
-seventeen starting points, against at most two for any baseline, a significant
-difference against every baseline. With two intervals per variable, which
-separate the two basins per variable of the Styblinski--Tang function, it
-reaches the minimum of this function from nineteen starting points in ten
-dimensions and ten in twenty, against at most two for the baselines, a
-significant difference against every baseline in ten dimensions; in twenty, the
-raw $p$-values are below $0.002$, but the differences are not significant after
-the correction. Two of
-these functions were used to select the settings of the method, the Schwefel and
-Michalewicz functions were not. In ten and twenty dimensions, the Rastrigin,
-Schwefel and Michalewicz functions are solved by no method: their basins are
-separated by ten intervals per variable, i.e.\ $100$ and $200$ binary variables,
-more than the sub-problems the budget allows (Section~\ref{sec:density}).
+\paragraph{Problems on which the method is better.} With ten intervals
+per variable in five dimensions, the method reaches the global minimum of the
+Rastrigin, Schwefel and Michalewicz functions from eleven, fourteen and fifteen
+starting points, against at most two for any baseline, a significant difference
+against every baseline. With two intervals per variable, which separate the two
+basins per variable of the Styblinski--Tang function, it reaches the minimum of
+this function from nineteen starting points in ten dimensions and ten in twenty,
+against at most two for the baselines, a significant difference against every
+baseline in ten dimensions; in twenty, the raw $p$-values are below $0.002$, but
+the differences are not significant after the correction. The two funnels of
+the Lunacek function are centred on the diagonal, at $2.5$ and at $\mu < 0$ in
+every component, on either side of the middle of the bounds: two intervals per
+variable separate them. The method reaches the minimum of this function from
+twelve starting points in five dimensions, against none for the baselines, a
+significant difference against every baseline. On the rotated Styblinski--Tang
+function in ten dimensions, it reaches the minimum from every starting point,
+against at most nine for the baselines, a significant difference against every
+baseline. Two of these functions, the Rastrigin and Styblinski--Tang functions,
+were used to select the settings of the method; the others were not.
 
-\paragraph{Non-separable problems.} No method reaches the minimum of the rotated
-Rastrigin function in any dimension. The rotated Styblinski--Tang function,
-locally easy in five dimensions, is solved there from every starting point by
-the best baselines and by the method with two intervals, and from thirteen by the
-method with ten; in ten dimensions, the method with two intervals reaches its
-minimum from ten starting points against eight for tunneling, and in twenty
-dimensions no method reaches it from more than one.
-On the Lunacek function, the method reaches the minimum from nine starting
-points in five dimensions, against seven for tunneling, and from eight in twenty
-dimensions, against none for the baselines, a difference which is not
-significant after the correction over the comparisons of the table. The
-advantage of the method on the separable functions is therefore not retained
-when the basins are not aligned with the coordinates.
+\paragraph{Problems solved by no method.} No method reaches the minimum of the
+rotated Rastrigin function in any dimension. In ten and twenty dimensions, the
+Rastrigin, Schwefel and Michalewicz functions are solved by no method: their
+basins are separated by ten intervals per variable, i.e.\ $100$ and $200$
+binary variables, more than the sub-problems the budget allows
+(Section~\ref{sec:density}). In twenty dimensions, the method reaches the
+minimum of none of the non-separable problems.
 
-\paragraph{Problems solved by local searches or by CMA-ES.} The Levy function in
-every dimension and the Griewank function in twenty dimensions are locally easy:
-a single SLSQP run reaches their minimum from at least half of the starting
-points. The multistart algorithm and MLSL then reach it from every starting point,
-and the method with two intervals from none, a significant difference in ten
-and twenty dimensions: each box
-is solved once, from its centre, which removes the diversity of the starting
-points on which the multistart approaches rely. The Ackley function is not
-locally easy, but its global trend is followed by CMA-ES, which reaches its
-minimum from nineteen or twenty starting points in five and ten dimensions.
+\paragraph{Problems solved by local searches or by CMA-ES.} The Levy and
+Griewank functions in twenty dimensions and the rotated Styblinski--Tang function
+in five dimensions are locally easy: a single SLSQP run reaches their minimum
+from at least half of the starting points. The multistart algorithm and MLSL then
+reach the minimum of the first two from every starting point, and the method
+from none, a significant difference: each box is solved once, from its centre,
+which removes the diversity of the starting points on which the multistart
+approaches rely. With ten intervals per variable, the method reaches the
+minimum of the rotated Styblinski--Tang function in five dimensions from eight
+starting points, against twenty for several baselines, a significant
+difference. The Griewank function in ten dimensions is solved from at least
+nineteen starting points by the multistart algorithm and MLSL, and by the method
+from none. The Ackley function is not locally easy, but its global trend is
+followed by CMA-ES, which reaches its minimum from nineteen or twenty starting
+points in five and ten dimensions. On the Levy function in five and ten
+dimensions, which is not locally easy, the method and the best baselines reach
+the minimum from at least fifteen starting points.
 
 \begin{table}[t]
   \centering
@@ -991,49 +1009,84 @@ minimum from nineteen or twenty starting points in five and ten dimensions.
     \toprule
     $n$ & class & area & differences & better & worse \\
     \midrule
-    5 & separable & 0.64 & $+0.15$ to $+0.30$ & 9/9 & 0/9 \\
-    5 & not separable & 0.65 & $-0.03$ to $+0.11$ & 5/9 & 0/9 \\
-    10 & separable & 0.35 & $-0.16$ to $+0.09$ & 5/8 & 1/8 \\
-    10 & not separable & 0.54 & $+0.01$ to $+0.09$ & 4/8 & 0/8 \\
-    20 & separable & 0.31 & $-0.29$ to $+0.26$ & 4/8 & 4/8 \\
-    20 & not separable & 0.57 & $-0.02$ to $+0.25$ & 4/8 & 0/8 \\
+    5 & separable & 0.61 & $+0.15$ to $+0.36$ & 9/9 & 0/9 \\
+    5 & not separable & 0.57 & $-0.09$ to $+0.11$ & 3/9 & 4/9 \\
+    10 & separable & 0.11 & $-0.35$ to $+0.06$ & 1/8 & 7/8 \\
+    10 & not separable & 0.69 & $+0.08$ to $+0.46$ & 8/8 & 0/8 \\
+    20 & separable & 0.30 & $-0.17$ to $+0.25$ & 4/8 & 4/8 \\
+    20 & not separable & 0.52 & $-0.26$ to $+0.28$ & 4/8 & 4/8 \\
     \bottomrule
   \end{tabular}
 \end{table}
 The areas under the data profiles of the added problems, given by class in
 Table~\ref{tab:class-areas} for the problems that are not locally easy, follow
-the same pattern: in five dimensions, the area of the method on the separable
-problems is larger than those of all baselines, by $0.15$ to $0.30$, whereas in
-ten and twenty dimensions, where no method reaches these minima, the differences
-change sign between baselines. On the non-separable problems that are not
-locally easy, the area of the method is smaller than that of no baseline in any
-dimension, although it reaches their minimum no more often: it progresses
-towards the minimum without reaching it.
+the same pattern. In five dimensions, the area of the method on the separable
+problems is larger than those of all baselines, by $0.15$ to $0.36$. In ten
+dimensions, where it reaches the minimum of the Levy, Lunacek and rotated
+Styblinski--Tang functions more often, its area on the non-separable problems is
+larger than those of all baselines, and its area on the separable ones, which no
+method solves, smaller than those of seven baselines out of eight. In twenty
+dimensions, the differences change sign between baselines.
+
+\paragraph{Runs ended before the budget.} The method stops before the budget is
+spent on one of its own criteria (Section~\ref{sec:stopping}): the median
+number of evaluations of its runs is between $843$ and $2500$ in five
+dimensions, $804$ and $2316$ in ten, and $1038$ and $2500$ in twenty, depending
+on the problem (Online Resource~1, Section~\ref{S-sec:round3}). Restarted from
+a random point with a new initial design until the budget is spent, it reaches
+the minimum of the Lunacek function in ten dimensions from nineteen starting
+points instead of two, a significant difference, and the minimum of the other
+problems from at most three more starting points, the differences not being
+significant. With the restarts, the comparisons with the baselines are
+unchanged in twenty dimensions, and the Lunacek function in ten dimensions
+becomes solved significantly more often than by every baseline.
 
 \paragraph{Initial design.} The initial boxes other than the one of the starting
 point are drawn with a fixed seed. With the seed of each starting point instead,
 the method reaches the minimum of the Rastrigin, Ackley and Styblinski--Tang
 functions in five dimensions from eighteen, nine and nineteen starting points,
-instead of eleven, thirteen and eighteen, the differences not being significant,
-and its area on the four first functions decreases by $0.07$ [$0.03$, $0.11$]
-(Online Resource~1, Section~\ref{S-sec:baselines}). Against the baselines, the
-Rastrigin function remains solved significantly more often, and the Ackley
-function becomes solved significantly less often than by CMA-ES and
-IPOP-CMA-ES. The results in five dimensions are therefore those of one initial
-design, and their dependence on it is of the order of the differences between
-the settings of the method.
+instead of eleven, thirteen and eighteen, and the minimum of the six added
+problems from at most four more or three fewer starting points, none of these
+differences being significant (Online Resource~1, Sections~\ref{S-sec:baselines}
+and~\ref{S-sec:round3}); its area on the four first functions decreases by
+$0.07$ [$0.03$, $0.11$]. Against the baselines, the Rastrigin, Schwefel and
+Michalewicz functions remain solved significantly more often, the Lunacek
+function is solved from nine starting points against none, which is not
+significant after the correction, and the Ackley function becomes solved
+significantly less often than by CMA-ES and IPOP-CMA-ES. The results in five
+dimensions are therefore those of one initial design, and their dependence on it
+is of the order of the differences between the settings of the method.
+
+\paragraph{Position of the minimizers.} The minimizers of the four first
+functions lie near a face or near the centre of a box (Appendix~\ref{app:problems}),
+where the sub-problems start. With shifted bounds that place them like those of
+the added problems, the method reaches in five dimensions the minimum of the
+Rastrigin function from fourteen starting points, against none for the
+baselines, a significant difference, the minimum of the Styblinski--Tang function
+from seventeen, against twenty for DIRECT and MLSL, which is not significant, and
+the minimum of the Ackley function from six, against nineteen for CMA-ES and
+IPOP-CMA-ES, a significant difference; no method reaches the minimum of the
+Griewank function (Online Resource~1, Section~\ref{S-sec:round3}). The
+advantage on the Rastrigin function is therefore retained with the shifted
+bounds, whereas on the Ackley function, whose minimizer lies at the centre of a
+box with the original bounds, the method reaches the minimum from six starting
+points instead of thirteen.
 
 \paragraph{Answer.} The method reaches the global minimum more often than the
-baselines on separable problems whose basins the subdivision separates with
-fewer binary variables than the sub-problems the budget allows. On non-separable
-problems this advantage is not observed, and on problems solved by local
-searches from random points or by CMA-ES, the baselines are better. In two
-dimensions, where the method and DIRECT reach the minimum of the Rastrigin,
-Ackley and Styblinski--Tang functions from every starting point, and in one
-hundred dimensions, with a configuration selected for high dimensions, the
-results are given in Online Resource~1, Sections~\ref{S-sec:baselines}
-and~\ref{S-sec:dimensions}.
-
+baselines on problems whose basins the subdivision separates with fewer binary
+variables than the sub-problems the budget allows: the separable Rastrigin,
+Schwefel, Michalewicz and Styblinski--Tang functions, and the Lunacek function,
+whose two funnels two intervals per variable separate. This advantage requires a
+density of the subdivision chosen with a knowledge of the basins of the
+problem. It is also observed on the rotated Styblinski--Tang function in ten
+dimensions. On
+problems solved by local searches from random points or by CMA-ES, the baselines
+are better, and in twenty dimensions the method reaches the minimum of no
+non-separable problem. In two dimensions, where the method and DIRECT reach the
+minimum of the Rastrigin, Ackley and Styblinski--Tang functions from every
+starting point, and in one hundred dimensions, with a configuration selected
+for high dimensions, the results are given in Online Resource~1,
+Sections~\ref{S-sec:baselines} and~\ref{S-sec:dimensions}.
 \subsection{Setting of the safeguard (Q3)}\label{sec:sweep-results}
 
 A calibrated margin $\delta$ has to match the range of the objective: on the
@@ -1192,27 +1245,32 @@ introduction are the following.
 (Q1) The master problem contributes when the boxes are many with respect to the
 sub-problems allowed by the budget: in two dimensions, with $100$ boxes, a
 random choice of the boxes within the trust region is as effective, whereas in
-five to twenty dimensions it decreases the area under the data profile. The
+five, ten and twenty dimensions it decreases the area under the data profile,
+by $0.09$, $0.01$ and $0.05$. The
 ranking of the boxes rests mainly on the observed values, through the repair of
 the cuts, rather than on the post-optimal slopes.
 
 (Q2) The method reaches the global minimum more often than every baseline on
-separable problems whose basins of attraction are separated by the subdivision
-with fewer binary variables than the sub-problems the budget allows: the
-Rastrigin, Schwefel and Michalewicz functions in five dimensions, and the
-Styblinski--Tang function in ten and twenty dimensions with two intervals per
-variable. On non-separable problems this advantage disappears: no method solves
-the rotated Rastrigin function, and the rotated Styblinski--Tang function is
-solved as often by the baselines. On problems that local searches or CMA-ES
-solve, such as the Levy, Ackley and, in high dimension, Griewank functions, the
-baselines are better, since each box is solved once from its centre. The results
-in five dimensions also depend on the initial boxes, which are shared by the
-runs of a problem.
+problems whose basins of attraction are separated by the subdivision with fewer
+binary variables than the sub-problems the budget allows: the Rastrigin,
+Schwefel, Michalewicz and Lunacek functions in five dimensions, and the
+Styblinski--Tang function in ten dimensions with two intervals per variable; in
+twenty dimensions, it reaches the minimum of the latter from ten starting points
+against none for the baselines, without significance after the correction. This
+advantage requires a density chosen with a knowledge of the basins. No method
+solves the rotated Rastrigin function. On problems that local searches or CMA-ES
+solve, such as the Ackley function and, in high dimension, the Levy and Griewank
+functions, the baselines are better, since each box is solved once from its
+centre. The results in five dimensions also depend on the initial boxes, which
+are shared by the runs of a problem, and, for the Ackley function, on the
+position of its minimizer.
 
 (Q3) The swept convexity removes the only parameter of the method expressed in
 the units of the objective: it solved the Rastrigin function multiplied by
-$10^{-3}$ and $10^{3}$ at least as often as the unscaled one, whereas a
-calibrated margin failed when the scale changed. The subdivision density, which
+$10^{-3}$ and $10^{3}$ from thirteen and fifteen starting points, against eleven
+unscaled, whereas a margin calibrated on the unscaled function, which solved it
+from fifteen, failed from every starting point when it was multiplied by
+$10^{3}$. The subdivision density, which
 determines whether the basins are separated, still has to be chosen by the user.
 
 On the topology optimization problem, the method obtained a compliance $2\%$
@@ -1259,9 +1317,10 @@ experiment are available in the open-source package \code{gemseo-box-subdivision
 \citep{boxsubdivision}, under the LGPL-3.0 licence. Version 0.4.0 of the
 package contains the scripts and the results of this article, except the runs
 with the initial design seeded by the starting point, on the scaled Rastrigin
-functions and on the six added problems (Sections~\ref{sec:q2}
-and~\ref{sec:sweep-results}), whose scripts, \code{benchmarks/run\_round2.py}
-and \code{benchmarks/run\_problems.py}, are in the following version.
+functions and on the six added problems, the restarted runs and the runs with
+shifted bounds (Sections~\ref{sec:q2} and~\ref{sec:sweep-results}), whose
+scripts, \code{benchmarks/run\_round2.py}, \code{benchmarks/run\_problems.py}
+and \code{benchmarks/run\_round3.py}, are in the following version.
 The file \code{REPLICATION.md} at the root of its repository describes the two
 environments of the experiments and the scripts of the directory
 \code{reproduce/} that run them and regenerate every table and figure of this
@@ -1365,7 +1424,22 @@ matrix drawn once per dimension with a fixed seed, so that their minimizer and
 minimum are unchanged. The minimum of the Michalewicz function, whose terms
 depend on one variable each, is the sum of the minima of its terms, computed on a
 fine grid refined by a bounded scalar minimization; it agrees with the values
-$-4.687658$ and $-9.66015$ reported in five and ten dimensions.
+$-4.687658$ and $-9.66015$ reported in five and ten dimensions by
+\citet{jamil2013}. The terms of this function are non-negative outside
+$[0, \pi]$, so that the bounds $[-0.55, 3.35]$, chosen to keep the components of
+the minimizer, $\pi/2$ among them, away from the faces of the boxes, leave its
+minimum unchanged.
+
+The minimizers of the four first functions, whose bounds were kept from the
+selection of the settings, lie at $0.10$ (Rastrigin), $0.51$ (Ackley), $0.996$
+(Styblinski--Tang) and $0.84$ (Griewank) of their interval with ten
+subdivisions, and at $0.82$, $0.90$, $0.40$ and $0.97$ with two: the minimizer
+of the Ackley function is near the centre of its box with ten subdivisions, and
+that of the Styblinski--Tang function next to a face. These functions are also
+solved in five dimensions with the shifted bounds $[-3.3, 6.7]^n$,
+$[-23.8, 39.8]^n$, $[-4.6, 5.4]^n$ and $[-15, 105]^n$, which place every
+minimizer between $15$ and $35\%$ or between $65$ and $85\%$ of its interval,
+like those of the added functions but the Michalewicz one.
 
 \begin{table}[h]
   \centering
@@ -1384,11 +1458,11 @@ $-4.687658$ and $-9.66015$ reported in five and ten dimensions.
     Griewank & $1 + \frac{1}{4000}\sum_i x_i^2 - \prod_i \cos(x_i/\sqrt{i})$ & $[-58.1, 61.9]^n$; $0$ at $0$ \\
     partly multimodal & $\sum_{i\le 2}(10 + x_i^2 - 10\cos 2\pi x_i) + \sum_{i>2} x_i^2$ & $[-4.1, 5.9]^n$; $0$ at $0$ \\
     Schwefel & $418.9829\,n - \sum_i x_i \sin\sqrt{|x_i|}$ & $[-497.3, 502.7]^n$; $0$ at $x_i = 420.97$ \\
-    Michalewicz & $-\sum_i \sin x_i \,\sin^{20}(i x_i^2/\pi)$ & $[0, \pi]^n$; $-4.6877$, $-9.6602$, $-19.6370$ for $n = 5, 10, 20$ \\
-    Levy & $\sin^2 \pi w_1 + \sum_{i<n} (w_i - 1)^2 \bigl[1 + 10\sin^2 \pi w_{i+1}\bigr] + (w_n - 1)^2 \bigl[1 + \sin^2 2\pi w_n\bigr]$ & $[-9.7, 10.3]^n$; $0$ at $1$ \\
-    Lunacek & $\min\bigl(\sum_i (x_i - 2.5)^2,\ n + s\sum_i (x_i - \mu)^2\bigr) + 10\sum_i \bigl(1 - \cos 2\pi(x_i - 2.5)\bigr)$ & $[-4.9, 5.1]^n$; $0$ at $2.5$ \\
-    rotated Rastrigin & Rastrigin at $Q x$ & $[-4.1, 5.9]^n$; $0$ at $0$ \\
-    rotated Styblinski--Tang & Styblinski--Tang at $x^\ast + Q(x - x^\ast)$ & $[-4.9, 5.1]^n$; $-39.166\,n$ at $x_i = -2.904$ \\
+    Michalewicz & $-\sum_i \sin x_i \,\sin^{20}(i x_i^2/\pi)$ & $[-0.55, 3.35]^n$; $-4.6877$, $-9.6602$, $-19.6370$ for $n = 5, 10, 20$ \\
+    Levy & $\sin^2 \pi w_1 + \sum_{i<n} (w_i - 1)^2 \bigl[1 + 10\sin^2 \pi w_{i+1}\bigr] + (w_n - 1)^2 \bigl[1 + \sin^2 2\pi w_n\bigr]$ & $[-11.6, 8.4]^n$; $0$ at $1$ \\
+    Lunacek & $\min\bigl(\sum_i (x_i - 2.5)^2,\ n + s\sum_i (x_i - \mu)^2\bigr) + 10\sum_i \bigl(1 - \cos 2\pi(x_i - 2.5)\bigr)$ & $[-3.8, 6.2]^n$; $0$ at $2.5$ \\
+    rotated Rastrigin & Rastrigin at $Q x$ & $[-3.3, 6.7]^n$; $0$ at $0$ \\
+    rotated Styblinski--Tang & Styblinski--Tang at $x^\ast + Q(x - x^\ast)$ & $[-4.6, 5.4]^n$; $-39.166\,n$ at $x_i = -2.904$ \\
     \bottomrule
   \end{tabular}
 \end{table}

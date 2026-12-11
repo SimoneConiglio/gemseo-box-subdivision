@@ -1,0 +1,184 @@
+<!--
+ Copyright 2026 Simone Coniglio
+
+ This work is licensed under the Creative Commons Attribution-ShareAlike 4.0
+ International License. To view a copy of this license, visit
+ http://creativecommons.org/licenses/by-sa/4.0/ or send a letter to Creative
+ Commons, PO Box 1866, Mountain View, CA 94042, USA.
+-->
+
+# Response to the third review
+
+Manuscript: "Box-subdivision outer approximation: a bi-level mixed-integer
+method for multimodal design optimization", revision 3.
+
+The comments of the reviewers are summarized in italics, followed by the
+changes made. Section, table and figure numbers refer to the revised
+manuscript; those prefixed with S refer to Online Resource 1. The new runs are
+made by `benchmarks/run_round3.py` and summarized in
+`docs/_static/round3.json`.
+
+## Changes common to both reviews
+
+The positions of all minimizers were checked for two and ten intervals per
+variable. Besides the functions named by Reviewer 1, two other added functions
+had a minimizer placed in a way that helps the method:
+
+| function | old bounds | position, 2 intervals | position, 10 intervals |
+|---|---|---|---|
+| Levy | [−9.7, 10.3] | 0.07 | 0.35 |
+| Lunacek | [−4.9, 5.1] | 0.48, near the centre | 0.4 |
+
+With two intervals, the minimizer of the Lunacek function was 0.02 of an
+interval from the centre of its box, where the sub-problems start. The bounds of
+the Michalewicz, Levy, Lunacek, rotated Rastrigin and rotated Styblinski–Tang
+functions were changed (Appendix B), and these five functions were solved again
+by every method in 5, 10 and 20 dimensions. A unit test now checks that every
+component of the minimizer of the added functions lies between 15 and 35% or
+between 65 and 85% of its interval, for both densities. The Michalewicz function
+is the exception: its components cluster near π/2, and they lie at least 2.8% of
+an interval from a face.
+
+The changes in Table 3 are:
+
+| function, intervals | n | before | after | after, against baselines |
+|---|---|---|---|---|
+| Michalewicz, 10 | 5 | 17 | 15 | better than every one |
+| Lunacek, 10 | 5 | 9 | 12 | better than every one |
+| Lunacek, 2 | 20 | 8 | 0 | — |
+| Levy, 2 | 10 | 0 | 19 | not significant |
+| rotated Styblinski–Tang, 2 | 10 | 10 | 20 | better than every one |
+
+The 8/20 on the Lunacek function in 20-D was therefore due to the position of
+its minimizer, and has been removed from the text. Section 4.2 is rewritten
+around three groups: problems on which the method is better, problems solved by
+no method, and problems solved by local searches or by CMA-ES.
+
+## Reviewer 1
+
+### R1.1 Placement of the minimizers
+
+*The minimizers of the Michalewicz, Ackley and Styblinski–Tang functions lie
+on a face or near the centre of a box, contrary to Section 3.*
+
+The sentence of Section 3 is corrected: it now gives the placement rule, says
+that the Michalewicz function is the exception, and says that the four first
+functions do not satisfy it. Their bounds were kept because they were used to
+select the settings of the method; Appendix B gives the position of their
+minimizers.
+
+The Michalewicz function is now solved on [−0.55, 3.35], which keeps its
+minimum unchanged because its terms are non-negative outside [0, π]. The method
+reaches its minimum in 5-D from 15 starting points instead of 17, against at
+most one for the baselines, still a significant difference.
+
+The four first functions were also solved in 5-D with shifted bounds that
+satisfy the rule, by every method but EGO (paragraph "Position of the
+minimizers" of Section 4.2, Table S19):
+
+| function | method, 10 intervals | best baseline | significance |
+|---|---|---|---|
+| Rastrigin | 14 (11 before) | 0 | better than every baseline |
+| Ackley | 6 (13 before) | 19, CMA-ES | worse than CMA-ES and IPOP-CMA-ES |
+| Styblinski–Tang | 17 (18 before) | 20, DIRECT and MLSL | not significant |
+| Griewank | 0 (0 before) | 0 | — |
+
+As suggested, the 13/20 on the Ackley function depends on the position of its
+minimizer; the text says so. The advantage on the Rastrigin function is
+retained.
+
+### R1.2 Ackley and Locatelli (2003)
+
+*Locatelli (2003) is about the Griewank function only, and Ackley is not
+locally easy.*
+
+The citation now applies to the Griewank function only. The Ackley function is
+described as having a global trend that evolution strategies follow.
+
+### R1.3 Early stop in ten and twenty dimensions
+
+*The method stops after 800 to 2300 evaluations; state it and rerun with
+restarts.*
+
+Section 4.2 has a new paragraph, "Runs ended before the budget". It gives the
+median number of evaluations of the method on each problem: 843 to 2500 in 5-D,
+804 to 2316 in 10-D, and 1038 to 2500 in 20-D.
+
+A restarted variant was added (`run_restarted` in `benchmarks/variants.py`).
+When the method stops, it starts again from a random point with an initial
+design of its own seed, until the budget is spent. The first run is the
+published configuration, which a unit test checks. Table S17 gives the results:
+
+- The minimum of the Lunacek function in 10-D is reached from 19 starting
+  points instead of 2. This is the only significant difference, and it makes
+  this function solved significantly more often than by every baseline.
+- On the other problems, the restarts reach the minimum from at most three
+  more starting points, none of these differences being significant.
+- The failures on the Levy and Griewank functions in 20-D remain (0/20). They
+  are therefore not due to the early stop.
+
+### Minor comments
+
+1. Every reference to a section of the online resource now names Online
+   Resource 1.
+2. Criterion 2 is met when a probe proposes again a box already excluded by a
+   no-good constraint in the same iteration; criterion 3 is met when the
+   master problem of a probe has no admissible solution. Section 2.7 states
+   this difference.
+3. The caption of Table 1 now states the calibrated margin and refers to
+   Table 5, where the swept convexity is assessed on the same problem.
+4. Table 1 now gives the median and the range of the number of evaluations
+   (median 312, against 1267 for the enumeration).
+5. The values of the Michalewicz minimum are cited to Jamil and Yang (2013).
+6. The sentence of Section S10 now names each run counted as a failure.
+7. Table 4 is reworded: "no baseline has a larger area".
+
+## Reviewer 2
+
+### R2.1 "Grows with the number of boxes"
+
+*The effect is not monotone in the number of boxes.*
+
+The claim is removed from Section 4.1, Section S9 and the conclusions. The
+answer to Q1 now says that the master problem helps significantly in five and
+twenty dimensions, marginally in ten, and not in two. Section 4.1 gives the
+bootstrap intervals and says that density and dimension are confounded.
+
+### R2.2 Density chosen with knowledge of the problem
+
+*The advantage holds for a density that separates the basins.*
+
+The abstract, the answer to Q2 and the conclusions now state that the advantage
+requires a density chosen with a knowledge of the basins of the problem.
+
+The Styblinski–Tang function in twenty dimensions is listed as "from ten
+starting points against none, without significance after the correction".
+
+The seeded initial design was run on the six added problems in 5-D (Table S18).
+It reaches their minimum from 16, 16, 15, 9, 4 and 6 starting points, against
+14, 15, 15, 12, 0 and 8 with the fixed design. None of these differences is
+significant. Against the baselines:
+
+- the Schwefel and Michalewicz functions remain solved significantly more often;
+- the Lunacek function is solved from 9 starting points against none, which
+  is not significant after the correction.
+
+The paragraph "Initial design" of Section 4.2 reports these results.
+
+### Minor comments
+
+1. The abstract now reads "ten analytic functions in five to twenty
+   dimensions, four of them also in two".
+2. The Lunacek result in 20-D was due to the position of the minimizer (see
+   the changes common to both reviews). With the new bounds, the method
+   reaches the minimum of this function in 5-D from 12 starting points against
+   none, a significant difference. Section 4.2 explains why the subdivision
+   helps: the two funnels are centred on the diagonal, on either side of the
+   middle of the bounds, so that two intervals per variable separate them.
+3. The abstract now gives the numbers: with the swept margin, the minimum of
+   the Rastrigin function in 5-D is reached from 11 to 15 starting points when
+   it is multiplied by 10⁻³, 1 or 10³. A margin calibrated on the unscaled
+   function reaches it from none when the function is multiplied by 10³. The
+   conclusions give the same numbers, including the 15 starting points of the
+   calibrated margin on the unscaled function.
+4. The labels of Figure 6 are enlarged.
