@@ -119,6 +119,7 @@ reproduce/analytic.sh <step> [<step> ...]     # or: reproduce/analytic.sh all
 | `tables` | `tab:enum`, `tab:density`, `tab:sweep`, `tab:margin`, `tab:margin-ackley`, `tab:constant`, `tab:metric`, `tab:radius`, `tab:partial`, `tab:multires`, `tab:hierarchies`, `tab:budget` | `docs/_static/paper_tables.json` |
 | `review` | `tab:ablation` | `docs/_static/review.json` |
 | `round2` | the seeded initial design and the scaled Rastrigin functions, in the text | `docs/_static/round2.json` |
+| `problems` | the comparison by class of problems (Tables 3 and 4, Online Resource 1, Section S10) | `docs/_static/problems.json` |
 | `small` | The comparison at 500 evaluations | `docs/_static/small_budget.json` |
 | `dimensions` | `tab:dimensions`, `tab:dimensions-scaled`, Fig. of the dimensions | `docs/_static/dimensions*.json`, `benchmarks/shards/scaled-*` |
 | `figures` | The LaTeX tables and the figures from the outputs above | `paper/tables/`, `paper/figures/` |
@@ -176,7 +177,7 @@ sbatch --job-name=tunneling --cpus-per-task=4 --time=7-00:00:00 \
 and one job per analytic step, on a node of many processors:
 
 ```bash
-for s in baselines variants tables review round2 small dimensions; do
+for s in baselines variants tables review round2 problems small dimensions; do
   sbatch --job-name="$s" --exclusive --time=7-00:00:00 \
     --wrap="source .venv-paper/bin/activate && reproduce/analytic.sh $s"
 done

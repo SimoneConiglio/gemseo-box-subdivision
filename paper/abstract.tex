@@ -3,19 +3,19 @@ gradient-based solvers. The design space is divided into a grid of boxes,
 encoded by one categorical variable per component. A mixed-integer master
 problem selects boxes from cuts whose slopes come from post-optimal sensitivity
 analysis, and a local optimizer solves the problem within each box; the master
-problem grows with the sum of the subdivisions, not their product. Since the
-value function is not convex in the box selection, the cuts are repaired, and
-the convexity margin is swept over the parallel probes instead of being
-calibrated. On the Rastrigin function, the global minimum is reached in two
-dimensions at a quarter to two thirds of the cost of a random enumeration of the
-boxes, and in five dimensions, with 2500 evaluations, from 11 of 20 starting
-points, against none for multistart, CMA-ES, DIRECT, MLSL, tunneling and
-efficient global optimization (limited to 500 evaluations). Random boxes within
-the trust region perform as well in two dimensions and worse in five to twenty.
-In twenty dimensions, the advantage remains only on the Styblinski--Tang
-function; a configuration for high dimensions matches the area under the data
-profile of CMA-ES in one hundred dimensions, but reaches neither the Ackley nor
-the Griewank minimum. On a feature-based topology optimization problem with 108
-variables, single runs of the method, a multistart approach and tunneling give
-compliances within 1\% of one another, the first sub-problem providing most of
-the gain over a single local run.
+problem grows with the sum of the subdivisions, not their product. The cuts, invalid for a non-convex value function, are repaired with a
+convexity margin swept over parallel probes instead of being calibrated. Three questions are examined on ten analytic
+functions in two to twenty dimensions and on a topology optimization problem.
+First, the master problem selects better boxes than a random choice when the
+boxes outnumber the affordable sub-problems. Second, with 2500 evaluations,
+the method reaches the global minimum more often than multistart, CMA-ES,
+DIRECT, MLSL, tunneling and efficient global optimization on separable functions
+whose basins the subdivision separates, such as the Rastrigin, Schwefel and
+Michalewicz functions in five dimensions; this advantage is not observed on
+rotated, non-separable functions, and the baselines are better on functions
+solved by local searches or by CMA-ES. Third, with the swept margin, the minimum of the Rastrigin function multiplied
+by one thousand is reached at least as often as unscaled, whereas a calibrated
+margin fails. On
+a feature-based topology optimization problem with 108 variables, single runs of
+the method, a multistart approach and tunneling give compliances within 1\% of
+one another.

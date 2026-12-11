@@ -1,0 +1,1425 @@
+%% Manuscript for Structural and Multidisciplinary Optimization (Springer Nature).
+%%
+%% The Springer Nature LaTeX template (sn-jnl.cls and its .bst files) is not
+%% redistributable here: download it from the journal's "Submission guidelines"
+%% page and put sn-jnl.cls and sn-basic.bst next to this file. Without them the
+%% manuscript falls back to the article class, so that it can be proofread.
+
+\newif\ifsnjnl
+\snjnlfalse
+
+\ifsnjnl
+  \documentclass[pdflatex,sn-basic]{sn-jnl}
+\else
+  \documentclass[11pt]{article}
+  \usepackage[a4paper,margin=25mm]{geometry}
+  \usepackage[T1]{fontenc}
+  \IfFileExists{lmodern.sty}{\usepackage{lmodern}}{}
+  \usepackage[authoryear,round]{natbib}
+  \usepackage{authblk}
+  \usepackage[hidelinks]{hyperref}
+  \bibliographystyle{plainnat}
+  \providecommand{\backmatter}{}
+  \providecommand{\bmhead}[1]{\paragraph*{#1}}
+  \newcommand{\keywords}[1]{\par\medskip\noindent\textbf{Keywords:} #1}
+  \newenvironment{appendices}{\appendix}{}
+\fi
+
+\usepackage{amsmath,amssymb}
+\ifsnjnl\else\usepackage{amsthm}\fi
+\ifdefined\proposition\else\newtheorem{proposition}{Proposition}\fi
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\code}[1]{\texttt{\hyphenchar\font=45\relax #1}}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\usepackage{xr}
+\externaldocument[M-]{main}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
+
+\begin{document}
+
+\begin{center}
+  {\Large Box-subdivision outer approximation: a bi-level mixed-integer method
+  for multimodal design optimization}\\[1ex]
+  {\large Online Resource 1}\\[1ex]
+  Simone Coniglio, Airbus Operations, Toulouse, France
+\end{center}
+
+This online resource gives the details of the experiments of the article. Its
+sections, tables and figures are numbered with the prefix S; the other numbers
+refer to the article.
+
+\section{Implementation}\label{sec:architecture}
+
+\begin{figure}[!htbp]
+  \centering
+  \resizebox{\linewidth}{!}{\input{figures/architecture.tex}}
+  \caption{Architecture of the implementation. The user provides the
+    disciplines, the design space, the number of subdivisions and the settings
+    of the method (grey). The scenario of \code{gemseo-box-subdivision} builds
+    the subdivision and the design space of the normalized variables $\xi$ and
+    of the box selection $\alpha$, chains the mapping $x(\xi, \alpha)$ before
+    the disciplines and converts the settings into those of the master problem.
+    The \code{Benders} formulation of \code{gemseo-bilevel-outer-approximation}
+    assigns $\alpha$ to the master problem, which selects the boxes, and $\xi$
+    to the sub-problems, which are solved by GEMSEO, with SLSQP or with MMA from
+    the separate plugin \code{gemseo-mma}, and return the value and the slope
+    from which the cuts are built.}
+  \label{fig:architecture}
+\end{figure}
+
+
+\section{Test problems}\label{sec:problems-figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/problems.pdf}
+  \caption{The five test problems in two dimensions, on a logarithmic colour
+    scale; the star marks the global minimizer.}
+  \label{fig:problems}
+\end{figure}
+
+
+\section{Safeguards and trust region}\label{sec:mechanisms}
+
+The results of this section are detailed in Appendix~\ref{app:tuning}. The
+useful range of the convexification constant becomes narrower as the dimension
+increases: for the Rastrigin function, the median distance to the optimum is
+zero for four of the five values tested in two dimensions, and for none of them
+in five dimensions, where no value reaches the optimum from more than 5 of the
+20 starting points (Table~\ref{tab:constant}). With ten subdivisions in five
+dimensions, it is reached from 15 of the 20 starting points with the adaptive repair
+and four probes (Table~\ref{tab:density}); the adaptive repair is therefore used
+by default, although this comparison also differs by the number of probes. Its
+margin has to match the range of the objective function, i.e. the difference
+between its largest and smallest values over the design space. On the Rastrigin
+function in two dimensions, whose range is about $101$, the optimum is reached
+with four probes from half of the starting points with a margin of $10$, and
+from nineteen or twenty with a margin of $100$ or $300$
+(Table~\ref{tab:margin}). On the Ackley function in five dimensions, whose range
+is about $22$, it is reached from one starting point with a margin of $100$, from
+five or six with margins between $3$ and $30$, and from none with a margin of
+$1$ (Table~\ref{tab:margin-ackley}). Among the ten pairs of margins, only the
+difference between the margins of $1$ and $3$ is significant without correction
+for multiple comparisons ($p = 0.031$), and none is significant after a Holm
+correction over the ten pairs. This dependence motivates the swept convexity.
+
+The ordinal trust region (Appendix~\ref{app:variants}) reaches the optimum as
+often as the Hamming distance
+with a radius of one, at a higher cost (Table~\ref{tab:metric}). In five
+dimensions, a radius of one reaches the optimum of the Rastrigin function
+significantly less often than a radius of two, from seven starting points
+against fifteen, and larger radii do not reach it more often; the median
+distance to the optimum of the Ackley function increases with the radius, and
+the optimum of the Styblinski--Tang function is reached from all starting
+points with radii of three and five, against fifteen with a radius of two
+(Table~\ref{tab:radius}). This radius is therefore a compromise for the problems
+studied rather than a general rule.
+
+\paragraph{Validity of the repaired cuts.} On the Rastrigin function, with the
+configuration compared with the baselines and the twenty starting points, a
+median of $13\%$ of the conditions~(\ref{M-eq:adaptive}) between solved boxes
+remain violated after the repair in two dimensions, and $16\%$ in five
+dimensions, over the master problems of a run. While the box of the global
+minimizer has not been solved, the lower envelope of the cuts at this box
+exceeds the incumbent value in a median of $20\%$ of the master problems in two
+dimensions and $78\%$ in five, so that the master problem ranks this box after
+the incumbent.
+
+\subsection{Tables}\label{app:tuning}
+
+Unless stated otherwise, the results of this appendix were obtained with the
+adaptive repair and ten subdivisions per variable, from the twenty starting
+points of Section~\ref{sec:baselines}, with a budget of $1000$ evaluations in two
+dimensions and $2500$ evaluations in five dimensions.
+
+\begin{table}[h]
+  \centering
+  \caption{Adaptive repair on Rastrigin, $n=2$: starting points reaching the
+    optimum (median cost, when at least fifteen) against the number of parallel probes and the margin
+    $\delta$.}
+  \label{tab:margin}
+  \small
+  \begin{tabular}{lccccc}
+    \toprule
+    probes & $\delta = 1$ & 10 & 30 & 100 & 300 \\
+    \midrule
+    1 & 0/20 & 0/20  & 5/20        & 11/20        & 12/20 \\
+    4 & 2/20 & 10/20 & 19/20 (360) & 19/20 (541)  & 20/20 (550) \\
+    8 & 4/20 & 6/20  & 20/20 (905) & 20/20 (1000) & 19/20 (1000) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[h]
+  \centering
+  \caption{Effect of the margin $\delta$ on Ackley, $n = 5$, $m = 10$ (range of
+    the objective $22.3$): median distance, median cost and starting points
+    reaching the optimum.}
+  \label{tab:margin-ackley}
+  \small
+  \begin{tabular}{rrrrr}
+    \toprule
+    $\delta$ & fraction of the range & distance & cost & reached \\
+    \midrule
+    100 & 448\% & 6.302  & 2500 & 1/20 \\
+    30  & 135\% & 4.945  & 2420 & 5/20 \\
+    10  & 45\%  & 4.945  & 1814 & 5/20 \\
+    3   & 13\%  & 7.076  & 1378 & 6/20 \\
+    1   & 4\%   & 13.323 & 960  & 0/20 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[h]
+  \centering
+  \caption{Convexification constant $\kappa$ on Rastrigin, one probe, adaptive
+    repair disabled: median distance $\cdot$ starting points reaching the
+    optimum.}
+  \label{tab:constant}
+  \small
+  \begin{tabular}{lccccc}
+    \toprule
+    & $\kappa = 10$ & 30 & 50 & 100 & 200 \\
+    \midrule
+    $n=2$ & 11.44 $\cdot$ 0/20 & 0.00 $\cdot$ 18/20 & 0.00 $\cdot$ 14/20 & 0.00 $\cdot$ 15/20 & 0.00 $\cdot$ 12/20 \\
+    $n=5$ & 34.61 $\cdot$ 0/20 & 19.19 $\cdot$ 1/20 & 1.99 $\cdot$ 5/20  & 1.99 $\cdot$ 2/20  & 2.99 $\cdot$ 2/20 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[h]
+  \centering
+  \caption{Trust-region metrics, $n = 2$: median distance $\cdot$ median cost
+    $\cdot$ starting points reaching the optimum. \emph{Hamming}: Hamming
+    distance; \emph{none}: no trust region; \emph{ordinal}:
+    $|c^\top\alpha - c^\top\bar\alpha| \le \Delta$.}
+  \label{tab:metric}
+  \small
+  \begin{tabular}{llll}
+    \toprule
+    metric, radius & Rastrigin & Ackley & Griewank \\
+    \midrule
+    Hamming, 2    & 0.000 $\cdot$ 541 $\cdot$ 19/20  & 0.000 $\cdot$ 528 $\cdot$ 17/20 & 0.007 $\cdot$ 743 $\cdot$ 0/20 \\
+    Hamming, 1    & 0.000 $\cdot$ 458 $\cdot$ 20/20  & 0.000 $\cdot$ 454 $\cdot$ 20/20 & 0.007 $\cdot$ 530 $\cdot$ 0/20 \\
+    none          & 0.000 $\cdot$ 845 $\cdot$ 20/20  & 0.000 $\cdot$ 591 $\cdot$ 15/20 & 0.007 $\cdot$ 1000 $\cdot$ 0/20 \\
+    ordinal, 3    & 0.000 $\cdot$ 1000 $\cdot$ 20/20 & 0.000 $\cdot$ 644 $\cdot$ 20/20 & 0.007 $\cdot$ 1000 $\cdot$ 0/20 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[h]
+  \centering
+  \caption{Trust-region radius, $n = 5$: median distance $\cdot$ median cost
+    $\cdot$ starting points reaching the optimum (Ackley and Griewank: median
+    distance only, many runs being stopped by the budget).}
+  \label{tab:radius}
+  \small
+  \begin{tabular}{rllll}
+    \toprule
+    radius & Rastrigin & Ackley & Styblinski--Tang & Griewank \\
+    \midrule
+    1 & 0.995 $\cdot$ 1232 $\cdot$ 7/20  & 6.01 & 0.000 $\cdot$ 395 $\cdot$ 16/20 & 0.027 \\
+    2 & 0.000 $\cdot$ 1757 $\cdot$ 15/20 & 6.30 & 0.000 $\cdot$ 582 $\cdot$ 15/20 & 0.052 \\
+    3 & 0.000 $\cdot$ 2049 $\cdot$ 15/20 & 7.08 & 0.000 $\cdot$ 773 $\cdot$ 20/20 & 0.036 \\
+    5 & 0.000 $\cdot$ 2500 $\cdot$ 15/20 & 9.06 & 0.000 $\cdot$ 860 $\cdot$ 20/20 & 0.067 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+For the Rastrigin function, the results obtained with the adaptive repair no
+longer improve above a threshold value of the margin, which increases with the
+number of probes (Table~\ref{tab:margin}). For the Ackley function, whose range
+is smaller than the calibrated margin, the optimum is reached most often for
+intermediate values of the margin (Table~\ref{tab:margin-ackley}). The
+convexification constant has a useful range bounded on both sides, and in five
+dimensions none of the values tested reaches the optimum from more than 5 of the
+20 starting points (Table~\ref{tab:constant}). The Hamming distance
+with a radius of one reaches the optimum of the Rastrigin and Ackley functions
+from all starting points at the lowest cost among the metrics of
+Table~\ref{tab:metric}, and the ordinal distance reaches it as often but at a
+higher cost. In five dimensions, a radius of one reaches the optimum of the
+Rastrigin function less often than the larger radii, and a radius of two that of
+the Styblinski--Tang function less often than radii of three and five
+(Table~\ref{tab:radius}). With ten subdivisions in five dimensions, the optimum
+of the Rastrigin function is reached from at most 5 of the 20 starting points
+with the constant, against 15 with the adaptive repair, which is therefore used by
+default.
+
+\section{Settings of the method}\label{sec:variants}
+
+The settings of the configuration compared with the baselines, the swept
+convexity with four probes, a ladder bounded by the spread of the objective
+values and ten subdivisions per variable, are varied one at a time in
+Table~\ref{tab:variants}: the density, the number of probes, the upper bound of
+the ladder and the calibrated margin $\delta = 100$. In five dimensions, they
+are varied at ten subdivisions per variable, the density being varied alone.
+The budget is $500n$ equivalent evaluations, and each variant is run on the four
+problems from the twenty starting points of Section~\ref{sec:baselines}, so
+that it is paired with the configuration by starting point and compared with it
+by the tests of Section~\ref{M-sec:protocol}, the Holm correction running over the
+problems and all the variants of each dimension, including those of
+Appendix~\ref{app:variants}. Other variants were investigated: an ordinal and
+a Euclidean trust region, the subdivision of some variables only, a
+multi-resolution encoding of the box selection and hierarchies of subdivisions.
+None of them is better than the configuration, and they are described and
+compared in Appendix~\ref{app:variants}.
+
+\begin{table}[t]
+  \centering
+  \caption{Settings of the method, twenty starting points: area under the data
+    profile, difference with the area of the configuration with its $95\%$
+    bootstrap confidence interval, and problems on which the success differs
+    significantly from that of the configuration (R: Rastrigin, A: Ackley, S:
+    Styblinski--Tang; $-$: less often). In five dimensions, the settings are
+    varied at ten subdivisions per variable, except the density. In two
+    dimensions, two subdivisions per variable give four boxes, which the initial
+    design of the four probes already solves, and were not run (---).}
+  \label{tab:variants}
+  \scriptsize
+  \setlength{\tabcolsep}{2.5pt}
+  \begin{tabular}{lrlrrll}
+    \toprule
+    & \multicolumn{3}{c}{$n = 2$} & \multicolumn{3}{c}{$n = 5$} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+    setting & area & difference & success & area & difference & success \\
+    \midrule
+    configuration                  & 0.85 & \multicolumn{1}{c}{reference} & & 0.61 & \multicolumn{1}{c}{reference} & \\
+    2 subdivisions per variable    & --- & & & 0.51 & $-0.10$ [$-0.14$, $-0.07$] & $-$R $-$A \\
+    8 probes                       & 0.86 & $+0.00$ [$-0.01$, $+0.01$] &  & 0.50 & $-0.11$ [$-0.13$, $-0.09$] & \\
+    16 probes                      & 0.89 & $+0.04$ [$+0.01$, $+0.05$] &  & 0.41 & $-0.20$ [$-0.23$, $-0.17$] & $-$A \\
+    ladder up to 30                & 0.83 & $-0.02$ [$-0.05$, $+0.01$] &  & 0.62 & $+0.01$ [$-0.02$, $+0.03$] & $-$S \\
+    ladder up to 10                & 0.71 & $-0.15$ [$-0.21$, $-0.09$] & $-$A & 0.58 & $-0.03$ [$-0.07$, $+0.00$] & $-$S \\
+    calibrated, margin 100         & 0.79 & $-0.06$ [$-0.09$, $-0.04$] &  & 0.52 & $-0.09$ [$-0.13$, $-0.06$] & $-$A \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+
+
+\paragraph{Number of probes.} In two dimensions, the area with sixteen probes is
+larger than that of the configuration, by $0.04$ [$0.01$, $0.05$], with the same
+success on every problem. Since this variant was selected among eleven on the
+same starting points, it was run again with the configuration from twenty other
+starting points: the difference of area is $0.045$ [$0.032$, $0.059$], and both
+reach the optimum of the Rastrigin, Ackley and Styblinski--Tang functions from
+all of them and that of the Griewank function from none. Sixteen probes
+therefore reach the targets earlier in two dimensions without reaching the
+optimum more often. In five dimensions with ten subdivisions per variable,
+sixteen probes decrease the area by $0.20$ [$0.17$, $0.23$], and the optimum of
+the Ackley function is reached significantly less often, from one starting point
+against thirteen. With eight probes, the area is that of the configuration in
+two dimensions; in five dimensions with ten subdivisions per variable, it
+decreases by $0.11$ [$0.09$, $0.13$], with no significant difference of
+success.
+
+\paragraph{Upper bound of the ladder.} With an upper bound of $10$, the area
+decreases by $0.15$ in two dimensions, and the optimum of the Ackley function is
+reached less often. In five dimensions with ten subdivisions per variable, the
+area decreases by $0.03$ [$0.00$, $0.07$], and the optimum of the
+Styblinski--Tang function is reached significantly less often. With an upper
+bound of $30$, no difference is significant in two dimensions; in five dimensions
+with ten subdivisions per variable, the area is that of the configuration, and
+the optimum of the Styblinski--Tang function is reached from five starting points
+against eighteen, a significant difference.
+
+\paragraph{Calibrated margin.} The area of the calibrated configuration is
+smaller than that of the swept configuration in two dimensions, by $0.06$, with
+no significant difference of success. In five dimensions with ten subdivisions
+per variable, it is smaller by $0.09$ [$0.06$, $0.13$], and the optimum of the
+Ackley function is reached from one starting point against thirteen, a
+significant difference, whereas that of the Rastrigin function is reached from
+fifteen against eleven, a difference which is not significant.
+
+\paragraph{Density.} In five dimensions, two subdivisions per variable decrease
+the area by $0.10$, and the optimum of the Rastrigin and Ackley functions is no
+longer reached, against eleven and thirteen starting points for the
+configuration; with two subdivisions, the boxes do not separate the basins of
+these functions (Section~\ref{sec:density-results}).
+
+\paragraph{Choice of the configuration.} No variant is clearly better than the
+configuration in five dimensions. In two dimensions, sixteen probes are better
+on the area only, and in five dimensions with ten subdivisions per variable they
+are worse on the area and on the success for the Ackley function. The
+configuration with four probes is therefore kept for the comparison with the
+baselines in both dimensions.
+
+\section{Density of the subdivision}\label{sec:density-results}
+
+The influence of the number $m$ of subdivisions per variable in five dimensions
+is shown in Table~\ref{tab:density}, for the adaptive repair, a budget of $2500$
+evaluations and twenty starting points. With about fifty sub-problems, ten
+subdivisions per variable ($50$ binary variables, $10^5$ boxes) give the best
+results for the Rastrigin function, and sixteen subdivisions ($80$ binary
+variables) significantly worse results, in agreement with the upper bound of
+Section~\ref{M-sec:density}.
+
+\begin{table}[t]
+  \centering
+  \caption{Influence of the number $m$ of subdivisions per variable, $n=5$:
+    median distance to the optimum $\cdot$ median cost $\cdot$ number of starting
+    points out of twenty from which the optimum is reached (when non-zero).
+    $\dagger$ Median run stopped by the budget, for which the distance is an
+    upper bound. In parentheses: number of runs stopped by the budget, when
+    non-zero.}
+  \label{tab:density}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{rrrllll}
+    \toprule
+    $m$ & bin. & boxes & Rastrigin & Ackley & Styblinski--Tang & Griewank \\
+    \midrule
+    2  & 10  & $32$            & 4.98 $\cdot$ 866                & 14.43 $\cdot$ 674                    & 0.00 $\cdot$ 481 $\cdot$ 16/20  & 0.06 $\cdot$ 1015 \\
+    4  & 20  & $10^3$          & 6.70 $\cdot$ 801                & 12.63 $\cdot$ 1270                   & 0.00 $\cdot$ 749 $\cdot$ 19/20  & 0.22 $\cdot$ 1349 \\
+    10 & 50  & $10^5$          & 0.00 $\cdot$ 1757 $\cdot$ 15/20 & 6.30 $\cdot$ 2500$\dagger$ (14) $\cdot$ 1/20 & 0.00 $\cdot$ 582 $\cdot$ 15/20  & 0.05 $\cdot$ 2500$\dagger$ (15) \\
+    16 & 80  & $10^6$          & 1.99 $\cdot$ 1780 $\cdot$ 1/20  & 5.53 $\cdot$ 2500$\dagger$ (19) $\cdot$ 3/20 & 0.13 $\cdot$ 864 $\cdot$ 10/20  & 0.06 $\cdot$ 2500$\dagger$ (19) \\
+    24 & 120 & $8\cdot 10^6$   & 2.86 $\cdot$ 1834 (2) $\cdot$ 1/20  & 8.90 $\cdot$ 2500$\dagger$ (20)           & 0.13 $\cdot$ 1122 $\cdot$ 8/20  & 0.08 $\cdot$ 2500$\dagger$ (18) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+With ten subdivisions per variable, i.e. $10^5$ boxes and $50$ binary variables,
+the optimum of the Rastrigin function in five dimensions is reached from
+fifteen starting points out of twenty with a median of about $1750$ evaluations,
+and from eleven with the swept convexity of the configuration compared in
+Section~\ref{sec:baselines}, whereas it is not reached by any of the baselines
+with the budgets considered. With sixteen and twenty-four subdivisions, the runs
+terminate on their own criterion at a similar cost but reach the optimum from
+one starting point, since eighty binary variables cannot be identified with
+about fifty cuts. The optimum of the Styblinski--Tang function, which has two
+basins per variable, is reached from fifteen to nineteen starting points with
+two to ten subdivisions, and significantly less often with twenty-four. Both
+bounds of Section~\ref{M-sec:density} are therefore observed on these two
+functions, which is the only evidence for them in this work. For the Ackley and
+Griewank functions, the optimum is reached from at most three starting points
+with any density, and most runs with ten or more subdivisions were stopped by
+the budget, so that the corresponding results only rank the progress made within
+the budget.
+
+
+\section{Comparison with the baselines in two and five dimensions}\label{sec:baselines}
+
+\paragraph{Settings of the baselines.} The following baselines are considered: the multistart algorithm of GEMSEO with
+$50$ starting points drawn by a Latin hypercube design, whose seed is that of
+the starting point, and with $10$ starting points, which gives each local
+optimization five times more evaluations, both with SLSQP as local optimizer, which is also the optimizer of
+the sub-problems, so that the comparison concerns only the choice of the starting
+regions; CMA-ES \citep{hansen2001,hansen2016}, started from the starting point
+with an initial standard deviation equal to a quarter of the range of the
+variables, without restart, and with restarts doubling the population
+(IPOP-CMA-ES) \citep{auger2005}; DIRECT \citep{jones1993}, as implemented in
+SciPy \citep{virtanen2020}, which ignores the starting point, with its default
+settings, i.e. the locally biased variant, and without local bias and with its
+tolerances set to zero, so that it spends the budget; multilevel single linkage
+(MLSL) \citep{rinnooykan1987}, in the low-discrepancy variant of NLopt with
+SLSQP as local optimizer; efficient global optimization (EGO)
+\citep{jones1998}, as implemented in \code{egobox} \citep{lafage2022}, from an
+initial design of $5n$ points whose seed is that of the starting point; and the
+classic tunneling method \citep{levy1985}, which alternates SLSQP minimizations
+with the minimization of the tunneling function from a random perturbation of
+the last minimizer, with a pole at every minimizer found, and spends the whole
+budget since it has no other stopping rule. The pole strength starts at one and
+is increased by $0.1$, up to ten, until the tunneling function descends, the
+perturbation is $1\%$ of the range of each variable, and one mobile pole per
+variable is placed in a tunneling search before it is abandoned. These settings
+are fixed choices, not tuned on these problems. Tunneling, the multistart
+algorithm with ten starting points, IPOP-CMA-ES, DIRECT without local bias and
+MLSL were added after the other baselines, from the same starting points. Since
+SciPy checks the number of evaluations of DIRECT only between iterations, its
+variant without local bias exceeds the budget by up to $30\%$, which favours
+it. A
+gradient is counted as one evaluation of the objective function, as with an
+adjoint method, so that an evaluation of the value and the gradient counts as
+two; this convention favours the gradient-based methods over CMA-ES, DIRECT and
+EGO when the gradient is more expensive.
+
+\paragraph{Statistical tests.} Every method is run from the same twenty starting
+points per problem, so that two methods are paired by starting point. The
+success, i.e. a distance to the optimum below the tolerance of the benchmark, is
+compared by the exact McNemar test \citep{mcnemar1947}, a binomial test on the
+starting points from which exactly one of the two methods reaches the optimum,
+and the final distance by the Wilcoxon signed-rank test \citep{wilcoxon1945}.
+When several comparisons are made, the $p$-values are corrected by the Holm
+procedure \citep{holm1979}, which controls the probability of at least one false
+rejection among them: the $k$ $p$-values are sorted in increasing order, the
+$i$-th one is multiplied by $k - i + 1$ and bounded by one, and the corrected
+values are made non-decreasing. A difference is called significant when its $p$-value, corrected
+where stated, is below $0.05$. The difference between the areas under two data
+profiles is given with a $95\%$ confidence interval obtained by a bootstrap
+\citep{efron1979} over the starting points, paired across methods.
+
+
+The same configuration of the method is used in both dimensions for the
+comparison: the swept convexity with four probes and ten subdivisions per
+variable, the density being the one selected on these problems
+(Section~\ref{M-sec:protocol}). Each method is run from twenty starting points per
+problem, the same for all methods. The results obtained for each problem are
+given in Table~\ref{tab:baselines}, the paired tests in Table~\ref{tab:tests},
+and the data profiles in Table~\ref{tab:profiles} and Fig.~\ref{fig:profiles}.
+EGO is run with a budget of $500$ evaluations, which is the largest budget
+compatible with the cost of its surrogate model.
+
+The success and the final distance are compared by the tests of
+Section~\ref{M-sec:protocol}, the $p$-values of each dimension being corrected by
+the Holm procedure over the four problems and the nine baselines. The area under
+the data profile is computed against the targets of Section~\ref{M-sec:protocol},
+and its difference with each baseline is given with its paired bootstrap
+interval. The tests, the measures and the targets were fixed before the runs
+from twenty starting points were made, whereas the configuration of the method
+had been selected earlier on the same problems (Section~\ref{M-sec:protocol}).
+DIRECT, which uses no starting point, gives the same run from every starting
+point, so that the comparison with DIRECT is a comparison with a single result:
+its tests are given for information only, and its interval reflects only the
+variability of the method.
+
+\input{tables/baselines.tex}
+
+\input{tables/tests.tex}
+
+\input{tables/profiles.tex}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/data_profiles.pdf}
+  \caption{Data profiles of the method, swept with ten subdivisions per
+    variable, and of the baselines, twenty starting points. The end of the
+    budget of EGO is marked on its curve. Tunneling is dashed. The title of each
+    panel gives the number of problems on which the global minimum is reached by
+    at least one run, and is then the best target; on the other problems, the
+    best target is the best value found.}
+  \label{fig:profiles}
+\end{figure}
+
+In five dimensions, the optimum of the Rastrigin function is reached by the
+method from eleven starting points out of twenty, and by none of the baselines
+from any starting point, including the variants spending the whole budget; the
+difference is significant against each of them, DIRECT apart, whose tests are
+given for information. That of the Ackley function is reached from thirteen
+starting points, against none for the multistart algorithm with fifty or ten
+starting points, DIRECT in both variants, MLSL and EGO, four for tunneling, and
+nineteen for CMA-ES and IPOP-CMA-ES; the differences with the multistart
+algorithm, MLSL and EGO are significant, and those with tunneling, CMA-ES and
+IPOP-CMA-ES are not. For the Styblinski--Tang function, the method reaches the
+optimum from eighteen starting points, and the baselines from none for DIRECT
+without local bias to twenty for the multistart algorithm, DIRECT, MLSL and EGO,
+with no significant difference. In two dimensions, the method reaches the
+optimum of the Rastrigin, Ackley and Styblinski--Tang functions from all
+starting points, as DIRECT does, and the difference is significant on the
+Rastrigin function against the multistart algorithm with fifty or ten starting
+points, CMA-ES, IPOP-CMA-ES and tunneling, and on the Ackley function against
+EGO. The optimum of the Griewank function is reached from at most two starting
+points by any method in either dimension. The final distances to it are smaller
+with the method than with every baseline but DIRECT in two dimensions, and
+larger than with DIRECT in five dimensions ($0.027$ against $0.011$), these
+differences being significant. For the Ackley function in five dimensions, the
+final distances are significantly smaller with CMA-ES and IPOP-CMA-ES. The
+other significant differences of final distance found by the signed-rank test
+either agree with those of the success or are below $10^{-4}$ on problems whose
+optimum is reached by both methods, and are not discussed.
+
+The area of the method is larger than those of all baselines in two dimensions
+except DIRECT, by $0.02$ against MLSL and DIRECT without local bias and by
+$0.07$ to $0.13$ against the others, and than those of the multistart algorithm
+and MLSL in five dimensions. It is smaller than that of DIRECT in both
+dimensions, by $0.04$ and $0.15$, and than that of DIRECT without local bias in
+five dimensions, by $0.06$: DIRECT reaches the targets earlier, while the
+method reaches the optimum from as many starting points in two dimensions, and
+in five dimensions from more starting points for the Rastrigin and Ackley
+functions and from two fewer for the Styblinski--Tang function than DIRECT, and
+than DIRECT without local bias for all three. In five dimensions, the
+confidence intervals of the differences with CMA-ES, IPOP-CMA-ES and tunneling
+contain zero. With ten starting points, the multistart algorithm stops before
+the budget, its local optimizations converging. At a tenth of the budget, the
+method reaches $32\%$ of the targets in two dimensions and $25\%$ in five, the
+lowest fractions of all methods in both dimensions, and $85\%$ at the end of the
+budget in five dimensions, the largest fraction.
+
+\paragraph{Initial design seeded by the starting point.} With the initial
+design drawn with the seed of each starting point, the method reaches, in two
+dimensions, the optimum of the Rastrigin, Ackley and Styblinski--Tang functions
+from nineteen, twenty and twenty starting points, and its area, $0.83$, does not
+differ significantly from that of the configuration, the difference being
+$-0.02$ [$-0.04$, $+0.00$]. In five dimensions, the results change: the optimum
+of the Rastrigin function is reached from eighteen starting points instead of
+eleven, that of the Ackley function from nine instead of thirteen, and that of
+the Styblinski--Tang function from nineteen instead of eighteen, none of these
+differences being significant after a Holm correction over the four problems
+(raw $p$-value $0.039$ for the Rastrigin function), and the area decreases by
+$0.07$ [$0.03$, $0.11$], to $0.54$. Against the baselines, the optimum of the
+Rastrigin function in five dimensions is still reached significantly more often
+than by every baseline, none of which reaches it, whereas that of the Ackley
+function is reached significantly less often than by CMA-ES and IPOP-CMA-ES, from
+nine starting points against nineteen. The area is then larger than those of
+MLSL and of the multistart algorithm with ten starting points, and smaller than
+those of CMA-ES, IPOP-CMA-ES, DIRECT in both variants and tunneling, by $0.09$ to
+$0.22$. The success of the method on a given problem in five dimensions
+therefore depends on its initial design to an extent comparable with the
+differences between the variants of Table~\ref{tab:variants}, and the results
+of Tables~\ref{tab:baselines} to~\ref{tab:profiles}, obtained with a single
+initial design, are those of this design.
+
+\section{Stopping of the runs}\label{sec:stopping-results}
+
+The criterion which ends each run of the configuration compared with the
+baselines was recorded on the four problems from the twenty starting points.
+In two dimensions, $78$ of the $80$ runs end on the lower bound, i.e. when no
+probe predicts an improvement within its trust region, and the two others on
+repeated values. In five dimensions, $55$ runs end on the lower bound, $4$ on
+repeated values and $21$ on the budget, $13$ of them on the Ackley function and
+$8$ on the Griewank function. The stall, the absence of new boxes, the
+infeasibility of the master problem and the iteration limit end no run. The
+method therefore decides to stop on the prediction of its cut model, and not
+because the trust region has been exhausted. On the Rastrigin function, the
+runs stop after having reached the global optimum from all starting points in two
+dimensions. In five dimensions, nineteen of the twenty runs end on the lower
+bound and one on repeated values, and the optimum is not reached from nine
+starting points (Table~\ref{tab:baselines}), so that at least eight runs end on
+the lower bound without having reached it.
+
+\section{Comparison with a budget of 500 evaluations}\label{sec:small}
+
+A budget of $500n$ evaluations is large for industrial applications, and does not
+allow the use of Bayesian optimization, whose computational cost grows cubically
+with the number of samples. All methods are therefore compared in
+Table~\ref{tab:small} with a budget of $500$ evaluations, from the twenty
+starting points of Section~\ref{sec:baselines} and by the same paired tests, the
+method being used in the configuration of that section, swept with ten
+subdivisions per variable.
+
+\input{tables/small.tex}
+
+In two dimensions, the method reaches the optimum of the Rastrigin, Ackley and
+Styblinski--Tang functions from twenty, nineteen and twenty starting points,
+significantly more often than the multistart algorithm with fifty starting
+points on the Rastrigin and Ackley functions, than the multistart algorithm with
+ten starting points, CMA-ES, IPOP-CMA-ES and tunneling on the Rastrigin function,
+and than EGO on the Ackley function; DIRECT reaches them as often, and MLSL from
+nineteen, eighteen and twenty starting points. In five dimensions, the optimum
+of the Rastrigin function is reached by no method; the median distance is
+$3.99$ for EGO, $4.97$ for tunneling, $4.98$ for DIRECT and $6.47$ for the
+method, and no difference of success between the method and a baseline is
+significant. The fifty binary variables of the method cannot be identified with
+the cuts of $500$ evaluations: all its runs are stopped by the budget, the
+optimum of the Styblinski--Tang function is reached from ten starting points,
+against twenty for DIRECT and EGO, a difference which is not significant after
+the correction over the nine baselines, and its final distances to the optimum
+of the Ackley function are significantly larger than those of CMA-ES,
+IPOP-CMA-ES, DIRECT in both variants, EGO and tunneling, and to that of the
+Griewank function than those of the multistart algorithm, DIRECT in both
+variants and EGO.
+
+\section{Trend with the dimension and configuration for high dimensions}\label{sec:dimensions}
+
+The configurations of the previous sections are first run in ten and twenty
+dimensions, with the budget of five dimensions and then with a budget
+proportional to the dimension. A configuration for high dimensions is then
+selected in twenty dimensions, and compared with the baselines in ten, twenty
+and one hundred dimensions.
+
+The comparisons in two and five dimensions favour DIRECT, whose data profile
+rises earliest. To determine whether this persists as the dimension grows, the
+method and the baselines were run in $10$ and $20$ dimensions with the budget of
+five dimensions, $2500$ equivalent evaluations, so that the evaluations per
+variable decrease as the dimension increases. The method is run with the default
+density of two subdivisions per variable, i.e.\ $20$ and $40$ binary variables,
+and with ten, i.e.\ $100$ and $200$ binary variables, each with four, eight
+and sixteen probes. EGO, limited to $500$
+evaluations, is not run. The runs are made from the twenty starting points of
+Section~\ref{sec:baselines}, the targets of the data profiles of each dimension
+being generated from the runs of all methods in that dimension, so that the
+areas rank the methods within a dimension but are not comparable between
+dimensions. The tests of Section~\ref{M-sec:protocol} compare each method with the
+method at two subdivisions per variable, the Holm correction running over the
+four problems and the other methods. CBC aborted in ten of the $2400$ runs, all
+with ten subdivisions per variable, and these runs are counted as failures. The results are given in
+Table~\ref{tab:dimensions}, with those of five dimensions, which have the same
+budget.
+
+\begin{table}[t]
+  \centering
+  \caption{Methods with a budget of $2500$ evaluations in five, ten and twenty
+    dimensions, twenty starting points: area under the data profile and number
+    of starting points from which the optimum of the Rastrigin, Ackley,
+    Styblinski--Tang and Griewank functions is reached. The areas are computed
+    against the targets of each dimension. The ten runs aborted by CBC, all
+    with ten subdivisions per variable, are counted as failures; in
+    Table~\ref{tab:dimensions-scaled}, the aborted runs were made again with
+    SCIP.}
+  \label{tab:dimensions}
+  \scriptsize
+  \setlength{\tabcolsep}{2.5pt}
+  \begin{tabular}{lrcrcrc}
+    \toprule
+    & \multicolumn{2}{c}{$n = 5$} & \multicolumn{2}{c}{$n = 10$} & \multicolumn{2}{c}{$n = 20$} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+    method & area & R, A, S, G & area & R, A, S, G & area & R, A, S, G \\
+    \midrule
+    box subdivision, 2 per variable   & 0.51 & 0, 0, 19, 0 & 0.33 & 0, 0, 19, 0 & 0.52 & 0, 0, 10, 0 \\
+    \quad 8 probes                    & 0.53 & 0, 0, 20, 0 & 0.33 & 0, 0, 20, 0 & 0.45 & 0, 0, 4, 0 \\
+    \quad 16 probes                   & 0.49 & 0, 0, 20, 0 & 0.35 & 0, 0, 20, 0 & 0.42 & 0, 0, 0, 0 \\
+    box subdivision, 10 per variable  & 0.61 & 11, 13, 18, 0 & 0.28 & 0, 0, 18, 0 & 0.22 & 0, 0, 1, 0 \\
+    \quad 8 probes                    & 0.50 & 17, 6, 18, 0 & 0.21 & 0, 0, 14, 0 & 0.14 & 0, 0, 0, 0 \\
+    \quad 16 probes                   & 0.41 & 3, 1, 20, 0 & 0.19 & 0, 0, 12, 0 & 0.11 & 0, 0, 0, 0 \\
+    multistart                        & 0.52 & 0, 0, 20, 0 & 0.41 & 0, 0, 2, 19 & 0.42 & 0, 0, 0, 20 \\
+    CMA-ES                            & 0.64 & 0, 19, 8, 0 & 0.42 & 0, 20, 1, 7 & 0.34 & 0, 0, 0, 9 \\
+    IPOP-CMA-ES                       & 0.64 & 0, 19, 14, 0 & 0.42 & 0, 20, 1, 7 & 0.34 & 0, 0, 0, 8 \\
+    DIRECT                            & 0.76 & 0, 0, 20, 0 & 0.41 & 0, 0, 0, 0 & 0.37 & 0, 0, 0, 0 \\
+    DIRECT, not locally biased        & 0.68 & 0, 0, 0, 0 & 0.28 & 0, 0, 0, 0 & 0.24 & 0, 0, 0, 0 \\
+    MLSL                              & 0.47 & 0, 0, 20, 0 & 0.51 & 0, 0, 0, 20 & 0.44 & 0, 0, 0, 20 \\
+    tunneling                         & 0.64 & 0, 4, 15, 0 & 0.35 & 0, 1, 0, 3 & 0.49 & 0, 0, 0, 15 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The advantage of DIRECT does not persist. In five dimensions, it has the largest
+area, $0.76$, and reaches the optimum of the Styblinski--Tang function from every
+starting point; in ten and twenty dimensions, its area falls to the middle of the
+methods, and it reaches no optimum. Without its local bias, it has the smallest
+areas. Its samples, a few hundred in five dimensions, no longer resolve the
+landscape when the boxes of its partition multiply with the dimension. Two
+classes of problems then separate the methods. The Styblinski--Tang function,
+with two basins per variable and $2^n$ local minima, is solved by the method with
+two subdivisions per variable from nineteen starting points in ten dimensions
+and ten in twenty, whereas the baselines reach its optimum from at most two
+starting points in ten dimensions and from none in twenty; in ten dimensions the
+differences are significant against every baseline, and in twenty they are not
+after the correction over the fifty-six comparisons, the raw $p$-values being below
+$0.002$. Conversely, the Griewank function is solved by the multistart algorithm
+and MLSL from almost every starting point in ten and twenty dimensions, by
+tunneling from fifteen in twenty dimensions, and by the method from none. As
+shown by \citet{locatelli2003}, this function becomes easier for local searches
+as the dimension increases, its quadratic term dominating the product of
+cosines: a single SLSQP run from a random point of the design space reaches its
+global minimum in $39$ of $200$ trials in ten dimensions and $191$ of $200$ in
+twenty, and in none in two and five. The method does not benefit from this
+property. With two subdivisions per variable, the global minimizer lies in a
+single box among $2^n$, whose components all lie in the first interval, and
+which the trust region reaches only after several iterations from a random
+starting box; moreover, each box is solved once, from its centre, and in ten
+dimensions the local optimizer started from the centre of this box stops at a
+local minimum of value $0.77$, whereas in twenty dimensions it reaches the
+global minimum, the boxes adjacent to it giving values from $0.007$ to $0.03$.
+The subdivision therefore removes the diversity of the starting points on which
+the multistart approaches rely. The optima of the Rastrigin function and, in twenty dimensions,
+of the Ackley function are reached by no method, CMA-ES reaching that of the
+Ackley function in ten dimensions from every starting point. In twenty
+dimensions, the method has the largest area, $0.52$, larger than those of all
+baselines but tunneling, whose interval contains zero, and its median distance
+to the optimum of the Rastrigin function is $12.9$, against $37$ to $92$ for the
+baselines. In ten dimensions, its area, $0.33$, is smaller than those of the
+multistart algorithm, CMA-ES, IPOP-CMA-ES, DIRECT and MLSL.
+
+With ten subdivisions per variable, the method collapses as the dimension
+increases: its area is the smallest of the methods in twenty dimensions, and the
+optimum of the Styblinski--Tang function is reached from one starting point, the
+$200$ binary variables being far more numerous than the sub-problems the budget
+allows, as anticipated in Section~\ref{M-sec:density}. The ablations of
+Section~\ref{M-sec:ablation}, run in ten and twenty dimensions with two
+subdivisions per variable, show the same trend as in two and five dimensions:
+setting the slopes to zero changes the area by at most $0.01$, whereas the
+random choice of the boxes within the trust region decreases it by $0.01$
+[$0.01$, $0.02$] in ten dimensions and by $0.05$ [$0.03$, $0.07$] in twenty. The
+contribution of the master problem therefore increases with the number of boxes.
+
+With four probes, the method stops on its lower bound well before the budget in
+ten and twenty dimensions, after a median of $800$ to $2300$ evaluations
+depending on the problem, whereas the baselines spend the whole budget: the
+trust regions of the probes cover a small part of the $2^n$ boxes, and their cut
+models soon predict no improvement within them. With eight or sixteen probes,
+the lower bound, the smallest over the probes, is met later, and the runs spend
+the budget. In ten dimensions, sixteen probes increase the area by $0.02$
+[$0.01$, $0.03$] and decrease the median distance to the optimum of the
+Rastrigin function from $30.8$ to $9.95$, a significant difference, without
+reaching it. In twenty dimensions, eight and sixteen probes decrease the area,
+by $0.07$ [$0.05$, $0.08$] and $0.10$ [$0.08$, $0.11$], and reach the optimum of the
+Styblinski--Tang function from four and zero starting points, against ten with
+four probes: with the budget split over more probes, fewer iterations are made
+around the incumbent, and the probes with the largest margins spend their
+sub-problems on distant boxes. More probes therefore spend the budget without
+making the method scale. With ten subdivisions per variable, the runs already
+spend the budget with four probes in ten and twenty dimensions, except on the
+Styblinski--Tang function in ten, and more probes decrease the area in five, ten and twenty dimensions,
+from $0.61$ to $0.50$ and $0.41$ in five, from $0.28$ to $0.21$ and $0.19$ in ten,
+and from $0.22$ to $0.14$ and $0.11$ in twenty; in ten dimensions, the optimum of
+the Styblinski--Tang function is reached from fourteen and twelve starting
+points with eight and sixteen probes, against eighteen with four. Nine of the
+ten runs aborted by CBC are among these, in which the master problems combine
+the most binary variables with the most probes. With a fixed budget, the
+subdivision with more boxes and the larger number of probes both divide the
+evaluations among more sub-problems, and neither makes the method scale.
+
+To separate the effect of the dimension from that of the budget per variable,
+the methods were also run with $500$ equivalent evaluations per variable, as in
+two and five dimensions, i.e.\ $5000$ in ten dimensions and $10000$ in twenty,
+from the same twenty starting points. The method is run with ten subdivisions
+per variable and four, eight and sixteen probes, the four probes being the
+reference of the tests, and with two subdivisions per variable and four probes,
+with the Hamming trust region and with the Euclidean trust region of the
+configuration for high dimensions defined below; the targets are generated from
+the runs of all methods in each dimension. CBC
+aborted in $4$ of the $880$ runs in ten dimensions and in $40$ in twenty, all
+with ten subdivisions per variable, and these runs were made again with SCIP,
+also available through OR-Tools, as solver of the master problems, the other
+settings being unchanged. In twenty dimensions, the singular value decomposition of LAPACK
+used by the least-squares problem of the adaptive repair, whose matrix is the
+Gram matrix of differences of one-hot encodings, failed to converge in some
+runs; the minimum-norm solution is then computed with the standard singular
+value decomposition instead of the divide-and-conquer one. The results are given
+in Table~\ref{tab:dimensions-scaled}.
+
+\begin{table}[t]
+  \centering
+  \caption{Methods with a budget of $500$ evaluations per variable in ten,
+    twenty and one hundred dimensions, twenty starting points: area under the
+    data profile and number of starting points from which the optimum of the
+    Rastrigin, Ackley, Styblinski--Tang and Griewank functions is reached. The
+    areas are computed against the targets of each dimension. In one hundred
+    dimensions, only the configuration for high dimensions is run among those of
+    the method. $^\dagger$ Configuration for high dimensions; in one hundred
+    dimensions, its master problems are solved by HiGHS limited to $1000$ nodes
+    (Section~\ref{sec:high-dimensions}). This configuration was selected in
+    twenty dimensions on the first five of the twenty starting points, which
+    are included in its results in twenty dimensions.}
+  \label{tab:dimensions-scaled}
+  \scriptsize
+  \setlength{\tabcolsep}{2.5pt}
+  \begin{tabular}{lrcrcrc}
+    \toprule
+    & \multicolumn{2}{c}{$n = 10$, $5000$ evaluations} & \multicolumn{2}{c}{$n = 20$, $10000$ evaluations} & \multicolumn{2}{c}{$n = 100$, $50000$ evaluations} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+    method & area & R, A, S, G & area & R, A, S, G & area & R, A, S, G \\
+    \midrule
+    box subdivision, 10 per variable  & 0.40 & 9, 2, 19, 0 & 0.43 & 0, 0, 16, 0 & --- & --- \\
+    \quad 8 probes                    & 0.33 & 0, 2, 14, 0 & 0.39 & 0, 0, 20, 0 & --- & --- \\
+    \quad 16 probes                   & 0.30 & 0, 0, 14, 0 & 0.32 & 0, 0, 13, 0 & --- & --- \\
+    box subdivision, 2 per variable   & 0.35 & 0, 0, 19, 0 & 0.57 & 0, 0, 10, 0 & --- & --- \\
+    \quad Euclidean trust region$^\dagger$ & 0.36 & 0, 0, 20, 0 & 0.61 & 0, 0, 18, 0 & 0.50 & 0, 0, 0, 0 \\
+    multistart                        & 0.48 & 0, 0, 3, 20 & 0.48 & 0, 0, 0, 20 & 0.31 & 0, 0, 0, 19 \\
+    CMA-ES                            & 0.56 & 0, 20, 1, 7 & 0.65 & 0, 20, 0, 12 & 0.50 & 0, 20, 0, 20 \\
+    IPOP-CMA-ES                       & 0.58 & 0, 20, 3, 15 & 0.66 & 0, 20, 0, 20 & 0.50 & 0, 20, 0, 20 \\
+    DIRECT                            & 0.41 & 0, 0, 0, 0 & 0.36 & 0, 0, 0, 0 & 0.14 & 0, 0, 0, 0 \\
+    DIRECT, not locally biased        & 0.33 & 0, 0, 0, 0 & 0.22 & 0, 0, 0, 0 & 0.14 & 0, 0, 0, 0 \\
+    MLSL                              & 0.53 & 0, 0, 0, 20 & 0.49 & 0, 0, 0, 20 & 0.32 & 0, 0, 0, 20 \\
+    tunneling                         & 0.41 & 0, 2, 1, 3 & 0.57 & 0, 0, 0, 15 & 0.40 & 0, 0, 0, 15 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/dimensions.pdf}
+  \caption{Area under the data profile and number of runs reaching the optimum
+    over the four problems and twenty starting points, with a budget of $500$
+    evaluations per variable, against the number of variables, for the
+    configuration of the method for low dimensions, with ten subdivisions per
+    variable and the Hamming trust region, the configuration for high
+    dimensions, with two subdivisions per variable and the Euclidean trust region
+    (Section~\ref{sec:high-dimensions}), and the baselines. The areas are
+    computed against the targets of each dimension, and rank the methods within
+    a dimension only.}
+  \label{fig:dimensions}
+\end{figure}
+
+With this budget, the method with ten subdivisions per variable is the only one
+to reach the optimum of the Rastrigin function in ten dimensions, from nine
+starting points, a difference which is not significant after the correction,
+and it reaches the optimum of the Styblinski--Tang function from nineteen
+starting points, against at most three for the baselines, a significant
+difference against every baseline. Its area, $0.40$, remains smaller than
+those of the multistart algorithm, CMA-ES, IPOP-CMA-ES, DIRECT, MLSL and
+tunneling, which reach the optima of the Ackley and Griewank functions that the
+method does not reach. In twenty dimensions, no method reaches the optimum of
+the Rastrigin function; the method reaches that of the Styblinski--Tang function
+from sixteen starting points, and from twenty with eight probes, whereas no
+baseline reaches it, a significant difference against every baseline. Its area,
+$0.43$, is smaller than those of all baselines but DIRECT with and without its
+local bias, by $0.22$ [$0.21$, $0.24$] against CMA-ES and $0.24$ [$0.22$,
+$0.25$] against IPOP-CMA-ES. Two subdivisions per variable give a larger area in
+twenty dimensions, $0.57$, equal to that of tunneling and smaller than those of
+CMA-ES and IPOP-CMA-ES, and a smaller one in ten, $0.35$. As with the budget of five
+dimensions, more probes decrease the area in both dimensions. A budget
+proportional to the dimension thus lets the finer subdivision solve the
+Rastrigin function in ten dimensions, but not in twenty, and in twenty
+dimensions the advantage of the method over the baselines is restricted to the
+Styblinski--Tang function, whose basins are separated by the subdivision: the
+advantage observed in two and five dimensions is not retained as the dimension
+increases.
+
+\paragraph{Configuration for high dimensions.}\label{sec:high-dimensions}
+Variants of the method were screened in twenty dimensions with a lighter
+protocol, from the first five of the twenty starting points and with $250$
+equivalent evaluations per variable, against the method with two subdivisions
+per variable and four probes. The variants decoupled the radii of the probes
+from the rungs of the convexity ladder, the widest trust regions being probed at
+every rung and the tightest ones at the lowest rung only; used ten or $100$
+probes; set the upper bound of the ladder to the spread of the objective
+function or to a tenth of it, instead of ten times this spread; replaced the
+Hamming trust region by the Euclidean ones of Appendix~\ref{app:variants}; or
+combined ten subdivisions per variable with these trust regions. Only the
+Euclidean trust region with the diameter schedule increased the area
+significantly, by $0.04$ [$0.01$, $0.09$]; the variants with ten subdivisions
+per variable and the one with $100$ probes decreased it. This trust region
+initially admits every box, so that each master problem is a search over the
+$2^n$ boxes rather than over the neighbourhood of the incumbent. The
+configuration for high dimensions is therefore defined by two subdivisions per
+variable, four probes and the Euclidean trust region with the diameter schedule,
+the convexity being swept as in the other configurations. It was run in ten and
+twenty dimensions with the protocol of Table~\ref{tab:dimensions-scaled}, its
+master problems, with $20$ and $40$ binary variables, being solved by CBC. Its
+selection used five of the twenty starting points of this protocol, so that its
+results in twenty dimensions are not independent of its selection. On the
+fifteen other starting points, it reaches the optimum of the Styblinski--Tang
+function from thirteen, against six for two subdivisions per variable with the
+Hamming trust region and none for the baselines, a difference with each
+baseline of raw $p$-value $2.4\cdot 10^{-4}$ by the exact McNemar test, which
+remains below $0.05$ after a Holm correction over the comparisons of
+Table~\ref{tab:dimensions-scaled}. The areas were not recomputed on these
+fifteen starting points, the histories of the baselines in twenty dimensions
+not having been kept.
+
+With this protocol, the configuration for high dimensions has in twenty
+dimensions an area of $0.61$, larger than that of two subdivisions per variable
+with the Hamming trust region by $0.04$ [$0.02$, $0.05$], and reaches the optimum
+of the Styblinski--Tang function from eighteen starting points, against ten with
+the Hamming trust region and none for the baselines, a significant difference
+against every baseline. Its area is larger than those of tunneling, by $0.03$
+[$0.01$, $0.06$], MLSL, the multistart algorithm and DIRECT, and smaller than
+those of CMA-ES and IPOP-CMA-ES, by $0.04$ [$0.03$, $0.06$] and $0.05$ [$0.04$,
+$0.07$]. In ten dimensions, its area, $0.36$, is larger than that of two
+subdivisions per variable with the Hamming trust region by $0.01$ [$0.01$,
+$0.03$], and smaller than that of ten subdivisions per variable by $0.04$
+[$0.02$, $0.05$]; it reaches the optimum of the Styblinski--Tang function from
+every starting point, significantly more often than every baseline, and those of
+the Rastrigin and Ackley functions from none, which ten subdivisions per variable
+reach from nine and two starting points (Table~\ref{tab:dimensions-scaled}).
+
+In two and five dimensions, with the protocol of Section~\ref{sec:baselines}
+and against the targets of Table~\ref{tab:profiles}, the configuration for high
+dimensions has an area of $0.45$, the smallest of the methods in two dimensions
+and smaller than that of the configuration compared with the baselines by $0.41$
+[$0.39$, $0.42$], and an area of $0.52$ in five dimensions, smaller than that of
+the configuration compared with the baselines by $0.09$ [$0.06$, $0.13$] and
+than those of CMA-ES, IPOP-CMA-ES, DIRECT with and without its local bias and
+tunneling. In both dimensions, it reaches the optimum of the Styblinski--Tang
+function from every starting point, and those of the Rastrigin and Ackley
+functions from none, whereas the configuration compared with the baselines
+reaches them from all starting points in two dimensions and from eleven and
+thirteen in five: two intervals per variable do not separate the basins of these
+functions, whose local minima are about one unit apart.
+
+\paragraph{One hundred dimensions.} The configuration for high dimensions and
+the baselines were run in one hundred dimensions with $500$ equivalent
+evaluations per variable, i.e.\ $50000$, from the twenty starting points; EGO
+was not run. With CBC and $200$ binary variables, the master problems over the
+whole design space did not end: with ten subdivisions per variable in twenty
+dimensions, no run had ended after more than an hour, and in one hundred
+dimensions with two subdivisions per variable the runs made no progress for
+several minutes after their first sub-problems. The master problems are
+therefore solved by HiGHS
+\citep{huangfu2018} through SciPy, with a limit of $1000$ nodes per solve, the
+best box found being kept at the limit; this box is feasible but not
+necessarily optimal for the master problem, so that the method run in one
+hundred dimensions differs from the one run below, whose master problems are
+solved to optimality. The number of solves stopped at the node limit was not
+recorded. HiGHS can stall at the root node of the
+branch-and-bound tree, with millions of simplex iterations and no node
+processed, when the cuts carry coefficients of $10^{-15}$ to $10^{-7}$ beside
+others of order one, which arise where the gradient vanishes to the rounding
+error, as near the minimizer of the Griewank function; every coefficient of a cut
+smaller than $10^{-6}$ times the largest coefficient of its row is therefore set
+to zero. On a master problem that had stalled for nearly two hours, this gives
+the same optimum in less than a second; the effect of this threshold on the
+other master problems was not assessed. Each run was limited to two hours and
+$6$~GB of memory, a run exceeding either limit being counted as a failure; one
+run of the method, on the Ackley function, reached the time limit. The results
+are given in the last columns of Table~\ref{tab:dimensions-scaled}.
+
+In one hundred dimensions, the area of the method, $0.50$, is equal to those of
+CMA-ES and IPOP-CMA-ES, the differences, $0.01$ [$-0.02$, $+0.02$] and $0.00$
+[$-0.02$, $+0.02$], not being significant, and larger than those of tunneling,
+by $0.10$ [$0.06$, $0.15$], MLSL, by $0.18$ [$0.16$, $0.20$], the multistart
+algorithm, by $0.20$ [$0.17$, $0.21$], and DIRECT with and without its local
+bias, by $0.37$ [$0.35$, $0.38$]. No method reaches the optimum of the Rastrigin
+or of the Styblinski--Tang function, and the distances of the method to these
+optima, with medians of $64.7$ and $56.5$, are smaller than those of every
+baseline, $139$ to $578$ and $276$ to $3487$, the differences being significant
+against every baseline. Conversely, CMA-ES and IPOP-CMA-ES reach the optima of the
+Ackley and Griewank functions from every starting point, and MLSL, the
+multistart algorithm and tunneling reach that of the Griewank function from
+twenty, nineteen and fifteen starting points, whereas the method reaches neither,
+with median distances of $18.6$ and $0.024$. The runs of the method stop after a
+median of $3375$ to $10064$ equivalent evaluations depending on the problem, out
+of $50000$. On the Rastrigin and Ackley functions, the method ends at one of two
+and one of four values from the twenty starting points, which is consistent with
+the initial boxes, which are the same for every starting point except the one
+containing it (Section~\ref{M-sec:implementation}): on these functions, the twenty
+runs measure the robustness of the method to the starting point rather than
+twenty independent searches.
+
+The two configurations are therefore complementary, each one being outperformed
+by the other outside its range of dimensions (Fig.~\ref{fig:dimensions}). With ten subdivisions per
+variable and the Hamming trust region, the method has, in two dimensions, a
+larger area than all baselines but DIRECT (Table~\ref{tab:profiles}), and in
+five and ten dimensions it is the only method reaching the optimum of the
+Rastrigin function; with two subdivisions per variable and
+the Euclidean trust region covering the design space, it has in one hundred
+dimensions the area of CMA-ES and IPOP-CMA-ES. In both configurations, the method
+contributes when the subdivision separates the basins, as for the
+Styblinski--Tang function. In one hundred dimensions, its distances to the
+optima of the Rastrigin and Styblinski--Tang functions are the smallest without
+reaching them, and two intervals per variable do not separate the basins of the
+Rastrigin function, so that this advantage is not explained by a separation of
+the basins. Conversely, the Ackley and Griewank functions, whose optima are reached by
+CMA-ES and, for the Griewank function, by local searches from random points, are
+not solved by the method in ten dimensions and above.
+
+\section{Comparison on the added problems}\label{sec:added}
+
+The added problems were solved by every method from the twenty starting points with $2500$ evaluations, EGO being given $500$ in five dimensions. The targets of the data profiles are generated from the runs of all methods on each problem and dimension. 1 run stopped after two hours or aborted twice by the solver of the master problem are counted as failures.
+
+\begin{table}[h]
+  \centering
+  \caption{Added problems, $n = 5$, twenty starting points: number of starting points from which the optimum is reached, and area under the data profile of each method over the six problems.}
+  \label{tab:added-5}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{lrrrrrrr}
+    \toprule
+    method & Schw. & Mich. & Levy & Lun. & rot. Ras. & rot. S--T & area \\
+    \midrule
+    box subdivision, 10 per variable & 14 & 17 & 10 & 6 & 0 & 13 & 0.62 \\
+    box subdivision, 2 per variable & 5 & 0 & 0 & 9 & 0 & 20 & 0.58 \\
+    multistart, 50 starts & 1 & 2 & 20 & 0 & 0 & 20 & 0.67 \\
+    multistart, 10 starts & 0 & 0 & 20 & 0 & 0 & 20 & 0.62 \\
+    CMA-ES & 1 & 1 & 19 & 0 & 0 & 18 & 0.62 \\
+    IPOP-CMA-ES & 1 & 1 & 20 & 0 & 0 & 20 & 0.63 \\
+    DIRECT & 0 & 0 & 20 & 0 & 0 & 20 & 0.65 \\
+    DIRECT, not locally biased & 0 & 0 & 20 & 0 & 0 & 20 & 0.64 \\
+    MLSL & 0 & 1 & 20 & 0 & 0 & 20 & 0.65 \\
+    tunneling & 2 & 1 & 19 & 7 & 0 & 20 & 0.62 \\
+    EGO & 0 & 2 & 0 & 0 & 0 & 20 & 0.54 \\
+    single local run & 0 & 1 & 11 & 0 & 0 & 15 & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[h]
+  \centering
+  \caption{Added problems, $n = 10$, twenty starting points: number of starting points from which the optimum is reached, and area under the data profile of each method over the six problems.}
+  \label{tab:added-10}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{lrrrrrrr}
+    \toprule
+    method & Schw. & Mich. & Levy & Lun. & rot. Ras. & rot. S--T & area \\
+    \midrule
+    box subdivision, 2 per variable & 0 & 0 & 0 & 0 & 0 & 10 & 0.49 \\
+    box subdivision, 10 per variable & 0 & 0 & 2 & 0 & 0 & 0 & 0.39 \\
+    multistart, 50 starts & 0 & 0 & 20 & 0 & 0 & 6 & 0.53 \\
+    multistart, 10 starts & 0 & 0 & 20 & 0 & 0 & 4 & 0.51 \\
+    CMA-ES & 0 & 0 & 19 & 0 & 0 & 5 & 0.46 \\
+    IPOP-CMA-ES & 0 & 0 & 19 & 0 & 0 & 5 & 0.46 \\
+    DIRECT & 0 & 0 & 0 & 0 & 0 & 0 & 0.49 \\
+    DIRECT, not locally biased & 0 & 0 & 0 & 0 & 0 & 0 & 0.41 \\
+    MLSL & 0 & 0 & 20 & 0 & 0 & 5 & 0.55 \\
+    tunneling & 0 & 0 & 13 & 1 & 0 & 8 & 0.51 \\
+    single local run & 0 & 0 & 11 & 0 & 0 & 0 & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[h]
+  \centering
+  \caption{Added problems, $n = 20$, twenty starting points: number of starting points from which the optimum is reached, and area under the data profile of each method over the six problems.}
+  \label{tab:added-20}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{lrrrrrrr}
+    \toprule
+    method & Schw. & Mich. & Levy & Lun. & rot. Ras. & rot. S--T & area \\
+    \midrule
+    box subdivision, 2 per variable & 0 & 0 & 0 & 8 & 0 & 0 & 0.53 \\
+    box subdivision, 10 per variable & 0 & 0 & 0 & 0 & 0 & 0 & 0.35 \\
+    multistart, 50 starts & 0 & 0 & 20 & 0 & 0 & 1 & 0.57 \\
+    multistart, 10 starts & 0 & 0 & 20 & 0 & 0 & 1 & 0.56 \\
+    CMA-ES & 0 & 0 & 19 & 0 & 0 & 1 & 0.36 \\
+    IPOP-CMA-ES & 0 & 0 & 19 & 0 & 0 & 1 & 0.36 \\
+    DIRECT & 0 & 0 & 0 & 0 & 0 & 0 & 0.39 \\
+    DIRECT, not locally biased & 0 & 0 & 0 & 0 & 0 & 0 & 0.23 \\
+    MLSL & 0 & 0 & 20 & 0 & 0 & 0 & 0.57 \\
+    tunneling & 0 & 0 & 16 & 0 & 0 & 1 & 0.60 \\
+    single local run & 0 & 0 & 16 & 0 & 0 & 0 & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Application to topology optimization: computation time}\label{sec:cantilever-time}
+
+The numbers of designs evaluated do not account for the local solves that can
+be run at once, which differ between the methods: the sub-problems proposed by
+an iteration of the master problem, nine here, the starts of the multistart
+approach and the designs of a generation of CMA-ES, eighteen here, are
+independent, whereas the classic tunneling method and MMA are sequential. The
+time of each run is therefore computed, in analyses, for $P$ local solves run at
+once, every analysis being assumed to take the same time and the master
+problem not being counted. The time of the master problems, with $540$ binary
+variables and nine probes per iteration, was not recorded separately; the whole
+run of the method with ten intervals took $4.5$ hours in one process, for
+$56\,000$ analyses and its master problems, and the times below do not include
+the master problems: the sub-problems of an iteration of the master
+problem, the starts of the multistart approach and the designs of a generation
+of CMA-ES are assigned in their order to the first worker available, and each
+iteration or generation waits for the previous one to be completed. The value
+of $P$ is set by the computing resources: the cores and the memory available,
+divided by those required by one local solve.
+Fig.~\ref{fig:cantilever-parallel} gives the time to reach three compliances:
+that obtained by MMA from the initial design, and $1\%$ and $0.2\%$ above the
+best compliance obtained, $82.30$. With one local solve at a time, the
+box-subdivision method with ten intervals reaches the first two after $349$ and
+$476$ analyses, against $746$ and $9387$ for the multistart approach and $7969$
+and $15\,869$ for the classic tunneling method. Its time does not decrease
+beyond nine local solves, the number of boxes proposed per iteration, whereas
+that of the multistart approach decreases up to the number of its starts: with
+nine local solves or more, the multistart approach reaches the compliance $1\%$
+above the best one after $413$ analyses, and the compliance $0.2\%$ above it
+after $4717$ analyses with nine local solves and $1483$ with $64$, against
+$8209$ for the box-subdivision method, whose time with one local solve is
+$42\,963$. CMA-ES reaches none of these compliances: with $64$ local solves, its
+generations of $18$ designs reduce its time to $3112$ analyses, at the end of
+which its best feasible compliance is $525.07$
+(Fig.~\ref{fig:cantilever-time}). These times rest on the single run of each
+method, and the number of boxes proposed per iteration, which bounds the local
+solves run at once by the method, was not varied.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/cantilever_parallel.png}
+  \caption{Short cantilever problem: time, in analyses, to reach a feasible
+    compliance at most that obtained by MMA from the initial design (left),
+    $1\%$ above the best compliance obtained (middle) and $0.2\%$ above it
+    (right), as a function of the number $P$ of local solves run at once. A
+    method is absent from a panel when it does not reach the compliance.}
+  \label{fig:cantilever-parallel}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/cantilever_parallel_history.png}
+  \caption{Short cantilever problem: best feasible compliance as a function of
+    the time, in analyses, with one local solve at a time (left) and with $64$
+    local solves run at once (right).}
+  \label{fig:cantilever-time}
+\end{figure}
+
+\section{Variants of the method}\label{app:variants}
+
+The variants of this appendix were investigated in addition to the settings of
+Section~\ref{sec:variants}. None of them is better than the configuration
+compared with the baselines.
+
+\subsection{Trust regions}
+
+The Hamming distance treats the box selection as a categorical choice. An
+ordinal variant, $|c^\top\alpha - c^\top\bar\alpha| \le \Delta$, where $c$ denotes
+the vector of the interval indices, bounds the change of the sum of the interval
+indices over all components, so that boxes far from the incumbent are admitted
+when the shifts of their components compensate each other; it is compared with
+the Hamming distance in Appendix~\ref{app:tuning}. The Euclidean distance
+between the centre $c(\alpha)$ of a candidate box and that of the incumbent box
+can be bounded. In the design space scaled to the unit hypercube, the squared
+distance
+\begin{equation}\label{eq:euclidean}
+  \|c(\alpha) - c(\bar\alpha)\|^2
+  = \sum_j \sum_k \alpha_{j,k}\,\bigl(c_{j,k} - c_j(\bar\alpha)\bigr)^2,
+\end{equation}
+where $c_{j,k}$ denotes the centre of the interval $k$ of the component $j$, is
+linear in the one-hot variables, since one of them is equal to one for each
+component, so that the trust region remains a linear constraint of the master
+problem. Two schedules of the radius $\rho$ are considered. In the first one, $\rho$
+starts at a fixed value and follows the reduction rule of the Hamming radius. In
+the second one, $\rho$ starts at the diameter of the subdivision, so that the region
+initially covers every box, and the radii of the probes are distributed from
+$\rho/(2\sqrt{n})$ to $\rho$, with a lower bound of one interval width, which keeps the
+probes distinct. In a third variant, a candidate is admitted when it lies within
+the radius of any evaluated box rather than of the incumbent: the region is then
+a union of balls, which is expressed with one additional binary variable per
+evaluated box.
+
+\begin{figure}[t]
+  \centering
+  \input{figures/trust_region.tex}
+  \caption{Trust regions around the incumbent box (black), with ten
+    subdivisions per variable; the admitted boxes are shaded. Top: Hamming
+    distance, the admitted boxes differing from the incumbent in at most
+    $\Delta$ components; in two dimensions, a radius of two admits the whole
+    design space. Bottom: Euclidean distance between box centres, in interval
+    widths. Left to right: a ball of radius two; the diameter schedule at its
+    initial radius, whose smallest probe admits the boxes within the circle and
+    whose largest probe admits the whole design space (light shading); and the
+    union of the balls of radius $1.5$ around the evaluated boxes (grey and
+    black).}
+  \label{fig:trust}
+\end{figure}
+
+\subsection{Extensions of the subdivision}\label{sec:extensions}
+
+Three extensions related to the limits on the density were also studied
+(Fig.~\ref{fig:subdivision-variants}). They are compared in
+Appendix~\ref{app:extensions} and are not used by default.
+
+\begin{figure}[t]
+  \centering
+  \input{figures/subdivision_variants.tex}
+  \caption{Extensions of the subdivision in two dimensions, the selected box
+    being dark. Top left: subdivision of $x_1$ only, $x_2$ remaining a
+    continuous variable of the sub-problem; multi-resolution encoding with two
+    levels of four intervals, the $16 \times 16$ boxes being available to one
+    master problem, which selects the box by one digit per level and per
+    component, numbered from zero (top right); hierarchy with two levels of four
+    intervals, the box selected at the first level (light) being subdivided and
+    solved in turn (bottom left); and deep hierarchy, every variable being
+    halved at each of three levels (bottom right).}
+  \label{fig:subdivision-variants}
+\end{figure}
+
+\paragraph{Partial subdivision.} Only the variables in which the objective
+function is multimodal are subdivided, the other variables being treated as
+continuous variables of the sub-problems.
+
+\paragraph{Multi-resolution encoding.} The box is selected by one categorical
+variable per level of resolution, the levels providing the base-$m$ digits
+$d_k(\alpha_j) \in \{0,\dots,m-1\}$ of the interval index:
+\begin{equation}\label{eq:multires}
+  \ell_j(\alpha) = L_j + w_j \sum_{k=1}^{r} m^{-k}\, d_k(\alpha_j),
+  \qquad
+  u_j(\alpha) = \ell_j(\alpha) + w_j\, m^{-r},
+  \qquad w_j = U_j - L_j .
+\end{equation}
+With $r$ levels of $m$ intervals, a resolution of $m^r$ intervals per component
+is obtained with $rm$ binary variables. For instance, two levels of four
+intervals provide sixteen intervals per component with eight binary variables
+instead of sixteen. Since the width of a box does not depend on the digits, the
+Jacobian of the mapping is constant and the post-optimal sensitivity remains
+valid. The cut model is linear with respect to the digits and is therefore
+additive over the levels, so that the dependence of the effect of a fine digit
+on the value of a coarse digit cannot be represented. The trust-region radius is
+multiplied by $r$, since a change of interval may modify up to $r$ digits.
+
+\paragraph{Hierarchies of subdivisions.} A coarse subdivision is solved first,
+and a promising box is then subdivided and solved in turn. With two levels of
+$m^{(1)}$ and $m^{(2)}$ intervals, a resolution of $m^{(1)}m^{(2)}$ is obtained,
+while no master problem has more than $\sum_j m_j^{(k)}$ binary variables. Three
+variants are considered: a hierarchy with two levels; a deep hierarchy in which
+every variable is divided into two intervals at each of $d$ levels, with $2n$
+binary variables per level; and a best-first search which keeps the open boxes of
+all levels in a priority queue, similar to a spatial branch and bound method in
+which the relaxation is replaced by the cut model. Since the cuts of a parent box
+are expressed in the one-hot variables of its own subdivision, they are
+discarded at each refinement, and a new cut model has to be identified for each
+node.
+
+\subsection{Comparison}\label{app:extensions}
+
+All the variants are compared with the configuration in
+Table~\ref{tab:variants-all}, with the protocol of Section~\ref{sec:variants},
+and their data profiles are given in Fig.~\ref{fig:variants}. In five
+dimensions, the variants without a mark use two subdivisions per variable.
+
+\begin{table}[t]
+  \centering
+  \caption{All variants of the method, twenty starting points: area under the data
+    profile, difference with the area of the configuration with its $95\%$
+    bootstrap confidence interval, and problems on which the success differs
+    significantly from that of the configuration (R: Rastrigin, A: Ackley, S:
+    Styblinski--Tang, G: Griewank; $+$: more often, $-$: less often). In five
+    dimensions, the variants without a mark use two subdivisions per variable,
+    and $^1$ marks ten subdivisions per variable in both dimensions.}
+  \label{tab:variants-all}
+  \scriptsize
+  \setlength{\tabcolsep}{2.5pt}
+  \begin{tabular}{lrlrrll}
+    \toprule
+    & \multicolumn{3}{c}{$n = 2$} & \multicolumn{3}{c}{$n = 5$} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+    variant & area & difference & success & area & difference & success \\
+    \midrule
+    swept, 4 probes, configuration       & 0.85 & \multicolumn{1}{c}{reference} & & 0.61 & \multicolumn{1}{c}{reference} & \\
+    \quad 2 per variable                 & --- & & & 0.51 & $-0.10$ [$-0.14$, $-0.07$] & $-$R $-$A \\
+    calibrated, margin 100               & 0.79 & $-0.06$ [$-0.09$, $-0.04$] &  & 0.49 & $-0.12$ [$-0.16$, $-0.08$] & $-$R $-$A \\
+    \quad 10 per variable$^1$              & --- & & & 0.52 & $-0.09$ [$-0.13$, $-0.06$] & $-$A \\
+    swept, 8 probes                      & 0.86 & $+0.00$ [$-0.01$, $+0.01$] &  & 0.53 & $-0.09$ [$-0.12$, $-0.05$] & $-$R $-$A \\
+    \quad 10 per variable$^1$              & --- & & & 0.50 & $-0.11$ [$-0.13$, $-0.09$] & \\
+    swept, 16 probes                     & 0.89 & $+0.04$ [$+0.01$, $+0.05$] &  & 0.49 & $-0.12$ [$-0.16$, $-0.09$] & $-$R $-$A \\
+    \quad 10 per variable$^1$              & --- & & & 0.41 & $-0.20$ [$-0.23$, $-0.17$] & $-$A \\
+    swept, ladder up to 30               & 0.83 & $-0.02$ [$-0.05$, $+0.01$] &  & 0.48 & $-0.13$ [$-0.18$, $-0.09$] & $-$R $-$A \\
+    \quad 10 per variable$^1$              & --- & & & 0.62 & $+0.01$ [$-0.02$, $+0.03$] & $-$S \\
+    swept, ladder up to 10               & 0.71 & $-0.15$ [$-0.21$, $-0.09$] & $-$A & 0.46 & $-0.15$ [$-0.19$, $-0.11$] & $-$R $-$A \\
+    \quad 10 per variable$^1$              & --- & & & 0.58 & $-0.03$ [$-0.07$, $+0.00$] & $-$S \\
+    swept, 2 levels of 4                 & 0.77 & $-0.08$ [$-0.10$, $-0.07$] & $-$A & 0.43 & $-0.19$ [$-0.22$, $-0.15$] & $-$R $-$A $-$S \\
+    swept, deep hierarchy                & 0.67 & $-0.18$ [$-0.20$, $-0.17$] & $-$R $-$A & 0.57 & $-0.04$ [$-0.07$, $-0.01$] & $-$R \\
+    swept, Euclidean, diameter$^1$       & 0.84 & $-0.01$ [$-0.03$, $+0.01$] &  & 0.62 & $+0.01$ [$-0.02$, $+0.05$] &  \\
+    swept, Euclidean, nearest box$^1$    & 0.78 & $-0.07$ [$-0.10$, $-0.04$] &  & 0.43 & $-0.19$ [$-0.22$, $-0.15$] & $-$S \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/variant_profiles.pdf}
+  \caption{Data profiles of the variants of the method in two and five
+    dimensions, twenty starting points. Dashed lines: variants with ten
+    subdivisions per variable in five dimensions. Purple: Euclidean trust
+    region, with the diameter schedule (solid or dashed) and around the nearest
+    evaluated box (dotted).}
+  \label{fig:variants}
+\end{figure}
+
+\paragraph{Extensions.} The multi-resolution encoding and the deep hierarchy
+give smaller areas than the configuration in both dimensions.
+
+\paragraph{Euclidean trust region.} With the diameter schedule, no difference
+with the configuration is significant in either dimension. The union of balls
+around the evaluated boxes gives smaller areas in both dimensions.
+
+The extensions of the subdivision were evaluated in more detail in five
+dimensions with a budget of $2500$ evaluations and the calibrated margin.
+
+\paragraph{Partial subdivision.} For the partly multimodal function, the optimum
+is reached from all starting points when only the two variables of the Rastrigin
+function are divided into ten intervals, and from none of them with a coarse
+subdivision of the five variables (Table~\ref{tab:partial}). A subdivision which
+does not correspond exactly to the multimodal variables can also succeed:
+dividing three variables into four intervals ($12$ binary variables) reaches the
+optimum from seventeen starting points with a median of $758$ evaluations,
+against twenty with $990$ evaluations when two variables are divided into ten
+($20$ binary variables), a difference of success which is not significant. The
+cost depends mainly on the number of binary variables.
+
+\paragraph{Multi-resolution encoding.} With two levels of four intervals, a
+resolution of sixteen intervals per variable is obtained with forty binary
+variables instead of eighty (Table~\ref{tab:multires}). Compared with sixteen
+subdivisions with the standard encoding, the results are similar for the
+Rastrigin function and worse for the Ackley and Styblinski--Tang functions, the
+optimum of the latter being reached from two starting points out of twenty
+instead of ten. For the same resolution and number of binary variables, two
+levels of four intervals give smaller median distances than four levels of two
+intervals for the three functions. This is consistent with the additive cut
+model, which becomes less accurate as the number of levels increases.
+
+\paragraph{Hierarchies.} With the deep hierarchy, in which every variable is
+divided into two intervals at each of four levels, the optimum of the Ackley
+function in five dimensions is reached from twelve starting points out of
+twenty, against one with ten subdivisions per variable, and the runs terminate
+on their own criterion. For the Rastrigin function, the results are worse than
+with a single subdivision, and for the Styblinski--Tang function, the optimum is
+reached as often as with two subdivisions per variable, at three times the cost
+(Table~\ref{tab:hierarchies}). The best-first search, which is the only variant
+able to revise the choice of a box, gives the worst results for the Rastrigin function. A budget which provides fifty
+cuts to a single cut model provides only five cuts to each of ten models, which
+are then not sufficiently determined to rank the boxes.
+
+\paragraph{Influence of the budget.} Since several of these comparisons involve
+runs stopped by the budget, the most sensitive one was repeated with two and four
+times the budget (Table~\ref{tab:budget}). The optimum of the Ackley function is
+then reached with ten subdivisions per variable from four starting points out of
+twenty instead of one, and with the deep hierarchy from twelve in both cases, a
+difference which remains significant. Beyond twice the budget, the results are
+unchanged, since both configurations terminate on their own stopping criteria.
+
+\begin{table}[h]
+  \centering
+  \caption{Partial subdivision of the partly multimodal function, twenty
+    starting points: median distance, median cost and starting points reaching
+    the optimum.}
+  \label{tab:partial}
+  \small
+  \begin{tabular}{lrrrrr}
+    \toprule
+    subdivision & boxes & binaries & distance & cost & reached \\
+    \midrule
+    all 5 variables, $m=2$ & 32  & 10 & 1.99 & 506 & 0/20 \\
+    3 variables, $m=4$     & 64  & 12 & 0.00 & 758 & 17/20 \\
+    2 variables, $m=10$    & 100 & 20 & 0.00 & 990 & 20/20 \\
+    2 variables, $m=5$     & 25  & 10 & 1.99 & 631 & 0/20 \\
+    1 variable, $m=10$     & 10  & 10 & 3.98 & 420 & 5/20 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[h]
+  \centering
+  \caption{Flat and multi-resolution encodings, twenty starting points: median
+    distance (starting points reaching the optimum, when non-zero). $\dagger$
+    median run stopped by the budget.}
+  \label{tab:multires}
+  \small
+  \begin{tabular}{lrrlll}
+    \toprule
+    encoding & binaries & resolution & Rastrigin & Ackley & Styblinski--Tang \\
+    \midrule
+    flat, $m=10$          & 50 & 10 & 0.00 (15/20)  & 6.30$\dagger$ (1/20) & 0.00 (15/20) \\
+    flat, $m=16$          & 80 & 16 & 1.99 (1/20)   & 5.53$\dagger$ (3/20) & 0.13 (10/20) \\
+    $m=2$, $L=4$          & 40 & 16 & 3.06$\dagger$ & 13.15$\dagger$       & 9.32 (1/20) \\
+    $m=2$, $L=5$          & 50 & 32 & 5.61          & 15.24$\dagger$       & 19.15 \\
+    $m=4$, $L=2$          & 40 & 16 & 2.99 (2/20)   & 7.40                 & 3.81 (2/20) \\
+    $m=4$, $L=3$          & 60 & 64 & 3.14 (1/20)   & 6.16$\dagger$        & 6.08 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[h]
+  \centering
+  \caption{Hierarchies and flat subdivisions, twenty starting points: median
+    distance, and, when non-zero, starting points reaching the optimum and median
+    cost. $\dagger$ median run stopped by the budget; the frontier expands boxes
+    until the budget is spent.}
+  \label{tab:hierarchies}
+  \small
+  \begin{tabular}{llll}
+    \toprule
+    method & Rastrigin & Ackley & Styblinski--Tang \\
+    \midrule
+    flat, $m=2$               & 4.98                & 14.43                   & 0.00, 16/20, 481 \\
+    flat, $m=10$              & 0.00, 15/20, 1757   & 6.30, 1/20, 2500$\dagger$ & 0.00, 15/20, 582 \\
+    two levels, by value      & 4.98                & 6.30                    & 0.00, 16/20, 867 \\
+    two levels, by cuts       & 2.99                & 9.58$\dagger$           & 0.00, 16/20, 974 \\
+    deep, 4 levels of 2       & 4.98                & 0.00, 12/20, 2136       & 0.00, 16/20, 1490 \\
+    frontier, best first      & 6.70$\dagger$       & 9.71$\dagger$           & 0.00, 20/20, 2500$\dagger$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[h]
+  \centering
+  \caption{Effect of the budget on Ackley, twenty starting points: median distance
+    $\cdot$ median cost $\cdot$ starting points reaching the optimum.}
+  \label{tab:budget}
+  \small
+  \begin{tabular}{rll}
+    \toprule
+    budget & flat, $m=10$ & deep, 4 levels of 2 \\
+    \midrule
+    2500     & 6.30 $\cdot$ 2500 $\cdot$ 1/20 (14 runs truncated) & 0.00 $\cdot$ 2136 $\cdot$ 12/20 \\
+    5000     & 4.95 $\cdot$ 2620 $\cdot$ 4/20                     & 0.00 $\cdot$ 2575 $\cdot$ 12/20 \\
+    10\,000  & 4.95 $\cdot$ 2620 $\cdot$ 4/20                     & 0.00 $\cdot$ 2575 $\cdot$ 12/20 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\bibliography{references}
+
+\end{document}

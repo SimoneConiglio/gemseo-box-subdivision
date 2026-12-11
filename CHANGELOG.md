@@ -36,9 +36,24 @@ and this project adheres to
   point shares all but one; and the Rastrigin function multiplied by $10^{-3}$
   and $10^3$ (`rastrigin_milli`, `rastrigin_kilo`), solved by the swept and the
   calibrated convexity. Summaries in `docs/_static/round2.json`.
+- `benchmarks/run_problems.py`: the configuration and the baselines on ten
+  problems in five, ten and twenty dimensions, of which six are new in
+  `benchmarks/problems.py`: the Schwefel, Michalewicz, Levy and Lunacek
+  functions, and the Rastrigin and Styblinski-Tang functions rotated by a fixed
+  random orthogonal matrix. The runs are grouped into separable and
+  non-separable problems, and into problems that a single local run solves or
+  not; a run exceeding two hours is recorded as aborted. Summaries in
+  `docs/_static/problems.json`.
+- The baseline `local`, a single SLSQP run from the starting point, used to
+  identify the problems that a local solver solves.
+- `benchmarks/test_problems.py`: the gradients, minima and rotations of the new
+  problems.
 
 ### Changed
 
+- The manuscript is organized around three questions, with the detail of the
+  settings, variants and per-problem results moved to an online resource
+  (`paper/supplement.tex`).
 - The figure of the exploration of the method is drawn for the first of the
   twenty starting points, seed 11, instead of seed 12, which is not one of them.
 - The figures of the manuscript are saved at 300 dpi, and the filled contours

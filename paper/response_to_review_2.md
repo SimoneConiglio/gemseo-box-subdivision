@@ -13,7 +13,49 @@ Manuscript: "Box-subdivision outer approximation: a bi-level mixed-integer
 method for multimodal design optimization", revision 2.
 
 The comments of the reviewers are summarized in italics, followed by the changes
-made. Section, table and figure numbers refer to the revised manuscript.
+made. Section, table and figure numbers refer to the revised manuscript; those
+prefixed with S refer to Online Resource 1.
+
+## Changes common to both reviews
+
+### Organization of the manuscript
+
+The manuscript is organized around three questions stated in the
+introduction: whether the master problem selects the boxes better than a random
+choice (Q1, Section 4.1), on which problems the method reaches the global
+minimum more often than the baselines (Q2, Section 4.2), and whether the swept
+convexity removes the calibration of the safeguard (Q3, Section 4.3). The
+topology optimization problem follows in Section 4.4, and Section 5 answers the
+three questions and lists the limitations. The method section no longer
+contains results. The tuning of the master problem, the settings and variants
+of the method, the density study, the comparison with the baselines in two and
+five dimensions, the stopping of the runs, the small budget, the trend with the
+dimension and the per-problem tables are moved to Online Resource 1. The main
+text has 27 pages instead of 50.
+
+### Classes of test problems
+
+The four functions of the first submission make the statistics depend on two of
+them, the Ackley and Griewank functions, which local searches solve in high
+dimension. Six problems were added (Appendix B): the Schwefel, Michalewicz,
+Levy and Lunacek functions, and the Rastrigin and Styblinski–Tang functions
+rotated by a fixed random orthogonal matrix. The method and the baselines were
+run on the ten problems in five, ten and twenty dimensions with a budget of 2500
+evaluations (`benchmarks/run_problems.py`). A single SLSQP run from each
+starting point identifies the problems that a local search solves, and the
+areas are reported for separable and non-separable problems (Tables 3 and 4,
+Online Resource 1, Section S10). One run of the Bayesian optimization baseline
+in five dimensions, on the rotated Rastrigin function, exceeded two hours and
+was counted as a failure.
+
+The method reaches the global minimum more often than every baseline on the
+separable problems whose basins the subdivision separates (Rastrigin, Schwefel
+and Michalewicz in five dimensions with ten intervals per variable,
+Styblinski–Tang in ten dimensions with two), the difference with the baselines
+being significant after Holm correction. It has no advantage on the rotated
+problems, and the baselines are better on the problems that local searches or
+CMA-ES solve (Levy, Ackley and, in ten and twenty dimensions, Griewank). The
+abstract and the conclusions state these classes instead of aggregate counts.
 
 ## Reviewer 1
 
@@ -37,7 +79,7 @@ in the article. The answers to M8 and M9 are replaced as follows.
 
 - **M8 (boxes explored).** The trust region of radius two restricts every box
   to at most two changed components out of 54, which the text states
-  (Section 4.12). The per-box analysis of the port run (one to three components,
+  (Section 4.4). The per-box analysis of the port run (one to three components,
   seven changes of incumbent) was not repeated on the new run.
 - **M9(a) (repetitions).** Not run. Each run of the method takes 4.5 hours in
   one process. The abstract no longer ranks the methods by their compliance; it
@@ -46,10 +88,10 @@ in the article. The answers to M8 and M9 are replaced as follows.
 - **M9(c) (box-constrained solutions).** The polishing without box bounds was
   made on the port and is not repeated on the new run; it is no longer cited.
 - **M9(e), (f).** Unchanged: the initialization of the multistart is stated,
-  and the mesh sensitivity is listed in the limitations.
+  and the mesh sensitivity is listed in limitation (iv).
 
 The answer to M2 of the first round is also corrected: three ablations are
-reported in Table 8, the third replacing the slopes by random vectors of the
+reported in Table 2, the third replacing the slopes by random vectors of the
 same norm.
 
 ### R1.2 Starting points not independent
@@ -60,9 +102,9 @@ The master problem draws its initial design with the default seed of GEMSEO.
 The configuration compared with the baselines was run again from the twenty
 starting points with the initial design drawn with the seed of each starting
 point (`benchmarks/run_round2.py`). The results are reported in
-Section 4.7 and stated in the protocol.
+Online Resource 1, Section S6 and stated in the protocol.
 
-Results (20 starting points, budget and targets of Table 7):
+Results (20 starting points, budget and targets of Table S8):
 
 | | Rastrigin | Ackley | Styblinski–Tang | Griewank | area |
 |---|---|---|---|---|---|
@@ -80,8 +122,9 @@ reached significantly less often than by CMA-ES and IPOP-CMA-ES (9 against 19),
 and the area becomes smaller than those of CMA-ES, IPOP-CMA-ES, both DIRECT
 variants and tunneling. The reviewer's concern is therefore confirmed: the
 five-dimensional results depend on the initial design. This is stated in
-Section 4.7 (new paragraph "Initial design seeded by the starting point"), in
-the protocol, in limitation (ix) and in the conclusions, which now say that the
+Online Resource 1, Section S6 (new paragraph "Initial design seeded by the
+starting point"), in
+the protocol and in the answer to Q2 of Section 5, which now say that the
 tables report the method for one initial design.
 
 ### R1.3 Algorithm 1
@@ -104,12 +147,12 @@ when a probe proposes a box already solved.
 - **(d) Rastrigin in 100-D.** The sentence is corrected: the smaller distances
   in one hundred dimensions are not explained by a separation of the basins,
   which two intervals per variable do not provide.
-- **(e) Enumeration.** The abstract and the discussion now compare with a random
+- **(e) Enumeration.** The abstract and Section 4.1 now compare with a random
   enumeration: a quarter to two thirds of its cost.
 
 ### R1.5 Cantilever: first sub-problem and single runs
 
-Section 4.12, the discussion, limitation (viii) and the conclusions now state
+Section 4.4 and Section 5, with its limitation (iv), now state
 that the first sub-problem, a restart of MMA at the centre of the box containing
 the initial design, reaches C = 82.60, i.e. most of the decrease from 84.03, and
 that the 71 other sub-problems decrease the compliance by a further 0.36 %. The
@@ -121,7 +164,7 @@ that single runs of the method, the multistart approach and tunneling are within
 
 The run is kept, and now described as a check that the evolution strategy, with
 the settings of the analytic problems and without tuning, does not apply to this
-problem, not as a tuned competitor (Section 4.12 and the conclusions). A
+problem, not as a tuned competitor (Section 4.4 and the conclusions). A
 constraint-handling variant with an adapted step size was not run.
 
 ### Minor comments
@@ -133,14 +176,16 @@ constraint-handling variant with an adapted step size was not run.
 - **R1.9 Proposition 1.** S is now defined before the run, as
   max_j sup |∂f/∂x_j| · max(|L_j|, |U_j|), which bounds every slope of
   Eq. (8) without constraints.
-- **R1.10 High-dimension configuration.** The caption of Table 10 and
-  Section 4.9 state that the five screening starting points are among the twenty.
+- **R1.10 High-dimension configuration.** The caption of Table S13 and
+  Online Resource 1, Section S9 state that the five screening starting points
+  are among the twenty.
   On the fifteen others, the configuration reaches the Styblinski–Tang optimum
   from thirteen, against six for the Hamming trust region and none for the
   baselines (raw p = 2.4·10⁻⁴, significant after Holm). The areas could not be
   recomputed on the fifteen starting points, since the histories of the 20-D
   baselines were not kept.
-- **R1.11 Solvers.** Section 4.9 states that the box returned at the node limit
+- **R1.11 Solvers.** Online Resource 1, Section S9 states that the box returned
+  at the node limit
   is feasible but not necessarily optimal for the master problem, so that the
   100-D method differs from the others, that the number of solves stopped at the
   limit was not recorded, and that the coefficient threshold was checked on one
@@ -148,12 +193,12 @@ constraint-handling variant with an adapted step size was not run.
 - **R1.12 Time of the master problem.** Not recorded on the cantilever. The text
   gives the total time of the run, 4.5 hours in one process for 56 000 analyses
   and the master problems, and states that the parallel times exclude the master
-  problems; limitation (viii) lists it.
-- **R1.13 Aborted runs.** The caption of Table 9 states that the ten runs
-  aborted by CBC count as failures, and that in Table 10 they were made again
+  problems; limitation (iv) lists it.
+- **R1.13 Aborted runs.** The caption of Table S12 states that the ten runs
+  aborted by CBC count as failures, and that in Table S13 they were made again
   with SCIP.
 - **R1.14 Illustrated starting point.** Seed 12, used in revision 1, is not one
-  of the twenty starting points, contrary to the text. Fig. 8 is now drawn for
+  of the twenty starting points, contrary to the text. Fig. 6 is now drawn for
   the first of the twenty, seed 11, chosen by this rule, and its description is
   rewritten: the box of the global optimum is selected by the second probe at
   the second iteration, as the sixth box solved.
@@ -166,7 +211,7 @@ The ablation "random box in the trust region" is a stochastic local search over
 the boxes: the incumbent is the best box found, each iteration draws boxes
 within Hamming distance one or two of it, and an improving box becomes the
 incumbent. Since it provides no lower bound, its runs stop on the stall, on
-repeated values or on the budget, never on the lower bound. Section 4.8 now says
+repeated values or on the budget, never on the lower bound. Section 4.1 now says
 so. It differs from basin hopping by its acceptance rule and by the exclusion of
 the boxes already solved; a basin hopping with a Metropolis acceptance was not
 run.
@@ -175,14 +220,14 @@ run.
 
 The Rastrigin function multiplied by 10⁻³ and by 10³ was solved by the swept
 configuration and by the calibrated margin δ = 100, from the twenty starting
-points in two and five dimensions (Section 4.6).
+points in two and five dimensions (Section 4.3).
 
 Results (number of starting points reaching the optimum, out of 20):
 
 | | ×10⁻³ | ×1 | ×10³ |
 |---|---|---|---|
 | 2-D, swept | 20 | 20 | 20 |
-| 2-D, δ = 100 | 20 | 20 | 2 |
+| 2-D, δ = 100 | 20 | 19 | 2 |
 | 5-D, swept | 13 | 11 | 15 |
 | 5-D, δ = 100 | 10 | 15 | 0 |
 
@@ -190,13 +235,14 @@ The swept configuration is not degraded by either factor, whereas the
 calibrated margin fails when it falls far below the range of the function. The
 results of the swept configuration are not identical across factors because the
 tolerance of the lower-bound criterion and the least-squares repair are not
-scale invariant; this is stated in Section 4.6 and in the Discussion.
+scale invariant; this is stated in Section 4.3 and in Section 5.
 
 ### R2.3 Density bound
 
 The contribution now reads "a heuristic argument ... with an empirical
 illustration of both bounds on the Rastrigin and Styblinski–Tang functions in
-five dimensions", and Section 4.5 states that these two functions are the only
+five dimensions", and Online Resource 1, Section S5 states that these two
+functions are the only
 evidence for the bounds.
 
 ### Minor comments
@@ -205,11 +251,12 @@ evidence for the bounds.
   solved".
 - **R2.5** "It" is replaced by "The headroom factor", with a reference to the
   scaled functions.
-- **R2.6** The caption of Table 2 explains the dash: two subdivisions per
+- **R2.6** The caption of Table S6 explains the dash: two subdivisions per
   variable give four boxes in two dimensions, all solved by the initial design.
-- **R2.7** The filled contours of Fig. 7 are rasterized and the figures are
+- **R2.7** The filled contours of Fig. S2 are rasterized and the figures are
   saved at 300 dpi: the file takes 0.2 MB instead of 11.6 MB.
-- **R2.8** Section 4.10 now gives the count: in five dimensions, nineteen runs
+- **R2.8** Online Resource 1, Section S7 now gives the count: in five
+  dimensions, nineteen runs
   on the Rastrigin function end on the lower bound, and at least eight of them
   without having reached the optimum.
 - **R2.9** No change.

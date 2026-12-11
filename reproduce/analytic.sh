@@ -30,6 +30,8 @@ step() {
       python -m benchmarks.run_review ;;
     round2)      # the seeded initial design and the scaled Rastrigin functions
       python -m benchmarks.run_round2 ;;
+    problems)    # the comparison by class of problems, on the added problems
+      BENCHMARK_COMPACT_HISTORY=1 python -m benchmarks.run_problems ;;
     small)       # the comparison at 500 evaluations (tables/small.tex)
       python -m benchmarks.small_budget_statistics ;;
     dimensions)  # tab:dimensions, tab:dimensions-scaled, Fig. dimensions
@@ -45,7 +47,7 @@ step() {
       python docs/figures.py --paper
       python benchmarks/exploration_path.py --seed 11 --out paper/figures/exploration.pdf ;;
     all)
-      for s in baselines variants tables review round2 small dimensions figures; do step "$s"; done ;;
+      for s in baselines variants tables review round2 problems small dimensions figures; do step "$s"; done ;;
     *)
       echo "unknown step $1" >&2; exit 2 ;;
   esac

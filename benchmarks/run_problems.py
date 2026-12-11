@@ -52,6 +52,8 @@ OMP_NUM_THREADS=1 BENCHMARK_COMPACT_HISTORY=1 python -m benchmarks.run_problems
 from __future__ import annotations
 
 import json
+import os
+import signal
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -104,7 +106,8 @@ METHODS = {
     10: ("swept", "density_10", *BASELINES, "local"),
     20: ("swept", "density_10", *BASELINES, "local"),
 }
-"""The methods, by dimension, the reference first."""
+"""The methods, by dimension, the reference first; the local run measures the
+difficulty of the problems and is not compared with the others."""
 
 EASY_FRACTION = 0.5
 """The fraction of the starting points from which the local run reaches the
@@ -112,6 +115,12 @@ optimum above which a problem is locally easy."""
 
 SHARDS = Path(__file__).parent / "shards" / "problems"
 """The directory of the runs, one file per dimension, method and problem."""
+
+ABORTS = SHARDS / "aborts.json"
+"""The runs aborted twice or stopped at the time limit, counted as failures."""
+
+RUN_TIMEOUT = 7200.0
+"""The wall time after which a group of runs is stopped, in seconds."""
 
 OUTPUT = data_profiles.OUTPUT.with_name("problems.json")
 """The file of the summaries."""
@@ -127,11 +136,14 @@ def _shard(dimension: int, method: str, problem: str) -> Path:
     return SHARDS / f"{dimension}-{method}-{problem}.jsonl"
 
 
-def _collect(dimension: int, method: str, problem: str, seeds: tuple[int, ...]) -> int:
+def _collect(
+    dimension: int, method: str, problem: str, seeds: tuple[int, ...]
+) -> int | None:
     """Make some runs in a process of their own.
 
     Returns:
-        The return code of the process.
+        The return code of the process,
+        or ``None`` if it was stopped at :data:`RUN_TIMEOUT`.
     """
     code = (
         "from benchmarks import data_profiles;"
@@ -141,9 +153,18 @@ def _collect(dimension: int, method: str, problem: str, seeds: tuple[int, ...]) 
         f" max_workers=1, cache=Path({str(_shard(dimension, method, problem))!r}),"
         f" budget={_budget(method)})"
     )
-    return subprocess.run(  # noqa: S603
-        [sys.executable, "-c", code], check=False, capture_output=True
-    ).returncode
+    with subprocess.Popen(  # noqa: S603
+        [sys.executable, "-c", code],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    ) as process:
+        try:
+            return process.wait(timeout=RUN_TIMEOUT * len(seeds))
+        except subprocess.TimeoutExpired:
+            os.killpg(process.pid, signal.SIGKILL)
+            process.wait()
+            return None
 
 
 def _done(dimension: int, method: str, problem: str) -> set[int]:
@@ -154,18 +175,31 @@ def _done(dimension: int, method: str, problem: str) -> set[int]:
     return {json.loads(line)["seed"] for line in path.read_text().splitlines()}
 
 
+def _aborts() -> list[list]:
+    """Return the runs counted as failures."""
+    return json.loads(ABORTS.read_text()) if ABORTS.exists() else []
+
+
 def _group(task: tuple[int, str, str]) -> list[list]:
     """Make the missing runs of a method on a problem.
 
+    A group whose process fails is made again one run per process, and a run
+    failing again or stopped at the time limit is counted as a failure.
+
     Returns:
-        The runs aborted twice, as dimension, method, problem and seed.
+        The runs counted as failures, as dimension, method, problem and seed.
     """
     dimension, method, problem = task
-    missing = tuple(s for s in SEEDS if s not in _done(dimension, method, problem))
+    known = [a[3] for a in _aborts() if a[:3] == [dimension, method, problem]]
+    missing = tuple(
+        s
+        for s in SEEDS
+        if s not in _done(dimension, method, problem) and s not in known
+    )
     if not missing or _collect(dimension, method, problem, missing) == 0:
-        return []
-    aborts = []
-    for seed in SEEDS:
+        return [[dimension, method, problem, seed] for seed in known]
+    aborts = [[dimension, method, problem, seed] for seed in known]
+    for seed in missing:
         if seed not in _done(dimension, method, problem):
             if _collect(dimension, method, problem, (seed,)) != 0:
                 aborts.append([dimension, method, problem, seed])
@@ -201,9 +235,15 @@ def _runs(dimension: int, methods: tuple[str, ...], problems: tuple[str, ...]): 
     return list(results.values())
 
 
-def _table(results, aborts: list[list], dimension: int) -> tuple[dict, dict]:  # noqa: ANN001
-    """Return the outcome of every run and the targets of each problem."""
-    targets = data_profiles.compute_targets(results)
+def _table(  # noqa: ANN001
+    results, aborts: list[list], dimension: int, areas: bool = True
+) -> tuple[dict, dict]:
+    """Return the outcome of every run and the targets of each problem.
+
+    The areas are computed only when ``areas`` is true, the histories of the
+    local runs being too short to generate the targets from.
+    """
+    targets = data_profiles.compute_targets(results) if areas else {}
     table = {}
     for result in results:
         optimum = PROBLEMS[result.problem].optimum(dimension)
@@ -214,7 +254,9 @@ def _table(results, aborts: list[list], dimension: int) -> tuple[dict, dict]:  #
             "reached": gap <= data_profiles.TOLERANCE * max(1.0, abs(optimum)),
             "area": run_area(
                 list(result.history), targets[result.problem], _budget(result.method)
-            ),
+            )
+            if areas
+            else 0.0,
         }
     for d, method, problem, seed in aborts:
         if d == dimension:
@@ -250,7 +292,9 @@ def _local(aborts: list[list]) -> dict:
     output = {}
     for dimension in LOCAL_DIMENSIONS:
         problems = (*data_profiles.PROBLEM_NAMES, *NEW_PROBLEMS)
-        table, _ = _table(_runs(dimension, ("local",), problems), aborts, dimension)
+        table, _ = _table(
+            _runs(dimension, ("local",), problems), aborts, dimension, areas=False
+        )
         output[str(dimension)] = {
             problem: sum(table["local", problem, s]["reached"] for s in SEEDS)
             for problem in problems
@@ -263,10 +307,11 @@ def main() -> None:
     SHARDS.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(4) as executor:
         aborts = [a for group in executor.map(_group, _tasks()) for a in group]
+    ABORTS.write_text(json.dumps(aborts) + "\n")
     local = _local(aborts)
     output = {"local": local, "aborts": aborts, "dimensions": {}}
     for dimension in DIMENSIONS:
-        methods = METHODS[dimension]
+        methods = tuple(m for m in METHODS[dimension] if m != "local")
         table, targets = _table(
             _runs(dimension, methods, NEW_PROBLEMS), aborts, dimension
         )
