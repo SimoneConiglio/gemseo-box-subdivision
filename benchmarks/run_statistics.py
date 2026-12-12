@@ -27,8 +27,10 @@ challenger is clearly better (see :mod:`benchmarks.statistics`).
 
 Every run is kept, with its history, in ``benchmarks/.statistics/{n}.jsonl``,
 one line per run appended as soon as it finishes, so that an interrupted study
-resumes where it stopped. The runs are spread over every processor, each
-single-threaded. The statistics are computed from these files by
+resumes where it stopped. A run raising an error, such as the solver of the
+master problem finding no solution, is counted as a failure and kept in
+``benchmarks/statistics_failures/{n}.json``. The runs are spread over every
+processor, each single-threaded. The statistics are computed from these files by
 :mod:`benchmarks.statistics`.
 
 ```shell
@@ -91,6 +93,10 @@ CACHE = Path(__file__).parent / ".statistics"
 """The directory keeping every finished run, one file per dimension."""
 
 
+FAILURES = Path(__file__).parent / "statistics_failures"
+"""The directory keeping the runs that raised an error, counted as failures."""
+
+
 def main(arguments: list[str] | None = None) -> None:
     """Run every method on every problem from every starting point.
 
@@ -109,6 +115,7 @@ def main(arguments: list[str] | None = None) -> None:
             (COMPARED[dimension], *others),
             seeds=SEEDS,
             cache=CACHE / f"{dimension}.jsonl",
+            failures=FAILURES / f"{dimension}.json",
         )
         print(f"{dimension} variables: {len(results)} runs", flush=True)  # noqa: T201
 

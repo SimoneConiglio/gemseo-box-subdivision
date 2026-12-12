@@ -71,6 +71,7 @@ from benchmarks.run_statistics import BASELINES
 from benchmarks.run_statistics import CACHE
 from benchmarks.run_statistics import CHALLENGERS
 from benchmarks.run_statistics import COMPARED
+from benchmarks.run_statistics import FAILURES
 from benchmarks.run_statistics import SEEDS
 
 OUTPUT = data_profiles.OUTPUT.with_name("statistics.json")
@@ -313,6 +314,17 @@ def main() -> None:
                 "area": run_area(run["history"], targets[problem], budget),
                 "history": change_points(run["history"]),
             }
+
+        failures = FAILURES / f"{dimension}.json"
+        if failures.is_file():
+            for name, problem, _, seed in json.loads(failures.read_text()):
+                table[name, problem, seed] = {
+                    "gap": float("inf"),
+                    "cost": data_profiles.budget_of(name, dimension),
+                    "reached": False,
+                    "area": 0.0,
+                    "history": [],
+                }
 
         problems = data_profiles.PROBLEM_NAMES
         tests = compare(table, method, BASELINES, problems)

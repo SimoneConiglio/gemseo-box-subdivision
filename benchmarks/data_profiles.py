@@ -58,6 +58,7 @@ import logging
 import os
 from concurrent.futures import ProcessPoolExecutor
 from concurrent.futures import as_completed
+from concurrent.futures.process import BrokenProcessPool
 from dataclasses import asdict
 from itertools import product
 from pathlib import Path
@@ -315,6 +316,7 @@ def collect(
     max_workers: int | None = None,
     cache: Path | None = None,
     budget: int | None = None,
+    failures: Path | None = None,
 ) -> list[Result]:
     """Run every method on every problem and from every starting point.
 
@@ -329,15 +331,23 @@ def collect(
             If ``None``, keep none.
         budget: The budget of every method.
             If ``None``, use the budget of each method in the profiles.
+        failures: The file keeping the runs that raise an error, counted as
+            failures, as method, problem, dimension and seed.
+            If ``None``, an error stops the study.
 
     Returns:
-        The outcome of every run, each carrying its history.
+        The outcome of every finished run, each carrying its history.
     """
     tasks = list(product(methods, problem_names, (dimension,), seeds))
     done = _read_cache(cache) if cache else {}
+    failed = (
+        {tuple(task) for task in json.loads(failures.read_text())}
+        if failures and failures.is_file()
+        else set()
+    )
     # The slowest runs first, so that they do not end up alone at the end.
     missing = sorted(
-        (task for task in tasks if task not in done),
+        (task for task in tasks if task not in done and task not in failed),
         key=lambda task: task[0] != "egobox",
     )
     if missing:
@@ -345,15 +355,21 @@ def collect(
             cache.parent.mkdir(parents=True, exist_ok=True)
 
         with ProcessPoolExecutor(max_workers, initializer=_single_threaded) as executor:
-            futures = [executor.submit(_run, task, budget) for task in missing]
+            futures = {executor.submit(_run, task, budget): task for task in missing}
             for future in as_completed(futures):
+                error = future.exception()
+                if failures and error and not isinstance(error, BrokenProcessPool):
+                    failed.add(futures[future])
+                    failures.parent.mkdir(parents=True, exist_ok=True)
+                    failures.write_text(json.dumps(sorted(failed)) + "\n")
+                    continue
                 result = future.result()
                 done[_key(result)] = result
                 if cache:
                     with cache.open("a", encoding="utf-8") as file:
                         file.write(json.dumps(_record(result)) + "\n")
 
-    return [done[task] for task in tasks]
+    return [done[task] for task in tasks if task in done]
 
 
 def _padded(history: Iterable[float], size: int) -> list[float]:
