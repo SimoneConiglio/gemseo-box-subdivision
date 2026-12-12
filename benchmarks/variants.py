@@ -218,35 +218,6 @@ def _master_replaced(mode: str, seed: int) -> Iterator[None]:
         core.OuterApproximationOptimizer._solve_milp = original
 
 
-@contextmanager
-def _initial_design_seeded(seed: int) -> Iterator[None]:
-    """Draw the initial boxes of the master with a given seed.
-
-    The master draws its initial design, one box per probe, with the default
-    seed of GEMSEO, so that every starting point shares all but the box that
-    contains it. Here the seed is that of the starting point.
-
-    Args:
-        seed: The seed of the initial design.
-
-    Yields:
-        Nothing.
-    """
-    import gemseo  # noqa: PLC0415
-
-    original = gemseo.compute_doe
-
-    def compute_doe(*args, **settings):  # noqa: ANN002, ANN003, ANN202
-        settings.setdefault("seed", seed)
-        return original(*args, **settings)
-
-    gemseo.compute_doe = compute_doe
-    try:
-        yield
-    finally:
-        gemseo.compute_doe = original
-
-
 def run_seeded(
     problem: Problem, dimension: int, seed: int, budget: int, name: str = "seeded"
 ) -> Result:
@@ -263,10 +234,9 @@ def run_seeded(
         The outcome of the run.
     """
     n_subdivisions = 10 if dimension == 5 else 0
-    with _initial_design_seeded(seed):
-        result = run_swept_box_subdivision(
-            problem, dimension, seed, budget, True, n_subdivisions=n_subdivisions
-        )
+    result = run_swept_box_subdivision(
+        problem, dimension, seed, budget, True, n_subdivisions=n_subdivisions
+    )
     return replace(result, method=name)
 
 
@@ -311,17 +281,17 @@ def run_restarted(
             start = default_rng(restart_seed).uniform(
                 problem.lower_bound, problem.upper_bound, dimension
             )
-            with _initial_design_seeded(restart_seed):
-                run_swept_box_subdivision(
-                    problem,
-                    dimension,
-                    seed,
-                    budget,
-                    True,
-                    n_subdivisions=n_subdivisions,
-                    counter=counter,
-                    start=start,
-                )
+            run_swept_box_subdivision(
+                problem,
+                dimension,
+                seed,
+                budget,
+                True,
+                n_subdivisions=n_subdivisions,
+                counter=counter,
+                start=start,
+                design_seed=restart_seed,
+            )
         ends.append(min(counter.cost(dimension, True), budget))
         if ends[-1] == spent:
             break

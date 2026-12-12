@@ -34,6 +34,7 @@ reporting both brackets the comparison instead of picking the flattering one.
 from __future__ import annotations
 
 import logging
+from contextlib import contextmanager
 from contextlib import suppress
 from dataclasses import dataclass
 from dataclasses import field
@@ -64,6 +65,7 @@ from gemseo_box_subdivision import BoxSubdivisionScenario
 from gemseo_box_subdivision import SweptBoxSubdivisionSettings
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
     from collections.abc import Mapping
 
     from numpy import ndarray
@@ -246,6 +248,37 @@ def _starting_point(problem: Problem, dimension: int, seed: int) -> ndarray:
     )
 
 
+@contextmanager
+def initial_design_seeded(seed: int) -> Iterator[None]:
+    """Draw the initial boxes of the master with a given seed.
+
+    The master draws its initial design, one box per probe, with the default
+    seed of GEMSEO unless told otherwise, so that runs from different starting
+    points would share all but the box that contains the starting point. The
+    runs of the benchmarks draw it with the seed of their starting point, so
+    that the runs from different starting points are independent.
+
+    Args:
+        seed: The seed of the initial design.
+
+    Yields:
+        Nothing.
+    """
+    import gemseo  # noqa: PLC0415
+
+    original = gemseo.compute_doe
+
+    def compute_doe(*args, **settings):  # noqa: ANN002, ANN003, ANN202
+        settings.setdefault("seed", seed)
+        return original(*args, **settings)
+
+    gemseo.compute_doe = compute_doe
+    try:
+        yield
+    finally:
+        gemseo.compute_doe = original
+
+
 def run_box_subdivision(
     problem: Problem,
     dimension: int,
@@ -301,7 +334,7 @@ def run_box_subdivision(
     # A budget spent inside a linearization leaves the discipline without its
     # output, which GEMSEO then reports as a missing key rather than as the
     # budget error raised underneath it.
-    with suppress(BudgetExceededError, KeyError):
+    with suppress(BudgetExceededError, KeyError), initial_design_seeded(seed):
         scenario.execute(
             BiLevelMasterOuterApproximation_Settings(
                 max_iter=10000, ub_tol=1e-4, **settings
@@ -325,6 +358,7 @@ def run_swept_box_subdivision(
     sweep: Mapping[str, Any] = MappingProxyType({}),
     counter: BudgetedCounter | None = None,
     start: ndarray | None = None,
+    design_seed: int | None = None,
 ) -> Result:
     """Run the method with the convexity swept rather than calibrated.
 
@@ -362,6 +396,8 @@ def run_swept_box_subdivision(
             If ``None``, create one with the budget.
         start: The starting point.
             If ``None``, draw it with the seed.
+        design_seed: The seed of the initial boxes of the master.
+            If ``None``, use the seed of the starting point.
 
     Returns:
         The outcome of the run.
@@ -392,7 +428,10 @@ def run_swept_box_subdivision(
     # Executed without arguments, so that the run is the one the settings
     # describe: the master is named and configured by them, and the ladder is
     # driven around its solves where the installed master does not sweep.
-    with suppress(BudgetExceededError, KeyError):
+    with (
+        suppress(BudgetExceededError, KeyError),
+        initial_design_seeded(seed if design_seed is None else design_seed),
+    ):
         scenario.execute()
 
     return _result("box_subdivision_swept", problem, dimension, seed, counter, adjoint)

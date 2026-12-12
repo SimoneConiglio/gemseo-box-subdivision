@@ -126,9 +126,11 @@ OUTPUT = data_profiles.OUTPUT.with_name("problems.json")
 """The file of the summaries."""
 
 
-def _budget(method: str) -> int:
-    """Return the budget of a method."""
-    return data_profiles.EGO_BUDGET if method == "egobox" else BUDGET
+def _budget(method: str, dimension: int = 5) -> int:
+    """Return the budget of a method, $500n$ up to five variables, $2500$ above."""
+    if method == "egobox":
+        return data_profiles.EGO_BUDGET
+    return min(BUDGET, data_profiles.budget_of(method, dimension))
 
 
 def _shard(dimension: int, method: str, problem: str) -> Path:
@@ -151,7 +153,7 @@ def _collect(
         f"data_profiles.collect({dimension}, ({method!r},),"
         f" problem_names=({problem!r},), seeds={seeds!r},"
         f" max_workers=1, cache=Path({str(_shard(dimension, method, problem))!r}),"
-        f" budget={_budget(method)})"
+        f" budget={_budget(method, dimension)})"
     )
     with subprocess.Popen(  # noqa: S603
         [sys.executable, "-c", code],
@@ -253,7 +255,9 @@ def _table(  # noqa: ANN001
             "cost": result.cost_adjoint,
             "reached": gap <= data_profiles.TOLERANCE * max(1.0, abs(optimum)),
             "area": run_area(
-                list(result.history), targets[result.problem], _budget(result.method)
+                list(result.history),
+                targets[result.problem],
+                _budget(result.method, dimension),
             )
             if areas
             else 0.0,
@@ -262,7 +266,7 @@ def _table(  # noqa: ANN001
         if d == dimension:
             table[method, problem, seed] = {
                 "gap": float("inf"),
-                "cost": _budget(method),
+                "cost": _budget(method, dimension),
                 "reached": False,
                 "area": 0.0,
             }
