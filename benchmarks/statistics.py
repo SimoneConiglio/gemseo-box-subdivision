@@ -301,6 +301,7 @@ def main() -> None:
         method = COMPARED[dimension]
         table = {}
         for run in runs:
+            run["history"] = list(data_profiles.expand_history(run["history"]))
             problem = run["problem"]
             optimum = PROBLEMS[problem].optimum(dimension)
             budget = data_profiles.budget_of(run["method"], dimension)
