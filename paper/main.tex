@@ -1035,18 +1035,14 @@ larger than those of all baselines, and its area on the separable ones, which no
 method solves, smaller than those of seven baselines out of eight. In twenty
 dimensions, the differences change sign between baselines.
 
-\paragraph{Runs ended before the budget.} The method stops before the budget is
-spent on one of its own criteria (Section~\ref{sec:stopping}): the median
-number of evaluations of its runs is between $843$ and $2500$ in five
-dimensions, $804$ and $2316$ in ten, and $1038$ and $2500$ in twenty, depending
-on the problem (Online Resource~1, \emph{Restarts, initial design and shifted bounds}). Restarted from
-a random point with a new initial design until the budget is spent, it reaches
-the minimum of the Lunacek function in ten dimensions from nineteen starting
-points instead of two, a significant difference, and the minimum of the other
-problems from at most three more starting points, the differences not being
-significant. With the restarts, the comparisons with the baselines are
-unchanged in twenty dimensions, and the Lunacek function in ten dimensions
-becomes solved significantly more often than by every baseline.
+\paragraph{Evaluations used.} The method stops before the budget is spent on
+one of its own criteria (Section~\ref{sec:stopping}): the median number of
+evaluations of its runs is between $843$ and $2500$ in five dimensions, $804$
+and $2316$ in ten, and $1038$ and $2500$ in twenty, depending on the problem
+(Online Resource~1, \emph{Evaluations, initial design and shifted bounds}). The multistart algorithm with
+ten starting points, the locally biased DIRECT algorithm and, on the added
+problems in five dimensions, CMA-ES also stop on their own criteria, before the
+budget on most problems.
 
 \paragraph{Initial design.} The initial boxes other than the one of the starting
 point are drawn with a fixed seed. With the seed of each starting point instead,
@@ -1054,7 +1050,7 @@ the method reaches the minimum of the Rastrigin, Ackley and Styblinski--Tang
 functions in five dimensions from eighteen, nine and nineteen starting points,
 instead of eleven, thirteen and eighteen, and the minimum of the six added
 problems from at most four more or three fewer starting points, none of these
-differences being significant (Online Resource~1, \emph{Comparison with the baselines in two and five dimensions} and \emph{Restarts, initial design and shifted bounds}); its area on the four first functions decreases by
+differences being significant (Online Resource~1, \emph{Comparison with the baselines in two and five dimensions} and \emph{Evaluations, initial design and shifted bounds}); its area on the four first functions decreases by
 $0.07$ [$0.03$, $0.11$]. Against the baselines, the Rastrigin, Schwefel and
 Michalewicz functions remain solved significantly more often, the Lunacek
 function is solved from nine starting points against none, which is not
@@ -1072,7 +1068,7 @@ baselines, a significant difference, the minimum of the Styblinski--Tang functio
 from seventeen, against twenty for DIRECT and MLSL, which is not significant, and
 the minimum of the Ackley function from six, against nineteen for CMA-ES and
 IPOP-CMA-ES, a significant difference; no method reaches the minimum of the
-Griewank function (Online Resource~1, \emph{Restarts, initial design and shifted bounds}). The
+Griewank function (Online Resource~1, \emph{Evaluations, initial design and shifted bounds}). The
 advantage on the Rastrigin function is therefore retained with the shifted
 bounds, whereas on the Ackley function, whose minimizer lies at the centre of a
 box with the original bounds, the method reaches the minimum from six starting

@@ -100,22 +100,19 @@ described as having a global trend that evolution strategies follow.
 *The method stops after 800 to 2300 evaluations; state it and rerun with
 restarts.*
 
-Section 4.2 has a new paragraph, "Runs ended before the budget". It gives the
-median number of evaluations of the method on each problem: 843 to 2500 in 5-D,
-804 to 2316 in 10-D, and 1038 to 2500 in 20-D.
+Section 4.2 has a new paragraph, "Evaluations used". It gives the median number
+of evaluations of the method on each problem: 843 to 2500 in 5-D, 804 to 2316
+in 10-D, and 1038 to 2500 in 20-D (Table S14).
 
-A restarted variant was added (`run_restarted` in `benchmarks/variants.py`).
-When the method stops, it starts again from a random point with an initial
-design of its own seed, until the budget is spent. The first run is the
-published configuration, which a unit test checks. Table S14 gives the results:
-
-- The minimum of the Lunacek function in 10-D is reached from 19 starting
-  points instead of 2. This is the only significant difference, and it makes
-  this function solved significantly more often than by every baseline.
-- On the other problems, the restarts reach the minimum from at most three
-  more starting points, none of these differences being significant.
-- The failures on the Levy and Griewank functions in 20-D remain (0/20). They
-  are therefore not due to the early stop.
+The method was not restarted or forced to continue. Stopping before the budget
+is a decision of the method, taken on its own criteria (Section 2.7); a run
+that stops away from the minimum is a failure of the method, and its users
+would observe the same. Continuing the runs would evaluate another method. The
+paragraph also states that three baselines stop on their own criteria as well:
+the multistart algorithm with ten starting points, the locally biased DIRECT
+algorithm and, on the added problems in 5-D, CMA-ES. Restarted versions of these
+baselines are already compared: IPOP-CMA-ES, the multistart algorithm with 50
+starting points and DIRECT without local bias, which all spend the budget.
 
 ### Minor comments
 

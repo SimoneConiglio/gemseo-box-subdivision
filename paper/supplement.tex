@@ -988,32 +988,29 @@ the basins. Conversely, the Ackley and Griewank functions, whose optima are reac
 CMA-ES and, for the Griewank function, by local searches from random points, are
 not solved by the method in ten dimensions and above.
 
-\section{Restarts, initial design and shifted bounds}\label{sec:round3}
+\section{Evaluations, initial design and shifted bounds}\label{sec:round3}
 
-\paragraph{Restarts.} The configuration of Table~\ref{M-tab:classes} is restarted until the budget of $2500$ evaluations is spent: each new run starts from a point drawn uniformly in the bounds, with an initial design drawn with a seed of its own, and the evaluations of all runs are counted. The first run is the configuration itself. Table~\ref{tab:restarted} gives the number of starting points from which the minimum is reached by the first run and by the restarted method, the median number of evaluations of the first run and the median number of runs. The differences between the first run and the restarted method are tested with the exact McNemar test, with the Holm correction over the ten problems of each dimension.
+\paragraph{Evaluations.} Table~\ref{tab:evaluations} gives the median number of evaluations of the runs of the configuration of Table~\ref{M-tab:classes}, which stops on its own criteria.
 
 \begin{table}[h]
   \centering
-  \caption{Configuration (conf.) and configuration restarted until the budget is spent (rest.): number of starting points out of twenty from which the minimum is reached, median number of evaluations of the configuration (eval.) and median number of runs of the restarted method (runs). $^*$: significant difference after Holm correction.}
-  \label{tab:restarted}
+  \caption{Configuration of Table~\ref{M-tab:classes}: median number of evaluations of its runs over the twenty starting points, with a budget of $2500$.}
+  \label{tab:evaluations}
   \scriptsize
-  \setlength{\tabcolsep}{3pt}
-  \begin{tabular}{lrrrrrrrrrrrr}
+  \begin{tabular}{lrrr}
     \toprule
-    & \multicolumn{4}{c}{$n = 5$} & \multicolumn{4}{c}{$n = 10$} & \multicolumn{4}{c}{$n = 20$} \\
-    \cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
-    problem & conf. & rest. & eval. & runs & conf. & rest. & eval. & runs & conf. & rest. & eval. & runs \\
+    problem & $n = 5$ & $n = 10$ & $n = 20$ \\
     \midrule
-    Rastrigin & 11 & 11 & 1756 & 2 & 0 & 0 & 804 & 3 & 0 & 0 & 1038 & 2 \\
-    Ackley & 13 & 13 & 2500 & 1 & 0 & 0 & 1160 & 3 & 0 & 0 & 1930 & 2 \\
-    Styblinski--Tang & 18 & 20 & 842 & 3 & 19 & 20 & 969 & 3 & 10 & 10 & 1874 & 2 \\
-    Griewank & 0 & 0 & 2200 & 2 & 0 & 0 & 2316 & 2 & 0 & 0 & 2262 & 2 \\
-    Schwefel & 14 & 15 & 2036 & 2 & 0 & 0 & 1208 & 2.5 & 0 & 0 & 1225 & 2.5 \\
-    Michalewicz & 15 & 17 & 1910 & 2 & 0 & 0 & 958 & 2 & 0 & 0 & 2289 & 2 \\
-    Levy & 15 & 18 & 1455 & 2 & 19 & 20 & 1910 & 2 & 0 & 0 & 2004 & 2 \\
-    Lunacek & 12 & 12 & 1739 & 2 & 2 & 19$^*$ & 1016 & 3 & 0 & 1 & 1082 & 3 \\
-    rotated Rastrigin & 0 & 0 & 2215 & 2 & 0 & 0 & 1768 & 2 & 0 & 0 & 2490 & 2 \\
-    rotated Styblinski--Tang & 8 & 11 & 1202 & 3 & 20 & 20 & 1820 & 2 & 0 & 0 & 2500 & 1 \\
+    Rastrigin & 1756 & 804 & 1038 \\
+    Ackley & 2500 & 1160 & 1930 \\
+    Styblinski--Tang & 843 & 969 & 1874 \\
+    Griewank & 2201 & 2316 & 2263 \\
+    Schwefel & 2037 & 1209 & 1225 \\
+    Michalewicz & 1911 & 958 & 2289 \\
+    Levy & 1455 & 1910 & 2005 \\
+    Lunacek & 1739 & 1017 & 1082 \\
+    rotated Rastrigin & 2215 & 1768 & 2490 \\
+    rotated Styblinski--Tang & 1202 & 1820 & 2500 \\
     \bottomrule
   \end{tabular}
 \end{table}
