@@ -119,8 +119,11 @@ published configuration, which a unit test checks. Table S17 gives the results:
 
 ### Minor comments
 
-1. Every reference to a section of the online resource now names Online
-   Resource 1.
+1. Every reference to the online resource now names Online Resource 1 and,
+   where needed, the title of its section rather than its number, as is usual
+   in the journal. The section "Replication of results" now cites the
+   repository of the package, which holds the scripts, the raw results and the
+   instructions to reproduce them, instead of naming its files.
 2. Criterion 2 is met when a probe proposes again a box already excluded by a
    no-good constraint in the same iteration; criterion 3 is met when the
    master problem of a probe has no admissible solution. Section 2.7 states

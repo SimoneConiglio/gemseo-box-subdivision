@@ -570,7 +570,7 @@ of ten is referred to as the headroom factor. It compensates for the
 underestimation of the spread when the first boxes are few and similar. A
 ladder may also be given a fixed upper bound, in the units of the objective, as
 in the variants ``ladder up to $10$'' and ``up to $30$'' of
-Online Resource~1, Section~\ref{S-sec:variants}; the ladder bounded by the spread is referred to as
+Online Resource~1, \emph{Settings of the method}; the ladder bounded by the spread is referred to as
 unbounded in Section~\ref{sec:sweep-results}, since no value is specified for
 it. A no-good constraint on the box already solved would exclude it but leave
 the cut model unchanged, so that the master problem would propose the next box
@@ -609,11 +609,11 @@ i.e. the number of modified components, and constraint~\eqref{eq:trust} becomes 
 \citep{fischetti2003}. A radius of one admits the boxes which differ from the
 incumbent in a single component, and a radius of $\Delta$ admits
 $\sum_{k=0}^{\Delta}\binom{n}{k}(m-1)^k$ boxes for $n$ components subdivided into
-$m$ intervals each (Fig.~\ref{S-fig:trust} in Online Resource~1, Section~\ref{S-app:variants}). The Hamming distance treats the box
+$m$ intervals each (Online Resource~1, Fig.~\ref{S-fig:trust}). The Hamming distance treats the box
 selection as a categorical choice; an ordinal and a Euclidean distance are
-considered in Online Resource~1, Section~\ref{S-app:variants}.
+considered in Online Resource~1, \emph{Variants of the method}.
 
-The initial radius is set to $\Delta = 2$ (Online Resource~1, Section~\ref{S-sec:mechanisms}). The
+The initial radius is set to $\Delta = 2$ (Online Resource~1, \emph{Safeguards and trust region}). The
 radius is multiplied by $0.7$ after every three consecutive iterations without
 improvement of the incumbent, down to a minimum value of one, and by $1.2$, up to
 its initial value, when the improving box lies on the border of the trust
@@ -693,7 +693,7 @@ rests on the margin and on the post-optimal slopes rather than on the observed
 values. This heuristic argument bounds the admissible density by the ratio
 between the number of binary variables and the number of affordable
 sub-problems, and not by the number of boxes; it is assessed empirically in
-Online Resource~1, Section~\ref{S-sec:density-results}.
+Online Resource~1, \emph{Density of the subdivision}.
 
 \paragraph{Lower bound.} The subdivision must separate the basins of attraction.
 For instance, minima one unit apart over a range of ten require about ten
@@ -704,7 +704,7 @@ applied.
 
 The method is implemented in the open-source package
 \code{gemseo-box-subdivision} \citep{boxsubdivision}, a plugin of the GEMSEO
-library \citep{gallard2018} based on the \code{Benders} formulation of
+library \citep{gallard2018} based on the Benders formulation of
 \code{gemseo-bilevel-outer-approximation} \citep{gemseobilevel}
 (Online Resource~1, Fig.~\ref{S-fig:architecture}). The user provides the
 disciplines, the design space and the number of subdivisions, and a mapping
@@ -712,8 +712,7 @@ discipline computes $x(\xi,\alpha)$ with its analytic Jacobian. The
 sub-problems are solved by SLSQP \citep{kraft1988} for the analytic problems and
 by MMA \citep{svanberg1987,gemseomma} for the topology optimization problem, and
 the master problems by CBC through OR-Tools, without time limit, or, in the
-configuration for high dimensions of Online Resource~1,
-Section~\ref{S-sec:high-dimensions}, by HiGHS \citep{huangfu2018} through
+configuration for high dimensions of Online Resource~1, by HiGHS \citep{huangfu2018} through
 SciPy.
 
 The initial boxes, one per probe, are those of a Latin hypercube design
@@ -783,8 +782,7 @@ multilevel single linkage (MLSL) \citep{rinnooykan1987} with SLSQP; efficient
 global optimization (EGO) \citep{jones1998,lafage2022}, with $500$ evaluations,
 the largest budget compatible with the cost of its surrogate model, in two and
 five dimensions only; and the classic tunneling method
-\citep{levy1985,levygomez1985}. Their settings are given in Online
-Resource~1, Section~\ref{S-sec:baselines}; they are fixed choices, not tuned
+\citep{levy1985,levygomez1985}. Their settings are given in Online Resource~1, \emph{Comparison with the baselines in two and five dimensions}; they are fixed choices, not tuned
 on these problems.
 
 \paragraph{Measures and tests.} Every method is run from the same twenty
@@ -880,7 +878,7 @@ with $10^5$ boxes, the random choice decreases the area by $0.09$ and reaches
 the optimum of the Ackley function from four starting points instead of
 thirteen, a significant difference. With two subdivisions per variable, it
 decreases the area by $0.01$ [$0.01$, $0.02$] in ten dimensions and by $0.05$
-[$0.03$, $0.07$] in twenty (Online Resource~1, Section~\ref{S-sec:dimensions}).
+[$0.03$, $0.07$] in twenty (Online Resource~1, \emph{Trend with the dimension and configuration for high dimensions}).
 Since the density differs between these configurations, the effect of the
 number of boxes is not separated from that of the dimension. The slopes set to zero or random
 change the success in no dimension and decrease the area by at most $0.04$.
@@ -923,8 +921,7 @@ values, through the repair, rather than on the post-optimal slopes.
 The number of starting points from which each method reaches the global minimum
 is given in Table~\ref{tab:classes} for the ten problems in five, ten and twenty
 dimensions, with the same budget of $2500$ evaluations; the results per baseline
-are given in Online Resource~1, Sections~\ref{S-sec:dimensions}
-and~\ref{S-sec:added}. Three groups of problems appear.
+are given in Online Resource~1, \emph{Trend with the dimension and configuration for high dimensions} and \emph{Comparison on the added problems}. Three groups of problems appear.
 
 \begin{table}[t]
   \centering
@@ -1032,7 +1029,7 @@ dimensions, the differences change sign between baselines.
 spent on one of its own criteria (Section~\ref{sec:stopping}): the median
 number of evaluations of its runs is between $843$ and $2500$ in five
 dimensions, $804$ and $2316$ in ten, and $1038$ and $2500$ in twenty, depending
-on the problem (Online Resource~1, Section~\ref{S-sec:round3}). Restarted from
+on the problem (Online Resource~1, \emph{Restarts, initial design and shifted bounds}). Restarted from
 a random point with a new initial design until the budget is spent, it reaches
 the minimum of the Lunacek function in ten dimensions from nineteen starting
 points instead of two, a significant difference, and the minimum of the other
@@ -1047,8 +1044,7 @@ the method reaches the minimum of the Rastrigin, Ackley and Styblinski--Tang
 functions in five dimensions from eighteen, nine and nineteen starting points,
 instead of eleven, thirteen and eighteen, and the minimum of the six added
 problems from at most four more or three fewer starting points, none of these
-differences being significant (Online Resource~1, Sections~\ref{S-sec:baselines}
-and~\ref{S-sec:round3}); its area on the four first functions decreases by
+differences being significant (Online Resource~1, \emph{Comparison with the baselines in two and five dimensions} and \emph{Restarts, initial design and shifted bounds}); its area on the four first functions decreases by
 $0.07$ [$0.03$, $0.11$]. Against the baselines, the Rastrigin, Schwefel and
 Michalewicz functions remain solved significantly more often, the Lunacek
 function is solved from nine starting points against none, which is not
@@ -1066,7 +1062,7 @@ baselines, a significant difference, the minimum of the Styblinski--Tang functio
 from seventeen, against twenty for DIRECT and MLSL, which is not significant, and
 the minimum of the Ackley function from six, against nineteen for CMA-ES and
 IPOP-CMA-ES, a significant difference; no method reaches the minimum of the
-Griewank function (Online Resource~1, Section~\ref{S-sec:round3}). The
+Griewank function (Online Resource~1, \emph{Restarts, initial design and shifted bounds}). The
 advantage on the Rastrigin function is therefore retained with the shifted
 bounds, whereas on the Ackley function, whose minimizer lies at the centre of a
 box with the original bounds, the method reaches the minimum from six starting
@@ -1085,8 +1081,7 @@ are better, and in twenty dimensions the method reaches the minimum of no
 non-separable problem. In two dimensions, where the method and DIRECT reach the
 minimum of the Rastrigin, Ackley and Styblinski--Tang functions from every
 starting point, and in one hundred dimensions, with a configuration selected
-for high dimensions, the results are given in Online Resource~1,
-Sections~\ref{S-sec:baselines} and~\ref{S-sec:dimensions}.
+for high dimensions, the results are given in Online Resource~1, \emph{Comparison with the baselines in two and five dimensions} and \emph{Trend with the dimension and configuration for high dimensions}.
 \subsection{Setting of the safeguard (Q3)}\label{sec:sweep-results}
 
 A calibrated margin $\delta$ has to match the range of the objective: on the
@@ -1107,8 +1102,7 @@ invariant to the scale. In five dimensions with ten subdivisions per variable,
 the calibrated margin, which exceeds the range of the Ackley function, reaches
 its optimum from one starting point against thirteen, a significant difference,
 and that of the Rastrigin function, on which it was calibrated, from fifteen
-against eleven, a difference which is not significant (Online Resource~1,
-Section~\ref{S-sec:variants}).
+against eleven, a difference which is not significant (Online Resource~1, \emph{Settings of the method}).
 
 \begin{table}[t]
   \centering
@@ -1159,8 +1153,8 @@ The short cantilever problem of the generalized geometry projection (GGP)
 by the position of its centre, its angle, length, thickness and density, i.e.\
 $108$ design variables; the compliance $C$ is minimized subject to a volume
 fraction of $0.4$ on a mesh of $60\times 30$ elements, with adjoint
-sensitivities. The preset \code{short\_cantilever\_mna} of the Python
-implementation of the GGP package is used, which reproduces the reference MATLAB
+sensitivities. The Python implementation of the GGP package is used, with the settings
+that reproduce the reference MATLAB
 problem, with MMA \citep{svanberg1987,gemseomma} and its settings. Every method
 starts from the initial design of the preset and stops at $56\,000$ designs
 evaluated. In the method, the position and the angle of every bar are
@@ -1169,7 +1163,7 @@ continuous variables of every sub-problem; nine boxes are proposed per
 iteration, and each sub-problem is solved by MMA with at most $1800$
 iterations. Two configurations are run: ten intervals per subdivided variable
 with the Hamming trust region of radius two, and the configuration for high
-dimensions of Online Resource~1, Section~\ref{S-sec:high-dimensions}, with two
+dimensions of Online Resource~1, with two
 intervals and a Euclidean trust region initially covering the subdivision. The
 problem is also solved by MMA from the initial design, by a multistart of MMA
 from $63$ designs whose bar positions and angles are drawn at random, by the
@@ -1228,8 +1222,7 @@ components among $54$, the method performs a search over the poses of a few
 bars rather than a global exploration of the $10^{54}$ boxes. The differences
 between the best compliances, below $1\%$, rest on a single run of each method,
 and the global optimum of this problem is unknown. The computation times, with
-several local solves run at once, are given in Online Resource~1,
-Section~\ref{S-sec:cantilever-time}.
+several local solves run at once, are given in Online Resource~1, \emph{Application to topology optimization: computation time}.
 
 %% ---------------------------------------------------------------------------
 \section{Discussion and conclusions}\label{sec:conclusion}
@@ -1312,23 +1305,12 @@ The author did not receive support from any organization for the submitted work.
 The author declares no competing interests.
 
 \bmhead{Replication of results}
-The method, the benchmark problems, the baselines and the drivers of every
+The method, the benchmark problems, the baselines and the scripts of every
 experiment are available in the open-source package \code{gemseo-box-subdivision}
-\citep{boxsubdivision}, under the LGPL-3.0 licence. Version 0.4.0 of the
-package contains the scripts and the results of this article, except the runs
-with the initial design seeded by the starting point, on the scaled Rastrigin
-functions and on the six added problems, the restarted runs and the runs with
-shifted bounds (Sections~\ref{sec:q2} and~\ref{sec:sweep-results}), whose
-scripts, \code{benchmarks/run\_round2.py}, \code{benchmarks/run\_problems.py}
-and \code{benchmarks/run\_round3.py}, are in the following version.
-The file \code{REPLICATION.md} at the root of its repository describes the two
-environments of the experiments and the scripts of the directory
-\code{reproduce/} that run them and regenerate every table and figure of this
-article; the raw results of the runs are distributed with the repository. The
-analytic experiments run in a Python environment whose packages are pinned in
-\code{reproduce/requirements-analytic.txt}. The cantilever experiments run in
-the environment of the GGP repository \citep{ggpcode} at commit
-\code{c03c4c9}, with its preset \code{short\_cantilever\_mna}.
+\citep{boxsubdivision}, under the LGPL-3.0 licence. Its repository contains the
+raw results of the runs and the instructions to reproduce every table and
+figure of this article. The topology optimization problem is that of the GGP
+package \citep{ggpcode}.
 
 \bmhead{Use of generative AI}
 The software, the numerical experiments and the documentation on which this
