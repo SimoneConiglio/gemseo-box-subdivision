@@ -1038,8 +1038,8 @@ dimensions, the differences change sign between baselines.
 \paragraph{Evaluations used.} The method stops before the budget is spent on
 one of its own criteria (Section~\ref{sec:stopping}): the median number of
 evaluations of its runs is between $843$ and $2500$ in five dimensions, $804$
-and $2316$ in ten, and $1038$ and $2500$ in twenty, depending on the problem
-(Online Resource~1, \emph{Evaluations, initial design and shifted bounds}). The multistart algorithm with
+and $2316$ in ten, and $1038$ and $2500$ in twenty, depending on the problem,
+against $2500$ for most baselines (Appendix~\ref{app:methods}). The multistart algorithm with
 ten starting points, the locally biased DIRECT algorithm and, on the added
 problems in five dimensions, CMA-ES also stop on their own criteria, before the
 budget on most problems.
@@ -1050,7 +1050,7 @@ the method reaches the minimum of the Rastrigin, Ackley and Styblinski--Tang
 functions in five dimensions from eighteen, nine and nineteen starting points,
 instead of eleven, thirteen and eighteen, and the minimum of the six added
 problems from at most four more or three fewer starting points, none of these
-differences being significant (Online Resource~1, \emph{Comparison with the baselines in two and five dimensions} and \emph{Evaluations, initial design and shifted bounds}); its area on the four first functions decreases by
+differences being significant (Online Resource~1, \emph{Comparison with the baselines in two and five dimensions} and \emph{Initial design and shifted bounds}); its area on the four first functions decreases by
 $0.07$ [$0.03$, $0.11$]. Against the baselines, the Rastrigin, Schwefel and
 Michalewicz functions remain solved significantly more often, the Lunacek
 function is solved from nine starting points against none, which is not
@@ -1068,7 +1068,7 @@ baselines, a significant difference, the minimum of the Styblinski--Tang functio
 from seventeen, against twenty for DIRECT and MLSL, which is not significant, and
 the minimum of the Ackley function from six, against nineteen for CMA-ES and
 IPOP-CMA-ES, a significant difference; no method reaches the minimum of the
-Griewank function (Online Resource~1, \emph{Evaluations, initial design and shifted bounds}). The
+Griewank function (Online Resource~1, \emph{Initial design and shifted bounds}). The
 advantage on the Rastrigin function is therefore retained with the shifted
 bounds, whereas on the Ackley function, whose minimizer lies at the centre of a
 box with the original bounds, the method reaches the minimum from six starting
@@ -1457,7 +1457,7 @@ like those of the added functions but the Michalewicz one.
 
 \section{Results per method}\label{app:methods}
 
-The number of starting points from which each method reaches the global minimum of the ten problems is given in Tables~\ref{tab:methods-5} to~\ref{tab:methods-20}, with $2500$ evaluations, EGO being given $500$ in five dimensions, and the area under the data profile of each method over the six added problems. The targets of the data profiles are generated from the runs of all methods on each problem and dimension. The runs stopped after two hours or aborted twice by the solver of the master problem are counted as failures: mlsl on the Michalewicz function in $20$ dimensions from the starting point of seed $1616$.
+The number of starting points from which each method reaches the global minimum of the ten problems is given in Tables~\ref{tab:methods-5} to~\ref{tab:methods-20}, with $2500$ evaluations, EGO being given $500$ in five dimensions, and the area under the data profile of each method over the six added problems. The targets of the data profiles are generated from the runs of all methods on each problem and dimension. The median number of evaluations of the runs of each method is given in Tables~\ref{tab:costs-5} to~\ref{tab:costs-20}; a method stopping on its own criteria can use fewer evaluations than the budget, and CMA-ES completes its last generation, which can exceed the budget by up to $11$ evaluations. The runs stopped after two hours or aborted twice by the solver of the master problem are counted as failures: mlsl on the Michalewicz function in $20$ dimensions from the starting point of seed $1616$.
 
 \begin{table}[h]
   \centering
@@ -1481,6 +1481,31 @@ The number of starting points from which each method reaches the global minimum 
     tunneling & 0 & 4 & 15 & 0 & 2 & 1 & 16 & 0 & 0 & 20 & 0.55 \\
     EGO & 0 & 0 & 20 & 0 & 0 & 1 & 0 & 0 & 0 & 20 & 0.53 \\
     single local run & 0 & 0 & 1 & 0 & 0 & 1 & 6 & 0 & 0 & 15 & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[h]
+  \centering
+  \caption{Results per method, $n = 5$: median number of evaluations of the runs over the twenty starting points, with a budget of $2500$. ---: not run.}
+  \label{tab:costs-5}
+  \scriptsize
+  \setlength{\tabcolsep}{2.5pt}
+  \begin{tabular}{lrrrrrrrrrr}
+    \toprule
+    method & Ras. & Ack. & S--T & Grie. & Schw. & Mich. & Levy & Lun. & rot.\ Ras. & rot.\ S--T \\
+    \midrule
+    box subdivision, 10 per variable & 1756 & 2500 & 843 & 2201 & 2037 & 1911 & 1455 & 1739 & 2215 & 1202 \\
+    box subdivision, 2 per variable & 899 & 669 & 601 & 961 & 678 & 650 & 847 & 584 & 1017 & 648 \\
+    multistart, 50 starts & 2500 & 2500 & 2326 & 2500 & 2500 & 1881 & 2500 & 2500 & 2500 & 2412 \\
+    multistart, 10 starts & 586 & 739 & 462 & 651 & 606 & 361 & 785 & 578 & 607 & 486 \\
+    CMA-ES & 1749 & 1921 & 1409 & 1681 & 1681 & 1521 & 1257 & 1705 & 1725 & 1381 \\
+    IPOP-CMA-ES & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 \\
+    DIRECT & 461 & 353 & 2500 & 397 & 1079 & 577 & 791 & 593 & 671 & 2500 \\
+    DIRECT, not locally biased & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 \\
+    MLSL & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 \\
+    tunneling & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 \\
+    EGO & 500 & 500 & 500 & 500 & 500 & 500 & 500 & 500 & 500 & 500 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -1512,6 +1537,30 @@ The number of starting points from which each method reaches the global minimum 
 
 \begin{table}[h]
   \centering
+  \caption{Results per method, $n = 10$: median number of evaluations of the runs over the twenty starting points, with a budget of $2500$. ---: not run.}
+  \label{tab:costs-10}
+  \scriptsize
+  \setlength{\tabcolsep}{2.5pt}
+  \begin{tabular}{lrrrrrrrrrr}
+    \toprule
+    method & Ras. & Ack. & S--T & Grie. & Schw. & Mich. & Levy & Lun. & rot.\ Ras. & rot.\ S--T \\
+    \midrule
+    box subdivision, 10 per variable & 2500 & 2500 & 2035 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 \\
+    box subdivision, 2 per variable & 804 & 1160 & 969 & 2316 & 1209 & 958 & 1910 & 1017 & 1768 & 1820 \\
+    multistart, 50 starts & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 \\
+    multistart, 10 starts & --- & --- & --- & --- & 1334 & 766 & 1743 & 1007 & 1015 & 775 \\
+    CMA-ES & 2511 & 2511 & 2511 & 2511 & 2511 & 2511 & 2511 & 2511 & 2511 & 2511 \\
+    IPOP-CMA-ES & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 \\
+    DIRECT & 277 & 547 & 417 & 379 & 623 & 561 & 595 & 457 & 469 & 515 \\
+    DIRECT, not locally biased & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 \\
+    MLSL & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 \\
+    tunneling & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[h]
+  \centering
   \caption{Results per method, $n = 20$: number of starting points out of twenty from which the global minimum is reached, and area under the data profile over the six added problems. ---: not run.}
   \label{tab:methods-20}
   \scriptsize
@@ -1531,6 +1580,30 @@ The number of starting points from which each method reaches the global minimum 
     MLSL & 0 & 0 & 0 & 20 & 0 & 0 & 20 & 0 & 0 & 1 & 0.66 \\
     tunneling & 0 & 0 & 0 & 15 & 0 & 0 & 15 & 0 & 0 & 1 & 0.59 \\
     single local run & 0 & 0 & 0 & 15 & 0 & 0 & 13 & 0 & 0 & 0 & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[h]
+  \centering
+  \caption{Results per method, $n = 20$: median number of evaluations of the runs over the twenty starting points, with a budget of $2500$. ---: not run.}
+  \label{tab:costs-20}
+  \scriptsize
+  \setlength{\tabcolsep}{2.5pt}
+  \begin{tabular}{lrrrrrrrrrr}
+    \toprule
+    method & Ras. & Ack. & S--T & Grie. & Schw. & Mich. & Levy & Lun. & rot.\ Ras. & rot.\ S--T \\
+    \midrule
+    box subdivision, 10 per variable & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 \\
+    box subdivision, 2 per variable & 1038 & 1930 & 1874 & 2263 & 1225 & 2289 & 2005 & 1082 & 2490 & 2500 \\
+    multistart, 50 starts & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 \\
+    multistart, 10 starts & --- & --- & --- & --- & 2500 & 1540 & 2500 & 1746 & 1710 & 1286 \\
+    CMA-ES & 2509 & 2509 & 2509 & 2509 & 2509 & 2509 & 2509 & 2509 & 2509 & 2509 \\
+    IPOP-CMA-ES & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 \\
+    DIRECT & 119 & 119 & 463 & 119 & 463 & 2500 & 463 & 847 & 329 & 855 \\
+    DIRECT, not locally biased & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 \\
+    MLSL & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 \\
+    tunneling & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 \\
     \bottomrule
   \end{tabular}
 \end{table}

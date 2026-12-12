@@ -74,7 +74,7 @@ most one for the baselines, still a significant difference.
 
 The four first functions were also solved in 5-D with shifted bounds that
 satisfy the rule, by every method but EGO (paragraph "Position of the
-minimizers" of Section 4.2, Table S16):
+minimizers" of Section 4.2, Table S15):
 
 | function | method, 10 intervals | best baseline | significance |
 |---|---|---|---|
@@ -102,7 +102,9 @@ restarts.*
 
 Section 4.2 has a new paragraph, "Evaluations used". It gives the median number
 of evaluations of the method on each problem: 843 to 2500 in 5-D, 804 to 2316
-in 10-D, and 1038 to 2500 in 20-D (Table S14).
+in 10-D, and 1038 to 2500 in 20-D. Appendix C now gives the median number of
+evaluations of every method on every problem, next to its successes, since the
+cost is part of the comparison.
 
 The method was not restarted or forced to continue. Stopping before the budget
 is a decision of the method, taken on its own criteria (Section 2.7); a run
@@ -156,7 +158,7 @@ requires a density chosen with a knowledge of the basins of the problem.
 The Styblinski–Tang function in twenty dimensions is listed as "from ten
 starting points against none, without significance after the correction".
 
-The seeded initial design was run on the six added problems in 5-D (Table S15).
+The seeded initial design was run on the six added problems in 5-D (Table S14).
 It reaches their minimum from 16, 16, 15, 9, 4 and 6 starting points, against
 14, 15, 15, 12, 0 and 8 with the fixed design. None of these differences is
 significant. Against the baselines:

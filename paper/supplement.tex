@@ -988,32 +988,7 @@ the basins. Conversely, the Ackley and Griewank functions, whose optima are reac
 CMA-ES and, for the Griewank function, by local searches from random points, are
 not solved by the method in ten dimensions and above.
 
-\section{Evaluations, initial design and shifted bounds}\label{sec:round3}
-
-\paragraph{Evaluations.} Table~\ref{tab:evaluations} gives the median number of evaluations of the runs of the configuration of Table~\ref{M-tab:classes}, which stops on its own criteria.
-
-\begin{table}[h]
-  \centering
-  \caption{Configuration of Table~\ref{M-tab:classes}: median number of evaluations of its runs over the twenty starting points, with a budget of $2500$.}
-  \label{tab:evaluations}
-  \scriptsize
-  \begin{tabular}{lrrr}
-    \toprule
-    problem & $n = 5$ & $n = 10$ & $n = 20$ \\
-    \midrule
-    Rastrigin & 1756 & 804 & 1038 \\
-    Ackley & 2500 & 1160 & 1930 \\
-    Styblinski--Tang & 843 & 969 & 1874 \\
-    Griewank & 2201 & 2316 & 2263 \\
-    Schwefel & 2037 & 1209 & 1225 \\
-    Michalewicz & 1911 & 958 & 2289 \\
-    Levy & 1455 & 1910 & 2005 \\
-    Lunacek & 1739 & 1017 & 1082 \\
-    rotated Rastrigin & 2215 & 1768 & 2490 \\
-    rotated Styblinski--Tang & 1202 & 1820 & 2500 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+\section{Initial design and shifted bounds}\label{sec:round3}
 
 \paragraph{Initial design seeded by the starting point.} The added problems were also solved in five dimensions with the initial boxes drawn with the seed of each starting point (Table~\ref{tab:seeded-added}).
 
