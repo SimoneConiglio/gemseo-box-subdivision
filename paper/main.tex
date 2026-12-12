@@ -878,7 +878,7 @@ with $10^5$ boxes, the random choice decreases the area by $0.09$ and reaches
 the optimum of the Ackley function from four starting points instead of
 thirteen, a significant difference. With two subdivisions per variable, it
 decreases the area by $0.01$ [$0.01$, $0.02$] in ten dimensions and by $0.05$
-[$0.03$, $0.07$] in twenty (Online Resource~1, \emph{Trend with the dimension and configuration for high dimensions}).
+[$0.03$, $0.07$] in twenty, without changing the success significantly.
 Since the density differs between these configurations, the effect of the
 number of boxes is not separated from that of the dimension. The slopes set to zero or random
 change the success in no dimension and decrease the area by at most $0.04$.
@@ -890,7 +890,9 @@ change the success in no dimension and decrease the area by at most $0.04$.
     bootstrap interval, and number of starting points from which the optimum of
     the Rastrigin, Ackley, Styblinski--Tang and Griewank functions is reached.
     Bold: success significantly different from that of the configuration after
-    Holm correction.}
+    Holm correction. The configuration has ten intervals per variable in two and
+    five dimensions and two in ten and twenty, where the random slopes were not
+    run.}
   \label{tab:ablation}
   \scriptsize
   \setlength{\tabcolsep}{2.5pt}
@@ -907,6 +909,14 @@ change the success in no dimension and decrease the area by at most $0.04$.
     5 & random box in the trust region & 0.52 & $-0.09$ [$-0.12$, $-0.06$] & 9, \textbf{4}, 20, 0 \\
     5 & slopes set to zero             & 0.58 & $-0.03$ [$-0.07$, $+0.00$] & 13, 8, 19, 0 \\
     5 & random slopes                  & 0.58 & $-0.04$ [$-0.07$, $-0.01$] & 9, 5, 19, 0 \\
+    \midrule
+    10 & configuration                 & 0.33 & reference                  & 0, 0, 19, 0 \\
+    10 & random box in the trust region & 0.32 & $-0.01$ [$-0.02$, $-0.01$] & 0, 0, 18, 0 \\
+    10 & slopes set to zero            & 0.33 & $-0.00$ [$-0.01$, $+0.00$] & 0, 0, 20, 0 \\
+    \midrule
+    20 & configuration                 & 0.52 & reference                  & 0, 0, 10, 0 \\
+    20 & random box in the trust region & 0.48 & $-0.05$ [$-0.07$, $-0.03$] & 0, 0, 11, 0 \\
+    20 & slopes set to zero            & 0.51 & $-0.01$ [$-0.03$, $-0.00$] & 0, 0, 6, 0 \\
     \bottomrule
   \end{tabular}
 \end{table}
