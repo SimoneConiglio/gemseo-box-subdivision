@@ -74,7 +74,7 @@ most one for the baselines, still a significant difference.
 
 The four first functions were also solved in 5-D with shifted bounds that
 satisfy the rule, by every method but EGO (paragraph "Position of the
-minimizers" of Section 4.2, Table S19):
+minimizers" of Section 4.2, Table S16):
 
 | function | method, 10 intervals | best baseline | significance |
 |---|---|---|---|
@@ -107,7 +107,7 @@ median number of evaluations of the method on each problem: 843 to 2500 in 5-D,
 A restarted variant was added (`run_restarted` in `benchmarks/variants.py`).
 When the method stops, it starts again from a random point with an initial
 design of its own seed, until the budget is spent. The first run is the
-published configuration, which a unit test checks. Table S17 gives the results:
+published configuration, which a unit test checks. Table S14 gives the results:
 
 - The minimum of the Lunacek function in 10-D is reached from 19 starting
   points instead of 2. This is the only significant difference, and it makes
@@ -133,7 +133,9 @@ published configuration, which a unit test checks. Table S17 gives the results:
 4. Table 1 now gives the median and the range of the number of evaluations
    (median 312, against 1267 for the enumeration).
 5. The values of the Michalewicz minimum are cited to Jamil and Yang (2013).
-6. The sentence of Section S10 now names each run counted as a failure.
+6. The results per method on the ten problems, previously in the online
+   resource, are now given in Appendix C, whose first paragraph names each run
+   counted as a failure.
 7. Table 4 is reworded: "no baseline has a larger area".
 
 ## Reviewer 2
@@ -157,7 +159,7 @@ requires a density chosen with a knowledge of the basins of the problem.
 The Styblinski–Tang function in twenty dimensions is listed as "from ten
 starting points against none, without significance after the correction".
 
-The seeded initial design was run on the six added problems in 5-D (Table S18).
+The seeded initial design was run on the six added problems in 5-D (Table S15).
 It reaches their minimum from 16, 16, 15, 9, 4 and 6 starting points, against
 14, 15, 15, 12, 0 and 8 with the fixed design. None of these differences is
 significant. Against the baselines:
