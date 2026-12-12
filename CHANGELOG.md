@@ -69,6 +69,14 @@ and this project adheres to
   twenty starting points, seed 11, instead of seed 12, which is not one of them.
 - The figures of the manuscript are saved at 300 dpi, and the filled contours
   of the test problems are rasterized: the figure took 11.6 MB.
+- The benchmarks draw the initial boxes of every configuration of the method
+  with the seed of the starting point, instead of the default seed of GEMSEO.
+
+### Fixed
+
+- The initial design of the master keeps its distinct boxes where the
+  mixed-integer problem replacing a repeated box has no solution, instead of
+  failing.
 
 ## 0.4.0 (2026-12-08)
 
