@@ -26,24 +26,24 @@
     },
     "swept": {
      "rastrigin": {
-      "reached": 20,
+      "reached": 19,
       "median_gap": 0.0,
-      "median_cost": 538.5
+      "median_cost": 622.0
      },
      "ackley": {
       "reached": 20,
       "median_gap": 1.1896720497617252e-08,
-      "median_cost": 575.0
+      "median_cost": 686.5
      },
      "styblinski_tang": {
       "reached": 20,
       "median_gap": 0.0,
-      "median_cost": 348.5
+      "median_cost": 296.5
      },
      "griewank": {
       "reached": 0,
       "median_gap": 0.007396040334115006,
-      "median_cost": 627.5
+      "median_cost": 719.0
      }
     }
    },
@@ -53,16 +53,16 @@
      "problem": "rastrigin",
      "reached": [
       19,
-      20
+      19
      ],
      "median_gap": [
       0.0,
       0.0
      ],
      "only_method": 0,
-     "only_baseline": 1,
+     "only_baseline": 0,
      "p_success": 1.0,
-     "p_gap": 0.6766573217164245,
+     "p_gap": 1.0,
      "p_success_holm": 1.0,
      "p_gap_holm": 1.0
     },
@@ -125,11 +125,11 @@
     {
      "baseline": "swept",
      "area_method": 0.83350875,
-     "area_baseline": 0.8523000000000002,
-     "difference": -0.018791250000000027,
+     "area_baseline": 0.83350875,
+     "difference": 0.0,
      "ci95": [
-      -0.04167320312500004,
-      0.0034100312499999734
+      0.0,
+      0.0
      ]
     }
    ],
@@ -882,13 +882,13 @@
      "runs": 20,
      "reached": 20,
      "median_gap": 0.0,
-     "median_cost": 425.0
+     "median_cost": 543.0
     },
     "rastrigin_kilo": {
      "runs": 20,
-     "reached": 20,
+     "reached": 19,
      "median_gap": 0.0,
-     "median_cost": 583.5
+     "median_cost": 673.0
     }
    },
    "margin_100": {
@@ -896,13 +896,13 @@
      "runs": 20,
      "reached": 20,
      "median_gap": 0.0,
-     "median_cost": 533.0
+     "median_cost": 535.5
     },
     "rastrigin_kilo": {
      "runs": 20,
-     "reached": 2,
-     "median_gap": 8.954601241487014,
-     "median_cost": 97.0
+     "reached": 0,
+     "median_gap": 8.457131811297593,
+     "median_cost": 95.0
     }
    }
   }
@@ -934,24 +934,24 @@
     },
     "density_10": {
      "rastrigin": {
-      "reached": 11,
+      "reached": 18,
       "median_gap": 0.0,
-      "median_cost": 1755.5
+      "median_cost": 1943.0
      },
      "ackley": {
-      "reached": 13,
-      "median_gap": 6.709218059786082e-06,
+      "reached": 9,
+      "median_gap": 4.944910994044822,
       "median_cost": 2500.0
      },
      "styblinski_tang": {
-      "reached": 18,
+      "reached": 19,
       "median_gap": 0.0,
-      "median_cost": 842.5
+      "median_cost": 932.5
      },
      "griewank": {
       "reached": 0,
-      "median_gap": 0.0270933960873061,
-      "median_cost": 2200.5
+      "median_gap": 0.051732915670792134,
+      "median_cost": 2500.0
      }
     }
    },
@@ -961,54 +961,54 @@
      "problem": "rastrigin",
      "reached": [
       18,
-      11
-     ],
-     "median_gap": [
-      0.0,
-      0.0
-     ],
-     "only_method": 8,
-     "only_baseline": 1,
-     "p_success": 0.0390625,
-     "p_gap": 0.026579666157811564,
-     "p_success_holm": 0.15625,
-     "p_gap_holm": 0.07973899847343469
-    },
-    {
-     "baseline": "density_10",
-     "problem": "ackley",
-     "reached": [
-      9,
-      13
-     ],
-     "median_gap": [
-      4.944910994044822,
-      6.709218059786082e-06
-     ],
-     "only_method": 2,
-     "only_baseline": 6,
-     "p_success": 0.2890625,
-     "p_gap": 0.22989802754312416,
-     "p_success_holm": 0.8671875,
-     "p_gap_holm": 0.4597960550862483
-    },
-    {
-     "baseline": "density_10",
-     "problem": "styblinski_tang",
-     "reached": [
-      19,
       18
      ],
      "median_gap": [
       0.0,
       0.0
      ],
-     "only_method": 2,
-     "only_baseline": 1,
+     "only_method": 0,
+     "only_baseline": 0,
      "p_success": 1.0,
-     "p_gap": 0.9693931464041992,
+     "p_gap": 1.0,
      "p_success_holm": 1.0,
-     "p_gap_holm": 0.9693931464041992
+     "p_gap_holm": 1.0
+    },
+    {
+     "baseline": "density_10",
+     "problem": "ackley",
+     "reached": [
+      9,
+      9
+     ],
+     "median_gap": [
+      4.944910994044822,
+      4.944910994044822
+     ],
+     "only_method": 0,
+     "only_baseline": 0,
+     "p_success": 1.0,
+     "p_gap": 1.0,
+     "p_success_holm": 1.0,
+     "p_gap_holm": 1.0
+    },
+    {
+     "baseline": "density_10",
+     "problem": "styblinski_tang",
+     "reached": [
+      19,
+      19
+     ],
+     "median_gap": [
+      0.0,
+      0.0
+     ],
+     "only_method": 0,
+     "only_baseline": 0,
+     "p_success": 1.0,
+     "p_gap": 1.0,
+     "p_success_holm": 1.0,
+     "p_gap_holm": 1.0
     },
     {
      "baseline": "density_10",
@@ -1019,25 +1019,25 @@
      ],
      "median_gap": [
       0.051732915670792134,
-      0.0270933960873061
+      0.051732915670792134
      ],
      "only_method": 0,
      "only_baseline": 0,
      "p_success": 1.0,
-     "p_gap": 0.016032846429093875,
+     "p_gap": 1.0,
      "p_success_holm": 1.0,
-     "p_gap_holm": 0.0641313857163755
+     "p_gap_holm": 1.0
     }
    ],
    "areas_configuration": [
     {
      "baseline": "density_10",
      "area_method": 0.54340225,
-     "area_baseline": 0.6134094999999999,
-     "difference": -0.07000725000000001,
+     "area_baseline": 0.54340225,
+     "difference": 0.0,
      "ci95": [
-      -0.11123030000000002,
-      -0.0307163875
+      0.0,
+      0.0
      ]
     }
    ],
@@ -1788,29 +1788,29 @@
    "density_10": {
     "rastrigin_milli": {
      "runs": 20,
-     "reached": 13,
+     "reached": 18,
      "median_gap": 0.0,
-     "median_cost": 1079.5
+     "median_cost": 1360.5
     },
     "rastrigin_kilo": {
      "runs": 20,
-     "reached": 15,
-     "median_gap": 0.0,
+     "reached": 10,
+     "median_gap": 0.49747952854664496,
      "median_cost": 2500.0
     }
    },
    "density_10_margin_100": {
     "rastrigin_milli": {
      "runs": 20,
-     "reached": 10,
-     "median_gap": 0.4974795285466449,
-     "median_cost": 1235.0
+     "reached": 11,
+     "median_gap": 0.0,
+     "median_cost": 1330.0
     },
     "rastrigin_kilo": {
      "runs": 20,
      "reached": 0,
-     "median_gap": 29.848635281595932,
-     "median_cost": 196.5
+     "median_gap": 23.10157987365349,
+     "median_cost": 201.5
     }
    }
   }
