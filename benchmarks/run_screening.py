@@ -118,8 +118,15 @@ def summary() -> None:
         for method in methods
         for line in _cache(method).read_text().splitlines()
     ]
-    targets = data_profiles.compute_targets([Result(**run) for run in runs])
+    targets = data_profiles.compute_targets([
+        Result(**{**run, "history": data_profiles.expand_history(run["history"])})
+        for run in runs
+    ])
     table = run_dimensions._table(runs, targets, DIMENSION)  # noqa: SLF001
+    for method in methods:
+        # The runs stopped at the time cap or aborted by both solvers fail.
+        run_dimensions.ABORTS = SHARDS / f"screen-{DIMENSION}-{method}-aborts.json"
+        run_dimensions._add_aborts(table, DIMENSION)  # noqa: SLF001
     complete = tuple(
         method
         for method in methods
