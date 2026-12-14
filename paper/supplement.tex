@@ -575,24 +575,24 @@ subdivisions per variable.
 \input{tables/small.tex}
 
 In two dimensions, the method reaches the optimum of the Rastrigin, Ackley and
-Styblinski--Tang functions from twenty, nineteen and twenty starting points,
+Styblinski--Tang functions from nineteen, seventeen and twenty starting points,
 significantly more often than the multistart algorithm with fifty starting
 points on the Rastrigin and Ackley functions, than the multistart algorithm with
-ten starting points, CMA-ES, IPOP-CMA-ES and tunneling on the Rastrigin function,
-and than EGO on the Ackley function; DIRECT reaches them as often, and MLSL from
-nineteen, eighteen and twenty starting points. In five dimensions, the optimum
-of the Rastrigin function is reached by no method; the median distance is
-$3.99$ for EGO, $4.97$ for tunneling, $4.98$ for DIRECT and $6.47$ for the
-method, and no difference of success between the method and a baseline is
-significant. The fifty binary variables of the method cannot be identified with
-the cuts of $500$ evaluations: all its runs are stopped by the budget, the
-optimum of the Styblinski--Tang function is reached from ten starting points,
-against twenty for DIRECT and EGO, a difference which is not significant after
-the correction over the nine baselines, and its final distances to the optimum
-of the Ackley function are significantly larger than those of CMA-ES,
-IPOP-CMA-ES, DIRECT in both variants, EGO and tunneling, and to that of the
-Griewank function than those of the multistart algorithm, DIRECT in both
-variants and EGO.
+ten starting points, CMA-ES, IPOP-CMA-ES and tunneling on the Rastrigin
+function, than DIRECT without local bias on both, and than EGO on the Ackley
+function; DIRECT reaches them from all starting points, and MLSL from nineteen,
+eighteen and twenty. In five dimensions, the optimum of the Rastrigin function is
+reached by no method; the median distance is $3.99$ for EGO, $4.97$ for
+tunneling, $4.98$ for DIRECT and $9.95$ for the method, and no difference of
+success between the method and a baseline is significant. The fifty binary
+variables of the method cannot be identified with the cuts of $500$
+evaluations: the optimum of the Styblinski--Tang function is reached from ten
+starting points, against twenty for DIRECT and EGO, a difference which is not
+significant after the correction over the nine baselines, and its final
+distances to the optimum of the Ackley function are significantly larger than
+those of all baselines but MLSL and the multistart algorithm with fifty starting
+points, and to that of the Griewank function than those of all baselines but
+MLSL.
 
 \section{Trend with the dimension and configuration for high dimensions}\label{sec:dimensions}
 

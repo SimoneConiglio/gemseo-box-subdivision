@@ -824,8 +824,9 @@ starting points after solving $19$ to $40\%$ of the boxes, i.e.\ at a median
 cost of $314$ evaluations, a quarter of that of the enumeration, and at a third
 to four fifths of the expected cost of an enumeration in random order, $(100+1)/2$
 boxes. A run is illustrated in Fig.~\ref{fig:solve}: at the second iteration,
-the four probes select boxes at different distances from the incumbent, and the
-second one selects the box of the global minimizer, the sixth box solved.
+the four probes select boxes at different distances from the incumbent, two of
+them adjacent to the box of the global minimizer, which is the fourteenth box
+solved.
 
 \begin{table}[t]
   \centering
@@ -1231,32 +1232,32 @@ introduction are the following.
 sub-problems allowed by the budget: in two dimensions, with $100$ boxes, a
 random choice of the boxes within the trust region is as effective, whereas in
 five, ten and twenty dimensions it decreases the area under the data profile,
-by $0.09$, $0.01$ and $0.05$. The
+by $0.03$, $0.03$ and $0.04$, and in five dimensions it reaches the minimum of
+the Rastrigin function from six starting points instead of eighteen. The
 ranking of the boxes rests mainly on the observed values, through the repair of
 the cuts, rather than on the post-optimal slopes.
 
 (Q2) The method reaches the global minimum more often than every baseline on
 problems whose basins of attraction are separated by the subdivision with fewer
 binary variables than the sub-problems the budget allows: the Rastrigin,
-Schwefel, Michalewicz and Lunacek functions in five dimensions, and the
-Styblinski--Tang function in ten dimensions with two intervals per variable; in
-twenty dimensions, it reaches the minimum of the latter from ten starting points
-against none for the baselines, without significance after the correction. This
-advantage requires a density chosen with a knowledge of the basins. No method
-solves the rotated Rastrigin function. On problems that local searches or CMA-ES
+Schwefel and Michalewicz functions in five dimensions with ten intervals per
+variable, and the Styblinski--Tang function in ten and twenty dimensions and the
+Lunacek function in ten with two intervals per variable. This advantage requires
+a density chosen with a knowledge of the basins: in five dimensions, ten
+intervals per variable solve the separable functions, and two the Lunacek and
+rotated Styblinski--Tang functions. No method solves the rotated Rastrigin
+function in ten or twenty dimensions. On problems that local searches or CMA-ES
 solve, such as the Ackley function and, in high dimension, the Levy and Griewank
 functions, the baselines are better, since each box is solved once from its
-centre. The results in five dimensions also depend on the initial boxes, which
-are shared by the runs of a problem, and, for the Ackley function, on the
-position of its minimizer.
+centre.
 
 (Q3) The swept convexity removes the only parameter of the method expressed in
-the units of the objective: it solved the Rastrigin function multiplied by
-$10^{-3}$ and $10^{3}$ from thirteen and fifteen starting points, against eleven
-unscaled, whereas a margin calibrated on the unscaled function, which solved it
-from fifteen, failed from every starting point when it was multiplied by
-$10^{3}$. The subdivision density, which
-determines whether the basins are separated, still has to be chosen by the user.
+the units of the objective: it solved the Rastrigin function in five dimensions
+multiplied by $10^{-3}$ and $10^{3}$ from eighteen and ten starting points,
+against eighteen unscaled, whereas a margin calibrated on the unscaled function,
+which solved it from fifteen, failed from every starting point when it was
+multiplied by $10^{3}$. The subdivision density, which determines whether the
+basins are separated, still has to be chosen by the user.
 
 On the topology optimization problem, the method obtained a compliance $2\%$
 below that of MMA from the initial design, close to those of a multistart
