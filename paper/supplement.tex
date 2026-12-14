@@ -133,12 +133,12 @@ studied rather than a general rule.
 
 \paragraph{Validity of the repaired cuts.} On the Rastrigin function, with the
 configuration compared with the baselines and the twenty starting points, a
-median of $13\%$ of the conditions~(\ref{M-eq:adaptive}) between solved boxes
-remain violated after the repair in two dimensions, and $16\%$ in five
+median of $22\%$ of the conditions~(\ref{M-eq:adaptive}) between solved boxes
+remain violated after the repair in two dimensions, and $21\%$ in five
 dimensions, over the master problems of a run. While the box of the global
 minimizer has not been solved, the lower envelope of the cuts at this box
-exceeds the incumbent value in a median of $20\%$ of the master problems in two
-dimensions and $78\%$ in five, so that the master problem ranks this box after
+exceeds the incumbent value in a median of $40\%$ of the master problems in two
+dimensions and $68\%$ in five, so that the master problem ranks this box after
 the incumbent.
 
 \subsection{Tables}\label{app:tuning}
@@ -548,19 +548,18 @@ dimensions, as DIRECT, the largest fraction.
 
 The criterion which ends each run of the configuration compared with the
 baselines was recorded on the four problems from the twenty starting points.
-In two dimensions, $78$ of the $80$ runs end on the lower bound, i.e. when no
-probe predicts an improvement within its trust region, and the two others on
-repeated values. In five dimensions, $55$ runs end on the lower bound, $4$ on
-repeated values and $21$ on the budget, $13$ of them on the Ackley function and
-$8$ on the Griewank function. The stall, the absence of new boxes, the
+In two dimensions, $77$ of the $80$ runs end on the lower bound, i.e. when no
+probe predicts an improvement within its trust region, one on repeated values
+and two on the budget. In five dimensions, $51$ runs end on the lower bound, one
+on repeated values and $28$ on the budget, $14$ of them on the Ackley function
+and $14$ on the Griewank function. The stall, the absence of new boxes, the
 infeasibility of the master problem and the iteration limit end no run. The
 method therefore decides to stop on the prediction of its cut model, and not
-because the trust region has been exhausted. On the Rastrigin function, the
-runs stop after having reached the global optimum from all starting points in two
-dimensions. In five dimensions, nineteen of the twenty runs end on the lower
-bound and one on repeated values, and the optimum is not reached from nine
-starting points (Table~\ref{tab:baselines}), so that at least eight runs end on
-the lower bound without having reached it.
+because the trust region has been exhausted. On the Rastrigin function, nineteen
+of the twenty runs end on the lower bound in two dimensions and the twenty runs
+in five dimensions, and the optimum is not reached from one and two starting
+points (Table~\ref{tab:baselines}), so that these runs end on the lower bound
+without having reached it.
 
 \section{Comparison with a budget of 500 evaluations}\label{sec:small}
 
