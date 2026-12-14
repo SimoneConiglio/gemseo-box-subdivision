@@ -49,6 +49,7 @@ from numpy.random import default_rng
 from benchmarks import baselines
 from benchmarks.baselines import BudgetedCounter
 from benchmarks.baselines import Result
+from benchmarks.baselines import initial_design_seeded
 from benchmarks.baselines import run_box_subdivision
 from benchmarks.baselines import run_swept_box_subdivision
 from benchmarks.problems import Counter
@@ -699,6 +700,10 @@ def run(
     """
     logging.disable(logging.CRITICAL)
     try:
-        return VARIANTS[variant][1](problem, dimension, seed, budget)
+        # The runners which build their scenarios themselves, such as the deep
+        # hierarchy, draw their initial boxes with the seed of the starting
+        # point too.
+        with initial_design_seeded(seed):
+            return VARIANTS[variant][1](problem, dimension, seed, budget)
     finally:
         logging.disable(logging.NOTSET)

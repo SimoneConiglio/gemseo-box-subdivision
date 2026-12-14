@@ -288,8 +288,10 @@ def test_the_master_is_driven_whichever_way_the_scenario_is_executed(
 
     core.OuterApproximationOptimizer._solve_milp = spy
     try:
-        # The path a caller takes when it configures the master itself.
-        scenario.execute(BiLevelMasterOuterApproximation_Settings(max_iter=4))
+        # The path a caller takes when it configures the master itself. The
+        # first iteration solves the four probes before anything has a scale,
+        # so the run is given enough iterations to reach the second one.
+        scenario.execute(BiLevelMasterOuterApproximation_Settings(max_iter=12))
     finally:
         core.OuterApproximationOptimizer._solve_milp = original
 

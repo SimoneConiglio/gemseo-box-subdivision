@@ -53,6 +53,9 @@ MESSAGES = {
 }
 """The stopping criterion announced by each message of the master."""
 
+REPEATED_VALUES = "closer than ftol_rel or ftol_abs"
+"""What the message of the driver stopped on repeated values contains."""
+
 
 class _Recorder:
     """A stand-in of the logger of the master, keeping its messages."""
@@ -77,6 +80,7 @@ def run_one(task: tuple[str, int, int]) -> tuple[str, int, int, str]:
     Returns:
         The problem, the dimension, the seed and the criterion.
     """
+    from gemseo.algos.base_driver_library import BaseDriverLibrary  # noqa: PLC0415
     from gemseo_bilevel_outer_approximation.algos.opt.core import (  # noqa: PLC0415
         outer_approximation_optimizer as core,
     )
@@ -86,10 +90,21 @@ def run_one(task: tuple[str, int, int]) -> tuple[str, int, int, str]:
     problem, dimension, seed = task
     recorder = _Recorder(core.LOGGER)
     core.LOGGER = recorder
+    execute = BaseDriverLibrary.execute
+    driver_messages: list[str] = []
+
+    def recording(library, *args, **kwargs):  # noqa: ANN001, ANN002, ANN003, ANN202
+        result = execute(library, *args, **kwargs)
+        if type(library).__name__ == "BiLevelMasterOuterApproximation":
+            driver_messages.append(str(getattr(result, "message", "")))
+        return result
+
+    BaseDriverLibrary.execute = recording
     try:
         result = _run((COMPARED[dimension], problem, dimension, seed))
     finally:
         core.LOGGER = recorder.logger
+        BaseDriverLibrary.execute = execute
     reason = "budget" if result.cost_adjoint >= result.budget else "unknown"
     for message in recorder.messages:
         for key, name in MESSAGES.items():
@@ -98,6 +113,10 @@ def run_one(task: tuple[str, int, int]) -> tuple[str, int, int, str]:
                 break
         if reason != "unknown" and "End of Outer" in message:
             break
+    # The test of GEMSEO on the last values of the driver, with tolerances of
+    # zero, ends the run without a message of the master.
+    if any(REPEATED_VALUES in message for message in driver_messages):
+        reason = "repeated values"
     if result.cost_adjoint >= result.budget:
         reason = "budget"
     return problem, dimension, seed, reason
