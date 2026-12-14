@@ -19,8 +19,10 @@ step() {
       python -m benchmarks.run_statistics
       python -m benchmarks.run_tunneling
       python -m benchmarks.statistics ;;
-    variants)    # tab:variants, tab:variants-all, Fig. variants
+    variants)    # tab:variants, tab:variants-all, Fig. variants, and the targets
+                 # of the profiles, from the five first starting points
       python -m benchmarks.run_statistics --variants
+      python -m benchmarks.data_profiles
       python -m benchmarks.confirm_challenger 2 probes_16
       python -m benchmarks.statistics ;;
     tables)      # tab:enum, density, sweep, margin, margin-ackley, constant,
@@ -32,24 +34,33 @@ step() {
       python -m benchmarks.run_round2 ;;
     problems)    # the comparison by class of problems, on the added problems
       BENCHMARK_COMPACT_HISTORY=1 python -m benchmarks.run_problems ;;
-    round3)      # restarts, seeded initial boxes and shifted bounds; runs `problems` first
-      BENCHMARK_COMPACT_HISTORY=1 python -m benchmarks.run_round3 ;;
+    round4)      # the comparison on the ten problems, the ablations in two to
+                 # twenty dimensions and the shifted bounds (Tables 1 to 3, App. C)
+      BENCHMARK_COMPACT_HISTORY=1 python -m benchmarks.run_round4 ;;
     small)       # the comparison at 500 evaluations (tables/small.tex)
       python -m benchmarks.small_budget_statistics ;;
     dimensions)  # tab:dimensions, tab:dimensions-scaled, Fig. dimensions
       python -m benchmarks.run_dimensions
+      for group in 1 2 3 4 5 6 7 8 9; do
+        python -m benchmarks.run_screening run --group "$group"
+      done
+      python -m benchmarks.run_screening summary
       python -m benchmarks.run_dimensions_scaled
       for group in 1 2 3 4 5 6 7 8; do
         python -m benchmarks.run_dimension_100 run --group "$group"
       done
-      python -m benchmarks.run_dimension_100 summary ;;
+      python -m benchmarks.run_dimension_100 summary
+      python -m benchmarks.configurations_by_dimension ;;
+    diagnostics) # the criteria ending the runs and the validity of the repaired cuts
+      python -m benchmarks.termination_reasons
+      python -m benchmarks.repair_diagnostics ;;
     figures)     # the LaTeX tables and the figures of the analytic problems
       mkdir -p paper/figures paper/tables
       python -m benchmarks.paper_baselines
       python docs/figures.py --paper
       python benchmarks/exploration_path.py --seed 11 --out paper/figures/exploration.pdf ;;
     all)
-      for s in baselines variants tables review round2 round3 small dimensions figures; do step "$s"; done ;;
+      for s in baselines variants tables review round2 round4 small dimensions diagnostics figures; do step "$s"; done ;;
     *)
       echo "unknown step $1" >&2; exit 2 ;;
   esac

@@ -114,15 +114,16 @@ reproduce/analytic.sh <step> [<step> ...]     # or: reproduce/analytic.sh all
 
 | Step | Paper | Main outputs |
 |------|-------|--------------|
-| `baselines` | Tables of the comparison with the baselines (`tab:baselines`, `tab:tests`, `tab:profiles`), Fig. of the data profiles | `docs/_static/statistics.json`, `data_profiles.json` |
-| `variants` | `tab:variants`, `tab:variants-all`, Fig. of the variants | `docs/_static/statistics.json`, `confirmation_2_probes_16.json` |
+| `baselines` | Tables of the comparison with the baselines (`tab:baselines`, `tab:tests`, `tab:profiles`), Fig. of the data profiles | `docs/_static/statistics.json` |
+| `variants` | `tab:variants`, `tab:variants-all`, Fig. of the variants, and the targets of the data profiles | `docs/_static/statistics.json`, `data_profiles.json`, `confirmation_2_probes_16.json` |
 | `tables` | `tab:enum`, `tab:density`, `tab:sweep`, `tab:margin`, `tab:margin-ackley`, `tab:constant`, `tab:metric`, `tab:radius`, `tab:partial`, `tab:multires`, `tab:hierarchies`, `tab:budget` | `docs/_static/paper_tables.json` |
 | `review` | `tab:ablation` | `docs/_static/review.json` |
 | `round2` | the seeded initial design and the scaled Rastrigin functions, in the text | `docs/_static/round2.json` |
 | `problems` | the comparison by class of problems (Tables 3 and 4, Online Resource 1, Section S10) | `docs/_static/problems.json` |
-| `round3` | the restarted configuration, the initial boxes seeded on the added problems and the shifted bounds (Section 4.2, Online Resource 1, Section S10); runs `problems` first | `docs/_static/round3.json` |
+| `round4` | the comparison on the ten problems in two to twenty dimensions, the ablations of the master problem (`tab:ablation`) and the shifted bounds (Section 4.2, Appendix C) | `docs/_static/round4.json`, `benchmarks/shards/problems/` |
 | `small` | The comparison at 500 evaluations | `docs/_static/small_budget.json` |
-| `dimensions` | `tab:dimensions`, `tab:dimensions-scaled`, Fig. of the dimensions | `docs/_static/dimensions*.json`, `benchmarks/shards/scaled-*` |
+| `dimensions` | `tab:dimensions`, `tab:dimensions-scaled`, the screening in twenty dimensions, Fig. of the dimensions | `docs/_static/dimensions*.json`, `configurations_by_dimension.json`, `benchmarks/shards/screen-20.json`, `benchmarks/shards/scaled-*` |
+| `diagnostics` | the criteria ending the runs and the validity of the repaired cuts | `docs/_static/termination_reasons.json`, `repair_diagnostics.json` |
 | `figures` | The LaTeX tables and the figures from the outputs above | `paper/tables/`, `paper/figures/` |
 
 The steps can be run in any order, except `figures`, which reads the outputs of
@@ -178,7 +179,7 @@ sbatch --job-name=tunneling --cpus-per-task=4 --time=7-00:00:00 \
 and one job per analytic step, on a node of many processors:
 
 ```bash
-for s in baselines variants tables review round2 problems round3 small dimensions; do
+for s in baselines variants tables review round2 round4 small dimensions diagnostics; do
   sbatch --job-name="$s" --exclusive --time=7-00:00:00 \
     --wrap="source .venv-paper/bin/activate && reproduce/analytic.sh $s"
 done
