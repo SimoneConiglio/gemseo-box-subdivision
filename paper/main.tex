@@ -719,8 +719,8 @@ The initial boxes, one per probe, are those of a Latin hypercube design
 \citep{mckay1979} over the interval indices, optimized by simulated annealing
 for the centred $L^2$ discrepancy \citep{hickernell1998}, as implemented in
 OpenTURNS \citep{baudin2017}, the box of the starting point replacing one of
-them. The design is drawn with a fixed seed, so that the other initial boxes
-are the same for every starting point. Within an iteration, the master problems of the probes are solved one after the
+them. The design is drawn with the seed of the starting point, so that the
+twenty runs of a problem start from twenty designs. Within an iteration, the master problems of the probes are solved one after the
 other, each one excluding by no-good constraints the boxes selected by the
 previous probes, and the sub-problems of the selected boxes are then solved, in
 parallel when several processes are available. The incumbent is the feasible
@@ -803,9 +803,9 @@ given by class of problems, and the success is given problem by problem.
 trust-region radius and the headroom factor of the sweep were selected on the
 four first functions in two and five dimensions, which favours the method on
 them. The initial boxes other than the one containing the starting point are
-drawn with a fixed seed, so that they are shared by the twenty runs of a
-problem; the effect of this choice is assessed in Section~\ref{sec:q2}. The
-cost of the master problem is not included in the budget.
+drawn with the seed of the starting point, so that the twenty runs of a problem
+start from twenty designs. The cost of the master problem is not included in
+the budget.
 
 %% ---------------------------------------------------------------------------
 \section{Results}\label{sec:results}
@@ -819,10 +819,10 @@ settings of the method and its variants are detailed in Online Resource~1.
 \paragraph{Comparison with the enumeration.}\label{sec:enum} For the Rastrigin
 function in two dimensions with $10\times 10$ boxes, the enumeration of the boxes,
 with the same sub-problems, reaches the optimum after $1267$ evaluations
-(Table~\ref{tab:enum}). The outer approximation reaches it from nineteen of the
-twenty starting points after solving $12$ to $32\%$ of the boxes, i.e.\ at a
-median cost of $312$ evaluations, a quarter of that of the enumeration, and at a quarter to two
-thirds of the expected cost of an enumeration in random order, $(100+1)/2$
+(Table~\ref{tab:enum}). The outer approximation reaches it from all twenty
+starting points after solving $19$ to $40\%$ of the boxes, i.e.\ at a median
+cost of $314$ evaluations, a quarter of that of the enumeration, and at a third
+to four fifths of the expected cost of an enumeration in random order, $(100+1)/2$
 boxes. A run is illustrated in Fig.~\ref{fig:solve}: at the second iteration,
 the four probes select boxes at different distances from the incumbent, and the
 second one selects the box of the global minimizer, the sixth box solved.
@@ -843,7 +843,7 @@ second one selects the box of the global minimizer, the sixth box solved.
     method & objective & boxes solved & evaluations & reached \\
     \midrule
     enumeration          & $0.0$ & 100      & 1267             & 20/20 \\
-    outer approximation  & $0.0$ & 12--32   & 312 (158--412)   & 19/20 \\
+    outer approximation  & $0.0$ & 19--40   & 314 (236--519)   & 20/20 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -872,27 +872,23 @@ random vectors of the same norm, the other settings being unchanged
 (Table~\ref{tab:ablation}). The random choice provides no lower bound, so that
 these runs stop on the stall, on repeated values or on the budget: this ablation
 is a stochastic local search over the boxes which accepts only improvements. In
-two dimensions, no ablation changes the results: with $100$ boxes, the trust
-region and the probes suffice to explore the subdivision. In five dimensions,
-with $10^5$ boxes, the random choice decreases the area by $0.09$ and reaches
-the optimum of the Ackley function from four starting points instead of
-thirteen, a significant difference. With two subdivisions per variable, it
-decreases the area by $0.01$ [$0.01$, $0.02$] in ten dimensions and by $0.05$
-[$0.03$, $0.07$] in twenty, without changing the success significantly.
-Since the density differs between these configurations, the effect of the
-number of boxes is not separated from that of the dimension. The slopes set to zero or random
-change the success in no dimension and decrease the area by at most $0.04$.
+two dimensions, no ablation changes the success significantly, and only the
+slopes set to zero decrease the area significantly, by $0.03$ [$0.01$, $0.05$]:
+with $100$ boxes, the trust region and the probes suffice to explore the
+subdivision. In five dimensions, with $10^5$ boxes, the random choice decreases
+the area by $0.03$ [$0.00$, $0.06$] and reaches the optimum of the Rastrigin
+function from six starting points instead of eighteen, a significant difference.
+With two subdivisions per variable, it decreases the area by $0.03$ [$0.02$,
+$0.05$] in ten dimensions and by $0.04$ [$0.03$, $0.06$] in twenty, without
+changing the success significantly. Since the density differs between these
+configurations, the effect of the number of boxes is not separated from that of
+the dimension. The slopes set to zero or random change the success in no
+dimension, and decrease the area by at most $0.03$, significantly in twenty
+dimensions.
 
 \begin{table}[t]
   \centering
-  \caption{Ablations of the master problem, twenty starting points: area under
-    the data profile, difference with the configuration and its $95\%$
-    bootstrap interval, and number of starting points from which the optimum of
-    the Rastrigin, Ackley, Styblinski--Tang and Griewank functions is reached.
-    Bold: success significantly different from that of the configuration after
-    Holm correction. The configuration has ten intervals per variable in two and
-    five dimensions and two in ten and twenty, where the random slopes were not
-    run.}
+  \caption{Ablations of the master problem, twenty starting points: area under the data profile over the Rastrigin, Ackley, Styblinski--Tang and Griewank functions, difference with the configuration and its $95\%$ bootstrap interval, and number of starting points from which the optimum of these functions is reached. Bold: success significantly different from that of the configuration after Holm correction. The configuration has ten intervals per variable in two and five dimensions and two in ten and twenty.}
   \label{tab:ablation}
   \scriptsize
   \setlength{\tabcolsep}{2.5pt}
@@ -900,32 +896,34 @@ change the success in no dimension and decrease the area by at most $0.04$.
     \toprule
     $n$ & method & area & difference & reached (R, A, S, G) \\
     \midrule
-    2 & configuration                  & 0.85 & reference                  & 20, 20, 20, 0 \\
-    2 & random box in the trust region & 0.83 & $-0.02$ [$-0.05$, $+0.01$] & 20, 20, 20, 0 \\
-    2 & slopes set to zero             & 0.85 & $-0.01$ [$-0.03$, $+0.01$] & 20, 20, 20, 0 \\
-    2 & random slopes                  & 0.84 & $-0.01$ [$-0.03$, $+0.01$] & 20, 20, 20, 0 \\
+    2 & configuration & 0.82 & reference & 19, 20, 20, 0 \\
+    2 & random box in the trust region & 0.80 & $-0.02$ [$-0.05$, $+0.01$] & 20, 20, 20, 0 \\
+    2 & slopes set to zero & 0.80 & $-0.03$ [$-0.05$, $-0.01$] & 20, 18, 20, 0 \\
+    2 & random slopes & 0.81 & $-0.02$ [$-0.03$, $+0.00$] & 20, 20, 20, 0 \\
     \midrule
-    5 & configuration                  & 0.61 & reference                  & 11, 13, 18, 0 \\
-    5 & random box in the trust region & 0.52 & $-0.09$ [$-0.12$, $-0.06$] & 9, \textbf{4}, 20, 0 \\
-    5 & slopes set to zero             & 0.58 & $-0.03$ [$-0.07$, $+0.00$] & 13, 8, 19, 0 \\
-    5 & random slopes                  & 0.58 & $-0.04$ [$-0.07$, $-0.01$] & 9, 5, 19, 0 \\
+    5 & configuration & 0.55 & reference & 18, 9, 19, 0 \\
+    5 & random box in the trust region & 0.52 & $-0.03$ [$-0.06$, $-0.00$] & \textbf{6}, 3, 20, 0 \\
+    5 & slopes set to zero & 0.53 & $-0.02$ [$-0.04$, $+0.02$] & 11, 5, 20, 0 \\
+    5 & random slopes & 0.53 & $-0.02$ [$-0.06$, $+0.01$] & 13, 4, 18, 0 \\
     \midrule
-    10 & configuration                 & 0.33 & reference                  & 0, 0, 19, 0 \\
-    10 & random box in the trust region & 0.32 & $-0.01$ [$-0.02$, $-0.01$] & 0, 0, 18, 0 \\
-    10 & slopes set to zero            & 0.33 & $-0.00$ [$-0.01$, $+0.00$] & 0, 0, 20, 0 \\
+    10 & configuration & 0.38 & reference & 0, 0, 19, 0 \\
+    10 & random box in the trust region & 0.35 & $-0.03$ [$-0.05$, $-0.02$] & 0, 0, 16, 0 \\
+    10 & slopes set to zero & 0.37 & $-0.01$ [$-0.02$, $+0.00$] & 0, 0, 18, 0 \\
+    10 & random slopes & 0.38 & $-0.00$ [$-0.01$, $+0.01$] & 0, 0, 19, 0 \\
     \midrule
-    20 & configuration                 & 0.52 & reference                  & 0, 0, 10, 0 \\
-    20 & random box in the trust region & 0.48 & $-0.05$ [$-0.07$, $-0.03$] & 0, 0, 11, 0 \\
-    20 & slopes set to zero            & 0.51 & $-0.01$ [$-0.03$, $-0.00$] & 0, 0, 6, 0 \\
+    20 & configuration & 0.54 & reference & 0, 0, 13, 0 \\
+    20 & random box in the trust region & 0.50 & $-0.04$ [$-0.06$, $-0.03$] & 0, 0, 17, 0 \\
+    20 & slopes set to zero & 0.52 & $-0.02$ [$-0.03$, $-0.01$] & 0, 0, 11, 0 \\
+    20 & random slopes & 0.52 & $-0.02$ [$-0.04$, $-0.01$] & 0, 0, 13, 0 \\
     \bottomrule
   \end{tabular}
 \end{table}
 \paragraph{Answer.} The master problem contributes when the boxes are many with
 respect to the sub-problems that the budget allows: the random choice decreases
-the area significantly in five and twenty dimensions, marginally in ten, and not
-in two. The ranking of the boxes rests mainly on the observed
-values, through the repair, rather than on the post-optimal slopes.
-
+the area significantly in five, ten and twenty dimensions, and not in two, and
+decreases the success significantly in five dimensions only. The ranking of the
+boxes rests mainly on the observed values, through the repair, rather than on
+the post-optimal slopes.
 \subsection{Problems on which the method reaches the global minimum (Q2)}\label{sec:q2}
 
 The number of starting points from which each method reaches the global minimum
@@ -935,7 +933,7 @@ are given in Appendix~\ref{app:methods}. Three groups of problems appear.
 
 \begin{table}[t]
   \centering
-  \caption{Number of starting points out of twenty from which the global minimum is reached, with $2500$ evaluations: single local run (loc.), method with two and ten intervals per variable, and best of the baselines. The marks apply to the configuration compared with the baselines, ten intervals in five dimensions and two in ten and twenty: $^+$ significantly more often than every baseline, $^-$ significantly less often than at least one, after Holm correction. Shaded: locally easy. For the first four functions in ten and twenty dimensions, the baselines do not include the multistart algorithm with ten starting points; in five dimensions, EGO is run with $500$ evaluations.}
+  \caption{Number of starting points out of twenty from which the global minimum is reached, with $2500$ evaluations: single local run (loc.), method with two and ten intervals per variable, and best of the baselines. The marks apply to the configuration compared with the baselines, ten intervals in five dimensions and two in ten and twenty: $^+$ significantly more often than every baseline, $^-$ significantly less often than at least one, after Holm correction. Shaded: locally easy. In five dimensions, EGO is run with $500$ evaluations.}
   \label{tab:classes}
   \small
   \setlength{\tabcolsep}{4pt}
@@ -946,48 +944,52 @@ are given in Appendix~\ref{app:methods}. Three groups of problems appear.
     problem & loc. & 2 & 10 & best & loc. & 2 & 10 & best & loc. & 2 & 10 & best \\
     \midrule
     \multicolumn{13}{l}{\emph{separable}} \\
-    Rastrigin & 0 & 0 & 11$^+$ & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
-    Styblinski--Tang & 1 & 19 & 18 & 20 & 0 & 19$^+$ & 18 & 2 & 0 & 10 & 1 & 0 \\
-    Schwefel & 0 & 5 & 14$^+$ & 2 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
-    Michalewicz & 1 & 0 & 15$^+$ & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+    Rastrigin & 0 & 0 & 18$^+$ & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+    Styblinski--Tang & 1 & 19 & 19 & 20 & 0 & 19$^+$ & 17 & 2 & 0 & 13$^+$ & 4 & 0 \\
+    Schwefel & 0 & 11 & 16$^+$ & 2 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+    Michalewicz & 1 & 0 & 16$^+$ & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
     \midrule
     \multicolumn{13}{l}{\emph{not separable}} \\
-    Ackley & 0 & 0 & 13 & 19 & 0 & 0$^-$ & 0 & 20 & 0 & 0 & 0 & 0 \\
+    Ackley & 0 & 0 & 9 & 19 & 0 & 0$^-$ & 0 & 20 & 0 & 0 & 0 & 0 \\
     Griewank & 0 & 0 & 0 & 0 & 3 & 0$^-$ & 0 & 20 & \cellcolor{black!12}15 & 0$^-$ & 0 & 20 \\
-    Levy & 6 & 18 & 15 & 20 & 5 & 19 & 0 & 20 & \cellcolor{black!12}13 & 0$^-$ & 0 & 20 \\
-    Lunacek & 0 & 13 & 12$^+$ & 0 & 0 & 2 & 0 & 1 & 0 & 0 & 0 & 0 \\
-    rotated Rastrigin & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
-    rotated Styblinski--Tang & \cellcolor{black!12}15 & 20 & 8$^-$ & 20 & 0 & 20$^+$ & 0 & 9 & 0 & 0 & 0 & 1 \\
+    Levy & 6 & 20 & 15 & 20 & 5 & 16 & 2 & 20 & \cellcolor{black!12}13 & 0$^-$ & 0 & 20 \\
+    Lunacek & 0 & 17 & 9 & 0 & 0 & 14$^+$ & 0 & 1 & 0 & 2 & 0 & 0 \\
+    rotated Rastrigin & 0 & 0 & 4 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+    rotated Styblinski--Tang & \cellcolor{black!12}15 & 20 & 6$^-$ & 20 & 0 & 18 & 1 & 9 & 0 & 0 & 0 & 1 \\
     \bottomrule
   \end{tabular}
 \end{table}
 \paragraph{Problems on which the method is better.} With ten intervals
 per variable in five dimensions, the method reaches the global minimum of the
-Rastrigin, Schwefel and Michalewicz functions from eleven, fourteen and fifteen
+Rastrigin, Schwefel and Michalewicz functions from eighteen, sixteen and sixteen
 starting points, against at most two for any baseline, a significant difference
 against every baseline. With two intervals per variable, which separate the two
 basins per variable of the Styblinski--Tang function, it reaches the minimum of
-this function from nineteen starting points in ten dimensions and ten in twenty,
-against at most two for the baselines, a significant difference against every
-baseline in ten dimensions; in twenty, the raw $p$-values are below $0.002$, but
-the differences are not significant after the correction. The two funnels of
-the Lunacek function are centred on the diagonal, at $2.5$ and at $\mu < 0$ in
-every component, on either side of the middle of the bounds: two intervals per
-variable separate them. The method reaches the minimum of this function from
-twelve starting points in five dimensions, against none for the baselines, a
-significant difference against every baseline. On the rotated Styblinski--Tang
-function in ten dimensions, it reaches the minimum from every starting point,
-against at most nine for the baselines, a significant difference against every
-baseline. Two of these functions, the Rastrigin and Styblinski--Tang functions,
-were used to select the settings of the method; the others were not.
+this function from nineteen starting points in ten dimensions and thirteen in
+twenty, against at most two for the baselines, a significant difference against
+every baseline in both dimensions. The two funnels of the Lunacek function are
+centred on the diagonal, at $2.5$ and at $\mu < 0$ in every component, on either
+side of the middle of the bounds: two intervals per variable separate them. The
+method with two intervals reaches the minimum of this function from seventeen
+starting points in five dimensions and fourteen in ten, against at most one for
+the baselines, a significant difference against every baseline in ten
+dimensions; with ten intervals, the configuration compared in five dimensions
+reaches it from nine, which is not significant after the correction. On the
+rotated Styblinski--Tang function in ten dimensions, the method reaches the
+minimum from eighteen starting points, against at most nine for the baselines, a
+significant difference against five of the eight baselines. Two of these
+functions, the Rastrigin and Styblinski--Tang functions, were used to select the
+settings of the method; the others were not.
 
-\paragraph{Problems solved by no method.} No method reaches the minimum of the
-rotated Rastrigin function in any dimension. In ten and twenty dimensions, the
-Rastrigin, Schwefel and Michalewicz functions are solved by no method: their
-basins are separated by ten intervals per variable, i.e.\ $100$ and $200$
-binary variables, more than the sub-problems the budget allows
+\paragraph{Problems solved by no method.} No method but the method with ten
+intervals per variable in five dimensions, from four starting points, reaches
+the minimum of the rotated Rastrigin function in any dimension. In ten and
+twenty dimensions, the Rastrigin, Schwefel and Michalewicz functions are solved
+by no method: their basins are separated by ten intervals per variable, i.e.\
+$100$ and $200$ binary variables, more than the sub-problems the budget allows
 (Section~\ref{sec:density}). In twenty dimensions, the method reaches the
-minimum of none of the non-separable problems.
+minimum of no non-separable problem except the Lunacek function, from two
+starting points.
 
 \paragraph{Problems solved by local searches or by CMA-ES.} The Levy and
 Griewank functions in twenty dimensions and the rotated Styblinski--Tang function
@@ -997,67 +999,49 @@ reach the minimum of the first two from every starting point, and the method
 from none, a significant difference: each box is solved once, from its centre,
 which removes the diversity of the starting points on which the multistart
 approaches rely. With ten intervals per variable, the method reaches the
-minimum of the rotated Styblinski--Tang function in five dimensions from eight
-starting points, against twenty for several baselines, a significant
-difference. The Griewank function in ten dimensions is solved from at least
-nineteen starting points by the multistart algorithm and MLSL, and by the method
-from none. The Ackley function is not locally easy, but its global trend is
-followed by CMA-ES, which reaches its minimum from nineteen or twenty starting
-points in five and ten dimensions. On the Levy function in five and ten
+minimum of the rotated Styblinski--Tang function in five dimensions from six
+starting points, against twenty for eight of the nine baselines, a significant
+difference, and with two intervals from all. The Griewank function in ten
+dimensions is solved from every starting point by the multistart algorithm and
+MLSL, and by the method from none. The Ackley function is not locally easy, but
+its global trend is followed by CMA-ES, which reaches its minimum from nineteen
+or twenty starting points in five and ten dimensions, significantly more often
+than the method in ten dimensions. On the Levy function in five and ten
 dimensions, which is not locally easy, the method and the best baselines reach
 the minimum from at least fifteen starting points.
 
 \begin{table}[t]
   \centering
-  \caption{Added problems, $2500$ evaluations: area under the data profile of the configuration compared with the baselines, by class of problems that are not locally easy, and the range of its differences with the areas of the baselines; the differences whose $95\%$ bootstrap interval excludes zero are counted as better or worse.}
+  \caption{Area under the data profile of the configuration compared with the baselines, $2500$ evaluations, by class of problems, the rotated Styblinski--Tang function, locally easy in five dimensions, being excluded, and the range of its differences with the areas of the baselines; the differences whose $95\%$ bootstrap interval excludes zero are counted as better or worse.}
   \label{tab:class-areas}
   \small
   \begin{tabular}{llrlcc}
     \toprule
     $n$ & class & area & differences & better & worse \\
     \midrule
-    5 & separable & 0.61 & $+0.15$ to $+0.36$ & 9/9 & 0/9 \\
-    5 & not separable & 0.57 & $-0.09$ to $+0.11$ & 3/9 & 4/9 \\
-    10 & separable & 0.11 & $-0.35$ to $+0.06$ & 1/8 & 7/8 \\
-    10 & not separable & 0.69 & $+0.08$ to $+0.46$ & 8/8 & 0/8 \\
-    20 & separable & 0.30 & $-0.17$ to $+0.25$ & 4/8 & 4/8 \\
-    20 & not separable & 0.52 & $-0.26$ to $+0.28$ & 4/8 & 4/8 \\
+    5 & separable & 0.71 & $+0.15$ to $+0.35$ & 9/9 & 0/9 \\
+    5 & not separable & 0.53 & $-0.12$ to $+0.10$ & 2/9 & 2/9 \\
+    10 & separable & 0.49 & $-0.05$ to $+0.19$ & 6/8 & 1/8 \\
+    10 & not separable & 0.49 & $-0.12$ to $+0.22$ & 3/8 & 5/8 \\
+    20 & separable & 0.56 & $+0.11$ to $+0.36$ & 8/8 & 0/8 \\
+    20 & not separable & 0.37 & $-0.12$ to $+0.15$ & 2/8 & 3/8 \\
     \bottomrule
   \end{tabular}
 \end{table}
-The areas under the data profiles of the added problems, given by class in
-Table~\ref{tab:class-areas} for the problems that are not locally easy, follow
-the same pattern. In five dimensions, the area of the method on the separable
-problems is larger than those of all baselines, by $0.15$ to $0.36$. In ten
-dimensions, where it reaches the minimum of the Levy, Lunacek and rotated
-Styblinski--Tang functions more often, its area on the non-separable problems is
-larger than those of all baselines, and its area on the separable ones, which no
-method solves, smaller than those of seven baselines out of eight. In twenty
-dimensions, the differences change sign between baselines.
+The areas under the data profiles, given by class in Table~\ref{tab:class-areas},
+follow the same pattern. In five and twenty dimensions, the area of the method
+on the separable problems is larger than those of all baselines, by $0.15$ to
+$0.35$ and $0.11$ to $0.36$. In ten dimensions, it is larger than those of six
+baselines out of eight and smaller than that of MLSL. On the non-separable
+problems, the differences change sign between baselines in every dimension.
 
 \paragraph{Evaluations used.} The method stops before the budget is spent on
 one of its own criteria (Section~\ref{sec:stopping}): the median number of
-evaluations of its runs is between $843$ and $2500$ in five dimensions, $804$
-and $2316$ in ten, and $1038$ and $2500$ in twenty, depending on the problem,
-against $2500$ for most baselines (Appendix~\ref{app:methods}). The multistart algorithm with
-ten starting points, the locally biased DIRECT algorithm and, on the added
-problems in five dimensions, CMA-ES also stop on their own criteria, before the
-budget on most problems.
-
-\paragraph{Initial design.} The initial boxes other than the one of the starting
-point are drawn with a fixed seed. With the seed of each starting point instead,
-the method reaches the minimum of the Rastrigin, Ackley and Styblinski--Tang
-functions in five dimensions from eighteen, nine and nineteen starting points,
-instead of eleven, thirteen and eighteen, and the minimum of the six added
-problems from at most four more or three fewer starting points, none of these
-differences being significant (Online Resource~1, \emph{Comparison with the baselines in two and five dimensions} and \emph{Initial design and shifted bounds}); its area on the four first functions decreases by
-$0.07$ [$0.03$, $0.11$]. Against the baselines, the Rastrigin, Schwefel and
-Michalewicz functions remain solved significantly more often, the Lunacek
-function is solved from nine starting points against none, which is not
-significant after the correction, and the Ackley function becomes solved
-significantly less often than by CMA-ES and IPOP-CMA-ES. The results in five
-dimensions are therefore those of one initial design, and their dependence on it
-is of the order of the differences between the settings of the method.
+evaluations of its runs is between $932$ and $2500$ in five dimensions, $1054$
+and $2240$ in ten, and $1102$ and $2500$ in twenty, depending on the problem,
+against $2500$ for most baselines (Appendix~\ref{app:methods}). The multistart
+algorithm with ten starting points, the locally biased DIRECT algorithm and, on
+some problems, CMA-ES also stop on their own criteria, before the budget.
 
 \paragraph{Position of the minimizers.} The minimizers of the four first
 functions lie near a face or near the centre of a box (Appendix~\ref{app:problems}),
@@ -1065,14 +1049,13 @@ where the sub-problems start. With shifted bounds that place them like those of
 the added problems, the method reaches in five dimensions the minimum of the
 Rastrigin function from fourteen starting points, against none for the
 baselines, a significant difference, the minimum of the Styblinski--Tang function
-from seventeen, against twenty for DIRECT and MLSL, which is not significant, and
-the minimum of the Ackley function from six, against nineteen for CMA-ES and
+from sixteen, against twenty for DIRECT and MLSL, which is not significant, and
+the minimum of the Ackley function from five, against nineteen for CMA-ES and
 IPOP-CMA-ES, a significant difference; no method reaches the minimum of the
 Griewank function (Online Resource~1, \emph{Initial design and shifted bounds}). The
 advantage on the Rastrigin function is therefore retained with the shifted
-bounds, whereas on the Ackley function, whose minimizer lies at the centre of a
-box with the original bounds, the method reaches the minimum from six starting
-points instead of thirteen.
+bounds, and the results on the Ackley function are close to those obtained with
+the original bounds, nine starting points.
 
 \paragraph{Answer.} The method reaches the global minimum more often than the
 baselines on problems whose basins the subdivision separates with fewer binary
@@ -1080,35 +1063,38 @@ variables than the sub-problems the budget allows: the separable Rastrigin,
 Schwefel, Michalewicz and Styblinski--Tang functions, and the Lunacek function,
 whose two funnels two intervals per variable separate. This advantage requires a
 density of the subdivision chosen with a knowledge of the basins of the
-problem. It is also observed on the rotated Styblinski--Tang function in ten
-dimensions. On
-problems solved by local searches from random points or by CMA-ES, the baselines
-are better, and in twenty dimensions the method reaches the minimum of no
-non-separable problem. In two dimensions, where the method and DIRECT reach the
-minimum of the Rastrigin, Ackley and Styblinski--Tang functions from every
-starting point, and in one hundred dimensions, with a configuration selected
-for high dimensions, the results are given in Online Resource~1, \emph{Comparison with the baselines in two and five dimensions} and \emph{Trend with the dimension and configuration for high dimensions}.
+problem: in five dimensions, ten intervals per variable solve the Rastrigin,
+Schwefel and Michalewicz functions, and two the Lunacek and rotated
+Styblinski--Tang functions. It is also observed on the rotated Styblinski--Tang
+function in ten dimensions. On problems solved by local searches from random
+points or by CMA-ES, the baselines are better, and in twenty dimensions the
+method reaches the minimum of the Lunacek function from two starting points and
+of no other non-separable problem. In two dimensions, where the method and
+DIRECT reach the minimum of the Rastrigin, Ackley and Styblinski--Tang functions
+from nineteen or twenty starting points, and in one hundred dimensions, with a
+configuration selected for high dimensions, the results are given in Online Resource~1, \emph{Comparison with the baselines in two and five dimensions} and \emph{Trend with the dimension and configuration for high dimensions}.
 \subsection{Setting of the safeguard (Q3)}\label{sec:sweep-results}
 
 A calibrated margin $\delta$ has to match the range of the objective: on the
 Rastrigin and Ackley functions in two dimensions, whose ranges are about $101$
-and $22$, a margin of $10$ reaches the optimum from half of the starting points
-and a margin of $100$ from nineteen and seventeen, whereas the swept convexity
-reaches it from all or all but one, without any value being specified
-(Table~\ref{tab:sweep}). To assess the headroom factor on problems not used for
-its selection, the Rastrigin function multiplied by $10^{-3}$ and by $10^{3}$ was
-solved with both safeguards, a run reaching the optimum when its distance
-divided by the factor is below the tolerance (Table~\ref{tab:scaled}). The
-calibrated margin fails when it falls far below the range of the function, from
-two and no starting points for the factor $10^3$, whereas the swept convexity
-reaches the optimum at least as often as on the unscaled function for both
-factors. Its results are not identical across the factors, since the tolerance of
-the lower-bound criterion and the least-squares problem of the repair are not
-invariant to the scale. In five dimensions with ten subdivisions per variable,
-the calibrated margin, which exceeds the range of the Ackley function, reaches
-its optimum from one starting point against thirteen, a significant difference,
+and $22$, a margin of $10$ reaches the optimum from six and nine starting points
+and a margin of $100$ from twenty and nineteen, whereas the swept convexity
+reaches it from all, without any value being specified (Table~\ref{tab:sweep}).
+To assess the headroom factor on problems not used for its selection, the
+Rastrigin function multiplied by $10^{-3}$ and by $10^{3}$ was solved with both
+safeguards, a run reaching the optimum when its distance divided by the factor
+is below the tolerance (Table~\ref{tab:scaled}). The calibrated margin fails when
+it falls far below the range of the function, from no starting point for the
+factor $10^3$ in both dimensions, whereas the swept convexity reaches the optimum
+from ten to twenty starting points for every factor. Its results are not
+identical across the factors, since the tolerance of the lower-bound criterion
+and the least-squares problem of the repair are not invariant to the scale: in
+five dimensions, it reaches the optimum from ten starting points for the factor
+$10^3$, against eighteen for the unscaled function. In five dimensions with ten
+subdivisions per variable, the calibrated margin, which exceeds the range of the
+Ackley function, reaches its optimum from three starting points against nine,
 and that of the Rastrigin function, on which it was calibrated, from fifteen
-against eleven, a difference which is not significant (Online Resource~1, \emph{Settings of the method}).
+against eighteen, differences which are not significant (Online Resource~1, \emph{Settings of the method}).
 
 \begin{table}[t]
   \centering
@@ -1120,10 +1106,10 @@ against eleven, a difference which is not significant (Online Resource~1, \emph{
     \toprule
     convexity & Rastrigin (range $\approx 101$) & Ackley (range $\approx 22$) \\
     \midrule
-    fixed, margin 10                   & 0.497 $\cdot$ 183 $\cdot$ 10/20 & 3.814 $\cdot$ 270 $\cdot$ 10/20 \\
-    fixed, margin 100                  & 0.000 $\cdot$ 541 $\cdot$ 19/20 & 0.000 $\cdot$ 528 $\cdot$ 17/20 \\
-    sweep, $\delta_{\max} = 100$       & 0.000 $\cdot$ 539 $\cdot$ 20/20 & 0.000 $\cdot$ 517 $\cdot$ 19/20 \\
-    sweep, unbounded                   & 0.000 $\cdot$ 540 $\cdot$ 20/20 & 0.000 $\cdot$ 491 $\cdot$ 20/20 \\
+    fixed, margin 10                   & 0.995 $\cdot$ 267 $\cdot$ 6/20  & 7.627 $\cdot$ 300 $\cdot$ 9/20 \\
+    fixed, margin 100                  & 0.000 $\cdot$ 545 $\cdot$ 20/20 & 0.000 $\cdot$ 554 $\cdot$ 19/20 \\
+    sweep, $\delta_{\max} = 100$       & 0.000 $\cdot$ 612 $\cdot$ 20/20 & 0.000 $\cdot$ 525 $\cdot$ 20/20 \\
+    sweep, unbounded                   & 0.000 $\cdot$ 618 $\cdot$ 20/20 & 0.000 $\cdot$ 508 $\cdot$ 16/20 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -1138,10 +1124,10 @@ against eleven, a difference which is not significant (Online Resource~1, \emph{
     \toprule
     $n$ & safeguard & $\times 10^{-3}$ & $\times 1$ & $\times 10^{3}$ \\
     \midrule
-    2 & swept convexity        & 20 & 20 & 20 \\
-    2 & calibrated, $\delta = 100$ & 20 & 19 & 2 \\
-    5 & swept convexity        & 13 & 11 & 15 \\
-    5 & calibrated, $\delta = 100$ & 10 & 15 & 0 \\
+    2 & swept convexity        & 20 & 20 & 19 \\
+    2 & calibrated, $\delta = 100$ & 20 & 20 & 0 \\
+    5 & swept convexity        & 18 & 18 & 10 \\
+    5 & calibrated, $\delta = 100$ & 11 & 15 & 0 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -1149,9 +1135,9 @@ against eleven, a difference which is not significant (Online Resource~1, \emph{
 \paragraph{Answer.} The swept convexity removes the only parameter expressed in
 the units of the objective, at the cost of additional mixed-integer solutions
 but no evaluation of the objective; at the same density, it reached the optimum
-at least as often as the calibrated margin in all cases but one, for which the
-difference is not significant.
-
+at least as often as the calibrated margin in all cases, and the calibrated
+margin failed on every run when it was a hundredth of the range of the
+objective.
 \subsection{Application to topology optimization}\label{sec:cantilever}
 
 The short cantilever problem of the generalized geometry projection (GGP)
@@ -1457,11 +1443,11 @@ like those of the added functions but the Michalewicz one.
 
 \section{Results per method}\label{app:methods}
 
-The number of starting points from which each method reaches the global minimum of the ten problems is given in Tables~\ref{tab:methods-5} to~\ref{tab:methods-20}, with $2500$ evaluations, EGO being given $500$ in five dimensions, and the area under the data profile of each method over the six added problems. The targets of the data profiles are generated from the runs of all methods on each problem and dimension. The median number of evaluations of the runs of each method is given in Tables~\ref{tab:costs-5} to~\ref{tab:costs-20}; a method stopping on its own criteria can use fewer evaluations than the budget, and CMA-ES completes its last generation, which can exceed the budget by up to $11$ evaluations. The runs stopped after two hours or aborted twice by the solver of the master problem are counted as failures: mlsl on the Michalewicz function in $20$ dimensions from the starting point of seed $1616$.
+The number of starting points from which each method reaches the global minimum of the ten problems is given in Tables~\ref{tab:methods-5} to~\ref{tab:methods-20}, with $2500$ evaluations, EGO being given $500$ in five dimensions, and the area under the data profile of each method over the ten problems. The targets of the data profiles are generated from the runs of all methods on each problem and dimension. The median number of evaluations of the runs of each method is given in Tables~\ref{tab:costs-5} to~\ref{tab:costs-20}; a method stopping on its own criteria can use fewer evaluations than the budget, and CMA-ES completes its last generation, which can exceed the budget by up to $11$ evaluations. The aborted runs are counted as failures: MLSL on the Michalewicz function in $20$ dimensions from the starting point of seed $1616$; the method with ten intervals on the Rastrigin function in $20$ dimensions from the starting point of seed $606$; the method with ten intervals on the Styblinski--Tang function in $20$ dimensions from the starting point of seed $707$; the method with ten intervals on the Griewank function in $20$ dimensions from the starting point of seed $303$.
 
 \begin{table}[h]
   \centering
-  \caption{Results per method, $n = 5$: number of starting points out of twenty from which the global minimum is reached, and area under the data profile over the six added problems. ---: not run.}
+  \caption{Results per method, $n = 5$: number of starting points out of twenty from which the global minimum is reached, and area under the data profile over the ten problems. ---: not run.}
   \label{tab:methods-5}
   \scriptsize
   \setlength{\tabcolsep}{2.5pt}
@@ -1469,17 +1455,17 @@ The number of starting points from which each method reaches the global minimum 
     \toprule
     method & Ras. & Ack. & S--T & Grie. & Schw. & Mich. & Levy & Lun. & rot.\ Ras. & rot.\ S--T & area \\
     \midrule
-    box subdivision, 10 per variable & 11 & 13 & 18 & 0 & 14 & 15 & 15 & 12 & 0 & 8 & 0.57 \\
-    box subdivision, 2 per variable & 0 & 0 & 19 & 0 & 5 & 0 & 18 & 13 & 0 & 20 & 0.56 \\
-    multistart, 50 starts & 0 & 0 & 20 & 0 & 1 & 0 & 20 & 0 & 0 & 20 & 0.62 \\
-    multistart, 10 starts & 0 & 0 & 8 & 0 & 0 & 0 & 20 & 0 & 0 & 20 & 0.56 \\
-    CMA-ES & 0 & 19 & 8 & 0 & 1 & 0 & 20 & 0 & 0 & 17 & 0.54 \\
-    IPOP-CMA-ES & 0 & 19 & 14 & 0 & 1 & 0 & 20 & 0 & 0 & 20 & 0.56 \\
-    DIRECT & 0 & 0 & 20 & 0 & 0 & 0 & 0 & 0 & 0 & 20 & 0.50 \\
-    DIRECT, not locally biased & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 20 & 0.49 \\
-    MLSL & 0 & 0 & 20 & 0 & 0 & 1 & 20 & 0 & 0 & 20 & 0.56 \\
-    tunneling & 0 & 4 & 15 & 0 & 2 & 1 & 16 & 0 & 0 & 20 & 0.55 \\
-    EGO & 0 & 0 & 20 & 0 & 0 & 1 & 0 & 0 & 0 & 20 & 0.53 \\
+    box subdivision, 10 per variable & 18 & 9 & 19 & 0 & 16 & 16 & 15 & 9 & 4 & 6 & 0.59 \\
+    box subdivision, 2 per variable & 0 & 0 & 19 & 0 & 11 & 0 & 20 & 17 & 0 & 20 & 0.60 \\
+    multistart, 50 starts & 0 & 0 & 20 & 0 & 1 & 0 & 20 & 0 & 0 & 20 & 0.57 \\
+    multistart, 10 starts & 0 & 0 & 8 & 0 & 0 & 0 & 20 & 0 & 0 & 20 & 0.50 \\
+    CMA-ES & 0 & 19 & 8 & 0 & 1 & 0 & 20 & 0 & 0 & 17 & 0.57 \\
+    IPOP-CMA-ES & 0 & 19 & 14 & 0 & 1 & 0 & 20 & 0 & 0 & 20 & 0.58 \\
+    DIRECT & 0 & 0 & 20 & 0 & 0 & 0 & 0 & 0 & 0 & 20 & 0.57 \\
+    DIRECT, not locally biased & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 20 & 0.51 \\
+    MLSL & 0 & 0 & 20 & 0 & 0 & 1 & 20 & 0 & 0 & 20 & 0.55 \\
+    tunneling & 0 & 4 & 15 & 0 & 2 & 1 & 16 & 0 & 0 & 20 & 0.54 \\
+    EGO & 0 & 0 & 20 & 0 & 0 & 1 & 0 & 0 & 0 & 20 & 0.51 \\
     single local run & 0 & 0 & 1 & 0 & 0 & 1 & 6 & 0 & 0 & 15 & --- \\
     \bottomrule
   \end{tabular}
@@ -1495,8 +1481,8 @@ The number of starting points from which each method reaches the global minimum 
     \toprule
     method & Ras. & Ack. & S--T & Grie. & Schw. & Mich. & Levy & Lun. & rot.\ Ras. & rot.\ S--T \\
     \midrule
-    box subdivision, 10 per variable & 1756 & 2500 & 843 & 2201 & 2037 & 1911 & 1455 & 1739 & 2215 & 1202 \\
-    box subdivision, 2 per variable & 899 & 669 & 601 & 961 & 678 & 650 & 847 & 584 & 1017 & 648 \\
+    box subdivision, 10 per variable & 1943 & 2500 & 933 & 2500 & 2021 & 1661 & 1425 & 1655 & 2476 & 1131 \\
+    box subdivision, 2 per variable & 739 & 686 & 507 & 1025 & 687 & 601 & 784 & 590 & 974 & 570 \\
     multistart, 50 starts & 2500 & 2500 & 2326 & 2500 & 2500 & 1881 & 2500 & 2500 & 2500 & 2412 \\
     multistart, 10 starts & 586 & 739 & 462 & 651 & 606 & 361 & 785 & 578 & 607 & 486 \\
     CMA-ES & 1749 & 1921 & 1409 & 1681 & 1681 & 1521 & 1257 & 1705 & 1725 & 1381 \\
@@ -1512,7 +1498,7 @@ The number of starting points from which each method reaches the global minimum 
 
 \begin{table}[h]
   \centering
-  \caption{Results per method, $n = 10$: number of starting points out of twenty from which the global minimum is reached, and area under the data profile over the six added problems. ---: not run.}
+  \caption{Results per method, $n = 10$: number of starting points out of twenty from which the global minimum is reached, and area under the data profile over the ten problems. ---: not run.}
   \label{tab:methods-10}
   \scriptsize
   \setlength{\tabcolsep}{2.5pt}
@@ -1520,16 +1506,16 @@ The number of starting points from which each method reaches the global minimum 
     \toprule
     method & Ras. & Ack. & S--T & Grie. & Schw. & Mich. & Levy & Lun. & rot.\ Ras. & rot.\ S--T & area \\
     \midrule
-    box subdivision, 10 per variable & 0 & 0 & 18 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0.30 \\
-    box subdivision, 2 per variable & 0 & 0 & 19 & 0 & 0 & 0 & 19 & 2 & 0 & 20 & 0.50 \\
-    multistart, 50 starts & 0 & 0 & 2 & 19 & 0 & 0 & 20 & 0 & 0 & 8 & 0.45 \\
-    multistart, 10 starts & --- & --- & --- & --- & 0 & 0 & 20 & 0 & 0 & 3 & 0.40 \\
-    CMA-ES & 0 & 20 & 1 & 7 & 0 & 0 & 20 & 0 & 0 & 9 & 0.41 \\
-    IPOP-CMA-ES & 0 & 20 & 1 & 7 & 0 & 0 & 20 & 0 & 0 & 9 & 0.41 \\
-    DIRECT & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0.31 \\
-    DIRECT, not locally biased & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0.17 \\
-    MLSL & 0 & 0 & 0 & 20 & 0 & 0 & 20 & 0 & 0 & 1 & 0.56 \\
-    tunneling & 0 & 1 & 0 & 3 & 0 & 0 & 7 & 1 & 0 & 6 & 0.37 \\
+    box subdivision, 10 per variable & 0 & 0 & 17 & 0 & 0 & 0 & 2 & 0 & 0 & 1 & 0.36 \\
+    box subdivision, 2 per variable & 0 & 0 & 19 & 0 & 0 & 0 & 16 & 14 & 0 & 18 & 0.49 \\
+    multistart, 50 starts & 0 & 0 & 2 & 19 & 0 & 0 & 20 & 0 & 0 & 8 & 0.49 \\
+    multistart, 10 starts & 0 & 0 & 0 & 18 & 0 & 0 & 20 & 0 & 0 & 3 & 0.46 \\
+    CMA-ES & 0 & 20 & 1 & 7 & 0 & 0 & 20 & 0 & 0 & 9 & 0.47 \\
+    IPOP-CMA-ES & 0 & 20 & 1 & 7 & 0 & 0 & 20 & 0 & 0 & 9 & 0.47 \\
+    DIRECT & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0.42 \\
+    DIRECT, not locally biased & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0.28 \\
+    MLSL & 0 & 0 & 0 & 20 & 0 & 0 & 20 & 0 & 0 & 1 & 0.59 \\
+    tunneling & 0 & 1 & 0 & 3 & 0 & 0 & 7 & 1 & 0 & 6 & 0.43 \\
     single local run & 0 & 0 & 0 & 3 & 0 & 0 & 5 & 0 & 0 & 0 & --- \\
     \bottomrule
   \end{tabular}
@@ -1545,10 +1531,10 @@ The number of starting points from which each method reaches the global minimum 
     \toprule
     method & Ras. & Ack. & S--T & Grie. & Schw. & Mich. & Levy & Lun. & rot.\ Ras. & rot.\ S--T \\
     \midrule
-    box subdivision, 10 per variable & 2500 & 2500 & 2035 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 \\
-    box subdivision, 2 per variable & 804 & 1160 & 969 & 2316 & 1209 & 958 & 1910 & 1017 & 1768 & 1820 \\
+    box subdivision, 10 per variable & 2500 & 2500 & 2011 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 \\
+    box subdivision, 2 per variable & 1203 & 1183 & 1054 & 1432 & 1240 & 2240 & 1690 & 1127 & 1768 & 2060 \\
     multistart, 50 starts & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 \\
-    multistart, 10 starts & --- & --- & --- & --- & 1334 & 766 & 1743 & 1007 & 1015 & 775 \\
+    multistart, 10 starts & 987 & 1261 & 747 & 1203 & 1334 & 766 & 1743 & 1007 & 1015 & 775 \\
     CMA-ES & 2511 & 2511 & 2511 & 2511 & 2511 & 2511 & 2511 & 2511 & 2511 & 2511 \\
     IPOP-CMA-ES & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 \\
     DIRECT & 277 & 547 & 417 & 379 & 623 & 561 & 595 & 457 & 469 & 515 \\
@@ -1561,7 +1547,7 @@ The number of starting points from which each method reaches the global minimum 
 
 \begin{table}[h]
   \centering
-  \caption{Results per method, $n = 20$: number of starting points out of twenty from which the global minimum is reached, and area under the data profile over the six added problems. ---: not run.}
+  \caption{Results per method, $n = 20$: number of starting points out of twenty from which the global minimum is reached, and area under the data profile over the ten problems. ---: not run.}
   \label{tab:methods-20}
   \scriptsize
   \setlength{\tabcolsep}{2.5pt}
@@ -1569,16 +1555,16 @@ The number of starting points from which each method reaches the global minimum 
     \toprule
     method & Ras. & Ack. & S--T & Grie. & Schw. & Mich. & Levy & Lun. & rot.\ Ras. & rot.\ S--T & area \\
     \midrule
-    box subdivision, 10 per variable & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0.40 \\
-    box subdivision, 2 per variable & 0 & 0 & 10 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0.41 \\
-    multistart, 50 starts & 0 & 0 & 0 & 20 & 0 & 0 & 20 & 0 & 0 & 1 & 0.62 \\
-    multistart, 10 starts & --- & --- & --- & --- & 0 & 0 & 19 & 0 & 0 & 0 & 0.62 \\
-    CMA-ES & 0 & 0 & 0 & 9 & 0 & 0 & 18 & 0 & 0 & 1 & 0.39 \\
-    IPOP-CMA-ES & 0 & 0 & 0 & 8 & 0 & 0 & 18 & 0 & 0 & 1 & 0.39 \\
-    DIRECT & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0.25 \\
-    DIRECT, not locally biased & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0.15 \\
-    MLSL & 0 & 0 & 0 & 20 & 0 & 0 & 20 & 0 & 0 & 1 & 0.66 \\
-    tunneling & 0 & 0 & 0 & 15 & 0 & 0 & 15 & 0 & 0 & 1 & 0.59 \\
+    box subdivision, 10 per variable & 0 & 0 & 4 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0.23 \\
+    box subdivision, 2 per variable & 0 & 0 & 13 & 0 & 0 & 0 & 0 & 2 & 0 & 0 & 0.44 \\
+    multistart, 50 starts & 0 & 0 & 0 & 20 & 0 & 0 & 20 & 0 & 0 & 1 & 0.48 \\
+    multistart, 10 starts & 0 & 0 & 0 & 20 & 0 & 0 & 19 & 0 & 0 & 0 & 0.49 \\
+    CMA-ES & 0 & 0 & 0 & 9 & 0 & 0 & 18 & 0 & 0 & 1 & 0.33 \\
+    IPOP-CMA-ES & 0 & 0 & 0 & 8 & 0 & 0 & 18 & 0 & 0 & 1 & 0.33 \\
+    DIRECT & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0.29 \\
+    DIRECT, not locally biased & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0.19 \\
+    MLSL & 0 & 0 & 0 & 20 & 0 & 0 & 20 & 0 & 0 & 1 & 0.51 \\
+    tunneling & 0 & 0 & 0 & 15 & 0 & 0 & 15 & 0 & 0 & 1 & 0.52 \\
     single local run & 0 & 0 & 0 & 15 & 0 & 0 & 13 & 0 & 0 & 0 & --- \\
     \bottomrule
   \end{tabular}
@@ -1595,9 +1581,9 @@ The number of starting points from which each method reaches the global minimum 
     method & Ras. & Ack. & S--T & Grie. & Schw. & Mich. & Levy & Lun. & rot.\ Ras. & rot.\ S--T \\
     \midrule
     box subdivision, 10 per variable & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 \\
-    box subdivision, 2 per variable & 1038 & 1930 & 1874 & 2263 & 1225 & 2289 & 2005 & 1082 & 2490 & 2500 \\
+    box subdivision, 2 per variable & 1438 & 1798 & 1847 & 2256 & 1284 & 1899 & 2007 & 1102 & 2392 & 2500 \\
     multistart, 50 starts & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 \\
-    multistart, 10 starts & --- & --- & --- & --- & 2500 & 1540 & 2500 & 1746 & 1710 & 1286 \\
+    multistart, 10 starts & 1668 & 2144 & 1264 & 1780 & 2500 & 1540 & 2500 & 1746 & 1710 & 1286 \\
     CMA-ES & 2509 & 2509 & 2509 & 2509 & 2509 & 2509 & 2509 & 2509 & 2509 & 2509 \\
     IPOP-CMA-ES & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 & 2500 \\
     DIRECT & 119 & 119 & 463 & 119 & 463 & 2500 & 463 & 847 & 329 & 855 \\
