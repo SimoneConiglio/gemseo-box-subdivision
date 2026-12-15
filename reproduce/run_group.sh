@@ -3,8 +3,8 @@
 # hundred variables, on a machine of its own, with the versions of the paper.
 #
 #   reproduce/run_group.sh screen 1    # benchmarks.run_screening, group 1
-#   reproduce/run_group.sh hundred 5   # benchmarks.run_dimension_100, group 5
-#   reproduce/run_group.sh hundred 5 --retry  # its aborted runs, larger caps
+#   reproduce/run_group.sh hundred 2   # benchmarks.run_dimension_100, group 2
+#   reproduce/run_group.sh hundred 2 --retry  # its aborted runs, larger caps
 #
 # The runs are appended to their files in benchmarks/shards, so that the script,
 # started again, makes only the missing runs.

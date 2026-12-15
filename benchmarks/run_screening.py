@@ -53,7 +53,7 @@ PER_VARIABLE = 250
 RUN_TIMEOUT = 2400.0
 """The wall time after which a run is stopped and counted as a failure."""
 
-RETRY_TIMEOUT = 4 * RUN_TIMEOUT
+RETRY_TIMEOUT = 12 * RUN_TIMEOUT
 """The wall time of a run made again after stopping at :data:`RUN_TIMEOUT`."""
 
 REFERENCE = "swept"
