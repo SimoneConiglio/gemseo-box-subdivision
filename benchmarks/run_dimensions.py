@@ -224,6 +224,7 @@ def _collect(dimension: int, cache=None) -> list:  # noqa: ANN001
         returncode = _run_capped([sys.executable, "-c", code])
         if returncode == 0:
             return None
+        print(f"{task}: return code {returncode}", file=sys.stderr, flush=True)  # noqa: T201
         if returncode is None:
             # Stopped at the time cap: SCIP would not be faster.
             return (dimension, *task)
@@ -249,6 +250,39 @@ def _collect(dimension: int, cache=None) -> list:  # noqa: ANN001
         aborts += [list(a) for a in executor.map(run, tasks) if a is not None]
     ABORTS.write_text(json.dumps(aborts) + "\n")
     return _finished(cache)
+
+
+def retry_aborts(dimension: int, cache, timeout: float, memory: int | None) -> list:  # noqa: ANN001
+    """Make again the aborted runs of :data:`METHODS`, with other caps.
+
+    The aborts of the methods on :data:`data_profiles.PROBLEM_NAMES` are removed
+    from :data:`ABORTS`, and the runs are made again, each with the wall time
+    ``timeout`` and the address space ``memory``; a run aborting again is recorded
+    in :data:`ABORTS` again.
+
+    Args:
+        dimension: The number of design variables.
+        cache: The file of the runs.
+        timeout: The wall time after which a run is stopped.
+        memory: The address space a run may take; if ``None``, no limit.
+
+    Returns:
+        The outcome of every run that finished.
+    """
+    global RUN_TIMEOUT, RUN_MEMORY  # noqa: PLW0603
+    aborts = json.loads(ABORTS.read_text()) if ABORTS.exists() else []
+    kept = [
+        abort
+        for abort in aborts
+        if not (
+            abort[0] == dimension
+            and abort[1] in METHODS
+            and abort[2] in data_profiles.PROBLEM_NAMES
+        )
+    ]
+    ABORTS.write_text(json.dumps(kept) + "\n")
+    RUN_TIMEOUT, RUN_MEMORY = timeout, memory
+    return _collect(dimension, cache)
 
 
 def _run_capped(command: list[str]) -> int | None:

@@ -4,12 +4,14 @@
 #
 #   reproduce/run_group.sh screen 1    # benchmarks.run_screening, group 1
 #   reproduce/run_group.sh hundred 5   # benchmarks.run_dimension_100, group 5
+#   reproduce/run_group.sh hundred 5 --retry  # its aborted runs, larger caps
 #
 # The runs are appended to their files in benchmarks/shards, so that the script,
 # started again, makes only the missing runs.
 set -euo pipefail
 kind=$1
 group=$2
+retry=${3:-}
 cd "$(dirname "$0")/.."
 if [ ! -x .venv-runs/bin/python ]; then
   python3 -m venv .venv-runs
@@ -20,8 +22,8 @@ export PYTHONPATH=src:. OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS
 export RAYON_NUM_THREADS=1 BENCHMARK_COMPACT_HISTORY=1
 .venv-runs/bin/python reproduce/check_machine.py
 case $kind in
-  screen) .venv-runs/bin/python -m benchmarks.run_screening run --group "$group" ;;
-  hundred) .venv-runs/bin/python -m benchmarks.run_dimension_100 run --group "$group" ;;
+  screen) .venv-runs/bin/python -m benchmarks.run_screening run --group "$group" $retry ;;
+  hundred) .venv-runs/bin/python -m benchmarks.run_dimension_100 run --group "$group" $retry ;;
   *) echo "unknown kind $kind" >&2; exit 2 ;;
 esac
 echo "group $kind $group done"
