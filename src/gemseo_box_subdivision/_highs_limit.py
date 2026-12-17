@@ -42,6 +42,7 @@ The node limit
 
 from __future__ import annotations
 
+import logging
 import re
 from contextlib import contextmanager
 from typing import TYPE_CHECKING
@@ -66,12 +67,17 @@ if TYPE_CHECKING:
 RELATIVE_TOLERANCE = 1e-6
 """The ratio to the largest coefficient of its row below which one is zero."""
 
+LOGGER = logging.getLogger(__name__)
+
 _SOLUTION_LIMIT = re.compile(r"HiGHS\s+Status\s+16\b", re.IGNORECASE)
 """What the message of a solve stopped at the node limit matches.
 
 SciPy writes the code of a status it does not recognize into its message; the
 pattern tolerates changes of case and spacing, not of the code.
 """
+
+_TIME_LIMIT = re.compile(r"HiGHS\s+Status\s+13\b", re.IGNORECASE)
+"""What the message of a solve stopped at its time limit matches."""
 
 _milp = _gemseo_milp.milp
 
@@ -142,6 +148,12 @@ def milp(*args: Any, **kwargs: Any) -> Any:
     ):
         result.status = 1
         result.success = False
+    elif time_limit and _TIME_LIMIT.search(str(result.message)):
+        LOGGER.warning(
+            "HiGHS stopped the master at its time limit of %s s, %s a solution.",
+            time_limit,
+            "with" if result.x is not None else "without",
+        )
 
     return result
 

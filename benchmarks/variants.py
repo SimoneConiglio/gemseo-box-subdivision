@@ -459,6 +459,13 @@ EUCLIDEAN_DIAMETER = {
 }
 """The Euclidean trust region starting at the diameter of the subdivision."""
 
+MASTER_TIME_LIMIT = 600_000
+"""The time limit of each solve of the master by HiGHS, in milliseconds.
+
+The limit of the nodes bounds no time spent at the root, where the linear problem
+of the master can stall near the minimizer of the Griewank function.
+"""
+
 EUCLIDEAN_NEAREST = {
     "trust_region_metric": "euclidean",
     "trust_region_anchor": "nearest",
@@ -470,8 +477,10 @@ VARIANTS: dict[str, tuple[str, Callable[[Problem, int, int, int], Result]]] = {
     "swept": ("swept, 4 probes", partial(run_swept, "swept")),
     **{
         f"{correction}_{shrink}_{stop}": (
-            (f"swept, 4 probes, {correction} correction of the cuts, shrink after"
-            f" {shrink} and stop after {stop} stalled iterations"),
+            (
+                f"swept, 4 probes, {correction} correction of the cuts, shrink after"
+                f" {shrink} and stop after {stop} stalled iterations"
+            ),
             partial(
                 run_swept,
                 f"{correction}_{shrink}_{stop}",
@@ -668,14 +677,22 @@ def _screening_variants() -> dict[str, tuple[str, Callable[..., Result]]]:
             "swept, 10 per variable, HiGHS, 1000 nodes",
             {
                 "n_subdivisions": 10,
-                "sweep": {"master_milp_solver": "highs", "master_node_limit": 1000},
+                "sweep": {
+                    "master_milp_solver": "highs",
+                    "master_node_limit": 1000,
+                    "master_time_limit": MASTER_TIME_LIMIT,
+                },
             },
         ),
         "euclidean_diameter_nodes": (
             "swept, Euclidean, diameter, HiGHS, 1000 nodes",
             {
                 "trust_region": EUCLIDEAN_DIAMETER,
-                "sweep": {"master_milp_solver": "highs", "master_node_limit": 1000},
+                "sweep": {
+                    "master_milp_solver": "highs",
+                    "master_node_limit": 1000,
+                    "master_time_limit": MASTER_TIME_LIMIT,
+                },
             },
         ),
         "density_10_euclidean_diameter_nodes": (
@@ -683,7 +700,11 @@ def _screening_variants() -> dict[str, tuple[str, Callable[..., Result]]]:
             {
                 "n_subdivisions": 10,
                 "trust_region": EUCLIDEAN_DIAMETER,
-                "sweep": {"master_milp_solver": "highs", "master_node_limit": 1000},
+                "sweep": {
+                    "master_milp_solver": "highs",
+                    "master_node_limit": 1000,
+                    "master_time_limit": MASTER_TIME_LIMIT,
+                },
             },
         ),
         "density_10_triangular_10": (
