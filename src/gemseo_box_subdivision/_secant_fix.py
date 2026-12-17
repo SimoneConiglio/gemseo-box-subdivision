@@ -26,23 +26,25 @@ c_k \cdot (\alpha_j - \alpha_k) \ge r_{kj}
 The master writes the correction as $c_k = \Delta_k \delta$, with $\Delta_k$ the
 matrix of the differences $\alpha_j - \alpha_k$, sets the negative $r_{kj}$ to
 zero and solves $\Delta_k^\top \Delta_k \delta = r_k$ in the least-squares sense.
-Two things go wrong:
+With more designs than binaries, the system is overdetermined and its
+least-squares solution leaves inequalities violated: the cut then passes above
+designs it has evaluated.
 
-- the inequalities are solved as equalities: a design the cut already passes
-  below by more than the margin is moved up to the margin, which asks for a
-  correction larger than needed and loosens the cut;
-- with more designs than binaries, the system is overdetermined and its
-  least-squares solution leaves inequalities violated: the cut then passes above
-  designs it has evaluated.
-
-The correction is therefore the smallest one satisfying the inequalities,
+The correction of the master is kept for every cut it makes pass below every
+other design by the margin. For the other cuts, the equalities of the master are
+asked on a selection of the designs only: the most violated design first, then,
+while an inequality is violated, the most violated one, with at most as many
+designs as binaries. The correction is the least one meeting the equalities of
+the selection; the designs left out are dominated by the selection, their
+inequalities holding. Where the equalities of a selection cannot all be met,
+the correction is the smallest one satisfying the inequalities,
 $\min \|c_k\|$ subject to $\Delta_k^\top c_k \ge r_k$, a least-distance problem
 solved exactly by non-negative least squares (Lawson and Hanson, *Solving Least
 Squares Problems*, 1974, chapter 23). The designs equal to $\alpha_k$ give no
-inequality and are left out. The problem always has a solution: for distinct
-one-hot designs with as many ones each, $c_k = -M \alpha_k$ satisfies every
-inequality for $M$ large enough. Where the cut already satisfies them all, the
-correction is zero and the slope is kept.
+inequality and are left out. The least-distance problem always has a solution:
+for distinct one-hot designs with as many ones each, $c_k = -M \alpha_k$
+satisfies every inequality for $M$ large enough. Where the cut already satisfies
+them all, the slope is kept.
 
 The bilateral adaptation of the master, which asks for the equalities, is left
 to the master. The correction applies within :func:`installed` only.
@@ -59,11 +61,14 @@ from gemseo_bilevel_outer_approximation.algos.opt.core.outer_approximation_optim
 )
 from numpy import abs as np_abs
 from numpy import any as np_any
+from numpy import argmax
 from numpy import array
 from numpy import asarray
+from numpy import maximum
 from numpy import ndarray
 from numpy import vstack
 from numpy import zeros
+from numpy.linalg import lstsq as numpy_lstsq
 from scipy.optimize import nnls
 
 if TYPE_CHECKING:
@@ -75,6 +80,9 @@ _NAME = "_update_sensitivities_wt_secant_method"
 
 _original = getattr(OuterApproximationOptimizer, _NAME)
 """The method of the master."""
+
+_TOLERANCE = 1e-9
+"""The violation tolerated, relative to the largest right-hand side."""
 
 
 def least_distance(matrix: ndarray, bounds: ndarray) -> ndarray:
@@ -108,11 +116,56 @@ def least_distance(matrix: ndarray, bounds: ndarray) -> ndarray:
     return -scale * residual[:n_columns] / residual[-1]
 
 
+def _violations(differences: ndarray, bounds: ndarray, correction: ndarray) -> ndarray:
+    """Return by how much a correction misses each inequality, zero if it holds."""
+    return bounds - differences @ correction
+
+
+def _selected_correction(differences: ndarray, bounds: ndarray) -> ndarray:
+    """Return a correction meeting every inequality from equalities on a few.
+
+    The designs are selected one at a time, the most violated first, and the
+    correction is the least one meeting the equalities of the master on the
+    selection; the others are dominated once they hold. The selection never
+    holds more designs than binaries. Where its equalities cannot all be met,
+    the correction is the least one meeting the inequalities,
+    :func:`least_distance`, which always exists.
+
+    Args:
+        differences: The differences of the designs with the one of the cut.
+        bounds: The right-hand sides of the inequalities.
+
+    Returns:
+        The correction.
+    """
+    tolerance = _TOLERANCE * max(1.0, float(np_abs(bounds).max()))
+    selection = [int(argmax(bounds))]
+    while len(selection) <= differences.shape[1]:
+        matrix = differences[selection]
+        target = maximum(bounds[selection], 0.0)
+        correction = numpy_lstsq(matrix, target, rcond=None)[0]
+        if np_abs(matrix @ correction - target).max() > tolerance:
+            break
+
+        violations = _violations(differences, bounds, correction)
+        worst = int(argmax(violations))
+        if violations[worst] <= tolerance:
+            return correction
+
+        if worst in selection:
+            break
+
+        selection.append(worst)
+
+    return least_distance(differences, bounds)
+
+
 def corrected_slopes(
     alpha_hist: Iterable[ndarray],
     slopes_hist: Iterable[ndarray],
     fopt_hist: Iterable[float],
     min_dfk: float,
+    master_slopes: Iterable[ndarray] | None = None,
 ) -> list[ndarray]:
     """Return the slopes corrected so that each cut passes below the others.
 
@@ -121,12 +174,16 @@ def corrected_slopes(
         slopes_hist: The slopes of the cuts at the designs.
         fopt_hist: The values of the objective at the designs.
         min_dfk: The convexity margin.
+        master_slopes: The slopes corrected by the master, kept for the cuts
+            they make pass below every other design by the margin.
+            If ``None``, every cut is corrected by :func:`_selected_correction`.
 
     Returns:
         The corrected slopes, each with the shape of its slope.
     """
     designs = array([asarray(alpha).real.ravel() for alpha in alpha_hist])
     values = asarray([float(asarray(value).real) for value in fopt_hist])
+    master_slopes = None if master_slopes is None else list(master_slopes)
     corrected = []
     for k, slope in enumerate(slopes_hist):
         slope = asarray(slope).real
@@ -140,7 +197,15 @@ def corrected_slopes(
             corrected.append(slope.copy())
             continue
 
-        correction = least_distance(differences, bounds)
+        if master_slopes is not None:
+            master = asarray(master_slopes[k]).real.reshape(slope.shape)
+            tolerance = _TOLERANCE * max(1.0, float(np_abs(bounds).max()))
+            missed = _violations(differences, bounds, flat - master.ravel())
+            if missed.max() <= tolerance:
+                corrected.append(master)
+                continue
+
+        correction = _selected_correction(differences, bounds)
         corrected.append((flat - correction).reshape(slope.shape))
 
     return corrected
@@ -153,7 +218,7 @@ def _update_sensitivities_wt_secant_method(
     fopt_hist: Iterable[float],
     min_dfk: float,
 ) -> Any:
-    """Correct the slopes, solving the inequalities unless they are equalities.
+    """Correct the slopes as the master does, unless a cut misses a design.
 
     Args:
         self: The master.
@@ -165,10 +230,11 @@ def _update_sensitivities_wt_secant_method(
     Returns:
         The corrected slopes.
     """
+    master = _original(self, alpha_hist, slopes_hist, fopt_hist, min_dfk)
     if self.use_bilateral_adaptation:
-        return _original(self, alpha_hist, slopes_hist, fopt_hist, min_dfk)
+        return master
 
-    return corrected_slopes(alpha_hist, slopes_hist, fopt_hist, min_dfk)
+    return corrected_slopes(alpha_hist, slopes_hist, fopt_hist, min_dfk, master)
 
 
 _depth = 0

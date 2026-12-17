@@ -106,6 +106,49 @@ def test_same_design_ignored() -> None:
     )
 
 
+def _master():  # noqa: ANN202
+    master = OuterApproximationOptimizer.__new__(OuterApproximationOptimizer)
+    master.use_bilateral_adaptation = False
+    return master
+
+
+@pytest.mark.parametrize(("n_variables", "n_designs"), [(5, 8), (5, 30), (20, 80)])
+def test_method_satisfies_inequalities(n_variables: int, n_designs: int) -> None:
+    """The method of the master, fixed, makes every cut pass below the designs."""
+    alphas, slopes, values = _history(n_variables, n_designs)
+    corrected = _secant_fix._update_sensitivities_wt_secant_method(
+        _master(), alphas, slopes, values, MARGIN
+    )
+    assert _worst_gap(alphas, corrected, values) > -1e-8
+
+
+def test_master_kept_where_valid() -> None:
+    """The cuts the master makes pass below every design keep its correction."""
+    alphas, slopes, values = _history(5, 4)
+    master = _secant_fix._original(_master(), alphas, slopes, values, MARGIN)
+    assert _worst_gap(alphas, master, values) > -1e-8
+    corrected = _secant_fix._update_sensitivities_wt_secant_method(
+        _master(), alphas, slopes, values, MARGIN
+    )
+    for slope, expected in zip(corrected, master, strict=True):
+        assert_allclose(slope, expected)
+
+
+def test_selection_dominates() -> None:
+    """One design dominating another is enough to meet both inequalities."""
+    alphas = [array([1.0, 0.0, 1.0, 0.0]), array([0.0, 1.0, 1.0, 0.0])]
+    alphas.append(array([0.0, 1.0, 0.0, 1.0]))
+    slopes = [array([0.0, 0.0, 0.0, 3.0]), array([0.0] * 4), array([0.0] * 4)]
+    values = [0.0, 0.0, 0.0]
+    differences = array([alphas[1] - alphas[0], alphas[2] - alphas[0]])
+    bounds = differences @ slopes[0] + MARGIN
+    correction = _secant_fix._selected_correction(differences, bounds)
+    # The most violated design alone, the third, is selected.
+    assert_allclose(correction, differences[1] * bounds[1] / 4.0)
+    corrected = _secant_fix.corrected_slopes(alphas, slopes, values, MARGIN)
+    assert _worst_gap(alphas, corrected, values) > -1e-8
+
+
 def test_bilateral_left_to_the_master(monkeypatch) -> None:  # noqa: ANN001
     """The bilateral adaptation keeps the equalities of the master."""
     calls = []
