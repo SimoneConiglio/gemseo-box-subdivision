@@ -5,6 +5,10 @@
 # Usage: reproduce/analytic.sh <step> [<step> ...]
 #        reproduce/analytic.sh all
 #
+# The step dimensions can also be run in parts, on separate machines:
+# dimensions-main, dimensions-scaled, screen1 to screen9 and hundred1 to
+# hundred4; the summaries of its last lines then read the runs of all of them.
+#
 # Every step keeps its runs in benchmarks/.statistics/ or benchmarks/shards/ as
 # soon as each ends, so that a step interrupted, or submitted again, resumes.
 # The runs are spread over all the processors, one thread each.
@@ -51,6 +55,14 @@ step() {
       done
       python -m benchmarks.run_dimension_100 summary
       python -m benchmarks.configurations_by_dimension ;;
+    dimensions-main)  # the part of the step dimensions in ten and twenty dimensions
+      python -m benchmarks.run_dimensions ;;
+    dimensions-scaled)  # the part on the scaled functions, in ten and twenty
+      python -m benchmarks.run_dimensions_scaled ;;
+    screen[1-9])  # one group of the screening in twenty dimensions
+      python -m benchmarks.run_screening run --group "${1#screen}" ;;
+    hundred[1-4])  # one group of the study in one hundred dimensions
+      python -m benchmarks.run_dimension_100 run --group "${1#hundred}" ;;
     diagnostics) # the criteria ending the runs and the validity of the repaired cuts
       python -m benchmarks.termination_reasons
       python -m benchmarks.repair_diagnostics ;;
