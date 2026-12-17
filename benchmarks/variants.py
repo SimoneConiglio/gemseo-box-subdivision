@@ -468,6 +468,10 @@ EUCLIDEAN_NEAREST = {
 
 VARIANTS: dict[str, tuple[str, Callable[[Problem, int, int, int], Result]]] = {
     "swept": ("swept, 4 probes", partial(run_swept, "swept")),
+    "swept_hamming": (
+        "swept, 4 probes, Hamming correction of the cuts",
+        partial(run_swept, "swept_hamming", sweep={"adaptive_correction": "hamming"}),
+    ),
     "margin_100": ("calibrated, margin 100", run_calibrated),
     "seeded": ("configuration, initial boxes seeded by the start", run_seeded),
     "restarted": (
