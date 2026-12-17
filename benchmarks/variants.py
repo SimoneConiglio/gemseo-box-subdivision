@@ -472,6 +472,26 @@ VARIANTS: dict[str, tuple[str, Callable[[Problem, int, int, int], Result]]] = {
         "swept, 4 probes, Hamming correction of the cuts",
         partial(run_swept, "swept_hamming", sweep={"adaptive_correction": "hamming"}),
     ),
+    **{
+        f"swept{suffix}_stall_{shrink}_{stop}": (
+            (f"swept, 4 probes,{label} shrink after {shrink} and stop after {stop}"
+            " stalled iterations"),
+            partial(
+                run_swept,
+                f"swept{suffix}_stall_{shrink}_{stop}",
+                sweep={
+                    **correction,
+                    "stall_before_shrink": shrink,
+                    "stall_before_stop": stop,
+                },
+            ),
+        )
+        for suffix, label, correction in (
+            ("", "", {}),
+            ("_hamming", " Hamming correction,", {"adaptive_correction": "hamming"}),
+        )
+        for shrink, stop in ((6, 20), (10, 30))
+    },
     "margin_100": ("calibrated, margin 100", run_calibrated),
     "seeded": ("configuration, initial boxes seeded by the start", run_seeded),
     "restarted": (

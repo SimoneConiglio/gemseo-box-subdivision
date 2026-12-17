@@ -44,8 +44,19 @@ from benchmarks.statistics import compare_areas
 DIMENSIONS = (2, 5, 10)
 """The numbers of design variables."""
 
-METHODS = ("swept", "swept_hamming")
-"""The corrections compared, the reference first."""
+METHODS = (
+    "swept",
+    "swept_hamming",
+    "swept_stall_6_20",
+    "swept_stall_10_30",
+    "swept_hamming_stall_6_20",
+    "swept_hamming_stall_10_30",
+)
+"""The corrections and stalls compared, the reference first.
+
+The stalls are the iterations without improvement after which the trust region
+of the master shrinks and the master stops, three and ten by default.
+"""
 
 OUTPUT = data_profiles.OUTPUT.with_name("corrections.json")
 """The file of the summaries."""
@@ -77,6 +88,9 @@ def _dimension(dimension: int, aborts: list[list]) -> dict:
         "time_s": _times(results, problems),
         "tests": compare(table, METHODS[0], METHODS[1:], problems),
         "areas": compare_areas(table, METHODS[0], METHODS[1:], problems),
+        "areas_hamming": compare_areas(
+            table, METHODS[1], tuple(m for m in METHODS[2:] if "hamming" in m), problems
+        ),
     }
 
 
