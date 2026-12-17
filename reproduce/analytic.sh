@@ -46,7 +46,7 @@ step() {
       done
       python -m benchmarks.run_screening summary
       python -m benchmarks.run_dimensions_scaled
-      for group in 1 2 3 4 5 6 7 8; do
+      for group in 1 2 3 4; do
         python -m benchmarks.run_dimension_100 run --group "$group"
       done
       python -m benchmarks.run_dimension_100 summary

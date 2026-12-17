@@ -31,6 +31,7 @@ from gemseo_box_subdivision import _highs_limit
 from gemseo_box_subdivision import _initial_design_fallback
 from gemseo_box_subdivision import _lstsq_fallback
 from gemseo_box_subdivision import _ortools_master
+from gemseo_box_subdivision import _secant_fix
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -51,6 +52,7 @@ def master_fixes() -> Iterator[None]:
         _lstsq_fallback.installed(),
         _initial_design_fallback.installed(),
         _ortools_master.installed(),
+        _secant_fix.installed(),
     ):
         yield
 

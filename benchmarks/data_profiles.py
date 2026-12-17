@@ -60,9 +60,12 @@ from concurrent.futures import ProcessPoolExecutor
 from concurrent.futures import as_completed
 from concurrent.futures.process import BrokenProcessPool
 from dataclasses import asdict
+from dataclasses import replace
 from itertools import product
 from pathlib import Path
 from statistics import median
+from time import perf_counter
+from time import process_time
 from typing import TYPE_CHECKING
 from typing import Any
 
@@ -204,15 +207,20 @@ def _run(arguments: tuple[str, str, int, int], budget: int | None = None) -> Res
             If ``None``, use the budget of the method in the profiles.
 
     Returns:
-        The outcome of the run.
+        The outcome of the run, with its wall-clock and processor times.
     """
     method, name, dimension, seed = arguments
     if budget is None:
         budget = budget_of(method, dimension)
+    start, start_cpu = perf_counter(), process_time()
     if method in variants.VARIANTS:
-        return variants.run(method, PROBLEMS[name], dimension, seed, budget)
+        result = variants.run(method, PROBLEMS[name], dimension, seed, budget)
+    else:
+        result = baselines.run(method, PROBLEMS[name], dimension, seed, budget)
 
-    return baselines.run(method, PROBLEMS[name], dimension, seed, budget)
+    return replace(
+        result, time_s=perf_counter() - start, cpu_s=process_time() - start_cpu
+    )
 
 
 def _key(result: Result) -> tuple[str, str, int, int]:

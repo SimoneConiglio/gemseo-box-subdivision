@@ -149,6 +149,14 @@ class Result:
     ends: tuple[int, ...] = ()
     """The cost at which each successive run ended, for a method restarted
     until its budget is spent."""
+    time_s: float = field(default=0.0, compare=False)
+    """The wall-clock time of the run, in seconds, zero where not measured.
+
+    Measured around the whole run, in a process of its own, with the
+    linear-algebra libraries on one thread; it depends on the machine and on
+    what else runs on it."""
+    cpu_s: float = field(default=0.0, compare=False)
+    """The processor time of the run, in seconds, zero where not measured."""
 
     @property
     def truncated(self) -> bool:

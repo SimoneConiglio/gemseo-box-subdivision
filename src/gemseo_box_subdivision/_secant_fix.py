@@ -1,0 +1,199 @@
+# Copyright 2026 Simone Coniglio
+#
+# This program is free software; you can redistribute it and/or
+# modify it under the terms of the GNU Lesser General Public
+# License version 3 as published by the Free Software Foundation.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# Lesser General Public License for more details.
+#
+# You should have received a copy of the GNU Lesser General Public License
+# along with this program; if not, write to the Free Software Foundation,
+# Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+r"""Make the adaptive convexification of the master satisfy its inequalities.
+
+The adaptive convexification corrects the slope $s_k$ of the cut at each design
+$\alpha_k$ of the history so that the cut passes below every other design
+$\alpha_j$ by the convexity margin $m$:
+
+$$f_k + (s_k - c_k) \cdot (\alpha_j - \alpha_k) \le f_j - m
+\quad\Longleftrightarrow\quad
+c_k \cdot (\alpha_j - \alpha_k) \ge r_{kj}
+= s_k \cdot (\alpha_j - \alpha_k) - (f_j - f_k) + m.$$
+
+The master writes the correction as $c_k = \Delta_k \delta$, with $\Delta_k$ the
+matrix of the differences $\alpha_j - \alpha_k$, sets the negative $r_{kj}$ to
+zero and solves $\Delta_k^\top \Delta_k \delta = r_k$ in the least-squares sense.
+Two things go wrong:
+
+- the inequalities are solved as equalities: a design the cut already passes
+  below by more than the margin is moved up to the margin, which asks for a
+  correction larger than needed and loosens the cut;
+- with more designs than binaries, the system is overdetermined and its
+  least-squares solution leaves inequalities violated: the cut then passes above
+  designs it has evaluated.
+
+The correction is therefore the smallest one satisfying the inequalities,
+$\min \|c_k\|$ subject to $\Delta_k^\top c_k \ge r_k$, a least-distance problem
+solved exactly by non-negative least squares (Lawson and Hanson, *Solving Least
+Squares Problems*, 1974, chapter 23). The designs equal to $\alpha_k$ give no
+inequality and are left out. The problem always has a solution: for distinct
+one-hot designs with as many ones each, $c_k = -M \alpha_k$ satisfies every
+inequality for $M$ large enough. Where the cut already satisfies them all, the
+correction is zero and the slope is kept.
+
+The bilateral adaptation of the master, which asks for the equalities, is left
+to the master. The correction applies within :func:`installed` only.
+"""
+
+from __future__ import annotations
+
+from contextlib import contextmanager
+from typing import TYPE_CHECKING
+from typing import Any
+
+from gemseo_bilevel_outer_approximation.algos.opt.core.outer_approximation_optimizer import (  # noqa: E501
+    OuterApproximationOptimizer,
+)
+from numpy import abs as np_abs
+from numpy import any as np_any
+from numpy import array
+from numpy import asarray
+from numpy import ndarray
+from numpy import vstack
+from numpy import zeros
+from scipy.optimize import nnls
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+    from collections.abc import Iterator
+
+_NAME = "_update_sensitivities_wt_secant_method"
+"""The method of the master computing the corrected slopes."""
+
+_original = getattr(OuterApproximationOptimizer, _NAME)
+"""The method of the master."""
+
+
+def least_distance(matrix: ndarray, bounds: ndarray) -> ndarray:
+    r"""Return the vector of least norm satisfying linear inequalities.
+
+    The solution scales with the right-hand side, which is therefore divided by
+    its largest magnitude before the solve and the solution multiplied by it
+    after: the test of infeasibility, on the last residual, is then relative.
+
+    Args:
+        matrix: The matrix $G$ of the inequalities, one row per inequality.
+        bounds: Their right-hand side $h$, with at least one positive entry.
+
+    Returns:
+        The solution of $\min \|x\|$ subject to $G x \ge h$.
+
+    Raises:
+        ValueError: When the inequalities have no solution.
+    """
+    n_rows, n_columns = matrix.shape
+    scale = np_abs(bounds).max()
+    system = vstack([matrix.T, bounds[None, :] / scale])
+    target = zeros(n_columns + 1)
+    target[-1] = 1.0
+    weights, _ = nnls(system, target, maxiter=50 * (n_columns + 1 + n_rows))
+    residual = system @ weights - target
+    if abs(residual[-1]) < 1e-12:  # noqa: PLR2004
+        msg = "The inequalities of the convexification have no solution."
+        raise ValueError(msg)
+
+    return -scale * residual[:n_columns] / residual[-1]
+
+
+def corrected_slopes(
+    alpha_hist: Iterable[ndarray],
+    slopes_hist: Iterable[ndarray],
+    fopt_hist: Iterable[float],
+    min_dfk: float,
+) -> list[ndarray]:
+    """Return the slopes corrected so that each cut passes below the others.
+
+    Args:
+        alpha_hist: The designs.
+        slopes_hist: The slopes of the cuts at the designs.
+        fopt_hist: The values of the objective at the designs.
+        min_dfk: The convexity margin.
+
+    Returns:
+        The corrected slopes, each with the shape of its slope.
+    """
+    designs = array([asarray(alpha).real.ravel() for alpha in alpha_hist])
+    values = asarray([float(asarray(value).real) for value in fopt_hist])
+    corrected = []
+    for k, slope in enumerate(slopes_hist):
+        slope = asarray(slope).real
+        flat = slope.ravel()
+        differences = designs - designs[k]
+        # Binary designs: their differences are exact.
+        kept = np_any(differences != 0.0, axis=1)  # noqa: RUF069
+        differences = differences[kept]
+        bounds = differences @ flat - (values[kept] - values[k]) + min_dfk
+        if not bounds.size or (bounds <= 0.0).all():
+            corrected.append(slope.copy())
+            continue
+
+        correction = least_distance(differences, bounds)
+        corrected.append((flat - correction).reshape(slope.shape))
+
+    return corrected
+
+
+def _update_sensitivities_wt_secant_method(
+    self: OuterApproximationOptimizer,
+    alpha_hist: Iterable[ndarray],
+    slopes_hist: Iterable[ndarray],
+    fopt_hist: Iterable[float],
+    min_dfk: float,
+) -> Any:
+    """Correct the slopes, solving the inequalities unless they are equalities.
+
+    Args:
+        self: The master.
+        alpha_hist: The designs.
+        slopes_hist: The slopes of the cuts at the designs.
+        fopt_hist: The values of the objective at the designs.
+        min_dfk: The convexity margin.
+
+    Returns:
+        The corrected slopes.
+    """
+    if self.use_bilateral_adaptation:
+        return _original(self, alpha_hist, slopes_hist, fopt_hist, min_dfk)
+
+    return corrected_slopes(alpha_hist, slopes_hist, fopt_hist, min_dfk)
+
+
+_depth = 0
+"""How many :func:`installed` contexts are open."""
+
+
+@contextmanager
+def installed() -> Iterator[None]:
+    """Make the master correct its slopes with :func:`corrected_slopes`.
+
+    The contexts nest: the method of the master is restored when the outermost
+    one closes.
+
+    Yields:
+        Nothing.
+    """
+    global _depth  # noqa: PLW0603
+    if not _depth:
+        setattr(
+            OuterApproximationOptimizer, _NAME, _update_sensitivities_wt_secant_method
+        )
+    _depth += 1
+    try:
+        yield
+    finally:
+        _depth -= 1
+        if not _depth:
+            setattr(OuterApproximationOptimizer, _NAME, _original)
