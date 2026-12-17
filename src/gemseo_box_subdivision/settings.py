@@ -179,6 +179,16 @@ class BaseBoxSubdivisionSettings(ABC):
     changes; see :mod:`gemseo_box_subdivision._secant_fix`.
     """
 
+    stall_before_shrink: int = 3
+    """The iterations without improvement after which the trust region shrinks.
+
+    The master shrinks its radius by a factor of 0.7 every that many
+    iterations not improving the best value, down to one.
+    """
+
+    stall_before_stop: int = 10
+    """The iterations without improvement after which the master stops."""
+
     trust_region_radius: float = TRUST_REGION_RADIUS
     """The radius of the trust region of the master.
 
@@ -273,7 +283,13 @@ class BaseBoxSubdivisionSettings(ABC):
             )
             raise ValueError(msg)
 
-        for name in ("trust_region_radius", "n_parallel_points", "max_iter"):
+        for name in (
+            "trust_region_radius",
+            "n_parallel_points",
+            "max_iter",
+            "stall_before_shrink",
+            "stall_before_stop",
+        ):
             if getattr(self, name) < 1:
                 msg = f"{name} must be positive; got {getattr(self, name)}."
                 raise ValueError(msg)
@@ -417,6 +433,8 @@ class BaseBoxSubdivisionSettings(ABC):
                 1,
                 ceil(self.trust_region_radius if radius is None else radius),
             ),
+            "step_decreasing_activation": self.stall_before_shrink,
+            "upper_bound_stall": self.stall_before_stop,
         }
 
         value = self.convexity_value
