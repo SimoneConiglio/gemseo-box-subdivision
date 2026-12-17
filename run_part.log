@@ -64621,3 +64621,355 @@ E0000 00:00:1797514753.203450   18612 linear_solver.cc:1891] No solution exists.
 }
 == small
 2 variables: 800 runs
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+E0000 00:00:1797521978.874147   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521978.875432   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521978.875445   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521978.875448   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521978.875450   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521978.875452   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521978.875454   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521978.875456   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521978.875458   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521978.875460   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521978.875462   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521978.875464   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521978.875466   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521978.875468   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521978.875470   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521978.875472   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521978.875474   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521978.875476   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521978.875478   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521978.875480   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521978.875482   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.222176   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.222293   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.222302   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.222325   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.222328   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.222331   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.222334   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.222336   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.222338   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.222341   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.222342   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.222344   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.222346   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.222348   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.222359   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.222373   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.222387   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.222400   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.222414   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.222427   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.222440   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.286481   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.286583   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.286591   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.286593   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.286595   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.286598   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.286600   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.286603   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.286605   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.286607   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.286608   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.286610   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.286627   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.286629   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.286631   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.286645   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.286650   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.286663   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.286676   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.286689   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.286702   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.353501   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.353609   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.353617   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.353619   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.353621   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.353624   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.353625   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.353627   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.353629   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.353631   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.353633   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.353635   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.353637   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.353638   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.353640   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.353641   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.353643   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.353645   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.353647   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.353649   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.353651   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.517213   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.517319   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.517326   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.517328   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.517330   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.517332   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.517333   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.517335   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.517337   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.517339   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.517340   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.517342   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.517344   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.517345   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.517347   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.517349   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.517369   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.517372   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.517375   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.517376   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.517378   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.585731   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.585845   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.585855   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.585858   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.585860   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.585862   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.585864   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.585866   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.585868   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.585885   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.585887   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.585889   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.585891   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.585892   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.585894   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.585896   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.585898   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.585900   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.585901   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.585903   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.585905   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.656898   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.657015   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.657024   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.657027   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.657029   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.657031   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.657033   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.657035   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.657036   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.657038   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.657040   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.657073   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.657077   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.657079   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.657082   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.657084   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.657086   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.657088   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.657105   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.657107   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.657109   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.819337   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.819538   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.819545   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.819547   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.819549   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.819551   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.819553   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.819555   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.819556   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.819558   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.819560   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.819561   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.819563   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.819565   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.819566   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.819568   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.819570   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.819572   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.819573   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.819575   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.819577   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.846447   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.846544   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.846552   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.846554   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.846556   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.846558   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.846575   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.846577   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.846578   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.846580   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.846582   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.846584   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.846585   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.846587   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.846588   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.846590   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.846591   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.846593   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.846595   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.846596   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.846598   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+E0000 00:00:1797521979.846599   18866 linear_solver.cc:1891] No solution exists. MPSolverInterface::result_status_ = MPSOLVER_INFEASIBLE
+{'best': (0.0, 0.0), 'n_objective': (554, 554), 'n_gradient': (409, 409)} OK
+== review
+2 variables: 240 runs
+2 variables: runs of the step baselines missing
+5 variables: 240 runs
+5 variables: runs of the step baselines missing
+== round2
+{
+ "swept": {
+  "rastrigin_milli": {
+   "runs": 20,
+   "reached": 20,
+   "median_gap": 0.0,
+   "median_cost": 910.0
+  },
+  "rastrigin_kilo": {
+   "runs": 20,
+   "reached": 20,
+   "median_gap": 0.0,
+   "median_cost": 1000.0
+  }
+ },
+ "margin_100": {
+  "rastrigin_milli": {
+   "runs": 20,
+   "reached": 19,
+   "median_gap": 0.0,
+   "median_cost": 699.5
+  },
+  "rastrigin_kilo": {
+   "runs": 20,
+   "reached": 8,
+   "median_gap": 0.9949590570932899,
+   "median_cost": 477.5
+  }
+ }
+}
+{
+ "seeded": {
+  "rastrigin": {
+   "reached": 19,
+   "median_gap": 0.0,
+   "median_cost": 1000.0
+  },
+  "ackley": {
+   "reached": 20,
+   "median_gap": 1.1896720497617252e-08,
+   "median_cost": 1000.0
+  },
+  "styblinski_tang": {
+   "reached": 20,
+   "median_gap": 0.0,
+   "median_cost": 461.0
+  },
+  "griewank": {
+   "reached": 0,
+   "median_gap": 0.007396040334115006,
+   "median_cost": 1000.0
+  }
+ },
+ "swept": {
+  "rastrigin": {
+   "reached": 19,
+   "median_gap": 0.0,
+   "median_cost": 651.5
+  },
+  "ackley": {
+   "reached": 20,
+   "median_gap": 1.1896720497617252e-08,
+   "median_cost": 653.5
+  },
+  "styblinski_tang": {
+   "reached": 20,
+   "median_gap": 0.0,
+   "median_cost": 311.5
+  },
+  "griewank": {
+   "reached": 0,
+   "median_gap": 0.007396040334115006,
+   "median_cost": 632.5
+  }
+ }
+}
+{
+ "density_10": {
+  "rastrigin_milli": {
+   "runs": 20,
+   "reached": 14,
+   "median_gap": 0.0,
+   "median_cost": 2408.0
+  },
+  "rastrigin_kilo": {
+   "runs": 20,
+   "reached": 8,
+   "median_gap": 1.4924385856399383,
+   "median_cost": 2500.0
+  }
+ },
+ "density_10_margin_100": {
+  "rastrigin_milli": {
+   "runs": 20,
+   "reached": 10,
+   "median_gap": 0.4974795285466449,
+   "median_cost": 1882.5
+  },
+  "rastrigin_kilo": {
+   "runs": 20,
+   "reached": 4,
+   "median_gap": 1.9899181141865798,
+   "median_cost": 2500.0
+  }
+ }
+}
+{
+ "seeded": {
+  "rastrigin": {
+   "reached": 11,
+   "median_gap": 0.0,
+   "median_cost": 2500.0
+  },
+  "ackley": {
+   "reached": 4,
+   "median_gap": 6.010241224202014,
+   "median_cost": 2500.0
+  },
+  "styblinski_tang": {
+   "reached": 20,
+   "median_gap": 0.0,
+   "median_cost": 1619.5
+  },
+  "griewank": {
+   "reached": 0,
+   "median_gap": 0.05173291567079191,
+   "median_cost": 2500.0
+  }
+ },
+ "density_10": {
+  "rastrigin": {
+   "reached": 15,
+   "median_gap": 0.0,
+   "median_cost": 1922.5
+  },
+  "ackley": {
+   "reached": 9,
+   "median_gap": 4.944910994043999,
+   "median_cost": 2500.0
+  },
+  "styblinski_tang": {
+   "reached": 18,
+   "median_gap": 0.0,
+   "median_cost": 892.5
+  },
+  "griewank": {
+   "reached": 0,
+   "median_gap": 0.07022304302316762,
+   "median_cost": 2500.0
+  }
+ }
+}
+== small
+2 variables: 800 runs
