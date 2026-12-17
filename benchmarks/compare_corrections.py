@@ -15,8 +15,10 @@
 """Compare the two corrections of the cuts of the adaptive repair.
 
 The swept configuration is run with the cuts missing a design by the margin
-corrected by equalities on a selection of the designs (``swept``) and by the
-least multiple of their design (``swept_hamming``), on the four first problems
+corrected by equalities on a selection of the designs (``selection``) and by
+the least multiple of their design (``hamming``), the trust region shrinking
+after three, six or ten stalled iterations and the master stopping after ten,
+twenty or thirty, on the four first problems
 in two dimensions and on the ten problems in five and ten dimensions, from the
 twenty starting points, with the budgets of :mod:`benchmarks.run_round4`. The
 runs are kept in ``benchmarks/shards/problems``, the summaries in
@@ -45,12 +47,12 @@ DIMENSIONS = (2, 5, 10)
 """The numbers of design variables."""
 
 METHODS = (
-    "swept",
-    "swept_hamming",
-    "swept_stall_6_20",
-    "swept_stall_10_30",
-    "swept_hamming_stall_6_20",
-    "swept_hamming_stall_10_30",
+    "selection_3_10",
+    "hamming_3_10",
+    "selection_6_20",
+    "selection_10_30",
+    "hamming_6_20",
+    "hamming_10_30",
 )
 """The corrections and stalls compared, the reference first.
 

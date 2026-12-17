@@ -298,7 +298,7 @@ _depth = 0
 MODES = ("selection", "hamming")
 """The corrections of the cuts missing a design by the margin."""
 
-_mode = "selection"
+_mode = "hamming"
 """The correction applied, one of :data:`MODES`."""
 
 

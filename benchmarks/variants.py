@@ -468,29 +468,22 @@ EUCLIDEAN_NEAREST = {
 
 VARIANTS: dict[str, tuple[str, Callable[[Problem, int, int, int], Result]]] = {
     "swept": ("swept, 4 probes", partial(run_swept, "swept")),
-    "swept_hamming": (
-        "swept, 4 probes, Hamming correction of the cuts",
-        partial(run_swept, "swept_hamming", sweep={"adaptive_correction": "hamming"}),
-    ),
     **{
-        f"swept{suffix}_stall_{shrink}_{stop}": (
-            (f"swept, 4 probes,{label} shrink after {shrink} and stop after {stop}"
-            " stalled iterations"),
+        f"{correction}_{shrink}_{stop}": (
+            (f"swept, 4 probes, {correction} correction of the cuts, shrink after"
+            f" {shrink} and stop after {stop} stalled iterations"),
             partial(
                 run_swept,
-                f"swept{suffix}_stall_{shrink}_{stop}",
+                f"{correction}_{shrink}_{stop}",
                 sweep={
-                    **correction,
+                    "adaptive_correction": correction,
                     "stall_before_shrink": shrink,
                     "stall_before_stop": stop,
                 },
             ),
         )
-        for suffix, label, correction in (
-            ("", "", {}),
-            ("_hamming", " Hamming correction,", {"adaptive_correction": "hamming"}),
-        )
-        for shrink, stop in ((6, 20), (10, 30))
+        for correction in ("selection", "hamming")
+        for shrink, stop in ((3, 10), (6, 20), (10, 30))
     },
     "margin_100": ("calibrated, margin 100", run_calibrated),
     "seeded": ("configuration, initial boxes seeded by the start", run_seeded),

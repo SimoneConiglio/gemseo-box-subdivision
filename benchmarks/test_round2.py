@@ -22,9 +22,9 @@ from gemseo.algos.design_space import DesignSpace
 from numpy import array
 from numpy.testing import assert_allclose
 
+from benchmarks.baselines import initial_design_seeded as _initial_design_seeded
 from benchmarks.problems import PROBLEMS
 from benchmarks.problems import RASTRIGIN_SCALES
-from benchmarks.variants import _initial_design_seeded
 
 
 @pytest.mark.parametrize(("label", "scale"), RASTRIGIN_SCALES.items())

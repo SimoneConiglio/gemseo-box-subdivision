@@ -115,7 +115,7 @@
     ]
    },
    "summary": {
-    "swept": {
+    "selection_3_10": {
      "rastrigin": {
       "reached": 20,
       "median_gap": 0.0,
@@ -141,7 +141,7 @@
       "area": 0.8209125
      }
     },
-    "swept_hamming": {
+    "hamming_3_10": {
      "rastrigin": {
       "reached": 20,
       "median_gap": 0.0,
@@ -167,7 +167,7 @@
       "area": 0.77326
      }
     },
-    "swept_stall_6_20": {
+    "selection_6_20": {
      "rastrigin": {
       "reached": 20,
       "median_gap": 0.0,
@@ -193,7 +193,7 @@
       "area": 0.8221475
      }
     },
-    "swept_stall_10_30": {
+    "selection_10_30": {
      "rastrigin": {
       "reached": 20,
       "median_gap": 0.0,
@@ -219,7 +219,7 @@
       "area": 0.8221475
      }
     },
-    "swept_hamming_stall_6_20": {
+    "hamming_6_20": {
      "rastrigin": {
       "reached": 19,
       "median_gap": 0.0,
@@ -245,7 +245,7 @@
       "area": 0.7730349999999999
      }
     },
-    "swept_hamming_stall_10_30": {
+    "hamming_10_30": {
      "rastrigin": {
       "reached": 19,
       "median_gap": 0.0,
@@ -273,37 +273,37 @@
     }
    },
    "time_s": {
-    "swept": {
+    "selection_3_10": {
      "rastrigin": 2.3597403429999986,
      "ackley": 2.833646236999982,
      "styblinski_tang": 2.7973501540000143,
      "griewank": 2.7478142229999776
     },
-    "swept_hamming": {
+    "hamming_3_10": {
      "rastrigin": 3.1142998555000077,
      "ackley": 3.060317209499999,
      "styblinski_tang": 3.2665199065000365,
      "griewank": 2.5487938745000065
     },
-    "swept_stall_6_20": {
+    "selection_6_20": {
      "rastrigin": 3.824369774999994,
      "ackley": 5.2795632034999755,
      "styblinski_tang": 5.121002438999994,
      "griewank": 4.478798181499997
     },
-    "swept_stall_10_30": {
+    "selection_10_30": {
      "rastrigin": 5.417138915999999,
      "ackley": 6.1223702984999875,
      "styblinski_tang": 8.475407127000011,
      "griewank": 5.743786462500026
     },
-    "swept_hamming_stall_6_20": {
+    "hamming_6_20": {
      "rastrigin": 3.8237176785000315,
      "ackley": 3.8847921424999754,
      "styblinski_tang": 4.558680984999967,
      "griewank": 3.4435344414999918
     },
-    "swept_hamming_stall_10_30": {
+    "hamming_10_30": {
      "rastrigin": 3.8927095264999707,
      "ackley": 4.484240341999964,
      "styblinski_tang": 6.5897846570000524,
@@ -312,7 +312,7 @@
    },
    "tests": [
     {
-     "baseline": "swept_hamming",
+     "baseline": "hamming_3_10",
      "problem": "rastrigin",
      "reached": [
       20,
@@ -330,7 +330,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming",
+     "baseline": "hamming_3_10",
      "problem": "ackley",
      "reached": [
       20,
@@ -348,7 +348,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming",
+     "baseline": "hamming_3_10",
      "problem": "styblinski_tang",
      "reached": [
       20,
@@ -366,7 +366,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming",
+     "baseline": "hamming_3_10",
      "problem": "griewank",
      "reached": [
       0,
@@ -384,7 +384,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_6_20",
+     "baseline": "selection_6_20",
      "problem": "rastrigin",
      "reached": [
       20,
@@ -402,7 +402,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_6_20",
+     "baseline": "selection_6_20",
      "problem": "ackley",
      "reached": [
       20,
@@ -420,7 +420,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_6_20",
+     "baseline": "selection_6_20",
      "problem": "styblinski_tang",
      "reached": [
       20,
@@ -438,7 +438,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_6_20",
+     "baseline": "selection_6_20",
      "problem": "griewank",
      "reached": [
       0,
@@ -456,7 +456,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_10_30",
+     "baseline": "selection_10_30",
      "problem": "rastrigin",
      "reached": [
       20,
@@ -474,7 +474,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_10_30",
+     "baseline": "selection_10_30",
      "problem": "ackley",
      "reached": [
       20,
@@ -492,7 +492,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_10_30",
+     "baseline": "selection_10_30",
      "problem": "styblinski_tang",
      "reached": [
       20,
@@ -510,7 +510,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_10_30",
+     "baseline": "selection_10_30",
      "problem": "griewank",
      "reached": [
       0,
@@ -528,7 +528,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "problem": "rastrigin",
      "reached": [
       20,
@@ -546,7 +546,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "problem": "ackley",
      "reached": [
       20,
@@ -564,7 +564,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "problem": "styblinski_tang",
      "reached": [
       20,
@@ -582,7 +582,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "problem": "griewank",
      "reached": [
       0,
@@ -600,7 +600,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "problem": "rastrigin",
      "reached": [
       20,
@@ -618,7 +618,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "problem": "ackley",
      "reached": [
       20,
@@ -636,7 +636,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "problem": "styblinski_tang",
      "reached": [
       20,
@@ -654,7 +654,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "problem": "griewank",
      "reached": [
       0,
@@ -674,7 +674,7 @@
    ],
    "areas": [
     {
-     "baseline": "swept_hamming",
+     "baseline": "hamming_3_10",
      "area_method": 0.8616699999999999,
      "area_baseline": 0.835278125,
      "difference": 0.026391875000000016,
@@ -684,7 +684,7 @@
      ]
     },
     {
-     "baseline": "swept_stall_6_20",
+     "baseline": "selection_6_20",
      "area_method": 0.8616699999999999,
      "area_baseline": 0.8619787500000001,
      "difference": -0.00030875000000000206,
@@ -694,7 +694,7 @@
      ]
     },
     {
-     "baseline": "swept_stall_10_30",
+     "baseline": "selection_10_30",
      "area_method": 0.8616699999999999,
      "area_baseline": 0.8619787500000001,
      "difference": -0.00030875000000000206,
@@ -704,7 +704,7 @@
      ]
     },
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "area_method": 0.8616699999999999,
      "area_baseline": 0.834975625,
      "difference": 0.026694375000000027,
@@ -714,7 +714,7 @@
      ]
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "area_method": 0.8616699999999999,
      "area_baseline": 0.834975625,
      "difference": 0.026694375000000027,
@@ -726,7 +726,7 @@
    ],
    "areas_hamming": [
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "area_method": 0.835278125,
      "area_baseline": 0.834975625,
      "difference": 0.0003025000000000111,
@@ -736,7 +736,7 @@
      ]
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "area_method": 0.835278125,
      "area_baseline": 0.834975625,
      "difference": 0.0003025000000000111,
@@ -971,7 +971,7 @@
     ]
    },
    "summary": {
-    "swept": {
+    "selection_3_10": {
      "rastrigin": {
       "reached": 0,
       "median_gap": 4.974795285466456,
@@ -1033,7 +1033,7 @@
       "area": 0.9571530000000001
      }
     },
-    "swept_hamming": {
+    "hamming_3_10": {
      "rastrigin": {
       "reached": 0,
       "median_gap": 4.974795285466456,
@@ -1095,7 +1095,7 @@
       "area": 0.956796
      }
     },
-    "swept_stall_6_20": {
+    "selection_6_20": {
      "rastrigin": {
       "reached": 0,
       "median_gap": 4.974795285466456,
@@ -1157,7 +1157,7 @@
       "area": 0.9571530000000001
      }
     },
-    "swept_stall_10_30": {
+    "selection_10_30": {
      "rastrigin": {
       "reached": 0,
       "median_gap": 4.974795285466456,
@@ -1219,7 +1219,7 @@
       "area": 0.9571530000000001
      }
     },
-    "swept_hamming_stall_6_20": {
+    "hamming_6_20": {
      "rastrigin": {
       "reached": 0,
       "median_gap": 4.974795285466456,
@@ -1281,7 +1281,7 @@
       "area": 0.956796
      }
     },
-    "swept_hamming_stall_10_30": {
+    "hamming_10_30": {
      "rastrigin": {
       "reached": 0,
       "median_gap": 4.974795285466456,
@@ -1345,7 +1345,7 @@
     }
    },
    "time_s": {
-    "swept": {
+    "selection_3_10": {
      "rastrigin": 1.29770322600001,
      "ackley": 0.7283914094999773,
      "styblinski_tang": 0.5213768640000467,
@@ -1357,7 +1357,7 @@
      "rastrigin_rotated": 0.6876756289999548,
      "styblinski_tang_rotated": 1.0481136340000035
     },
-    "swept_hamming": {
+    "hamming_3_10": {
      "rastrigin": 1.5540176200000246,
      "ackley": 1.500588319999963,
      "styblinski_tang": 2.3725564879999865,
@@ -1369,7 +1369,7 @@
      "rastrigin_rotated": 1.9545104800000104,
      "styblinski_tang_rotated": 1.820538901500015
     },
-    "swept_stall_6_20": {
+    "selection_6_20": {
      "rastrigin": 2.1561687955000366,
      "ackley": 0.759974628000009,
      "styblinski_tang": 0.613813743000037,
@@ -1381,7 +1381,7 @@
      "rastrigin_rotated": 0.7326960999999415,
      "styblinski_tang_rotated": 1.0646408725000356
     },
-    "swept_stall_10_30": {
+    "selection_10_30": {
      "rastrigin": 2.390597284000023,
      "ackley": 0.8540352654999879,
      "styblinski_tang": 0.5866044170000464,
@@ -1393,7 +1393,7 @@
      "rastrigin_rotated": 0.856002750000016,
      "styblinski_tang_rotated": 1.1714301124999906
     },
-    "swept_hamming_stall_6_20": {
+    "hamming_6_20": {
      "rastrigin": 2.0263484485000163,
      "ackley": 2.635139828499973,
      "styblinski_tang": 2.7245874100000265,
@@ -1405,7 +1405,7 @@
      "rastrigin_rotated": 3.090956731999995,
      "styblinski_tang_rotated": 3.43764792449997
     },
-    "swept_hamming_stall_10_30": {
+    "hamming_10_30": {
      "rastrigin": 2.0347358800000848,
      "ackley": 2.4429576549999865,
      "styblinski_tang": 2.814795353500017,
@@ -1420,7 +1420,7 @@
    },
    "tests": [
     {
-     "baseline": "swept_hamming",
+     "baseline": "hamming_3_10",
      "problem": "rastrigin",
      "reached": [
       0,
@@ -1438,7 +1438,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming",
+     "baseline": "hamming_3_10",
      "problem": "ackley",
      "reached": [
       0,
@@ -1456,7 +1456,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming",
+     "baseline": "hamming_3_10",
      "problem": "styblinski_tang",
      "reached": [
       19,
@@ -1474,7 +1474,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming",
+     "baseline": "hamming_3_10",
      "problem": "griewank",
      "reached": [
       0,
@@ -1492,7 +1492,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming",
+     "baseline": "hamming_3_10",
      "problem": "schwefel",
      "reached": [
       11,
@@ -1510,7 +1510,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming",
+     "baseline": "hamming_3_10",
      "problem": "michalewicz",
      "reached": [
       0,
@@ -1528,7 +1528,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming",
+     "baseline": "hamming_3_10",
      "problem": "levy",
      "reached": [
       19,
@@ -1546,7 +1546,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming",
+     "baseline": "hamming_3_10",
      "problem": "lunacek",
      "reached": [
       17,
@@ -1564,7 +1564,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming",
+     "baseline": "hamming_3_10",
      "problem": "rastrigin_rotated",
      "reached": [
       0,
@@ -1582,7 +1582,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming",
+     "baseline": "hamming_3_10",
      "problem": "styblinski_tang_rotated",
      "reached": [
       20,
@@ -1600,7 +1600,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_6_20",
+     "baseline": "selection_6_20",
      "problem": "rastrigin",
      "reached": [
       0,
@@ -1618,7 +1618,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_6_20",
+     "baseline": "selection_6_20",
      "problem": "ackley",
      "reached": [
       0,
@@ -1636,7 +1636,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_6_20",
+     "baseline": "selection_6_20",
      "problem": "styblinski_tang",
      "reached": [
       19,
@@ -1654,7 +1654,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_6_20",
+     "baseline": "selection_6_20",
      "problem": "griewank",
      "reached": [
       0,
@@ -1672,7 +1672,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_6_20",
+     "baseline": "selection_6_20",
      "problem": "schwefel",
      "reached": [
       11,
@@ -1690,7 +1690,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_6_20",
+     "baseline": "selection_6_20",
      "problem": "michalewicz",
      "reached": [
       0,
@@ -1708,7 +1708,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_6_20",
+     "baseline": "selection_6_20",
      "problem": "levy",
      "reached": [
       19,
@@ -1726,7 +1726,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_6_20",
+     "baseline": "selection_6_20",
      "problem": "lunacek",
      "reached": [
       17,
@@ -1744,7 +1744,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_6_20",
+     "baseline": "selection_6_20",
      "problem": "rastrigin_rotated",
      "reached": [
       0,
@@ -1762,7 +1762,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_6_20",
+     "baseline": "selection_6_20",
      "problem": "styblinski_tang_rotated",
      "reached": [
       20,
@@ -1780,7 +1780,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_10_30",
+     "baseline": "selection_10_30",
      "problem": "rastrigin",
      "reached": [
       0,
@@ -1798,7 +1798,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_10_30",
+     "baseline": "selection_10_30",
      "problem": "ackley",
      "reached": [
       0,
@@ -1816,7 +1816,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_10_30",
+     "baseline": "selection_10_30",
      "problem": "styblinski_tang",
      "reached": [
       19,
@@ -1834,7 +1834,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_10_30",
+     "baseline": "selection_10_30",
      "problem": "griewank",
      "reached": [
       0,
@@ -1852,7 +1852,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_10_30",
+     "baseline": "selection_10_30",
      "problem": "schwefel",
      "reached": [
       11,
@@ -1870,7 +1870,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_10_30",
+     "baseline": "selection_10_30",
      "problem": "michalewicz",
      "reached": [
       0,
@@ -1888,7 +1888,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_10_30",
+     "baseline": "selection_10_30",
      "problem": "levy",
      "reached": [
       19,
@@ -1906,7 +1906,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_10_30",
+     "baseline": "selection_10_30",
      "problem": "lunacek",
      "reached": [
       17,
@@ -1924,7 +1924,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_10_30",
+     "baseline": "selection_10_30",
      "problem": "rastrigin_rotated",
      "reached": [
       0,
@@ -1942,7 +1942,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_10_30",
+     "baseline": "selection_10_30",
      "problem": "styblinski_tang_rotated",
      "reached": [
       20,
@@ -1960,7 +1960,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "problem": "rastrigin",
      "reached": [
       0,
@@ -1978,7 +1978,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "problem": "ackley",
      "reached": [
       0,
@@ -1996,7 +1996,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "problem": "styblinski_tang",
      "reached": [
       19,
@@ -2014,7 +2014,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "problem": "griewank",
      "reached": [
       0,
@@ -2032,7 +2032,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "problem": "schwefel",
      "reached": [
       11,
@@ -2050,7 +2050,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "problem": "michalewicz",
      "reached": [
       0,
@@ -2068,7 +2068,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "problem": "levy",
      "reached": [
       19,
@@ -2086,7 +2086,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "problem": "lunacek",
      "reached": [
       17,
@@ -2104,7 +2104,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "problem": "rastrigin_rotated",
      "reached": [
       0,
@@ -2122,7 +2122,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "problem": "styblinski_tang_rotated",
      "reached": [
       20,
@@ -2140,7 +2140,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "problem": "rastrigin",
      "reached": [
       0,
@@ -2158,7 +2158,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "problem": "ackley",
      "reached": [
       0,
@@ -2176,7 +2176,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "problem": "styblinski_tang",
      "reached": [
       19,
@@ -2194,7 +2194,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "problem": "griewank",
      "reached": [
       0,
@@ -2212,7 +2212,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "problem": "schwefel",
      "reached": [
       11,
@@ -2230,7 +2230,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "problem": "michalewicz",
      "reached": [
       0,
@@ -2248,7 +2248,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "problem": "levy",
      "reached": [
       19,
@@ -2266,7 +2266,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "problem": "lunacek",
      "reached": [
       17,
@@ -2284,7 +2284,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "problem": "rastrigin_rotated",
      "reached": [
       0,
@@ -2302,7 +2302,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "problem": "styblinski_tang_rotated",
      "reached": [
       20,
@@ -2322,7 +2322,7 @@
    ],
    "areas": [
     {
-     "baseline": "swept_hamming",
+     "baseline": "hamming_3_10",
      "area_method": 0.8968638999999999,
      "area_baseline": 0.9072067,
      "difference": -0.01034279999999999,
@@ -2332,7 +2332,7 @@
      ]
     },
     {
-     "baseline": "swept_stall_6_20",
+     "baseline": "selection_6_20",
      "area_method": 0.8968638999999999,
      "area_baseline": 0.8968638999999999,
      "difference": 0.0,
@@ -2342,7 +2342,7 @@
      ]
     },
     {
-     "baseline": "swept_stall_10_30",
+     "baseline": "selection_10_30",
      "area_method": 0.8968638999999999,
      "area_baseline": 0.8968638999999999,
      "difference": 0.0,
@@ -2352,7 +2352,7 @@
      ]
     },
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "area_method": 0.8968638999999999,
      "area_baseline": 0.9073691,
      "difference": -0.010505199999999992,
@@ -2362,7 +2362,7 @@
      ]
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "area_method": 0.8968638999999999,
      "area_baseline": 0.9073691,
      "difference": -0.010505199999999992,
@@ -2374,7 +2374,7 @@
    ],
    "areas_hamming": [
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "area_method": 0.9072067,
      "area_baseline": 0.9073691,
      "difference": -0.00016240000000000143,
@@ -2384,7 +2384,7 @@
      ]
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "area_method": 0.9072067,
      "area_baseline": 0.9073691,
      "difference": -0.00016240000000000143,
@@ -2619,7 +2619,7 @@
     ]
    },
    "summary": {
-    "swept": {
+    "selection_3_10": {
      "rastrigin": {
       "reached": 0,
       "median_gap": 17.143084253349357,
@@ -2681,7 +2681,7 @@
       "area": 0.703697
      }
     },
-    "swept_hamming": {
+    "hamming_3_10": {
      "rastrigin": {
       "reached": 0,
       "median_gap": 17.143084252652557,
@@ -2743,7 +2743,7 @@
       "area": 0.765954
      }
     },
-    "swept_stall_6_20": {
+    "selection_6_20": {
      "rastrigin": {
       "reached": 0,
       "median_gap": 17.14302516588144,
@@ -2805,7 +2805,7 @@
       "area": 0.715419
      }
     },
-    "swept_stall_10_30": {
+    "selection_10_30": {
      "rastrigin": {
       "reached": 0,
       "median_gap": 17.14302516588144,
@@ -2867,7 +2867,7 @@
       "area": 0.715419
      }
     },
-    "swept_hamming_stall_6_20": {
+    "hamming_6_20": {
      "rastrigin": {
       "reached": 0,
       "median_gap": 17.14308424982361,
@@ -2929,7 +2929,7 @@
       "area": 0.767336
      }
     },
-    "swept_hamming_stall_10_30": {
+    "hamming_10_30": {
      "rastrigin": {
       "reached": 0,
       "median_gap": 17.14308424699466,
@@ -2993,7 +2993,7 @@
     }
    },
    "time_s": {
-    "swept": {
+    "selection_3_10": {
      "rastrigin": 1.9233296795000001,
      "ackley": 1.6670961764999674,
      "styblinski_tang": 2.260324290500023,
@@ -3005,7 +3005,7 @@
      "rastrigin_rotated": 3.1056898199999523,
      "styblinski_tang_rotated": 2.3728895384998623
     },
-    "swept_hamming": {
+    "hamming_3_10": {
      "rastrigin": 1.7631204685000057,
      "ackley": 1.9612854559999278,
      "styblinski_tang": 2.2298115369999323,
@@ -3017,7 +3017,7 @@
      "rastrigin_rotated": 2.4070969540000533,
      "styblinski_tang_rotated": 2.501006031499969
     },
-    "swept_stall_6_20": {
+    "selection_6_20": {
      "rastrigin": 4.79956851399993,
      "ackley": 2.3401795739999898,
      "styblinski_tang": 2.9159258769999497,
@@ -3029,7 +3029,7 @@
      "rastrigin_rotated": 6.5985909894999395,
      "styblinski_tang_rotated": 3.697152898499894
     },
-    "swept_stall_10_30": {
+    "selection_10_30": {
      "rastrigin": 4.993187643999931,
      "ackley": 2.188560088000031,
      "styblinski_tang": 2.893123009000078,
@@ -3041,7 +3041,7 @@
      "rastrigin_rotated": 8.457954159999986,
      "styblinski_tang_rotated": 4.126503215500065
     },
-    "swept_hamming_stall_6_20": {
+    "hamming_6_20": {
      "rastrigin": 4.65822103749997,
      "ackley": 3.363207443500073,
      "styblinski_tang": 3.930051331500067,
@@ -3053,7 +3053,7 @@
      "rastrigin_rotated": 4.122878277499922,
      "styblinski_tang_rotated": 3.5189655120000225
     },
-    "swept_hamming_stall_10_30": {
+    "hamming_10_30": {
      "rastrigin": 4.973711576000142,
      "ackley": 5.23209491800003,
      "styblinski_tang": 5.953646891999938,
@@ -3068,7 +3068,7 @@
    },
    "tests": [
     {
-     "baseline": "swept_hamming",
+     "baseline": "hamming_3_10",
      "problem": "rastrigin",
      "reached": [
       0,
@@ -3086,7 +3086,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming",
+     "baseline": "hamming_3_10",
      "problem": "ackley",
      "reached": [
       0,
@@ -3104,7 +3104,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming",
+     "baseline": "hamming_3_10",
      "problem": "styblinski_tang",
      "reached": [
       20,
@@ -3122,7 +3122,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming",
+     "baseline": "hamming_3_10",
      "problem": "griewank",
      "reached": [
       0,
@@ -3140,7 +3140,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming",
+     "baseline": "hamming_3_10",
      "problem": "schwefel",
      "reached": [
       0,
@@ -3158,7 +3158,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming",
+     "baseline": "hamming_3_10",
      "problem": "michalewicz",
      "reached": [
       0,
@@ -3176,7 +3176,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming",
+     "baseline": "hamming_3_10",
      "problem": "levy",
      "reached": [
       15,
@@ -3194,7 +3194,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming",
+     "baseline": "hamming_3_10",
      "problem": "lunacek",
      "reached": [
       14,
@@ -3212,7 +3212,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming",
+     "baseline": "hamming_3_10",
      "problem": "rastrigin_rotated",
      "reached": [
       0,
@@ -3230,7 +3230,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming",
+     "baseline": "hamming_3_10",
      "problem": "styblinski_tang_rotated",
      "reached": [
       16,
@@ -3248,7 +3248,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_6_20",
+     "baseline": "selection_6_20",
      "problem": "rastrigin",
      "reached": [
       0,
@@ -3266,7 +3266,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_6_20",
+     "baseline": "selection_6_20",
      "problem": "ackley",
      "reached": [
       0,
@@ -3284,7 +3284,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_6_20",
+     "baseline": "selection_6_20",
      "problem": "styblinski_tang",
      "reached": [
       20,
@@ -3302,7 +3302,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_6_20",
+     "baseline": "selection_6_20",
      "problem": "griewank",
      "reached": [
       0,
@@ -3320,7 +3320,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_6_20",
+     "baseline": "selection_6_20",
      "problem": "schwefel",
      "reached": [
       0,
@@ -3338,7 +3338,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_6_20",
+     "baseline": "selection_6_20",
      "problem": "michalewicz",
      "reached": [
       0,
@@ -3356,7 +3356,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_6_20",
+     "baseline": "selection_6_20",
      "problem": "levy",
      "reached": [
       15,
@@ -3374,7 +3374,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_6_20",
+     "baseline": "selection_6_20",
      "problem": "lunacek",
      "reached": [
       14,
@@ -3392,7 +3392,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_6_20",
+     "baseline": "selection_6_20",
      "problem": "rastrigin_rotated",
      "reached": [
       0,
@@ -3410,7 +3410,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_6_20",
+     "baseline": "selection_6_20",
      "problem": "styblinski_tang_rotated",
      "reached": [
       16,
@@ -3428,7 +3428,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_10_30",
+     "baseline": "selection_10_30",
      "problem": "rastrigin",
      "reached": [
       0,
@@ -3446,7 +3446,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_10_30",
+     "baseline": "selection_10_30",
      "problem": "ackley",
      "reached": [
       0,
@@ -3464,7 +3464,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_10_30",
+     "baseline": "selection_10_30",
      "problem": "styblinski_tang",
      "reached": [
       20,
@@ -3482,7 +3482,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_10_30",
+     "baseline": "selection_10_30",
      "problem": "griewank",
      "reached": [
       0,
@@ -3500,7 +3500,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_10_30",
+     "baseline": "selection_10_30",
      "problem": "schwefel",
      "reached": [
       0,
@@ -3518,7 +3518,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_10_30",
+     "baseline": "selection_10_30",
      "problem": "michalewicz",
      "reached": [
       0,
@@ -3536,7 +3536,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_10_30",
+     "baseline": "selection_10_30",
      "problem": "levy",
      "reached": [
       15,
@@ -3554,7 +3554,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_10_30",
+     "baseline": "selection_10_30",
      "problem": "lunacek",
      "reached": [
       14,
@@ -3572,7 +3572,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_10_30",
+     "baseline": "selection_10_30",
      "problem": "rastrigin_rotated",
      "reached": [
       0,
@@ -3590,7 +3590,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_stall_10_30",
+     "baseline": "selection_10_30",
      "problem": "styblinski_tang_rotated",
      "reached": [
       16,
@@ -3608,7 +3608,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "problem": "rastrigin",
      "reached": [
       0,
@@ -3626,7 +3626,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "problem": "ackley",
      "reached": [
       0,
@@ -3644,7 +3644,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "problem": "styblinski_tang",
      "reached": [
       20,
@@ -3662,7 +3662,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "problem": "griewank",
      "reached": [
       0,
@@ -3680,7 +3680,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "problem": "schwefel",
      "reached": [
       0,
@@ -3698,7 +3698,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "problem": "michalewicz",
      "reached": [
       0,
@@ -3716,7 +3716,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "problem": "levy",
      "reached": [
       15,
@@ -3734,7 +3734,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "problem": "lunacek",
      "reached": [
       14,
@@ -3752,7 +3752,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "problem": "rastrigin_rotated",
      "reached": [
       0,
@@ -3770,7 +3770,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "problem": "styblinski_tang_rotated",
      "reached": [
       16,
@@ -3788,7 +3788,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "problem": "rastrigin",
      "reached": [
       0,
@@ -3806,7 +3806,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "problem": "ackley",
      "reached": [
       0,
@@ -3824,7 +3824,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "problem": "styblinski_tang",
      "reached": [
       20,
@@ -3842,7 +3842,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "problem": "griewank",
      "reached": [
       0,
@@ -3860,7 +3860,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "problem": "schwefel",
      "reached": [
       0,
@@ -3878,7 +3878,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "problem": "michalewicz",
      "reached": [
       0,
@@ -3896,7 +3896,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "problem": "levy",
      "reached": [
       15,
@@ -3914,7 +3914,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "problem": "lunacek",
      "reached": [
       14,
@@ -3932,7 +3932,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "problem": "rastrigin_rotated",
      "reached": [
       0,
@@ -3950,7 +3950,7 @@
      "p_gap_holm": 1.0
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "problem": "styblinski_tang_rotated",
      "reached": [
       16,
@@ -3970,7 +3970,7 @@
    ],
    "areas": [
     {
-     "baseline": "swept_hamming",
+     "baseline": "hamming_3_10",
      "area_method": 0.7600400999999999,
      "area_baseline": 0.7581953,
      "difference": 0.0018448000000000297,
@@ -3980,7 +3980,7 @@
      ]
     },
     {
-     "baseline": "swept_stall_6_20",
+     "baseline": "selection_6_20",
      "area_method": 0.7600400999999999,
      "area_baseline": 0.7688355,
      "difference": -0.008795400000000009,
@@ -3990,7 +3990,7 @@
      ]
     },
     {
-     "baseline": "swept_stall_10_30",
+     "baseline": "selection_10_30",
      "area_method": 0.7600400999999999,
      "area_baseline": 0.7689109000000001,
      "difference": -0.008870800000000007,
@@ -4000,7 +4000,7 @@
      ]
     },
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "area_method": 0.7600400999999999,
      "area_baseline": 0.7641545,
      "difference": -0.0041143999999999955,
@@ -4010,7 +4010,7 @@
      ]
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "area_method": 0.7600400999999999,
      "area_baseline": 0.7641545,
      "difference": -0.0041143999999999955,
@@ -4022,7 +4022,7 @@
    ],
    "areas_hamming": [
     {
-     "baseline": "swept_hamming_stall_6_20",
+     "baseline": "hamming_6_20",
      "area_method": 0.7581953,
      "area_baseline": 0.7641545,
      "difference": -0.005959200000000026,
@@ -4032,7 +4032,7 @@
      ]
     },
     {
-     "baseline": "swept_hamming_stall_10_30",
+     "baseline": "hamming_10_30",
      "area_method": 0.7581953,
      "area_baseline": 0.7641545,
      "difference": -0.005959200000000026,

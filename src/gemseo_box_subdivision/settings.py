@@ -170,7 +170,7 @@ class BaseBoxSubdivisionSettings(ABC):
     :meth:`.BoxSubdivisionSettings.to_master_settings`.
     """
 
-    adaptive_correction: str = "selection"
+    adaptive_correction: str = "hamming"
     r"""How the adaptive repair corrects a cut missing a design by the margin.
 
     ``"selection"`` asks the equalities of the master on a selection of the
@@ -179,14 +179,14 @@ class BaseBoxSubdivisionSettings(ABC):
     changes; see :mod:`gemseo_box_subdivision._secant_fix`.
     """
 
-    stall_before_shrink: int = 3
+    stall_before_shrink: int = 6
     """The iterations without improvement after which the trust region shrinks.
 
     The master shrinks its radius by a factor of 0.7 every that many
     iterations not improving the best value, down to one.
     """
 
-    stall_before_stop: int = 10
+    stall_before_stop: int = 20
     """The iterations without improvement after which the master stops."""
 
     trust_region_radius: float = TRUST_REGION_RADIUS
