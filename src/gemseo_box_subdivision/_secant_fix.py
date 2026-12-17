@@ -46,6 +46,11 @@ for distinct one-hot designs with as many ones each, $c_k = -M \alpha_k$
 satisfies every inequality for $M$ large enough. Where the cut already satisfies
 them all, the slope is kept.
 
+Within :func:`correction` with the mode ``"hamming"``, the cuts missing a
+design are corrected by $c_k = -t \alpha_k$ instead, $t$ being the least that
+satisfies every inequality: the cut is lowered by $t$ for each binary of
+$\alpha_k$ a design changes, at the designs not evaluated too.
+
 The bilateral adaptation of the master, which asks for the equalities, is left
 to the master. The correction applies within :func:`installed` only.
 """
@@ -160,12 +165,41 @@ def _selected_correction(differences: ndarray, bounds: ndarray) -> ndarray:
     return least_distance(differences, bounds)
 
 
+def _hamming_correction(
+    differences: ndarray, bounds: ndarray, design: ndarray
+) -> ndarray:
+    r"""Return the least multiple of the design meeting every inequality.
+
+    The correction is $c = -t \alpha_k$: it lowers the cut at any design
+    $\alpha$ by $t \alpha_k \\cdot (\alpha_k - \alpha)$, the number of ones of
+    $\alpha_k$ that $\alpha$ does not have, at the designs not evaluated too, so
+    that a margin growing without bound lowers the cut everywhere but at
+    $\alpha_k$. Where a design has every one of $\alpha_k$, no multiple lowers
+    the cut there, and the correction is :func:`least_distance`.
+
+    Args:
+        differences: The differences of the designs with the one of the cut.
+        bounds: The right-hand sides of the inequalities.
+        design: The design of the cut.
+
+    Returns:
+        The correction.
+    """
+    distances = -(differences @ design)
+    violated = bounds > 0.0
+    if (distances[violated] <= 0.0).any():
+        return least_distance(differences, bounds)
+
+    return -float((bounds[violated] / distances[violated]).max()) * design
+
+
 def corrected_slopes(
     alpha_hist: Iterable[ndarray],
     slopes_hist: Iterable[ndarray],
     fopt_hist: Iterable[float],
     min_dfk: float,
     master_slopes: Iterable[ndarray] | None = None,
+    mode: str = "selection",
 ) -> list[ndarray]:
     """Return the slopes corrected so that each cut passes below the others.
 
@@ -177,6 +211,10 @@ def corrected_slopes(
         master_slopes: The slopes corrected by the master, kept for the cuts
             they make pass below every other design by the margin.
             If ``None``, every cut is corrected by :func:`_selected_correction`.
+            Used by the ``"selection"`` mode only.
+        mode: The correction of the cuts missing a design by the margin,
+            ``"selection"``, see :func:`_selected_correction`, or ``"hamming"``,
+            see :func:`_hamming_correction`.
 
     Returns:
         The corrected slopes, each with the shape of its slope.
@@ -195,6 +233,11 @@ def corrected_slopes(
         bounds = differences @ flat - (values[kept] - values[k]) + min_dfk
         if not bounds.size or (bounds <= 0.0).all():
             corrected.append(slope.copy())
+            continue
+
+        if mode == "hamming":
+            correction = _hamming_correction(differences, bounds, designs[k])
+            corrected.append((flat - correction).reshape(slope.shape))
             continue
 
         if master_slopes is not None:
@@ -230,6 +273,11 @@ def _update_sensitivities_wt_secant_method(
     Returns:
         The corrected slopes.
     """
+    if _mode == "hamming" and not self.use_bilateral_adaptation:
+        return corrected_slopes(
+            alpha_hist, slopes_hist, fopt_hist, min_dfk, mode="hamming"
+        )
+
     master = _original(self, alpha_hist, slopes_hist, fopt_hist, min_dfk)
     if self.use_bilateral_adaptation:
         return master
@@ -239,6 +287,37 @@ def _update_sensitivities_wt_secant_method(
 
 _depth = 0
 """How many :func:`installed` contexts are open."""
+
+MODES = ("selection", "hamming")
+"""The corrections of the cuts missing a design by the margin."""
+
+_mode = "selection"
+"""The correction applied, one of :data:`MODES`."""
+
+
+@contextmanager
+def correction(mode: str) -> Iterator[None]:
+    """Correct the cuts missing a design by the margin as ``mode`` says.
+
+    Args:
+        mode: One of :data:`MODES`.
+
+    Yields:
+        Nothing.
+
+    Raises:
+        ValueError: When the mode is unknown.
+    """
+    global _mode  # noqa: PLW0603
+    if mode not in MODES:
+        msg = f"The correction must be one of {list(MODES)}; got {mode!r}."
+        raise ValueError(msg)
+
+    previous, _mode = _mode, mode
+    try:
+        yield
+    finally:
+        _mode = previous
 
 
 @contextmanager

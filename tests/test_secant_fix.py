@@ -178,3 +178,55 @@ def test_large_bounds() -> None:
     slopes = [array([0.0, 2.0e8]), array([0.0, 0.0])]
     corrected = _secant_fix.corrected_slopes(alphas, slopes, [0.0, 0.0], MARGIN)
     assert _worst_gap(alphas, corrected, [0.0, 0.0]) > -1e-8 * 2.0e8
+
+
+@pytest.mark.parametrize(("n_variables", "n_designs"), [(5, 8), (5, 30), (20, 80)])
+def test_hamming_satisfies_inequalities(n_variables: int, n_designs: int) -> None:
+    """The Hamming correction makes every cut pass below every other design."""
+    alphas, slopes, values = _history(n_variables, n_designs)
+    corrected = _secant_fix.corrected_slopes(
+        alphas, slopes, values, MARGIN, mode="hamming"
+    )
+    assert _worst_gap(alphas, corrected, values) > -1e-8
+
+
+def test_hamming_lowers_unevaluated_designs() -> None:
+    """A growing margin lowers the cuts at a design not evaluated."""
+    alphas, slopes, values = _history(3, 7, seed=3)
+    unevaluated = next(
+        eye(2)[[a, b, c]].ravel()
+        for a in (0, 1)
+        for b in (0, 1)
+        for c in (0, 1)
+        if not any((eye(2)[[a, b, c]].ravel() == x).all() for x in alphas)
+    )
+
+    def lower_bound(margin: float) -> float:
+        corrected = _secant_fix.corrected_slopes(
+            alphas, slopes, values, margin, mode="hamming"
+        )
+        return max(
+            v + s @ (unevaluated - a)
+            for a, s, v in zip(alphas, corrected, values, strict=True)
+        )
+
+    assert lower_bound(1000.0) < lower_bound(10.0) - 300.0
+
+
+def test_hamming_correction_is_a_multiple() -> None:
+    """The Hamming correction is the least multiple of the design."""
+    alphas = [array([1.0, 0.0]), array([0.0, 1.0])]
+    slopes = [array([0.0, 2.0]), array([0.0, 0.0])]
+    corrected = _secant_fix.corrected_slopes(
+        alphas, slopes, [0.0, 0.0], MARGIN, mode="hamming"
+    )
+    assert_allclose(corrected[0], [2.1, 2.0])
+
+
+def test_correction_switch() -> None:
+    """The mode applies within its context only."""
+    with _secant_fix.correction("hamming"):
+        assert _secant_fix._mode == "hamming"
+    assert _secant_fix._mode == "selection"
+    with pytest.raises(ValueError, match="correction"):
+        _secant_fix.correction("other").__enter__()

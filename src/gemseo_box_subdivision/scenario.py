@@ -36,6 +36,7 @@ from gemseo.core.chains.chain import MDOChain
 from gemseo.scenarios.mdo_scenario import MDOScenario
 from gemseo.settings.formulations import DisciplinaryOpt_Settings
 
+from gemseo_box_subdivision import _secant_fix
 from gemseo_box_subdivision._master_fixes import master_fixes
 from gemseo_box_subdivision.constraints import guard_renamed_constraints
 from gemseo_box_subdivision.design_spaces import create_box_design_space
@@ -391,7 +392,11 @@ class BoxSubdivisionScenario(MDOScenario):
             )
             raise ValueError(msg)
 
-        with master_fixes(), self.box_settings.drive_the_master():
+        with (
+            master_fixes(),
+            _secant_fix.correction(self.box_settings.adaptive_correction),
+            self.box_settings.drive_the_master(),
+        ):
             if algo_settings_model is None and not algo_settings:
                 radius = None
                 if isinstance(self.subdivision, MultiResolution):

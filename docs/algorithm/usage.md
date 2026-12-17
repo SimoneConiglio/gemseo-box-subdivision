@@ -203,6 +203,7 @@ Eleven settings are common to both classes:
 | setting | default | description |
 |---------|---------|-------------|
 | `mechanism` | `"adaptive"` | safeguard against the non-convexity of the relaxed problem, `adaptive` or `convexification`; passed only to a master that declares it |
+| `adaptive_correction` | `"selection"` | correction of a cut of the adaptive repair passing above a design by less than the margin: `selection` (equalities on the most violated designs) or `hamming` (the cut lowered by a multiple of the number of changed binaries) |
 | `trust_region_radius` | $2$ | radius of the trust region of the master, in number of changed components; with the Euclidean metric, in widths of the coarsest interval |
 | `trust_region_metric` | `"hamming"` | distance bounded by the trust region, `hamming` (changed components) or `euclidean` (distance between box centres) |
 | `trust_region_anchor` | `"incumbent"` | Euclidean metric only: distance from the incumbent box, or from the `nearest` evaluated box |
