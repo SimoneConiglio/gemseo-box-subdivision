@@ -362,7 +362,7 @@ def main() -> None:
     """Run every method in 10 and 20 variables and write the summaries."""
     logging.disable(logging.CRITICAL)
     warnings.simplefilter("ignore")
-    output = {"5": _five_variables()}
+    output = {}
     for dimension in DIMENSIONS:
         results = _collect(dimension)
         print(f"{dimension} variables: {len(results)} runs", flush=True)  # noqa: T201
@@ -386,6 +386,13 @@ def main() -> None:
             "areas": areas,
         }
         _print(output[str(dimension)], dimension)
+    if all((CACHE / name).exists() for name in ("5.jsonl", "review-5.jsonl")):
+        output = {"5": _five_variables(), **output}
+    else:
+        # The runs in five variables are those of the steps baselines and
+        # review, which may run on another machine: the summary is then written
+        # without them, and complete once their runs are in the cache.
+        print("five variables: runs of the steps baselines and review missing")  # noqa: T201
     OUTPUT.write_text(json.dumps(output, indent=1) + "\n", encoding="utf-8")
 
 
