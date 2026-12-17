@@ -175,7 +175,9 @@ def _hamming_correction(
     $\alpha_k$ that $\alpha$ does not have, at the designs not evaluated too, so
     that a margin growing without bound lowers the cut everywhere but at
     $\alpha_k$. Where a design has every one of $\alpha_k$, no multiple lowers
-    the cut there, and the correction is :func:`least_distance`.
+    the cut there, and the correction is :func:`least_distance`, as it is where
+    the multiple leaves an inequality violated, which designs that are not
+    one-hot allow.
 
     Args:
         differences: The differences of the designs with the one of the cut.
@@ -190,7 +192,12 @@ def _hamming_correction(
     if (distances[violated] <= 0.0).any():
         return least_distance(differences, bounds)
 
-    return -float((bounds[violated] / distances[violated]).max()) * design
+    correction = -float((bounds[violated] / distances[violated]).max()) * design
+    tolerance = _TOLERANCE * max(1.0, float(np_abs(bounds).max()))
+    if _violations(differences, bounds, correction).max() > tolerance:
+        return least_distance(differences, bounds)
+
+    return correction
 
 
 def corrected_slopes(
