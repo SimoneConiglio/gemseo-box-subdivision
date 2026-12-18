@@ -1,177 +1,177 @@
 {
  "2": {
-  "median_violated": 0.21874243718414121,
-  "max_violated": 0.3308102345415778,
-  "median_excluded": 0.39849624060150374,
-  "max_excluded": 0.7368421052631579,
+  "median_violated": 0.0,
+  "max_violated": 0.0,
+  "median_excluded": 0.2491846053489889,
+  "max_excluded": 0.52,
   "runs": [
    {
-    "violated": 0.2408977448786366,
-    "excluded": 0.2
+    "violated": 0.0,
+    "excluded": 0.0
    },
    {
-    "violated": 0.2508239171374765,
-    "excluded": 0.35714285714285715
+    "violated": 0.0,
+    "excluded": 0.4666666666666667
    },
    {
-    "violated": 0.15457778279521336,
-    "excluded": 0.2
+    "violated": 0.0,
+    "excluded": 0.23809523809523808
    },
    {
-    "violated": 0.13857806851437424,
-    "excluded": 0.2
+    "violated": 0.0,
+    "excluded": 0.041666666666666664
    },
    {
-    "violated": 0.1472398863482614,
-    "excluded": 0.6
+    "violated": 0.0,
+    "excluded": 0.46153846153846156
    },
    {
-    "violated": 0.18882400869092883,
-    "excluded": 0.42857142857142855
+    "violated": 0.0,
+    "excluded": 0.48
    },
    {
-    "violated": 0.28048366407605824,
-    "excluded": 0.43478260869565216
+    "violated": 0.0,
+    "excluded": 0.23076923076923078
    },
    {
-    "violated": 0.21459899749373434,
-    "excluded": 0.7368421052631579
+    "violated": 0.0,
+    "excluded": 0.3055555555555556
    },
    {
-    "violated": 0.1590827230159683,
-    "excluded": 0.2
+    "violated": 0.0,
+    "excluded": 0.0
    },
    {
-    "violated": 0.3191271595840498,
-    "excluded": 0.42857142857142855
+    "violated": 0.0,
+    "excluded": 0.2777777777777778
    },
    {
-    "violated": 0.21883408071748878,
-    "excluded": 0.2
-   },
-   {
-    "violated": 0.20573209359354244,
+    "violated": 0.0,
     "excluded": 0.45454545454545453
    },
    {
-    "violated": 0.3308102345415778,
-    "excluded": 0.3684210526315789
+    "violated": 0.0,
+    "excluded": 0.2602739726027397
    },
    {
-    "violated": 0.30167262198127154,
-    "excluded": 0.5454545454545454
+    "violated": 0.0,
+    "excluded": 0.5
    },
    {
-    "violated": 0.27573455926444135,
-    "excluded": 0.47619047619047616
+    "violated": 0.0,
+    "excluded": 0.48
    },
    {
-    "violated": 0.23696453651685392,
-    "excluded": 0.2
+    "violated": 0.0,
+    "excluded": 0.52
    },
    {
-    "violated": 0.022240872849349558,
-    "excluded": 0.1875
+    "violated": 0.0,
+    "excluded": 0.19047619047619047
    },
    {
-    "violated": 0.02081589958158996,
-    "excluded": 0.4444444444444444
+    "violated": 0.0,
+    "excluded": 0.08333333333333333
    },
    {
-    "violated": 0.21865079365079365,
-    "excluded": 0.34782608695652173
+    "violated": 0.0,
+    "excluded": 0.18181818181818182
    },
    {
-    "violated": 0.2920475069782716,
-    "excluded": 0.4482758620689655
+    "violated": 0.0,
+    "excluded": 0.0
+   },
+   {
+    "violated": 0.0,
+    "excluded": 0.13333333333333333
    }
   ]
  },
  "5": {
-  "median_violated": 0.2107939276690582,
-  "max_violated": 0.3424653144926143,
-  "median_excluded": 0.6777777777777778,
-  "max_excluded": 0.9509803921568627,
+  "median_violated": 0.0,
+  "max_violated": 0.0,
+  "median_excluded": 0.1736111111111111,
+  "max_excluded": 0.5072463768115942,
   "runs": [
    {
-    "violated": 0.20637514479563132,
-    "excluded": 0.7884615384615384
+    "violated": 0.0,
+    "excluded": 0.2463768115942029
    },
    {
-    "violated": 0.15195403052967676,
-    "excluded": 0.6888888888888889
+    "violated": 0.0,
+    "excluded": 0.0
    },
    {
-    "violated": 0.20648989851265284,
-    "excluded": 0.6285714285714286
+    "violated": 0.0,
+    "excluded": 0.0
    },
    {
-    "violated": 0.11857927553444181,
-    "excluded": 0.7272727272727273
+    "violated": 0.0,
+    "excluded": 0.25
    },
    {
-    "violated": 0.22409685355431827,
-    "excluded": 0.4888888888888889
+    "violated": 0.0,
+    "excluded": 0.23943661971830985
    },
    {
-    "violated": 0.07476939268247385,
-    "excluded": 0.22727272727272727
+    "violated": 0.0,
+    "excluded": 0.2222222222222222
    },
    {
-    "violated": 0.2649126424715057,
-    "excluded": 0.631578947368421
+    "violated": 0.0,
+    "excluded": 0.2465753424657534
    },
    {
-    "violated": 0.14389674324665488,
-    "excluded": 0.9509803921568627
+    "violated": 0.0,
+    "excluded": 0.08333333333333333
    },
    {
-    "violated": 0.3424653144926143,
-    "excluded": 0.7105263157894737
+    "violated": 0.0,
+    "excluded": 0.0
    },
    {
-    "violated": 0.147876496412478,
-    "excluded": 0.5348837209302325
+    "violated": 0.0,
+    "excluded": 0.0
    },
    {
-    "violated": 0.24836028842628427,
-    "excluded": 0.4444444444444444
+    "violated": 0.0,
+    "excluded": 0.0
    },
    {
-    "violated": 0.1984111720934361,
-    "excluded": 0.6461538461538462
+    "violated": 0.0,
+    "excluded": 0.25
    },
    {
-    "violated": 0.23732509540250774,
-    "excluded": 0.796875
+    "violated": 0.0,
+    "excluded": 0.0
    },
    {
-    "violated": 0.2150979568254635,
-    "excluded": 0.4791666666666667
+    "violated": 0.0,
+    "excluded": 0.2361111111111111
    },
    {
-    "violated": 0.28698711330350657,
-    "excluded": 0.7142857142857143
+    "violated": 0.0,
+    "excluded": 0.125
    },
    {
-    "violated": 0.25245064708415493,
-    "excluded": 0.6140350877192983
+    "violated": 0.0,
+    "excluded": 0.5072463768115942
    },
    {
-    "violated": 0.18288620612564274,
-    "excluded": 0.7380952380952381
+    "violated": 0.0,
+    "excluded": 0.33962264150943394
    },
    {
-    "violated": 0.26933555499399836,
-    "excluded": 0.6666666666666666
+    "violated": 0.0,
+    "excluded": 0.22535211267605634
    },
    {
-    "violated": 0.26470547354960666,
-    "excluded": 0.9
+    "violated": 0.0,
+    "excluded": 0.0
    },
    {
-    "violated": 0.16801772589710334,
-    "excluded": 0.6909090909090909
+    "violated": 0.0,
+    "excluded": 0.027777777777777776
    }
   ]
  }
