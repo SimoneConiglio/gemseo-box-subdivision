@@ -43,6 +43,8 @@ and this project adheres to
   `step_decreasing_activation` and `upper_bound_stall`: the iterations without
   improvement after which the trust region shrinks, six by default, and after
   which the run stops, twenty by default.
+- A warning when HiGHS stops a master problem at its time limit, with or
+  without a solution.
 
 ### Changed
 
