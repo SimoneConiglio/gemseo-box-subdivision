@@ -30,6 +30,7 @@ from typing import TYPE_CHECKING
 from gemseo_box_subdivision import _highs_limit
 from gemseo_box_subdivision import _initial_design_fallback
 from gemseo_box_subdivision import _lstsq_fallback
+from gemseo_box_subdivision import _ortools_master
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -49,6 +50,7 @@ def master_fixes() -> Iterator[None]:
         _highs_limit.installed(),
         _lstsq_fallback.installed(),
         _initial_design_fallback.installed(),
+        _ortools_master.installed(),
     ):
         yield
 

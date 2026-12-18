@@ -307,7 +307,11 @@ functions of SciPy and of the master for the duration of the run only:
   (`_lstsq_fallback`);
 - the initial design keeps the distinct boxes found so far where the
   mixed-integer problem replacing a repeated box has no solution, instead of
-  failing (`_initial_design_fallback`).
+  failing (`_initial_design_fallback`);
+- the solves of CBC through OR-Tools give each variable the type of its design
+  space, instead of making the epigraph variable integer when the best value is
+  a whole number, which rounded the lower bound up, and drop the negligible
+  coefficients on which CBC aborts the process (`_ortools_master`).
 
 A script driving the master without the scenario enters the same context, or
 calls `_master_fixes.install` once.
