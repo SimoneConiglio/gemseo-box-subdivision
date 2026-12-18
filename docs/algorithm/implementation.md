@@ -301,7 +301,8 @@ functions of SciPy and of the master for the duration of the run only:
 
 - the solves of HiGHS through SciPy drop the coefficients negligible beside the
   largest of their row, receive their time limit, and accept a solve stopped at
-  the node limit with the best solution found (`_highs_limit`);
+  the node limit with the best solution found, warning when a solve stops at
+  its time limit (`_highs_limit`);
 - the least squares of the adaptive convexification fall back on the plain SVD
   driver of LAPACK where the divide-and-conquer one fails to converge
   (`_lstsq_fallback`);
