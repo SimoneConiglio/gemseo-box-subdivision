@@ -116,3 +116,24 @@ def test_time_limit_passed(monkeypatch) -> None:  # noqa: ANN001
     monkeypatch.setattr(_highs_limit, "_milp", solve)
     _highs_limit.milp(options={"milp_time_limit": 10, "node_limit": 5})
     assert seen == {"time_limit": 10.0, "node_limit": 5}
+
+
+def test_time_limit_warned(monkeypatch, caplog) -> None:  # noqa: ANN001
+    """A solve stopped at its time limit is reported, its result unchanged."""
+    for x, word in ((array([1.0]), "with"), (None, "without")):
+        result = SimpleNamespace(status=1, x=x, message="HiGHS Status 13: ...")
+        monkeypatch.setattr(_highs_limit, "_milp", _returning(result))
+        caplog.clear()
+        with caplog.at_level("WARNING", logger=_highs_limit.__name__):
+            assert _highs_limit.milp(options={"milp_time_limit": 600}) is result
+        assert f"time limit of 600 s, {word} a solution" in caplog.text
+        assert result.status == 1
+
+
+def test_no_time_limit_no_warning(monkeypatch, caplog) -> None:  # noqa: ANN001
+    """Without a time limit, nothing is reported."""
+    result = SimpleNamespace(status=1, x=None, message="HiGHS Status 13: ...")
+    monkeypatch.setattr(_highs_limit, "_milp", _returning(result))
+    with caplog.at_level("WARNING", logger=_highs_limit.__name__):
+        _highs_limit.milp(options={})
+    assert not caplog.text

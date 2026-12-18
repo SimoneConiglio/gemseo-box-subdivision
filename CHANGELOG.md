@@ -31,17 +31,18 @@ and this project adheres to
 ### Added
 
 - The setting `adaptive_correction` of `BoxSubdivisionSettings`: the cuts of
-  the adaptive repair missing a solved box by the margin are corrected either
+  the adaptive repair missing a visited box by the margin are corrected either
   by the least multiple of their box that satisfies every condition
   (`"hamming"`, the default), which lowers the cut in proportion to the number
   of components changed and never raises it, or by the least-squares equalities
-  of the master imposed on a selection of the solved boxes, the most violated
-  first, with a least-distance problem solved by non-negative least squares
-  where they cannot all be met (`"selection"`).
+  of the master imposed on a selection of the visited boxes, the most violated
+  first (`"selection"`), with a least-distance problem solved by non-negative
+  least squares where they cannot all be met.
 - The settings `stall_before_shrink` and `stall_before_stop` of
-  `BoxSubdivisionSettings`: the iterations without improvement after which the
-  trust region shrinks, six by default, and after which the run stops, twenty
-  by default.
+  `BoxSubdivisionSettings`, passed to the master as
+  `step_decreasing_activation` and `upper_bound_stall`: the iterations without
+  improvement after which the trust region shrinks, six by default, and after
+  which the run stops, twenty by default.
 - A warning when HiGHS stops a master problem at its time limit, with or
   without a solution.
 - `benchmarks/compare_corrections.py` and the step `corrections` of
@@ -55,7 +56,6 @@ and this project adheres to
   without the Griewank function (`without_easy`).
 - The table of the median wall-clock time of each method, from the times
   recorded by every run.
-
 - `benchmarks/run_round2.py`: the configuration compared with the baselines,
   its initial boxes drawn with the seed of the starting point (`seeded`), since
   the master draws them with the default seed of GEMSEO so that every starting
@@ -82,12 +82,11 @@ and this project adheres to
 
 ### Changed
 
-- The cuts of the adaptive repair are corrected by default by the least
-  multiple of their box (`adaptive_correction = "hamming"`), and the trust
-  region shrinks after six iterations without improvement instead of three, the
-  run stopping after twenty instead of ten. Every result of the paper was
-  obtained again with these defaults.
-
+- The trust region of the master shrinks after six iterations without
+  improvement instead of three, and the run stops after twenty instead of ten.
+- Every result of the paper was obtained again with the corrected cuts of the
+  adaptive repair (`adaptive_correction = "hamming"`) and the stalls of six and
+  twenty iterations.
 - The bounds of the Michalewicz, Levy and Lunacek functions and of the rotated
   functions place every component of their minimizer between 15 and 35 % or
   between 65 and 85 % of its interval with two and ten subdivisions; the
@@ -106,14 +105,22 @@ and this project adheres to
 
 ### Fixed
 
+- The initial design of the master keeps its distinct boxes where the
+  mixed-integer problem replacing a repeated box has no solution, instead of
+  failing.
+- The master solved by CBC through OR-Tools gives each variable the type of its
+  design space: the epigraph variable was integer once the best value was a
+  whole number, such as the minimum 0 of the Rastrigin and Griewank functions,
+  which rounded the lower bound of the master up. The coefficients negligible
+  beside the largest of their row are dropped, CBC aborting the process on
+  them.
+- The cuts of the adaptive repair no longer pass above a visited box: the
+  least-squares correction of the master leaves some inequalities violated when
+  there are more visited boxes than binaries.
 - `benchmarks/configurations_by_dimension.py` reads the compact histories of the
   runs in two and five dimensions.
 - `.gitattributes` marks the compressed and binary files as binary, so that the
   normalization of the line endings no longer corrupts them.
-
-- The initial design of the master keeps its distinct boxes where the
-  mixed-integer problem replacing a repeated box has no solution, instead of
-  failing.
 
 ## 0.4.0 (2026-12-08)
 

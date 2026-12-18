@@ -182,8 +182,9 @@ MILP : Stalling iterations: 10/10.
 The Upper bound stopped changing for 10 iterations.
 ```
 
-`upper_bound_stall` defaults to ten: the master stops after ten iterations without
-improvement of the incumbent, whatever its lower bound. With one box solved per
+`upper_bound_stall` defaults to ten in the master, which these runs used: the
+master stops after ten iterations without improvement of the incumbent, whatever
+its lower bound. The scenario now passes `stall_before_stop`, twenty by default. With one box solved per
 iteration, this limits a run to a few dozen boxes out of a hundred, as observed in
 the
 [comparison with the enumeration](benchmark.md#comparison-with-the-enumeration-of-the-boxes):

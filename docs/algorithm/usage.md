@@ -156,7 +156,7 @@ sub-problem within the selected box. Both can be specified with their settings:
 BoxSubdivisionSettings(
     # The master, and anything else it takes under its own name.
     master_algo_name="BILEVEL_MASTER_OUTER_APPROXIMATION",
-    master_algo_settings={"upper_bound_stall": 20},
+    master_algo_settings={"min_step": 2},
     # The solver of each sub-problem, and its own settings.
     sub_problem_algo_name="NLOPT_COBYLA",
     sub_problem_algo_settings={"ftol_rel": 1e-8},
@@ -198,7 +198,7 @@ general class designates the master and the sub-problem solver and requires a
 calibrated convexity; the swept class configures the master that implements the
 sweep.
 
-Eleven settings are common to both classes:
+Fourteen settings are common to both classes:
 
 | setting | default | description |
 |---------|---------|-------------|

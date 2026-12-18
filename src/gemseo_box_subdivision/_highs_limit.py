@@ -30,7 +30,8 @@ Negligible coefficients
 
 The time limit
 : The master passes its time limit under ``milp_time_limit``, which
-  :func:`scipy.optimize.milp` does not read; it is passed as ``time_limit``.
+  :func:`scipy.optimize.milp` does not read; it is passed as ``time_limit``. A
+  solve stopped at that limit is reported by a warning.
 
 The node limit
 : HiGHS ends a solve stopped at its node limit with the model status
