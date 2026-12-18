@@ -9,14 +9,17 @@
 
 # Results
 
-This chapter reports the numerical experiments: the method against the
-exhaustive enumeration of the boxes, the variants of the method, the effect of
-the subdivision density and of the convexity settings, a comparison with
-baselines at two budgets, and an application to a topology optimization
-problem. The test problems are described in [annex A](problems.md), the
-baselines in [annex B](baselines.md), and the tuning of the settings in
-[annex C](tuning.md). The analytic experiments are reproduced with
-`tox -e benchmark`.
+This chapter reports the numerical experiments. The [results of the
+paper](#results-of-the-paper) come first: they are obtained with the current
+version of the method, whose adaptive repair corrects the cuts passing above a
+visited box (`adaptive_correction`) and whose trust region shrinks after six
+iterations without improvement, the run stopping after twenty. The
+[earlier studies](#earlier-studies) that follow were made with version 0.4.0, on
+four problems in two and five dimensions; they are kept for the observations
+they support, and their figures are superseded by those of the paper. The test
+problems are described in [annex A](problems.md), the baselines in
+[annex B](baselines.md), and the tuning of the settings in [annex C](tuning.md).
+The runs are reproduced as described in `REPLICATION.md`.
 
 :::{important}
 All runs are given a fixed budget of equivalent evaluations. A run whose cost
@@ -28,7 +31,319 @@ budget correspond to runs that terminated on their own criterion. Results that
 rest on truncated runs are marked as such.
 :::
 
-## Comparison with the enumeration of the boxes
+## Results of the paper
+
+The method is assessed on ten analytic functions with a known global minimum
+and an analytic gradient. Four of them, the Rastrigin, Ackley, Styblinski-Tang
+and Griewank functions, were used in two and five dimensions to select the
+settings; six were added for the comparison with the baselines, none of which
+was used to select them: the separable Schwefel and Michalewicz functions, and
+the non-separable Levy and Lunacek functions and the Rastrigin and
+Styblinski-Tang functions rotated about their minimizer. Every method is given
+$500n$ equivalent evaluations in two and five dimensions and $2500$ in ten and
+twenty, a gradient counting as one evaluation, and is run from the same twenty
+starting points per problem. Two configurations of the method are run, both with
+the swept convexity, four probes and the Hamming trust region of radius two: with
+ten subdivisions per variable and with two. A run reaches the optimum when its
+best value is within $10^{-4}\max(1, |f^\ast|)$ of the global minimum; the
+success is compared by the exact McNemar test and the final distance by the
+Wilcoxon signed-rank test, with the Holm correction, and the data profiles of
+`gemseo-benchmark` are compared by their area with a paired bootstrap interval.
+
+The results answer three questions: does the master problem select better boxes
+than a choice without it (Q1), on which problems does the method reach the
+global minimum (Q2), and what does the swept convexity change (Q3).
+
+### Selection of the boxes by the master problem
+
+On the Rastrigin function in two dimensions with $10 \times 10$ boxes, the
+enumeration of the boxes, with the same sub-problems, reaches the optimum after
+$1267$ evaluations. The outer approximation reaches it from all twenty starting
+points after solving 13 to 44% of the boxes, at a median cost of $424$
+evaluations, a third of that of the enumeration.
+
+| method | objective | boxes solved | evaluations | reached |
+|---|---|---|---|---|
+| enumeration | $0.0$ | 100 | 1267 | 20/20 |
+| outer approximation | $0.0$ | 13–44 | 424 (173–574) | 20/20 |
+
+*Table P1. Enumeration of the boxes and outer approximation for the Rastrigin function, $n=2$, $100$ boxes, twenty starting points: median objective value, range over the starting points of the number of boxes solved, median and range of the number of evaluations of the objective function, and number of starting points from which the optimum is reached. The outer approximation uses the adaptive repair with a calibrated margin $\delta = 100$, four probes and a trust-region radius of two, without budget; the swept convexity is assessed on the same problem below.*
+
+The master problem is then replaced by a random box of its trust region, and its
+cuts are given zero or random slopes.
+
+| $n$ | method | area | difference | reached (R, A, S, G) |
+|---|---|---|---|---|
+| 2 | configuration | 0.78 | reference | 19, 20, 20, 0 |
+| 2 | random box in the trust region | 0.79 | $+0.01$ [$-0.01$, $+0.04$] | 20, 20, 20, 0 |
+| 2 | slopes set to zero | 0.76 | $-0.02$ [$-0.04$, $+0.01$] | 20, 20, 20, 0 |
+| 2 | random slopes | 0.76 | $-0.01$ [$-0.04$, $+0.01$] | 20, 19, 20, 0 |
+| 5 | configuration | 0.51 | reference | 11, 4, 20, 0 |
+| 5 | random box in the trust region | 0.46 | $-0.05$ [$-0.09$, $-0.01$] | 9, 2, 20, 0 |
+| 5 | slopes set to zero | 0.47 | $-0.04$ [$-0.08$, $-0.00$] | 7, 2, 20, 0 |
+| 5 | random slopes | 0.48 | $-0.03$ [$-0.07$, $+0.00$] | 3, 0, 20, 0 |
+| 10 | configuration | 0.42 | reference | 0, 0, 20, 0 |
+| 10 | random box in the trust region | 0.40 | $-0.02$ [$-0.04$, $-0.01$] | 0, 0, 16, 0 |
+| 10 | slopes set to zero | 0.42 | $-0.00$ [$-0.01$, $+0.01$] | 0, 0, 20, 0 |
+| 10 | random slopes | 0.43 | $+0.01$ [$-0.00$, $+0.03$] | 0, 0, 20, 0 |
+| 20 | configuration | 0.51 | reference | 0, 0, 17, 0 |
+| 20 | random box in the trust region | 0.48 | $-0.02$ [$-0.04$, $-0.01$] | 0, 0, 15, 0 |
+| 20 | slopes set to zero | 0.50 | $-0.01$ [$-0.02$, $+0.01$] | 0, 0, 17, 0 |
+| 20 | random slopes | 0.50 | $-0.01$ [$-0.02$, $+0.01$] | 0, 0, 18, 0 |
+
+*Table P2. Ablations of the master problem, twenty starting points: area under the data profile over the Rastrigin, Ackley, Styblinski–Tang and Griewank functions, difference with the configuration and its 95% bootstrap interval, and number of starting points from which the optimum of these functions is reached. Bold: success significantly different from that of the configuration after Holm correction. The configuration has ten intervals per variable in two and five dimensions and two in ten and twenty.*
+
+The master problem contributes when the boxes are many with respect to the
+sub-problems that the budget allows: the random choice decreases the area
+significantly in five, ten and twenty dimensions, and not in two, and changes
+the success significantly in no dimension. The slopes of the cuts contribute to
+the area in five dimensions only; in ten and twenty dimensions, the ranking of
+the boxes rests on the observed values, through the repair, rather than on the
+post-optimal slopes.
+
+### Problems on which the method reaches the global minimum
+
+| problem | 5: loc. | 5: 2 | 5: 10 | 5: best | 10: loc. | 10: 2 | 10: 10 | 10: best | 20: loc. | 20: 2 | 20: 10 | 20: best |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| *separable* | | | | | | | | | | | | |
+| Rastrigin | 0 | 0 | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Styblinski–Tang | 1 | 19 | 20 | 20 | 0 | 20⁺ | 9 | 2 | 0 | 17⁺ | 2 | 0 |
+| Schwefel | 0 | 10 | 4 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Michalewicz | 1 | 0 | 9 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| *not separable* | | | | | | | | | | | | |
+| Ackley | 0 | 0 | 4⁻ | 19 | 0 | 0⁻ | 0 | 20 | 0 | 0 | 0 | 0 |
+| Griewank | 0 | 0 | 0 | 0 | 3 | 0⁻ | 0 | 20 | 15 | 0⁻ | 0 | 20 |
+| Levy | 6 | 20 | 19 | 20 | 5 | 18 | 0 | 20 | 13 | 0⁻ | 0 | 20 |
+| Lunacek | 0 | 16 | 7 | 0 | 0 | 14⁺ | 0 | 1 | 0 | 2 | 0 | 0 |
+| rotated Rastrigin | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| rotated Styblinski–Tang | 15 | 20 | 17 | 20 | 0 | 19 | 0 | 9 | 0 | 0 | 0 | 1 |
+
+*Table P3. Number of starting points out of twenty from which the global minimum is reached, with $2500$ evaluations, in five, ten and twenty dimensions: single local run (loc.), method with two and ten intervals per variable, and best of the baselines. The marks apply to the configuration compared with the baselines, ten intervals in five dimensions and two in ten and twenty: ⁺ significantly more often than every baseline, ⁻ significantly less often than at least one, after Holm correction. A problem is locally easy when the single local run reaches the minimum from at least ten starting points. In five dimensions, EGO is run with $500$ evaluations.*
+
+| $n$ | class | area | differences | better | worse |
+|---|---|---|---|---|---|
+| 5 | separable | 0.64 | $+0.11$ to $+0.28$ | 9/9 | 0/9 |
+| 5 | not separable | 0.52 | $-0.15$ to $+0.08$ | 3/9 | 2/9 |
+| 10 | separable | 0.59 | $+0.01$ to $+0.24$ | 7/8 | 0/8 |
+| 10 | not separable | 0.51 | $-0.09$ to $+0.25$ | 3/8 | 4/8 |
+| 20 | separable | 0.52 | $+0.08$ to $+0.33$ | 8/8 | 0/8 |
+| 20 | not separable | 0.42 | $-0.08$ to $+0.21$ | 4/8 | 1/8 |
+
+*Table P4. Area under the data profile of the configuration compared with the baselines, $2500$ evaluations, by class of problems, the rotated Styblinski–Tang function, locally easy in five dimensions, being excluded, and the range of its differences with the areas of the baselines; the differences whose 95% bootstrap interval excludes zero are counted as better or worse.*
+
+The method reaches the global minimum more often than the baselines on problems
+whose basins the subdivision separates with fewer binary variables than the
+sub-problems the budget allows: the separable Rastrigin, Michalewicz and
+Styblinski-Tang functions, and the Lunacek function, whose two funnels two
+intervals per variable separate. In five dimensions, the differences on the
+Rastrigin and Michalewicz functions are significant before the Holm correction
+only. This advantage requires a density chosen with a knowledge of the basins:
+in five dimensions, ten intervals per variable are used on the Rastrigin and
+Michalewicz functions, and two on the Schwefel, Lunacek and rotated
+Styblinski-Tang functions. On problems solved by local searches from random
+points or by CMA-ES, the baselines are better. The results per method are given
+[below](#results-per-method).
+
+The master problems are not counted in the budget; Table P5 gives the median
+wall-clock time of a run, the analytic functions taking microseconds to
+evaluate, so that it measures the cost of each method itself.
+
+| method | $n = 5$ | $n = 10$ | $n = 20$ |
+|---|---|---|---|
+| box subdivision, 10 per variable | 8.2 | 5.7 | 8.2 |
+| box subdivision, 2 per variable | 2.1 | 3.3 | 3.5 |
+| multistart, 50 starts | 0.56 | 0.57 | 0.61 |
+| multistart, 10 starts | 0.14 | 0.23 | 0.42 |
+| CMA-ES | 0.12 | 0.18 | 0.18 |
+| IPOP-CMA-ES | 0.16 | 0.18 | 0.18 |
+| DIRECT | $<0.01$ | $<0.01$ | $<0.01$ |
+| DIRECT, not locally biased | 0.02 | 0.02 | 0.02 |
+| MLSL | 0.02 | 0.03 | 0.06 |
+| tunneling | 0.55 | 0.57 | 0.65 |
+| EGO | 390 | — | — |
+
+*Table P5. Results per method: median wall-clock time of a run, in seconds, over the ten problems and the twenty starting points, with $2500$ evaluations, EGO being given $500$ in five dimensions, each run in one process on one core. The time of the method includes that of its master problems. —: not run.*
+
+### Safeguard against non-convexity
+
+| convexity | Rastrigin (range $\approx 101$) | Ackley (range $\approx 22$) |
+|---|---|---|
+| fixed, margin 10 | 0.000 $\cdot$ 654 $\cdot$ 15/20 | 0.000 $\cdot$ 574 $\cdot$ 18/20 |
+| fixed, margin 100 | 0.000 $\cdot$ 735 $\cdot$ 20/20 | 0.000 $\cdot$ 871 $\cdot$ 20/20 |
+| sweep, $\delta_{\max} = 100$ | 0.000 $\cdot$ 762 $\cdot$ 20/20 | 0.000 $\cdot$ 866 $\cdot$ 20/20 |
+| sweep, unbounded | 0.000 $\cdot$ 787 $\cdot$ 20/20 | 0.000 $\cdot$ 876 $\cdot$ 20/20 |
+
+*Table P6. Fixed and swept convexity, $n = 2$, twenty starting points: median distance $\cdot$ median cost $\cdot$ number of starting points from which the optimum is reached.*
+
+| $n$ | safeguard | $\times 10^{-3}$ | $\times 1$ | $\times 10^{3}$ |
+|---|---|---|---|---|
+| 2 | swept convexity | 20 | 19 | 20 |
+| 2 | calibrated, $\delta = 100$ | 19 | 20 | 8 |
+| 5 | swept convexity | 14 | 11 | 8 |
+| 5 | calibrated, $\delta = 100$ | 10 | 13 | 4 |
+
+*Table P7. Rastrigin function multiplied by a factor, ten subdivisions per variable, $500n$ evaluations, twenty starting points: number of starting points from which the optimum is reached.*
+
+The swept convexity removes the only parameter expressed in the units of the
+objective, at the cost of additional mixed-integer solutions but no evaluation
+of the objective. At the same density, it reaches the optimum from as many
+starting points as the calibrated margin, within two, on the unscaled functions,
+and from more when the margin is a hundredth of the range of the objective; it
+is not invariant to the scale of the objective, which changes its success in
+five dimensions from eight to fourteen starting points.
+
+### Application to the short cantilever
+
+The short cantilever of the generalized geometry projection describes the
+structure by $18$ bars of five variables each, $108$ variables; the pose of each
+bar, its centre and angle, is subdivided into ten intervals, $540$ binaries, its
+length, thickness and density remaining continuous and optimized by MMA within
+each box, nine boxes per round of the master. With $56\,000$ designs per method,
+the box subdivision with ten intervals reaches $C = 82.59$ in its first
+sub-problem, a restart of MMA at the centre of the box of the initial design,
+and $82.07$ after $57$ sub-problems, the best design being found in the
+fifty-fourth: the first sub-problem gives most of the decrease, and the $56$
+boxes selected by the master problem a further $0.63\%$. The multistart of MMA
+obtains $82.38$, and the classic tunneling method $82.92$. These are single runs
+of each method; the [setting](#setting) and the drivers are described in the
+earlier studies below.
+
+| method | $C$ | $\log(C+1)$ | local solves | to the best | evaluated |
+|---|---|---|---|---|---|
+| MMA from the initial design | 84.03 | 4.4431 | 1 | 761 | 761 |
+| multistart of MMA | 82.38 | 4.4235 | 58¹ | 35 296 | 56 000 |
+| classic tunneling² | 82.92 | 4.4299 | — | 39 877 | 56 000 |
+| box subdivision, ten intervals, Hamming | 82.07 | 4.4196 | 57¹ | 52 258 | 56 000 |
+| box subdivision, two intervals, Euclidean | 97.09 | 4.5859 | 67¹ | 53 913 | 56 000 |
+| CMA-ES and IPOP-CMA-ES³ | 525.07 | 6.2654 | — | 55 786 | 56 000 |
+
+*Table P8. Short cantilever problem, one run of each method: best feasible compliance, number of local optimizations (sub-problems, starts, or minimizations and tunneling phases), number of designs evaluated until the best design is found, and total number of designs evaluated. ¹ The last local optimization is interrupted by the budget. ² Nine minima found by nine minimizations and $26$ tunneling searches; first minimization: $C = 84.04$ after $689$ designs. ³ $3112$ generations of $18$ designs; no restart of IPOP-CMA-ES occurs within the budget, so that both runs coincide.*
+
+```{image} ../_static/figures/cantilever.gif
+:class: only-light
+:alt: Box subdivision with nine probes on the short cantilever, round by round, compared with MMA from the same initial design
+```
+
+```{image} ../_static/figures/cantilever-dark.gif
+:class: only-dark
+:alt: Box subdivision with nine probes on the short cantilever, round by round, compared with MMA from the same initial design
+```
+
+*Figure P1. The run of the box subdivision with ten intervals, read from its
+cache of analyses by `benchmarks/cantilever/cantilever_parallel_gif.py`: the
+boxes of each round of the master, the best feasible design so far, and the best
+compliance against the designs analysed, beside MMA from the same initial
+design.*
+
+### Results per method
+
+| method | Ras. | Ack. | S–T | Grie. | Schw. | Mich. | Levy | Lun. | rot. Ras. | rot. S–T | area |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| box subdivision, 10 per variable | 11 | 4 | 20 | 0 | 4 | 9 | 19 | 7 | 2 | 17 | 0.59 |
+| box subdivision, 2 per variable | 0 | 0 | 19 | 0 | 10 | 0 | 20 | 16 | 0 | 20 | 0.58 |
+| multistart, 50 starts | 0 | 0 | 20 | 0 | 1 | 0 | 20 | 0 | 0 | 20 | 0.57 |
+| multistart, 10 starts | 0 | 0 | 8 | 0 | 0 | 0 | 20 | 0 | 0 | 20 | 0.49 |
+| CMA-ES | 0 | 19 | 8 | 0 | 1 | 0 | 20 | 0 | 0 | 17 | 0.56 |
+| IPOP-CMA-ES | 0 | 19 | 14 | 0 | 1 | 0 | 20 | 0 | 0 | 20 | 0.58 |
+| DIRECT | 0 | 0 | 20 | 0 | 0 | 0 | 0 | 0 | 0 | 20 | 0.54 |
+| DIRECT, not locally biased | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 20 | 0.51 |
+| MLSL | 0 | 0 | 20 | 0 | 0 | 1 | 20 | 0 | 0 | 20 | 0.56 |
+| tunneling | 0 | 4 | 15 | 0 | 2 | 1 | 16 | 0 | 0 | 20 | 0.52 |
+| EGO | 0 | 0 | 20 | 0 | 0 | 1 | 0 | 0 | 0 | 20 | 0.52 |
+| single local run | 0 | 0 | 1 | 0 | 0 | 1 | 6 | 0 | 0 | 15 | — |
+
+*Table P9. Results per method, $n = 5$: number of starting points out of twenty from which the global minimum is reached, and area under the data profile over the ten problems. —: not run.*
+
+| method | Ras. | Ack. | S–T | Grie. | Schw. | Mich. | Levy | Lun. | rot. Ras. | rot. S–T |
+|---|---|---|---|---|---|---|---|---|---|---|
+| box subdivision, 10 per variable | 2500 | 2500 | 1620 | 2500 | 2500 | 2500 | 2393 | 2500 | 2500 | 1617 |
+| box subdivision, 2 per variable | 748 | 876 | 603 | 1099 | 708 | 722 | 890 | 636 | 1023 | 576 |
+| multistart, 50 starts | 2500 | 2500 | 2326 | 2500 | 2500 | 1880 | 2500 | 2500 | 2500 | 2412 |
+| multistart, 10 starts | 586 | 739 | 462 | 650 | 606 | 360 | 784 | 578 | 607 | 486 |
+| CMA-ES | 1749 | 1921 | 1409 | 1681 | 1681 | 1521 | 1257 | 1705 | 1725 | 1381 |
+| IPOP-CMA-ES | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 |
+| DIRECT | 461 | 353 | 2500 | 397 | 1079 | 577 | 791 | 593 | 671 | 2500 |
+| DIRECT, not locally biased | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 |
+| MLSL | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 |
+| tunneling | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 |
+| EGO | 500 | 500 | 500 | 500 | 500 | 500 | 500 | 500 | 500 | 500 |
+
+*Table P10. Results per method, $n = 5$: median number of evaluations of the runs over the twenty starting points, with a budget of $2500$. —: not run.*
+
+| method | Ras. | Ack. | S–T | Grie. | Schw. | Mich. | Levy | Lun. | rot. Ras. | rot. S–T | area |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| box subdivision, 10 per variable | 0 | 0 | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0.33 |
+| box subdivision, 2 per variable | 0 | 0 | 20 | 0 | 0 | 0 | 18 | 14 | 0 | 19 | 0.54 |
+| multistart, 50 starts | 0 | 0 | 2 | 19 | 0 | 0 | 20 | 0 | 0 | 8 | 0.51 |
+| multistart, 10 starts | 0 | 0 | 0 | 18 | 0 | 0 | 20 | 0 | 0 | 3 | 0.47 |
+| CMA-ES | 0 | 20 | 1 | 7 | 0 | 0 | 20 | 0 | 0 | 9 | 0.49 |
+| IPOP-CMA-ES | 0 | 20 | 1 | 7 | 0 | 0 | 20 | 0 | 0 | 9 | 0.49 |
+| DIRECT | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0.43 |
+| DIRECT, not locally biased | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0.30 |
+| MLSL | 0 | 0 | 0 | 20 | 0 | 0 | 20 | 0 | 0 | 1 | 0.59 |
+| tunneling | 0 | 1 | 0 | 3 | 0 | 0 | 7 | 1 | 0 | 6 | 0.46 |
+| single local run | 0 | 0 | 0 | 3 | 0 | 0 | 5 | 0 | 0 | 0 | — |
+
+*Table P11. Results per method, $n = 10$: number of starting points out of twenty from which the global minimum is reached, and area under the data profile over the ten problems. —: not run.*
+
+| method | Ras. | Ack. | S–T | Grie. | Schw. | Mich. | Levy | Lun. | rot. Ras. | rot. S–T |
+|---|---|---|---|---|---|---|---|---|---|---|
+| box subdivision, 10 per variable | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 |
+| box subdivision, 2 per variable | 2500 | 1687 | 1596 | 2420 | 1846 | 2500 | 2460 | 1698 | 2182 | 2500 |
+| multistart, 50 starts | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 |
+| multistart, 10 starts | 986 | 1261 | 746 | 1203 | 1334 | 766 | 1743 | 1007 | 1014 | 775 |
+| CMA-ES | 2511 | 2511 | 2511 | 2511 | 2511 | 2511 | 2511 | 2511 | 2511 | 2511 |
+| IPOP-CMA-ES | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 |
+| DIRECT | 277 | 547 | 417 | 379 | 623 | 561 | 595 | 457 | 469 | 515 |
+| DIRECT, not locally biased | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 |
+| MLSL | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 |
+| tunneling | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 |
+
+*Table P12. Results per method, $n = 10$: median number of evaluations of the runs over the twenty starting points, with a budget of $2500$. —: not run.*
+
+| method | Ras. | Ack. | S–T | Grie. | Schw. | Mich. | Levy | Lun. | rot. Ras. | rot. S–T | area |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| box subdivision, 10 per variable | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0.24 |
+| box subdivision, 2 per variable | 0 | 0 | 17 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0.44 |
+| multistart, 50 starts | 0 | 0 | 0 | 20 | 0 | 0 | 20 | 0 | 0 | 1 | 0.48 |
+| multistart, 10 starts | 0 | 0 | 0 | 20 | 0 | 0 | 19 | 0 | 0 | 0 | 0.48 |
+| CMA-ES | 0 | 0 | 0 | 9 | 0 | 0 | 18 | 0 | 0 | 1 | 0.33 |
+| IPOP-CMA-ES | 0 | 0 | 0 | 8 | 0 | 0 | 18 | 0 | 0 | 1 | 0.33 |
+| DIRECT | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0.27 |
+| DIRECT, not locally biased | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0.19 |
+| MLSL | 0 | 0 | 0 | 20 | 0 | 0 | 20 | 0 | 0 | 1 | 0.52 |
+| tunneling | 0 | 0 | 0 | 15 | 0 | 0 | 15 | 0 | 0 | 1 | 0.51 |
+| single local run | 0 | 0 | 0 | 15 | 0 | 0 | 13 | 0 | 0 | 0 | — |
+
+*Table P13. Results per method, $n = 20$: number of starting points out of twenty from which the global minimum is reached, and area under the data profile over the ten problems. —: not run.*
+
+| method | Ras. | Ack. | S–T | Grie. | Schw. | Mich. | Levy | Lun. | rot. Ras. | rot. S–T |
+|---|---|---|---|---|---|---|---|---|---|---|
+| box subdivision, 10 per variable | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 |
+| box subdivision, 2 per variable | 2068 | 2500 | 2500 | 2500 | 2191 | 2500 | 2500 | 2244 | 2500 | 2500 |
+| multistart, 50 starts | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 |
+| multistart, 10 starts | 1668 | 2144 | 1264 | 1780 | 2500 | 1540 | 2500 | 1746 | 1710 | 1286 |
+| CMA-ES | 2509 | 2509 | 2509 | 2509 | 2509 | 2509 | 2509 | 2509 | 2509 | 2509 |
+| IPOP-CMA-ES | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 |
+| DIRECT | 119 | 119 | 463 | 119 | 463 | 2500 | 463 | 847 | 329 | 855 |
+| DIRECT, not locally biased | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 |
+| MLSL | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 |
+| tunneling | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 |
+
+*Table P14. Results per method, $n = 20$: median number of evaluations of the runs over the twenty starting points, with a budget of $2500$. —: not run.*
+
+## Earlier studies
+
+:::{note}
+The studies below were made with version 0.4.0 of the package, before the
+correction of the cuts of the adaptive repair and the stalls of six and twenty
+iterations, on the four first problems in two and five dimensions with
+$500$ evaluations per variable, and for the cantilever with an earlier campaign.
+Their figures differ from those of the [results of the paper](#results-of-the-paper),
+which supersede them.
+:::
+
+### Comparison with the enumeration of the boxes
 
 The reference is the enumeration, which solves the sub-problem of every box.
 It is exhaustive and parallel and requires no cuts; the outer approximation is
@@ -60,7 +375,7 @@ enumeration. The normalized formulation is about 11% cheaper in enumeration,
 since its sub-problems are bounded by the box instead of restoring feasibility
 with respect to a box constraint. It is retained in the following.
 
-## Variants of the method
+### Variants of the method
 
 The master explores the design space through two mechanisms, and the
 subdivision adds a third setting:
@@ -106,7 +421,7 @@ reached over the budget, is used to rank the variants.
 
 *Figure 1. Data profiles of the variants of the method, twenty starting points.*
 
-### Twenty starting points
+#### Twenty starting points
 
 Every variant is run from the twenty starting points of the
 [comparison with the baselines](#comparison-with-the-baselines) and paired by
@@ -177,7 +492,7 @@ python -m benchmarks.confirm_challenger 2 probes_16
 python docs/figures.py variant_profiles
 ```
 
-### First study, five starting points
+#### First study, five starting points
 
 The configuration was chosen from the following study, with the five first
 starting points, on which the targets were generated.
@@ -272,7 +587,7 @@ Styblinski-Tang in five variables from all starting points, whereas the
 calibrated encoding of [annex D](extensions.md#multi-resolution-encoding)
 reaches it from two of twenty.
 
-## Density of the subdivision
+### Density of the subdivision
 
 The number of boxes is the product of the subdivisions and grows exponentially
 with the dimension, whereas the master works with the one-hot binaries, whose
@@ -344,7 +659,7 @@ whereas no density reaches the optimum of Ackley from more than three starting
 points, nor that of Griewank from any, within this budget. The default of
 `benchmarks/baselines.py` bounds the enumeration accordingly.
 
-### Proposed density
+#### Proposed density
 
 The density can be proposed by counting the basins along jittered axial scans of
 each component, as described in [the
@@ -398,7 +713,7 @@ reports itself as converged, the objective having a single basin;
 [annex D](extensions.md#constraint-aware-count) describes the
 constraint-aware count and its limitations.
 
-## Swept convexity
+### Swept convexity
 
 The results of the density study were obtained with a convexity margin chosen
 for each problem, in the units of its objective. The alternative is to
@@ -438,7 +753,7 @@ dimensions from twenty starting points, for the adaptive repair only. The full
 table and the derivation of the bound are in
 [annex C](tuning.md#swept-convexity).
 
-## Extensions
+### Extensions
 
 Four extensions were evaluated at equal budget in five variables with $2500$
 equivalent evaluations: the subdivision of a subset of the variables, the
@@ -472,7 +787,7 @@ hierarchy from twelve in both cases, a difference which remains significant;
 beyond that, a larger budget does not change the results, both configurations
 terminating on their own criteria.
 
-## Comparison with the baselines
+### Comparison with the baselines
 
 The method is used in the same configuration in both dimensions: swept
 convexity, four probes and ten subdivisions per variable. It uses no convexity
@@ -512,7 +827,7 @@ baselines, $500$ equivalent evaluations per variable, twenty starting points.
 *Figure 3. Cost and number of optima reached for each method and problem, from
 the five starting points of the data profiles of the variants.*
 
-### Paired tests
+#### Paired tests
 
 The runs of two methods from the same starting point are paired. The success is
 compared by the exact McNemar test, a binomial test on the starting points from
@@ -554,7 +869,7 @@ closer to the optimum. The other significant differences of final distance agree
 with those of the success, or are below $10^{-4}$ between runs that both reach
 the optimum.
 
-### Data profiles
+#### Data profiles
 
 ```{image} ../_static/figures/data_profiles.svg
 :class: only-light
@@ -623,7 +938,7 @@ python -m benchmarks.statistics                        # writes docs/_static/sta
 python docs/figures.py data_profiles
 ```
 
-## Comparison at a budget of 500 evaluations
+### Comparison at a budget of 500 evaluations
 
 The comparison above gives each method $500$ equivalent evaluations per
 variable, which is large for industrial applications, and excludes Bayesian
@@ -715,7 +1030,7 @@ Tables 6 and 9 address different situations: Table 9 the case of scarce
 evaluations, typical of industrial problems, and Table 6 the case of a budget
 large enough to afford the densities the box subdivision requires.
 
-## Application to the GGP short cantilever
+### Application to the GGP short cantilever
 
 The analytic problems above are inexpensive, of low dimension and without
 constraints. The short cantilever of
@@ -727,7 +1042,7 @@ fraction constraint of $0.4$. As in the MATLAB implementation of the GGP paper,
 the objective of the disciplines is $\log(C + 1)$; the results are given in
 terms of $C$.
 
-### Setting
+#### Setting
 
 The problem is solved with the preset `short_cantilever_mna` of the GGP package,
 which reproduces the script `GGP_main.m` of the MATLAB implementation with the
@@ -796,37 +1111,22 @@ searches from the first minimizer, in which the KKT test ended the runs while
 the compliance was still decreasing; no value was tuned on the result of the
 run. The driver is `benchmarks/cantilever/classic_tunneling.py`.
 
-### Results of the paper
+#### Runs of the paper
 
 The runs reported in the paper all use the preset `short_cantilever_mna` at
 commit `c03c4c9` of the GGP repository, in the GGP environment, with a budget
 of $56\,000$ designs per method; they are replicated by
 `reproduce/cantilever.sh`, see `REPLICATION.md`, and their results are in
-`benchmarks/shards/ggp-cantilever-mna/`.
+`benchmarks/shards/ggp-cantilever-mna/`. They are given in
+[Table P8](#application-to-the-short-cantilever).
 
-| method | $C$ | $\log(C + 1)$ | local solves | designs to the best | designs evaluated |
-|--------|-----|---------------|--------------|---------------------|-------------------|
-| MMA from the initial design of `GGP_main.m` | $84.03$ | $4.4431$ | 1 | 761 | 761 |
-| multistart of MMA | $82.38$ | $4.4235$ | 58¹ | 35296 | 56000 |
-| classic tunneling² | $82.92$ | $4.4299$ | — | 39877 | 56000 |
-| box subdivision, ten intervals, Hamming | $82.30$ | $4.4224$ | 72 | 43180 | 56000 |
-| box subdivision, two intervals, Euclidean | $97.18$ | $4.5868$ | 64 | 38467 | 56000 |
-| CMA-ES and IPOP-CMA-ES³ | $525.07$ | $6.2654$ | — | 55786 | 56000 |
-
-*Table 10. Short cantilever, one run of each method: best feasible compliance,
-number of local optimizations, number of designs evaluated until the best one
-was found, and total number of designs evaluated. ¹ The last start is
-interrupted by the budget. ² Nine minima found by nine minimizations and $26$
-tunneling searches. ³ $3112$ generations of $18$ designs; no restart of
-IPOP-CMA-ES occurs within the budget, so that both runs coincide.*
-
-### Earlier campaign
+#### Earlier campaign
 
 The rest of this section describes an earlier campaign, made before the one of
 the paper with nine probes and $63$ boxes, a multistart from $63$ initial
 designs and, for the classic tunneling only, a NumPy port of `GGP_main.m`. Its
-runs are not those of Table 10, and its results are superseded by it; they are
-kept for the observations below and the animations, which come from it.
+runs are not those of Table P8, and its results are superseded by it; they are
+kept for the observations below.
 
 | method | $C$ | $\log(C + 1)$ | designs to the best | designs evaluated |
 |--------|-----|---------------|---------------------|-------------------|
@@ -841,22 +1141,6 @@ evaluated. ¹ Designs of the runs from initial designs 0 to 8, the best being
 found by run 8; the runs are executed in parallel. ² Added after the other
 rows, on a NumPy port of `GGP_main.m` rather than on the GGP preset, see below;
 designs of all processes, in the order they were analysed.*
-
-```{image} ../_static/figures/cantilever.gif
-:class: only-light
-:alt: Box subdivision with nine probes on the cantilever, compared with MMA from the same initial design
-```
-
-```{image} ../_static/figures/cantilever-dark.gif
-:class: only-dark
-:alt: Box subdivision with nine probes on the cantilever, compared with MMA from the same initial design
-```
-
-*Figure 6. Box subdivision on the short cantilever, by round of the master.
-Left: the boxes of the current round during their local solutions, infeasible
-designs marked with an asterisk. Right: the best feasible design so far, and the
-best compliance against the number of designs evaluated by all processes,
-compared with MMA from the same initial design.*
 
 MMA from the initial design of `GGP_main.m` converges to the symmetric design
 reported in the GGP paper, with $C = 84.0$. The multistart reaches $C = 83.0$

@@ -13,8 +13,67 @@ This annex gives the detailed results of the four extensions of the method and
 the repeated runs at larger budgets on which their ranking relies. The main
 findings are summarized in [the results](benchmark.md#extensions).
 
+:::{note}
+This annex reports the studies made with version 0.4.0 of the package, before
+the correction of the cuts of the adaptive repair and the stalls of six and
+twenty iterations. Tables D.1 to D.4 were run again for the paper with the
+current version; their values, below, differ, and in one case reverse the
+ranking: with $10\,000$ evaluations on Ackley in five variables, the flat
+subdivision now reaches the optimum from nineteen starting points of twenty and
+the deep hierarchy from five, against four and twelve in Table D.4.
+
+**Table D.1 with the current version.**
+
+| subdivision | boxes | binaries | distance | cost | reached |
+|---|---|---|---|---|---|
+| all 5 variables, $m=2$ | 32 | 10 | 1.99 | 535 | 0/20 |
+| 3 variables, $m=4$ | 64 | 12 | 0.00 | 946 | 17/20 |
+| 2 variables, $m=10$ | 100 | 20 | 0.00 | 1480 | 20/20 |
+| 2 variables, $m=5$ | 25 | 10 | 1.99 | 847 | 0/20 |
+| 1 variable, $m=10$ | 10 | 10 | 3.98 | 420 | 5/20 |
+
+*Partial subdivision of the partly multimodal function, twenty starting points: median distance, median cost and starting points reaching the optimum.*
+
+**Table D.2 with the current version.**
+
+| encoding | binaries | resolution | Rastrigin | Ackley | Styblinski–Tang |
+|---|---|---|---|---|---|
+| flat, $m=10$ | 50 | 10 | 0.00† (13/20) | 4.94† (4/20) | 0.00 (19/20) |
+| flat, $m=16$ | 80 | 16 | 1.99† (3/20) | 11.99† | 0.00 (15/20) |
+| $m=2$, $L=4$ | 40 | 16 | 4.06† (1/20) | 15.62† | 5.51 (1/20) |
+| $m=2$, $L=5$ | 50 | 32 | 6.09† (2/20) | 13.27† | 7.48 |
+| $m=4$, $L=2$ | 40 | 16 | 2.53† (1/20) | 7.40† | 3.67 (4/20) |
+| $m=4$, $L=3$ | 60 | 64 | 8.54 | 9.15† | 4.21 |
+
+*Flat and multi-resolution encodings, twenty starting points: median distance (starting points reaching the optimum, when non-zero). † median run stopped by the budget.*
+
+**Table D.3 with the current version.**
+
+| method | Rastrigin | Ackley | Styblinski–Tang |
+|---|---|---|---|
+| flat, $m=2$ | 4.97 | 9.71 | 0.00, 19/20, 621 |
+| flat, $m=10$ | 0.00, 13/20, 2500† | 4.94, 4/20, 2500† | 0.00, 19/20, 1378 |
+| two levels, by value | 4.97 | 9.71, 5/20, 1950 | 0.00, 19/20, 1128 |
+| two levels, by cuts | 2.98 | 7.08, 5/20, 2500† | 0.00, 19/20, 1070 |
+| deep, 4 levels of 2 | 4.97 | 9.71, 5/20, 1258 | 0.00, 19/20, 1508 |
+| frontier, best first | 8.42† | 9.71† | 0.00, 20/20, 2500† |
+
+*Hierarchies and flat subdivisions, twenty starting points: median distance, and, when non-zero, starting points reaching the optimum and median cost. † median run stopped by the budget; the frontier expands boxes until the budget is spent.*
+
+**Table D.4 with the current version.**
+
+| budget | flat, $m=10$ | deep, 4 levels of 2 |
+|---|---|---|
+| 2500 | 4.94 $\cdot$ 2500 $\cdot$ 4/20 (20 runs truncated) | 9.71 $\cdot$ 1258 $\cdot$ 5/20 |
+| 5000 | 0.00 $\cdot$ 4562 $\cdot$ 18/20 (6 runs truncated) | 9.71 $\cdot$ 1358 $\cdot$ 5/20 |
+| 10 000 | 0.00 $\cdot$ 4562 $\cdot$ 19/20 | 9.71 $\cdot$ 1358 $\cdot$ 5/20 |
+
+*Effect of the budget on Ackley, twenty starting points: median distance $\cdot$ median cost $\cdot$ starting points reaching the optimum.*
+:::
+
 Unless stated otherwise, the experiments use five variables and $2500$
-equivalent evaluations. Tables D.1 to D.4, which appear in the paper, were run
+equivalent evaluations. Tables D.1 to D.4, which appeared in an earlier version
+of the paper, were run
 from the twenty starting points of the
 [comparison with the baselines](benchmark.md#comparison-with-the-baselines)
 (`benchmarks/paper_tables.py`), except the positional row of Table D.2; the
