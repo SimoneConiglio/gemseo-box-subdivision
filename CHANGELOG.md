@@ -30,6 +30,32 @@ and this project adheres to
 
 ### Added
 
+- The setting `adaptive_correction` of `BoxSubdivisionSettings`: the cuts of
+  the adaptive repair missing a solved box by the margin are corrected either
+  by the least multiple of their box that satisfies every condition
+  (`"hamming"`, the default), which lowers the cut in proportion to the number
+  of components changed and never raises it, or by the least-squares equalities
+  of the master imposed on a selection of the solved boxes, the most violated
+  first, with a least-distance problem solved by non-negative least squares
+  where they cannot all be met (`"selection"`).
+- The settings `stall_before_shrink` and `stall_before_stop` of
+  `BoxSubdivisionSettings`: the iterations without improvement after which the
+  trust region shrinks, six by default, and after which the run stops, twenty
+  by default.
+- A warning when HiGHS stops a master problem at its time limit, with or
+  without a solution.
+- `benchmarks/compare_corrections.py` and the step `corrections` of
+  `reproduce/analytic.sh`: the two corrections with stalls of three and ten,
+  six and twenty, and ten and thirty iterations, in two, five and ten
+  dimensions. Summaries in `docs/_static/corrections.json`.
+- `benchmarks.variants.MASTER_TIME_LIMIT`: the master problems of the
+  configurations solved by HiGHS are limited to ten minutes per solve in
+  addition to 1000 nodes, the node limit bounding no time spent at the root.
+- The summaries of the dimension studies in 10, 20 and 100 dimensions also
+  without the Griewank function (`without_easy`).
+- The table of the median wall-clock time of each method, from the times
+  recorded by every run.
+
 - `benchmarks/run_round2.py`: the configuration compared with the baselines,
   its initial boxes drawn with the seed of the starting point (`seeded`), since
   the master draws them with the default seed of GEMSEO so that every starting
@@ -56,6 +82,12 @@ and this project adheres to
 
 ### Changed
 
+- The cuts of the adaptive repair are corrected by default by the least
+  multiple of their box (`adaptive_correction = "hamming"`), and the trust
+  region shrinks after six iterations without improvement instead of three, the
+  run stopping after twenty instead of ten. Every result of the paper was
+  obtained again with these defaults.
+
 - The bounds of the Michalewicz, Levy and Lunacek functions and of the rotated
   functions place every component of their minimizer between 15 and 35 % or
   between 65 and 85 % of its interval with two and ten subdivisions; the
@@ -73,6 +105,11 @@ and this project adheres to
   with the seed of the starting point, instead of the default seed of GEMSEO.
 
 ### Fixed
+
+- `benchmarks/configurations_by_dimension.py` reads the compact histories of the
+  runs in two and five dimensions.
+- `.gitattributes` marks the compressed and binary files as binary, so that the
+  normalization of the line endings no longer corrupts them.
 
 - The initial design of the master keeps its distinct boxes where the
   mixed-integer problem replacing a repeated box has no solution, instead of

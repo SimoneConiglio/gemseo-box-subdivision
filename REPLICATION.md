@@ -117,7 +117,8 @@ reproduce/analytic.sh <step> [<step> ...]     # or: reproduce/analytic.sh all
 | `baselines` | Tables of the comparison with the baselines (`tab:baselines`, `tab:tests`, `tab:profiles`), Fig. of the data profiles | `docs/_static/statistics.json` |
 | `variants` | `tab:variants`, `tab:variants-all`, Fig. of the variants, and the targets of the data profiles | `docs/_static/statistics.json`, `data_profiles.json`, `confirmation_2_probes_16.json` |
 | `tables` | `tab:enum`, `tab:density`, `tab:sweep`, `tab:margin`, `tab:margin-ackley`, `tab:constant`, `tab:metric`, `tab:radius`, `tab:partial`, `tab:multires`, `tab:hierarchies`, `tab:budget` | `docs/_static/paper_tables.json` |
-| `review` | `tab:ablation` | `docs/_static/review.json` |
+| `review` | `tab:ablation` in two and five dimensions; reads the runs of `baselines` | `docs/_static/review.json` |
+| `corrections` | the comparison of the corrections of the cuts and of the stalls (Online Resource 1, *Correction of the cuts*) | `docs/_static/corrections.json` |
 | `round2` | the seeded initial design and the scaled Rastrigin functions, in the text | `docs/_static/round2.json` |
 | `problems` | the comparison by class of problems (Tables 3 and 4, Online Resource 1, Section S10) | `docs/_static/problems.json` |
 | `round4` | the comparison on the ten problems in two to twenty dimensions, the ablations of the master problem (`tab:ablation`) and the shifted bounds (Section 4.2, Appendix C) | `docs/_static/round4.json`, `benchmarks/shards/problems/` |
@@ -126,11 +127,27 @@ reproduce/analytic.sh <step> [<step> ...]     # or: reproduce/analytic.sh all
 | `diagnostics` | the criteria ending the runs and the validity of the repaired cuts | `docs/_static/termination_reasons.json`, `repair_diagnostics.json` |
 | `figures` | The LaTeX tables and the figures from the outputs above | `paper/tables/`, `paper/figures/` |
 
-The steps can be run in any order, except `figures`, which reads the outputs of
-the others. The per-run files are kept in `benchmarks/.statistics/`, which is
+The steps can be run in any order, except `review`, which reads the runs of
+`baselines`, and `figures`, which reads the outputs of the others. Every run
+records its wall-clock and processor times (`time_s`, `cpu_s`), from which the
+table of the times per method is made. The per-run files are kept in `benchmarks/.statistics/`, which is
 not versioned; deleting it reruns everything from scratch. The `dimensions`
 step is by far the longest, the 100-variable runs being stopped at their own
 time and memory limits.
+
+The results of the paper were obtained with the defaults of the package: the
+correction of the cuts by a multiple of their box (`adaptive_correction =
+"hamming"`), the trust region shrinking after six iterations without
+improvement (`stall_before_shrink = 6`) and the run stopping after twenty
+(`stall_before_stop = 20`). In one hundred dimensions, the master problem is
+solved by HiGHS with at most 1000 nodes and ten minutes per solve
+(`benchmarks.variants.MASTER_TIME_LIMIT`); a solve stopped at the time limit is
+logged with a warning. The steps were run in four parts on separate machines
+with `reproduce/run_part.sh`; the per-run files of these parts, which are not
+versioned on the branch of the paper, are kept on the branches `runs/r7-a` to
+`runs/r7-d`, the runs in twenty dimensions of the scaled problems being
+compressed there (`scaled-20.jsonl.gz`, to be decompressed into
+`benchmarks/.statistics/` before a summary is recomputed).
 
 ### Short cantilever
 
@@ -193,7 +210,10 @@ submitted again.
 - **Analytic problems.** Each run is fixed by its seed: the twenty seeds of
   `benchmarks.run_statistics.SEEDS` for the analytic problems, and the seeds of
   each driver elsewhere. The master problems of the high-dimensional runs are
-  solved by HiGHS with a node limit rather than a time limit, so that their
-  search does not depend on the speed of the machine.
+  solved by HiGHS with a node limit, so that their search does not depend on
+  the speed of the machine, and in one hundred dimensions also with a time
+  limit of ten minutes per solve, which depends on it: in the runs of the
+  paper, it stopped two solves, both on the Griewank function from the starting
+  point of seed 1313, each with a feasible box.
 - **Cantilever.** The runs are deterministic in the GGP environment above. A
   replay from the cache reproduced each run exactly.

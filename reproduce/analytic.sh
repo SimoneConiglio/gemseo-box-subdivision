@@ -32,8 +32,12 @@ step() {
     tables)      # tab:enum, density, sweep, margin, margin-ackley, constant,
                  # metric, radius, partial, multires, hierarchies, budget
       python -m benchmarks.paper_tables ;;
-    review)      # tab:ablation
+    review)      # tab:ablation in two and five dimensions; reads the runs of the
+                 # step baselines, to be run first
       python -m benchmarks.run_review ;;
+    corrections) # the comparison of the two corrections of the cuts and of the
+                 # stalls (Online Resource 1, Correction of the cuts)
+      BENCHMARK_COMPACT_HISTORY=1 python -m benchmarks.compare_corrections ;;
     round2)      # the seeded initial design and the scaled Rastrigin functions
       python -m benchmarks.run_round2 ;;
     problems)    # the comparison by class of problems, on the added problems
@@ -72,7 +76,7 @@ step() {
       python docs/figures.py --paper
       python benchmarks/exploration_path.py --seed 11 --out paper/figures/exploration.pdf ;;
     all)
-      for s in baselines variants tables review round2 round4 small dimensions diagnostics figures; do step "$s"; done ;;
+      for s in baselines variants tables review corrections round2 round4 small dimensions diagnostics figures; do step "$s"; done ;;
     *)
       echo "unknown step $1" >&2; exit 2 ;;
   esac

@@ -13,7 +13,13 @@ Manuscript: "Box-subdivision outer approximation: a bi-level mixed-integer
 method for multimodal design optimization", revision 3.
 
 The comments of the reviewers are summarized in italics, followed by the
-changes made. Section, table and figure numbers refer to the revised
+changes made.
+
+**Note on the numbers.** After the answers below were written, two changes of
+the method were made and every experiment of the paper was run again; they
+are described in the last section, *Final changes*. The numbers quoted in the
+answers are those of the intermediate version; the final values, which differ,
+are those of the revised manuscript and of the last section. Section, table and figure numbers refer to the revised
 manuscript; those prefixed with S refer to Online Resource 1. The new runs are
 made by `benchmarks/run_round3.py` and summarized in
 `docs/_static/round3.json`.
@@ -186,3 +192,76 @@ The paragraph "Initial design" of Section 4.2 reports these results.
    conclusions give the same numbers, including the 15 starting points of the
    calibrated margin on the unscaled function.
 4. The labels of Figure 6 are enlarged.
+
+## Final changes
+
+### Correction of the cuts
+
+The least-squares repair of the cuts (Eq. 11) leaves conditions violated once
+more boxes have been solved than there are binary variables, and may raise a
+cut at a box not yet solved. The cuts which miss a solved box by the margin are
+now corrected by the least multiple of the box at which they are built
+(Eq. 12): the corrected cut is the original cut lowered by $t_i$ for every
+component changed, at every box, solved or not. It is never raised, and it
+satisfies the condition at every solved box. On the Rastrigin function, no
+condition remains violated after this correction, against a median of 22% and
+21% of the conditions with the least-squares repair in two and five dimensions.
+
+The least-squares repair imposed on a selection of the solved boxes was also
+implemented and compared with this correction (Online Resource 1, *Correction
+of the cuts*). Their areas under the data profiles differ by at most 0.03, in
+both directions depending on the dimension, and their success differs
+significantly on no problem.
+
+### Stalls
+
+The trust region now shrinks after six iterations without improvement instead
+of three, and the run stops after twenty instead of ten. With three, the radius
+reached one after six iterations, so that the lower-bound criterion was soon
+tested within a trust region of the boxes adjacent to the incumbent only. In ten dimensions, the longer
+stalls increase the area by 0.006 [0.002, 0.011]; in two and five dimensions,
+they change it by less than 0.001.
+
+### Master problem in one hundred dimensions
+
+The node limit of HiGHS bounds no time spent at the root node. On the Griewank
+function from one starting point, a single master problem stayed more than four
+hours at its root. A limit of ten minutes per solve was added to the node
+limit. It stopped two solves of this run, each with a feasible box, and no
+other solve of the study.
+
+### Times
+
+The wall-clock time of every run is now recorded. The median time of a run of
+each method is given in Appendix C (Table 15). The method takes 2 to 8 seconds
+per run in five to twenty dimensions, mainly in its master problems, against
+less than a second for the baselines but EGO.
+
+### Results that change
+
+All the experiments were run again with these settings, with no abandoned run
+but one of MLSL in twenty dimensions.
+
+- **Q1.** The random choice of the boxes decreases the area significantly in
+  five, ten and twenty dimensions, by 0.05, 0.02 and 0.02, and changes the
+  success significantly in no dimension. The slopes of the cuts contribute in
+  five dimensions only.
+- **Q2.** In five dimensions with ten intervals per variable, the method
+  reaches the minimum of the Rastrigin and Michalewicz functions from 11 and 9
+  starting points, against none and at most one for the baselines. These
+  differences are significant before the Holm correction only. The advantages
+  on the Styblinski–Tang function in ten and twenty dimensions, on the Lunacek
+  function in ten and on the rotated Styblinski–Tang function in ten remain
+  significant.
+- **One hundred dimensions.** The configuration for high dimensions reaches no
+  optimum. Over the four problems, its area, 0.42, is smaller than those of
+  CMA-ES and IPOP-CMA-ES, which reach the optimum of the Ackley and Griewank
+  functions from every starting point. Without the Griewank function, its area,
+  0.52, is larger than those of all baselines; Online Resource 1 gives both.
+- **Q3.** When the Rastrigin function is multiplied by 10³, the swept margin
+  reaches its minimum from 20 and 8 starting points in two and five dimensions,
+  and the calibrated margin from 8 and 4. The swept margin is therefore not
+  invariant to the scale either, and the text says so.
+- **Cantilever.** The method with ten intervals reaches a compliance of 82.07,
+  against 82.30 before; the method with two intervals reaches 97.09.
+
