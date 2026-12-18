@@ -184,6 +184,7 @@ def summary() -> None:
                 f"{REFERENCE} minus {entry['baseline']:>14}: "
                 f"{entry['difference']:+.3f} [{low:+.3f}, {high:+.3f}]"
             )
+    output["without_easy"] = run_dimensions.without_easy(table, REFERENCE, complete)
     OUTPUT.write_text(json.dumps(output, indent=1) + "\n", encoding="utf-8")
 
 

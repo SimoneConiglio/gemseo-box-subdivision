@@ -127,16 +127,24 @@ def _table(runs: list[dict], targets: dict, dimension: int) -> dict:
     return table
 
 
-def _summary(table: dict, methods: tuple[str, ...]) -> dict:
-    """Return the success, the median distance and cost, and the mean area."""
+def _summary(
+    table: dict, methods: tuple[str, ...], problems: tuple[str, ...] | None = None
+) -> dict:
+    """Return the success, the median distance and cost, and the mean area.
+
+    Args:
+        table: The outcome of each run, by method, problem and seed.
+        methods: The methods.
+        problems: The problems; if ``None``, :data:`data_profiles.PROBLEM_NAMES`.
+
+    Returns:
+        The summary of each method that ran on every problem and seed.
+    """
+    problems = data_profiles.PROBLEM_NAMES if problems is None else problems
     return {
         method: {
-            "area": sum(
-                table[method, p, s]["area"]
-                for p in data_profiles.PROBLEM_NAMES
-                for s in SEEDS
-            )
-            / (len(data_profiles.PROBLEM_NAMES) * len(SEEDS)),
+            "area": sum(table[method, p, s]["area"] for p in problems for s in SEEDS)
+            / (len(problems) * len(SEEDS)),
             **{
                 problem: {
                     "reached": sum(table[method, problem, s]["reached"] for s in SEEDS),
@@ -147,13 +155,46 @@ def _summary(table: dict, methods: tuple[str, ...]) -> dict:
                         table[method, problem, s]["cost"] for s in SEEDS
                     ),
                 }
-                for problem in data_profiles.PROBLEM_NAMES
+                for problem in problems
             },
         }
         for method in methods
-        if all(
-            (method, p, s) in table for p in data_profiles.PROBLEM_NAMES for s in SEEDS
-        )
+        if all((method, p, s) in table for p in problems for s in SEEDS)
+    }
+
+
+EASY = ("griewank",)
+"""The problems that become easier for local searches as the dimension grows.
+
+The Griewank function (Locatelli, 2003); the summaries are also given
+without them.
+"""
+
+
+def without_easy(
+    table: dict, reference: str, methods: tuple[str, ...]
+) -> dict[str, object]:
+    """Return the summary and the differences of areas without :data:`EASY`.
+
+    The targets are those of all the problems.
+
+    Args:
+        table: The outcome of each run, by method, problem and seed.
+        reference: The method compared with the others.
+        methods: The methods.
+
+    Returns:
+        The problems, the summary and the differences of the areas.
+    """
+    problems = tuple(p for p in data_profiles.PROBLEM_NAMES if p not in EASY)
+    summary = _summary(table, methods, problems)
+    others = tuple(m for m in summary if m != reference)
+    return {
+        "problems": list(problems),
+        "summary": summary,
+        "areas": compare_areas(table, reference, others, problems)
+        if reference in summary
+        else [],
     }
 
 
@@ -384,6 +425,7 @@ def main() -> None:
             "summary": _summary(table, METHODS),
             "tests": tests,
             "areas": areas,
+            "without_easy": without_easy(table, REFERENCE, METHODS),
         }
         _print(output[str(dimension)], dimension)
     if all((CACHE / name).exists() for name in ("5.jsonl", "review-5.jsonl")):

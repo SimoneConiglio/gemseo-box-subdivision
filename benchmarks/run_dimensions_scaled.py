@@ -72,6 +72,9 @@ the other settings of the method."""
 REFERENCE = "density_10"
 """The method the others are compared with."""
 
+HIGH_DIMENSIONS = "euclidean_diameter"
+"""The configuration for high dimensions, also compared without the easy problems."""
+
 OUTPUT = data_profiles.OUTPUT.with_name("dimensions_scaled.json")
 """The file of the summaries."""
 
@@ -101,6 +104,10 @@ def main() -> None:
             "summary": run_dimensions._summary(table, METHODS),  # noqa: SLF001
             "tests": compare(table, REFERENCE, others, problems),
             "areas": compare_areas(table, REFERENCE, others, problems),
+            "without_easy": run_dimensions.without_easy(table, REFERENCE, METHODS),
+            "without_easy_high": run_dimensions.without_easy(
+                table, HIGH_DIMENSIONS, METHODS
+            ),
             "scip": [
                 run[1:]
                 for run in map(

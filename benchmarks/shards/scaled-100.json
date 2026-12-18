@@ -762,5 +762,230 @@
     0.11710568406249998
    ]
   }
- ]
+ ],
+ "without_easy": {
+  "problems": [
+   "rastrigin",
+   "ackley",
+   "styblinski_tang"
+  ],
+  "summary": {
+   "euclidean_diameter_nodes": {
+    "area": 0.5196267666666666,
+    "rastrigin": {
+     "reached": 0,
+     "median_gap": 99.49590570932924,
+     "median_cost": 5628.5
+    },
+    "ackley": {
+     "reached": 0,
+     "median_gap": 18.57800489169717,
+     "median_cost": 5814.5
+    },
+    "styblinski_tang": {
+     "reached": 0,
+     "median_gap": 148.52428455283916,
+     "median_cost": 20008.5
+    }
+   },
+   "cmaes": {
+    "area": 0.33403903333333335,
+    "rastrigin": {
+     "reached": 0,
+     "median_gap": 275.10534084429446,
+     "median_cost": 28212.5
+    },
+    "ackley": {
+     "reached": 20,
+     "median_gap": 3.487210520347617e-11,
+     "median_cost": 27651.5
+    },
+    "styblinski_tang": {
+     "reached": 0,
+     "median_gap": 459.44336907584443,
+     "median_cost": 22526.0
+    }
+   },
+   "direct": {
+    "area": 0.1,
+    "rastrigin": {
+     "reached": 0,
+     "median_gap": 271.98300562505176,
+     "median_cost": 599.0
+    },
+    "ackley": {
+     "reached": 0,
+     "median_gap": 9.713693710363557,
+     "median_cost": 599.0
+    },
+    "styblinski_tang": {
+     "reached": 0,
+     "median_gap": 2667.4195950685007,
+     "median_cost": 5679.0
+    }
+   },
+   "direct_global": {
+    "area": 0.1,
+    "rastrigin": {
+     "reached": 0,
+     "median_gap": 257.9074246683008,
+     "median_cost": 50000.0
+    },
+    "ackley": {
+     "reached": 0,
+     "median_gap": 9.584895238670594,
+     "median_cost": 50000.0
+    },
+    "styblinski_tang": {
+     "reached": 0,
+     "median_gap": 3486.726755562327,
+     "median_cost": 50000.0
+    }
+   },
+   "ipop_cmaes": {
+    "area": 0.34689491666666666,
+    "rastrigin": {
+     "reached": 0,
+     "median_gap": 139.2983433233657,
+     "median_cost": 50000.0
+    },
+    "ackley": {
+     "reached": 20,
+     "median_gap": 3.487210520347617e-11,
+     "median_cost": 50000.0
+    },
+    "styblinski_tang": {
+     "reached": 0,
+     "median_gap": 346.3496166879504,
+     "median_cost": 50000.0
+    }
+   },
+   "mlsl": {
+    "area": 0.10436105000000001,
+    "rastrigin": {
+     "reached": 0,
+     "median_gap": 502.2650967587076,
+     "median_cost": 50000.0
+    },
+    "ackley": {
+     "reached": 0,
+     "median_gap": 19.03349718860176,
+     "median_cost": 50000.0
+    },
+    "styblinski_tang": {
+     "reached": 0,
+     "median_gap": 296.87110001824203,
+     "median_cost": 50000.0
+    }
+   },
+   "multistart": {
+    "area": 0.08887211666666667,
+    "rastrigin": {
+     "reached": 0,
+     "median_gap": 577.8767347884162,
+     "median_cost": 12336.0
+    },
+    "ackley": {
+     "reached": 0,
+     "median_gap": 19.542503618644915,
+     "median_cost": 11512.5
+    },
+    "styblinski_tang": {
+     "reached": 0,
+     "median_gap": 339.34432795927455,
+     "median_cost": 13017.5
+    }
+   },
+   "tunneling": {
+    "area": 0.22814755,
+    "rastrigin": {
+     "reached": 0,
+     "median_gap": 347.73649644595434,
+     "median_cost": 50000.0
+    },
+    "ackley": {
+     "reached": 0,
+     "median_gap": 2.755552026790298,
+     "median_cost": 50000.0
+    },
+    "styblinski_tang": {
+     "reached": 0,
+     "median_gap": 275.66602298054204,
+     "median_cost": 50000.0
+    }
+   }
+  },
+  "areas": [
+   {
+    "baseline": "cmaes",
+    "area_method": 0.5196267666666666,
+    "area_baseline": 0.33403903333333335,
+    "difference": 0.18558773333333328,
+    "ci95": [
+     0.15365795625000003,
+     0.21698306083333327
+    ]
+   },
+   {
+    "baseline": "direct",
+    "area_method": 0.5196267666666666,
+    "area_baseline": 0.10000000000000002,
+    "difference": 0.41962676666666665,
+    "ci95": [
+     0.38918687833333326,
+     0.4505005891666666
+    ]
+   },
+   {
+    "baseline": "direct_global",
+    "area_method": 0.5196267666666666,
+    "area_baseline": 0.10000000000000002,
+    "difference": 0.41962676666666665,
+    "ci95": [
+     0.38918687833333326,
+     0.4505005891666666
+    ]
+   },
+   {
+    "baseline": "ipop_cmaes",
+    "area_method": 0.5196267666666666,
+    "area_baseline": 0.3468949166666667,
+    "difference": 0.17273185,
+    "ci95": [
+     0.14091442666666665,
+     0.2043594287499999
+    ]
+   },
+   {
+    "baseline": "mlsl",
+    "area_method": 0.5196267666666666,
+    "area_baseline": 0.10436105,
+    "difference": 0.41526571666666656,
+    "ci95": [
+     0.38507586125,
+     0.44589973666666666
+    ]
+   },
+   {
+    "baseline": "multistart",
+    "area_method": 0.5196267666666666,
+    "area_baseline": 0.08887211666666667,
+    "difference": 0.43075465,
+    "ci95": [
+     0.39501514,
+     0.465609495
+    ]
+   },
+   {
+    "baseline": "tunneling",
+    "area_method": 0.5196267666666666,
+    "area_baseline": 0.22814754999999995,
+    "difference": 0.2914792166666667,
+    "ci95": [
+     0.24282639125000002,
+     0.33902296291666667
+    ]
+   }
+  ]
+ }
 }
