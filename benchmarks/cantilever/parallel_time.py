@@ -356,7 +356,7 @@ def main() -> None:
     parser.add_argument("action", choices=("extract", "plot"))
     parser.add_argument("--logs", type=Path)
     parser.add_argument(
-        "--targets", type=float, nargs="+", default=(84.035, 83.122, 82.464)
+        "--targets", type=float, nargs="+", default=(84.035, 82.888, 82.231)
     )
     parser.add_argument(
         "--figure", type=Path, default=Path("paper/figures/cantilever_parallel.png")
