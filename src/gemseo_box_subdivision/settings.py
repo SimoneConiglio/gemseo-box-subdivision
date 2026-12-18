@@ -170,6 +170,15 @@ class BaseBoxSubdivisionSettings(ABC):
     :meth:`.BoxSubdivisionSettings.to_master_settings`.
     """
 
+    adaptive_correction: str = "hamming"
+    r"""How the adaptive repair corrects a cut missing a design by the margin.
+
+    ``"selection"`` asks the equalities of the master on a selection of the
+    designs, the most violated first, and ``"hamming"`` lowers the cut at
+    $\alpha_k$ by a multiple of the number of binaries of $\alpha_k$ a design
+    changes; see :mod:`gemseo_box_subdivision._secant_fix`.
+    """
+
     trust_region_radius: float = TRUST_REGION_RADIUS
     """The radius of the trust region of the master.
 
@@ -254,6 +263,13 @@ class BaseBoxSubdivisionSettings(ABC):
             msg = (
                 f"The mechanism must be one of {list(self.MECHANISMS)}; "
                 f"got {self.mechanism!r}."
+            )
+            raise ValueError(msg)
+
+        if self.adaptive_correction not in {"selection", "hamming"}:
+            msg = (
+                "The adaptive correction must be 'selection' or 'hamming'; "
+                f"got {self.adaptive_correction!r}."
             )
             raise ValueError(msg)
 

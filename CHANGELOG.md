@@ -28,6 +28,17 @@ and this project adheres to
 
 ## Unreleased
 
+### Added
+
+- The setting `adaptive_correction` of `BoxSubdivisionSettings`: the cuts of
+  the adaptive repair missing a visited box by the margin are corrected either
+  by the least multiple of their box that satisfies every condition
+  (`"hamming"`, the default), which lowers the cut in proportion to the number
+  of components changed and never raises it, or by the least-squares equalities
+  of the master imposed on a selection of the visited boxes, the most violated
+  first (`"selection"`), with a least-distance problem solved by non-negative
+  least squares where they cannot all be met.
+
 ### Fixed
 
 - The initial design of the master keeps its distinct boxes where the
@@ -39,6 +50,9 @@ and this project adheres to
   which rounded the lower bound of the master up. The coefficients negligible
   beside the largest of their row are dropped, CBC aborting the process on
   them.
+- The cuts of the adaptive repair no longer pass above a visited box: the
+  least-squares correction of the master leaves some inequalities violated when
+  there are more visited boxes than binaries.
 
 ## 0.4.0 (2026-12-08)
 

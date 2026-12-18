@@ -311,7 +311,11 @@ functions of SciPy and of the master for the duration of the run only:
 - the solves of CBC through OR-Tools give each variable the type of its design
   space, instead of making the epigraph variable integer when the best value is
   a whole number, which rounded the lower bound up, and drop the negligible
-  coefficients on which CBC aborts the process (`_ortools_master`).
+  coefficients on which CBC aborts the process (`_ortools_master`);
+- the adaptive convexification satisfies its inequalities, the cuts it leaves
+  above an evaluated design being corrected as set by `adaptive_correction`
+  (`_secant_fix`), see
+  [Adaptive convexification](methodology.md#adaptive-convexification).
 
 A script driving the master without the scenario enters the same context, or
 calls `_master_fixes.install` once.
