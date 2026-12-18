@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=2d9861b9"></script>
+    <script src="../_static/documentation_options.js?v=89e0e5a0"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -503,7 +503,9 @@ starting points, and a radius of five from five.</p>
 </tbody>
 </table>
 </div>
-<p><em>Adaptive repair on Rastrigin, <span class="math notranslate nohighlight">\(n=2\)</span>: starting points reaching the optimum (median cost, when at least fifteen) against the number of parallel probes and the margin <span class="math notranslate nohighlight">\(\delta\)</span>.</em></p>
+<p><em>Adaptive repair on Rastrigin, <span class="math notranslate nohighlight">\(n=2\)</span>: starting points reaching the optimum
+(median cost, when at least fifteen) against the number of parallel probes and
+the margin <span class="math notranslate nohighlight">\(\delta\)</span>.</em></p>
 <p><strong>Table C.2b with the current version.</strong></p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
@@ -548,7 +550,9 @@ starting points, and a radius of five from five.</p>
 </tbody>
 </table>
 </div>
-<p><em>Effect of the margin <span class="math notranslate nohighlight">\(\delta\)</span> on Ackley, <span class="math notranslate nohighlight">\(n = 5\)</span>, <span class="math notranslate nohighlight">\(m = 10\)</span> (range of the objective <span class="math notranslate nohighlight">\(22.3\)</span>): median distance, median cost and starting points reaching the optimum.</em></p>
+<p><em>Effect of the margin <span class="math notranslate nohighlight">\(\delta\)</span> on Ackley, <span class="math notranslate nohighlight">\(n = 5\)</span>, <span class="math notranslate nohighlight">\(m = 10\)</span> (range of the
+objective <span class="math notranslate nohighlight">\(22.3\)</span>): median distance, median cost and starting points reaching the
+optimum.</em></p>
 <p><strong>Table C.3 with the current version.</strong></p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
@@ -578,7 +582,8 @@ starting points, and a radius of five from five.</p>
 </tbody>
 </table>
 </div>
-<p><em>Convexification constant <span class="math notranslate nohighlight">\(\kappa\)</span> on Rastrigin, one probe, adaptive repair disabled: median distance <span class="math notranslate nohighlight">\(\cdot\)</span> starting points reaching the optimum.</em></p>
+<p><em>Convexification constant <span class="math notranslate nohighlight">\(\kappa\)</span> on Rastrigin, one probe, adaptive repair
+disabled: median distance <span class="math notranslate nohighlight">\(\cdot\)</span> starting points reaching the optimum.</em></p>
 <p><strong>Table C.6 with the current version.</strong></p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
@@ -617,11 +622,14 @@ starting points, and a radius of five from five.</p>
 </tbody>
 </table>
 </div>
-<p><em>Trust-region radius, <span class="math notranslate nohighlight">\(n = 5\)</span>: median distance <span class="math notranslate nohighlight">\(\cdot\)</span> median cost <span class="math notranslate nohighlight">\(\cdot\)</span> starting points reaching the optimum (Ackley and Griewank: median distance only, many runs being stopped by the budget).</em></p>
+<p><em>Trust-region radius, <span class="math notranslate nohighlight">\(n = 5\)</span>: median distance <span class="math notranslate nohighlight">\(\cdot\)</span> median cost <span class="math notranslate nohighlight">\(\cdot\)</span>
+starting points reaching the optimum (Ackley and Griewank: median distance only,
+many runs being stopped by the budget).</em></p>
 </div>
 <p>All experiments use the problems of <a class="reference internal" href="problems.html"><span class="std std-doc">annex A</span></a>; the conclusions
 apply to these landscapes and are not general rules. Tables C.1, C.2b, C.3 and
-C.6, which appeared in an earlier version of the paper, were run from the twenty starting points of the
+C.6, which appeared in an earlier version of the paper, were run from the twenty
+starting points of the
 <a class="reference internal" href="benchmark.html#comparison-with-the-baselines"><span class="std std-ref">comparison with the baselines</span></a>
 (<code class="docutils literal notranslate"><span class="pre">benchmarks/paper_tables.py</span></code>). The other tables of this annex come from an
 earlier study with eight starting points in two dimensions and three, five or
@@ -851,7 +859,8 @@ The Upper bound stopped changing for 10 iterations.
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">upper_bound_stall</span></code> defaults to ten in the master, which these runs used: the
 master stops after ten iterations without improvement of the incumbent, whatever
-its lower bound. The scenario now passes <code class="docutils literal notranslate"><span class="pre">stall_before_stop</span></code>, twenty by default. With one box solved per
+its lower bound. The scenario now passes <code class="docutils literal notranslate"><span class="pre">stall_before_stop</span></code>, twenty by default.
+With one box solved per
 iteration, this limits a run to a few dozen boxes out of a hundred, as observed in
 the
 <a class="reference internal" href="benchmark.html#comparison-with-the-enumeration-of-the-boxes"><span class="std std-ref">comparison with the enumeration</span></a>:

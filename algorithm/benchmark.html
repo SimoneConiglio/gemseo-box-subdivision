@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=2d9861b9"></script>
+    <script src="../_static/documentation_options.js?v=89e0e5a0"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -525,7 +525,14 @@ evaluations, a third of that of the enumeration.</p>
 </tbody>
 </table>
 </div>
-<p><em>Table P1. Enumeration of the boxes and outer approximation for the Rastrigin function, <span class="math notranslate nohighlight">\(n=2\)</span>, <span class="math notranslate nohighlight">\(100\)</span> boxes, twenty starting points: median objective value, range over the starting points of the number of boxes solved, median and range of the number of evaluations of the objective function, and number of starting points from which the optimum is reached. The outer approximation uses the adaptive repair with a calibrated margin <span class="math notranslate nohighlight">\(\delta = 100\)</span>, four probes and a trust-region radius of two, without budget; the swept convexity is assessed on the same problem below.</em></p>
+<p><em>Table P1. Enumeration of the boxes and outer approximation for the Rastrigin
+function, <span class="math notranslate nohighlight">\(n=2\)</span>, <span class="math notranslate nohighlight">\(100\)</span> boxes, twenty starting points: median objective value,
+range over the starting points of the number of boxes solved, median and range
+of the number of evaluations of the objective function, and number of starting
+points from which the optimum is reached. The outer approximation uses the
+adaptive repair with a calibrated margin <span class="math notranslate nohighlight">\(\delta = 100\)</span>, four probes and a
+trust-region radius of two, without budget; the swept convexity is assessed on
+the same problem below.</em></p>
 <p>The master problem is then replaced by a random box of its trust region, and its
 cuts are given zero or random slopes.</p>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -637,7 +644,13 @@ cuts are given zero or random slopes.</p>
 </tbody>
 </table>
 </div>
-<p><em>Table P2. Ablations of the master problem, twenty starting points: area under the data profile over the Rastrigin, Ackley, Styblinski–Tang and Griewank functions, difference with the configuration and its 95% bootstrap interval, and number of starting points from which the optimum of these functions is reached. Bold: success significantly different from that of the configuration after Holm correction. The configuration has ten intervals per variable in two and five dimensions and two in ten and twenty.</em></p>
+<p><em>Table P2. Ablations of the master problem, twenty starting points: area under
+the data profile over the Rastrigin, Ackley, Styblinski–Tang and Griewank
+functions, difference with the configuration and its 95% bootstrap interval, and
+number of starting points from which the optimum of these functions is reached.
+Bold: success significantly different from that of the configuration after Holm
+correction. The configuration has ten intervals per variable in two and five
+dimensions and two in ten and twenty.</em></p>
 <p>The master problem contributes when the boxes are many with respect to the
 sub-problems that the budget allows: the random choice decreases the area
 significantly in five, ten and twenty dimensions, and not in two, and changes
@@ -837,7 +850,15 @@ post-optimal slopes.</p>
 </tbody>
 </table>
 </div>
-<p><em>Table P3. Number of starting points out of twenty from which the global minimum is reached, with <span class="math notranslate nohighlight">\(2500\)</span> evaluations, in five, ten and twenty dimensions: single local run (loc.), method with two and ten intervals per variable, and best of the baselines. The marks apply to the configuration compared with the baselines, ten intervals in five dimensions and two in ten and twenty: ⁺ significantly more often than every baseline, ⁻ significantly less often than at least one, after Holm correction. A problem is locally easy when the single local run reaches the minimum from at least ten starting points. In five dimensions, EGO is run with <span class="math notranslate nohighlight">\(500\)</span> evaluations.</em></p>
+<p><em>Table P3. Number of starting points out of twenty from which the global minimum
+is reached, with <span class="math notranslate nohighlight">\(2500\)</span> evaluations, in five, ten and twenty dimensions: single
+local run (loc.), method with two and ten intervals per variable, and best of
+the baselines. The marks apply to the configuration compared with the baselines,
+ten intervals in five dimensions and two in ten and twenty: ⁺ significantly more
+often than every baseline, ⁻ significantly less often than at least one, after
+Holm correction. A problem is locally easy when the single local run reaches the
+minimum from at least ten starting points. In five dimensions, EGO is run with
+<span class="math notranslate nohighlight">\(500\)</span> evaluations.</em></p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p><span class="math notranslate nohighlight">\(n\)</span></p></th>
@@ -894,7 +915,11 @@ post-optimal slopes.</p>
 </tbody>
 </table>
 </div>
-<p><em>Table P4. Area under the data profile of the configuration compared with the baselines, <span class="math notranslate nohighlight">\(2500\)</span> evaluations, by class of problems, the rotated Styblinski–Tang function, locally easy in five dimensions, being excluded, and the range of its differences with the areas of the baselines; the differences whose 95% bootstrap interval excludes zero are counted as better or worse.</em></p>
+<p><em>Table P4. Area under the data profile of the configuration compared with the
+baselines, <span class="math notranslate nohighlight">\(2500\)</span> evaluations, by class of problems, the rotated Styblinski–Tang
+function, locally easy in five dimensions, being excluded, and the range of its
+differences with the areas of the baselines; the differences whose 95% bootstrap
+interval excludes zero are counted as better or worse.</em></p>
 <p>The method reaches the global minimum more often than the baselines on problems
 whose basins the subdivision separates with fewer binary variables than the
 sub-problems the budget allows: the separable Rastrigin, Michalewicz and
@@ -977,7 +1002,10 @@ evaluate, so that it measures the cost of each method itself.</p>
 </tbody>
 </table>
 </div>
-<p><em>Table P5. Results per method: median wall-clock time of a run, in seconds, over the ten problems and the twenty starting points, with <span class="math notranslate nohighlight">\(2500\)</span> evaluations, EGO being given <span class="math notranslate nohighlight">\(500\)</span> in five dimensions, each run in one process on one core. The time of the method includes that of its master problems. —: not run.</em></p>
+<p><em>Table P5. Results per method: median wall-clock time of a run, in seconds, over
+the ten problems and the twenty starting points, with <span class="math notranslate nohighlight">\(2500\)</span> evaluations, EGO
+being given <span class="math notranslate nohighlight">\(500\)</span> in five dimensions, each run in one process on one core. The
+time of the method includes that of its master problems. —: not run.</em></p>
 </section>
 <section id="safeguard-against-non-convexity">
 <h3>Safeguard against non-convexity<a class="headerlink" href="#safeguard-against-non-convexity" title="Link to this heading">#</a></h3>
@@ -1008,7 +1036,9 @@ evaluate, so that it measures the cost of each method itself.</p>
 </tbody>
 </table>
 </div>
-<p><em>Table P6. Fixed and swept convexity, <span class="math notranslate nohighlight">\(n = 2\)</span>, twenty starting points: median distance <span class="math notranslate nohighlight">\(\cdot\)</span> median cost <span class="math notranslate nohighlight">\(\cdot\)</span> number of starting points from which the optimum is reached.</em></p>
+<p><em>Table P6. Fixed and swept convexity, <span class="math notranslate nohighlight">\(n = 2\)</span>, twenty starting points: median
+distance <span class="math notranslate nohighlight">\(\cdot\)</span> median cost <span class="math notranslate nohighlight">\(\cdot\)</span> number of starting points from which the
+optimum is reached.</em></p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p><span class="math notranslate nohighlight">\(n\)</span></p></th>
@@ -1046,7 +1076,9 @@ evaluate, so that it measures the cost of each method itself.</p>
 </tbody>
 </table>
 </div>
-<p><em>Table P7. Rastrigin function multiplied by a factor, ten subdivisions per variable, <span class="math notranslate nohighlight">\(500n\)</span> evaluations, twenty starting points: number of starting points from which the optimum is reached.</em></p>
+<p><em>Table P7. Rastrigin function multiplied by a factor, ten subdivisions per
+variable, <span class="math notranslate nohighlight">\(500n\)</span> evaluations, twenty starting points: number of starting points
+from which the optimum is reached.</em></p>
 <p>The swept convexity removes the only parameter expressed in the units of the
 objective, at the cost of additional mixed-integer solutions but no evaluation
 of the objective. At the same density, it reaches the optimum from as many
@@ -1126,9 +1158,16 @@ earlier studies below.</p>
 </tbody>
 </table>
 </div>
-<p><em>Table P8. Short cantilever problem, one run of each method: best feasible compliance, number of local optimizations (sub-problems, starts, or minimizations and tunneling phases), number of designs evaluated until the best design is found, and total number of designs evaluated. ¹ The last local optimization is interrupted by the budget. ² Nine minima found by nine minimizations and <span class="math notranslate nohighlight">\(26\)</span> tunneling searches; first minimization: <span class="math notranslate nohighlight">\(C = 84.04\)</span> after <span class="math notranslate nohighlight">\(689\)</span> designs. ³ <span class="math notranslate nohighlight">\(3112\)</span> generations of <span class="math notranslate nohighlight">\(18\)</span> designs; no restart of IPOP-CMA-ES occurs within the budget, so that both runs coincide.</em></p>
-<img alt="Box subdivision with nine probes on the short cantilever, round by round, compared with MMA from the same initial design" class="only-light" src="../_images/cantilever.gif" />
-<img alt="Box subdivision with nine probes on the short cantilever, round by round, compared with MMA from the same initial design" class="only-dark" src="../_images/cantilever-dark.gif" />
+<p><em>Table P8. Short cantilever problem, one run of each method: best feasible
+compliance, number of local optimizations (sub-problems, starts, or
+minimizations and tunneling phases), number of designs evaluated until the best
+design is found, and total number of designs evaluated. ¹ The last local
+optimization is interrupted by the budget. ² Nine minima found by nine
+minimizations and <span class="math notranslate nohighlight">\(26\)</span> tunneling searches; first minimization: <span class="math notranslate nohighlight">\(C = 84.04\)</span> after
+<span class="math notranslate nohighlight">\(689\)</span> designs. ³ <span class="math notranslate nohighlight">\(3112\)</span> generations of <span class="math notranslate nohighlight">\(18\)</span> designs; no restart of IPOP-CMA-ES
+occurs within the budget, so that both runs coincide.</em></p>
+<img alt="Box subdivision with nine probes on the short cantilever, compared with MMA" class="only-light" src="../_images/cantilever.gif" />
+<img alt="Box subdivision with nine probes on the short cantilever, compared with MMA" class="only-dark" src="../_images/cantilever-dark.gif" />
 <p><em>Figure P1. The run of the box subdivision with ten intervals, read from its
 cache of analyses by <code class="docutils literal notranslate"><span class="pre">benchmarks/cantilever/cantilever_parallel_gif.py</span></code>: the
 boxes of each round of the master, the best feasible design so far, and the best
@@ -1313,7 +1352,9 @@ design.</em></p>
 </tbody>
 </table>
 </div>
-<p><em>Table P9. Results per method, <span class="math notranslate nohighlight">\(n = 5\)</span>: number of starting points out of twenty from which the global minimum is reached, and area under the data profile over the ten problems. —: not run.</em></p>
+<p><em>Table P9. Results per method, <span class="math notranslate nohighlight">\(n = 5\)</span>: number of starting points out of twenty
+from which the global minimum is reached, and area under the data profile over
+the ten problems. —: not run.</em></p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>method</p></th>
@@ -1465,7 +1506,8 @@ design.</em></p>
 </tbody>
 </table>
 </div>
-<p><em>Table P10. Results per method, <span class="math notranslate nohighlight">\(n = 5\)</span>: median number of evaluations of the runs over the twenty starting points, with a budget of <span class="math notranslate nohighlight">\(2500\)</span>. —: not run.</em></p>
+<p><em>Table P10. Results per method, <span class="math notranslate nohighlight">\(n = 5\)</span>: median number of evaluations of the
+runs over the twenty starting points, with a budget of <span class="math notranslate nohighlight">\(2500\)</span>. —: not run.</em></p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>method</p></th>
@@ -1629,7 +1671,9 @@ design.</em></p>
 </tbody>
 </table>
 </div>
-<p><em>Table P11. Results per method, <span class="math notranslate nohighlight">\(n = 10\)</span>: number of starting points out of twenty from which the global minimum is reached, and area under the data profile over the ten problems. —: not run.</em></p>
+<p><em>Table P11. Results per method, <span class="math notranslate nohighlight">\(n = 10\)</span>: number of starting points out of
+twenty from which the global minimum is reached, and area under the data profile
+over the ten problems. —: not run.</em></p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>method</p></th>
@@ -1769,7 +1813,8 @@ design.</em></p>
 </tbody>
 </table>
 </div>
-<p><em>Table P12. Results per method, <span class="math notranslate nohighlight">\(n = 10\)</span>: median number of evaluations of the runs over the twenty starting points, with a budget of <span class="math notranslate nohighlight">\(2500\)</span>. —: not run.</em></p>
+<p><em>Table P12. Results per method, <span class="math notranslate nohighlight">\(n = 10\)</span>: median number of evaluations of the
+runs over the twenty starting points, with a budget of <span class="math notranslate nohighlight">\(2500\)</span>. —: not run.</em></p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>method</p></th>
@@ -1933,7 +1978,9 @@ design.</em></p>
 </tbody>
 </table>
 </div>
-<p><em>Table P13. Results per method, <span class="math notranslate nohighlight">\(n = 20\)</span>: number of starting points out of twenty from which the global minimum is reached, and area under the data profile over the ten problems. —: not run.</em></p>
+<p><em>Table P13. Results per method, <span class="math notranslate nohighlight">\(n = 20\)</span>: number of starting points out of
+twenty from which the global minimum is reached, and area under the data profile
+over the ten problems. —: not run.</em></p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>method</p></th>
@@ -2073,7 +2120,8 @@ design.</em></p>
 </tbody>
 </table>
 </div>
-<p><em>Table P14. Results per method, <span class="math notranslate nohighlight">\(n = 20\)</span>: median number of evaluations of the runs over the twenty starting points, with a budget of <span class="math notranslate nohighlight">\(2500\)</span>. —: not run.</em></p>
+<p><em>Table P14. Results per method, <span class="math notranslate nohighlight">\(n = 20\)</span>: median number of evaluations of the
+runs over the twenty starting points, with a budget of <span class="math notranslate nohighlight">\(2500\)</span>. —: not run.</em></p>
 </section>
 </section>
 <section id="earlier-studies">

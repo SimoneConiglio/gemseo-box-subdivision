@@ -32,7 +32,8 @@ the deep hierarchy from five, against four and twelve in Table D.4.
 | 2 variables, $m=5$ | 25 | 10 | 1.99 | 847 | 0/20 |
 | 1 variable, $m=10$ | 10 | 10 | 3.98 | 420 | 5/20 |
 
-*Partial subdivision of the partly multimodal function, twenty starting points: median distance, median cost and starting points reaching the optimum.*
+*Partial subdivision of the partly multimodal function, twenty starting points:
+median distance, median cost and starting points reaching the optimum.*
 
 **Table D.2 with the current version.**
 
@@ -45,7 +46,9 @@ the deep hierarchy from five, against four and twelve in Table D.4.
 | $m=4$, $L=2$ | 40 | 16 | 2.53† (1/20) | 7.40† | 3.67 (4/20) |
 | $m=4$, $L=3$ | 60 | 64 | 8.54 | 9.15† | 4.21 |
 
-*Flat and multi-resolution encodings, twenty starting points: median distance (starting points reaching the optimum, when non-zero). † median run stopped by the budget.*
+*Flat and multi-resolution encodings, twenty starting points: median distance
+(starting points reaching the optimum, when non-zero). † median run stopped by
+the budget.*
 
 **Table D.3 with the current version.**
 
@@ -58,7 +61,10 @@ the deep hierarchy from five, against four and twelve in Table D.4.
 | deep, 4 levels of 2 | 4.97 | 9.71, 5/20, 1258 | 0.00, 19/20, 1508 |
 | frontier, best first | 8.42† | 9.71† | 0.00, 20/20, 2500† |
 
-*Hierarchies and flat subdivisions, twenty starting points: median distance, and, when non-zero, starting points reaching the optimum and median cost. † median run stopped by the budget; the frontier expands boxes until the budget is spent.*
+*Hierarchies and flat subdivisions, twenty starting points: median distance,
+and, when non-zero, starting points reaching the optimum and median cost. †
+median run stopped by the budget; the frontier expands boxes until the budget is
+spent.*
 
 **Table D.4 with the current version.**
 
@@ -68,7 +74,8 @@ the deep hierarchy from five, against four and twelve in Table D.4.
 | 5000 | 0.00 $\cdot$ 4562 $\cdot$ 18/20 (6 runs truncated) | 9.71 $\cdot$ 1358 $\cdot$ 5/20 |
 | 10 000 | 0.00 $\cdot$ 4562 $\cdot$ 19/20 | 9.71 $\cdot$ 1358 $\cdot$ 5/20 |
 
-*Effect of the budget on Ackley, twenty starting points: median distance $\cdot$ median cost $\cdot$ starting points reaching the optimum.*
+*Effect of the budget on Ackley, twenty starting points: median distance $\cdot$
+median cost $\cdot$ starting points reaching the optimum.*
 :::
 
 Unless stated otherwise, the experiments use five variables and $2500$
