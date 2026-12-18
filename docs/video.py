@@ -1777,6 +1777,7 @@ class S09Adaptive(Captioned):
                 text("by the least amount; no guarantee", 22, GREY_A),
             )
             .arrange(DOWN, aligned_edge=LEFT, buff=0.2)
+            .scale_to_fit_width(4.6)
             .next_to(rule_text, DOWN, buff=0.6)
             .to_edge(RIGHT, buff=0.3)
         )
