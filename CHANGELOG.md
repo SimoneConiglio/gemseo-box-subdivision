@@ -28,8 +28,20 @@ and this project adheres to
 
 ## Unreleased
 
+## 1.0.0 (2026-12-18)
+
+The cuts of the adaptive repair no longer pass above a visited box: they are
+corrected by the least multiple of their box that satisfies every condition,
+and the trust region of the master waits six iterations without improvement
+before shrinking. Every result of the paper was obtained again with these
+corrections, on ten problems in up to twenty dimensions and on the short
+cantilever, and the documentation, the video and the talk report them.
+
 ### Added
 
+- The material of a talk in `talk/`: a 14-slide deck, the method on a single
+  slide as HTML and PowerPoint, and the narrated video; `docs/video.py`, the
+  Manim source of the video and of the animations.
 - The setting `adaptive_correction` of `BoxSubdivisionSettings`: the cuts of
   the adaptive repair missing a visited box by the margin are corrected either
   by the least multiple of their box that satisfies every condition
@@ -102,6 +114,11 @@ and this project adheres to
   of the test problems are rasterized: the figure took 11.6 MB.
 - The benchmarks draw the initial boxes of every configuration of the method
   with the seed of the starting point, instead of the default seed of GEMSEO.
+- The chapter of the results of the documentation opens with the results of
+  the paper; the studies of version 0.4.0 follow as earlier studies, and the
+  annexes give the current values of the tables rerun for the paper.
+- The animation of the cantilever is drawn from the run of the paper.
+- The package is declared stable.
 
 ### Fixed
 
