@@ -92,14 +92,14 @@ text([
   { text: "A real run", options: { bold: true, color: HEX.ink } },
   { text: ", Rastrigin 2D, default settings, 4 probes per round: " },
   { text: "0", options: { color: HEX.green } },
-  { text: " after 154 evaluations, 20 of 100 boxes." },
+  { text: " after 514 evaluations; the run stops after 47 of 100 boxes." },
 ], 728, 572, 1064, 72, { fontSize: pt(28), objectName: "Real run text" });
 
 // Headline numbers
 const tiles = [
   [[{ text: "82.1" }], "bracket compliance, vs 84.0 for MMA"],
-  [[{ text: "789" }], "evaluations vs 2,340 for multistart (5D)"],
-  [[{ text: "10" }, { text: "5", options: { superscript: true } }, { text: " boxes" }], "on 50 switches: Rastrigin 5D solved"],
+  [[{ text: "1,620" }], "evaluations vs 2,326 for multistart (Styblinski-Tang 5D)"],
+  [[{ text: "11/20" }], "starts solve Rastrigin 5D (10⁵ boxes, 50 switches); no baseline any"],
 ];
 tiles.forEach(([num, label], k) => {
   const x = 728 + k * 361.5;
@@ -123,8 +123,8 @@ slide.addNotes(
   "2. Each solve gives a value and, for free, a slope: when the solution presses on a wall of its box, the Lagrange multiplier of that wall says how fast the value would drop if the wall moved. " +
   "3. Value plus slope draws a line of predictions through the other boxes, a cut. The master solves the box whose bound is lowest and stops when no bound can beat the best value: outer approximation. " +
   "4. On a non-convex landscape cuts lie and the master stops confidently at the wrong answer. Lower each cut by kappa away from its own box; too small still lies, too large enumerates, so the adaptive repair corrects only what the data contradict, and the sweep runs a ladder of kappa over the parallel probes, with nothing to tune. " +
-  "Bottom left, a real run with default settings: zero after 154 evaluations, 20 boxes of 100. " +
-  "Results: compliance 82.1 on the 108-variable bracket against 84.0 for MMA; 789 evaluations on Styblinski-Tang 5D against 2,340 for multistart; Rastrigin 5D solved with 100 000 boxes, which no baseline reached. " +
+  "Bottom left, a real run with default settings: zero after 514 evaluations, in the 23rd box; the run stops after 47 boxes of 100. " +
+  "Results: compliance 82.1 on the 108-variable bracket against 84.0 for MMA; a median of 1,620 evaluations on Styblinski-Tang 5D against 2,326 for multistart; Rastrigin 5D solved from 11 starts of 20 with 100 000 boxes, from none by the baselines. " +
   "It wins when the grid separates the valleys and loses when it doesn’t: on Ackley CMA-ES wins, Griewank defeats everyone."
 );
 

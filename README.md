@@ -30,4 +30,4 @@ come from Google Fonts; offline, the slides fall back to Georgia and Arial.
 ## Sources
 
 The video and the animations are drawn with Manim by `docs/video.py` on the
-branch `ccr-45e3b350-7cdhp8`, whose docstring says how to render them.
+branch `claude/paper-round2-1796888710` (pull request #50), whose docstring says how to render them.

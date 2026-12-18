@@ -51,26 +51,26 @@ section aside { display: none; }
 <div style="display:flex;gap:40px;align-items:center">
 <img src="media/run.gif" alt="Rastrigin 2D, 100 boxes: an initial design of four boxes, then rounds of four probes along the row and column of the best box plus one jump" style="width:560px;height:315px;object-fit:contain;border:1px solid #2A313B;border-radius:10px">
 <div style="flex:1;display:flex;flex-direction:column;gap:20px">
-<p style="font-size:26px;line-height:1.3;color:#A9B1BB"><b style="color:#E8E6E1">A real run</b>, Rastrigin 2D, default settings, 4 probes per round: <span style="color:#5FD38D">0</span> after 154 evaluations, 20 of 100 boxes.</p>
+<p style="font-size:26px;line-height:1.3;color:#A9B1BB"><b style="color:#E8E6E1">A real run</b>, Rastrigin 2D, default settings, 4 probes per round: <span style="color:#5FD38D">0</span> after 514 evaluations; the run stops after 47 of 100 boxes.</p>
 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px">
 <div style="background:#161B22;border-radius:12px;padding:20px 24px;display:flex;flex-direction:column;gap:4px">
 <p style="font-family:'EB Garamond', Georgia, serif;font-size:56px;line-height:1.1;color:#FF9A3C">82.1</p>
 <p style="font-size:24px;line-height:1.3;color:#A9B1BB">bracket compliance, vs 84.0 for MMA</p>
 </div>
 <div style="background:#161B22;border-radius:12px;padding:20px 24px;display:flex;flex-direction:column;gap:4px">
-<p style="font-family:'EB Garamond', Georgia, serif;font-size:56px;line-height:1.1;color:#FF9A3C">789</p>
-<p style="font-size:24px;line-height:1.3;color:#A9B1BB">evaluations vs 2,340 for multistart (5D)</p>
+<p style="font-family:'EB Garamond', Georgia, serif;font-size:56px;line-height:1.1;color:#FF9A3C">1,620</p>
+<p style="font-size:24px;line-height:1.3;color:#A9B1BB">evaluations vs 2,326 for multistart (Styblinski-Tang 5D)</p>
 </div>
 <div style="background:#161B22;border-radius:12px;padding:20px 24px;display:flex;flex-direction:column;gap:4px">
-<p style="font-family:'EB Garamond', Georgia, serif;font-size:56px;line-height:1.1;color:#FF9A3C">10⁵ boxes</p>
-<p style="font-size:24px;line-height:1.3;color:#A9B1BB">on 50 switches: Rastrigin 5D solved</p>
+<p style="font-family:'EB Garamond', Georgia, serif;font-size:56px;line-height:1.1;color:#FF9A3C">11/20</p>
+<p style="font-size:24px;line-height:1.3;color:#A9B1BB">starts solve Rastrigin 5D (10⁵ boxes, 50 switches); no baseline any</p>
 </div>
 </div>
 <p style="font-family:'EB Garamond', Georgia, serif;font-size:34px;line-height:1.2;color:#E8E6E1">It wins when the grid separates the valleys, and loses when it doesn’t.</p>
 </div>
 </div>
 <p style="position:absolute;left:128px;right:128px;bottom:52px;font-size:24px;color:#7F8994">gemseo-box-subdivision  ·  pip install gemseo-box-subdivision  ·  simoneconiglio.github.io/gemseo-box-subdivision</p>
-<aside>One idea: let each local solve tell the optimizer where to look next. 1. A local solver only finds the valley it starts in, so turn “where should I start?” into “which box?”: cut each axis into intervals and solve inside one box at a time. A box is named by one row of switches per axis; boxes multiply with the dimension, switches add up: 100 000 boxes in five variables are only 50 switches. 2. Each solve gives a value and, for free, a slope: when the solution presses on a wall of its box, the Lagrange multiplier of that wall says how fast the value would drop if the wall moved. 3. Value plus slope draws a line of predictions through the other boxes, a cut. The master solves the box whose bound is lowest and stops when no bound can beat the best value: outer approximation. 4. On a non-convex landscape cuts lie and the master stops confidently at the wrong answer. Lower each cut by kappa away from its own box; too small still lies, too large enumerates, so the adaptive repair corrects only what the data contradict, and the sweep runs a ladder of kappa over the parallel probes, with nothing to tune. Bottom left, a real run with default settings: zero after 154 evaluations, 20 boxes of 100. Results: compliance 82.1 on the 108-variable bracket against 84.0 for MMA; 789 evaluations on Styblinski-Tang 5D against 2,340 for multistart; Rastrigin 5D solved with 100 000 boxes, which no baseline reached. It wins when the grid separates the valleys and loses when it doesn’t: on Ackley CMA-ES wins, Griewank defeats everyone.</aside>
+<aside>One idea: let each local solve tell the optimizer where to look next. 1. A local solver only finds the valley it starts in, so turn “where should I start?” into “which box?”: cut each axis into intervals and solve inside one box at a time. A box is named by one row of switches per axis; boxes multiply with the dimension, switches add up: 100 000 boxes in five variables are only 50 switches. 2. Each solve gives a value and, for free, a slope: when the solution presses on a wall of its box, the Lagrange multiplier of that wall says how fast the value would drop if the wall moved. 3. Value plus slope draws a line of predictions through the other boxes, a cut. The master solves the box whose bound is lowest and stops when no bound can beat the best value: outer approximation. 4. On a non-convex landscape cuts lie and the master stops confidently at the wrong answer. Lower each cut by kappa away from its own box; too small still lies, too large enumerates, so the adaptive repair corrects only what the data contradict, and the sweep runs a ladder of kappa over the parallel probes, with nothing to tune. Bottom left, a real run with default settings: zero after 514 evaluations, in the 23rd box; the run stops after 47 boxes of 100. Results: compliance 82.1 on the 108-variable bracket against 84.0 for MMA; a median of 1,620 evaluations on Styblinski-Tang 5D against 2,326 for multistart; Rastrigin 5D solved from 11 starts of 20 with 100 000 boxes, from none by the baselines. It wins when the grid separates the valleys and loses when it doesn’t: on Ackley CMA-ES wins, Griewank defeats everyone.</aside>
 </section>
 </div>
 <div id="notes"></div>

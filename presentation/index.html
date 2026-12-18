@@ -121,7 +121,7 @@ section aside { display: none; }
 </div>
 </div>
 <p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#7F8994">8 / 14 · convexification term κ α(α − 1): zero at every real box</p>
-<aside>Our landscape is far from convex. Reveal what the master never looked at: box 2 holds minus 39.17, the global minimum. It was ruled out because box 6’s cut, extrapolated left, claimed at least 43, and box 8’s flat cut said nothing could beat minus 25. Confidently wrong, no error. Not contrived: with the default settings no benchmark run found the optimum, and all reported success. First fix: lower each cut by kappa away from its own box. It is a convex term, kappa times alpha times alpha minus one per switch, zero at every real box, so only the cuts change. At kappa equals 60 the master continues: boxes 7, 5, 4, 3, and minus 39.17.</aside>
+<aside>Our landscape is far from convex. Reveal what the master never looked at: box 2 holds minus 39.17, the global minimum. It was ruled out because box 6’s cut, extrapolated left, claimed at least 43, and box 8’s flat cut said nothing could beat minus 25. Confidently wrong, no error. First fix: lower each cut by kappa away from its own box. It is a convex term, kappa times alpha times alpha minus one per switch, zero at every real box, so only the cuts change. At kappa equals 60 the master continues: boxes 7, 5, 4, 3, and minus 39.17.</aside>
 </section>
 <section id="dilemma" data-transition="fade" style="background:#161B22;color:#E8E6E1;font-family:'Public Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
 <h2 style="font-family:'EB Garamond', Georgia, serif;font-size:72px;font-weight:500;line-height:1.1">Fixed κ: too small lies, too large enumerates</h2>
@@ -139,11 +139,11 @@ section aside { display: none; }
 <section id="fixes" data-transition="fade" style="background:#0E1116;color:#E8E6E1;font-family:'Public Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
 <h2 style="font-family:'EB Garamond', Georgia, serif;font-size:72px;font-weight:500;line-height:1.1">Correct only what the data contradict</h2>
 <div style="display:flex;gap:48px;align-items:center">
-<video src="media/adaptive.mp4" poster="media/adaptive.jpg" aria-label="Adaptive repair: the cuts from A and B overshoot observed values and their slopes are pulled back; the cut from C is kept; an unvisited box D can still be cut off" muted loop playsinline style="width:1184px;height:666px;object-fit:contain;background:#0E1116;border:1px solid #2A313B;border-radius:12px"></video>
+<video src="media/adaptive.mp4" poster="media/adaptive.jpg" aria-label="Adaptive repair: the cuts from A and B overshoot observed values and are lowered, away from their own box, by the least amount clearing every violation; the cut from C is kept; an unvisited box D can still be cut off" muted loop playsinline style="width:1184px;height:666px;object-fit:contain;background:#0E1116;border:1px solid #2A313B;border-radius:12px"></video>
 <div style="flex:1;display:flex;flex-direction:column;gap:40px">
 <div style="display:flex;flex-direction:column;gap:12px">
 <h3 style="font-size:32px;font-weight:600;color:#5FD38D">Adaptive repair</h3>
-<p style="font-size:28px;color:#A9B1BB;line-height:1.35">Each cut must pass δ below every observed value; violated slopes are fixed by least squares. Sharp bound, no guarantee.</p>
+<p style="font-size:28px;color:#A9B1BB;line-height:1.35">Each cut must pass δ below every observed value; a cut that does not is lowered by the least t per changed switch. Sharp bound, no guarantee.</p>
 </div>
 <div style="display:flex;flex-direction:column;gap:12px">
 <h3 style="font-size:32px;font-weight:600;color:#FF9A3C">Swept convexity</h3>
@@ -151,34 +151,35 @@ section aside { display: none; }
 </div>
 </div>
 </div>
-<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#7F8994">10 / 14 · the sweep reached the optimum on Rastrigin and Ackley from every start</p>
-<aside>A fixed kappa is blunt. The adaptive repair only corrects a cut when the data prove it wrong: a cut is a lower bound, so if the cut from A predicts more than we measured at B, it is wrong. Every cut must pass a margin delta below every observed value; violated slopes are pulled back by least squares, the others keep their sharpness. Its limit: it only checks visited boxes, so an unvisited box like D can still be cut off. Both kappa and delta are in the units of f: 100 works on Rastrigin (range about 80) and is the worst value on Ackley (about 22). The sweep avoids choosing: one kappa per parallel probe, a ladder from trusting to skeptical, bounded by ten times the spread of the values seen, so it never reaches enumeration. With no tuning it reached the optimum from every start on both.</aside>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#7F8994">10 / 14 · Rastrigin and Ackley 2D: the sweep reached the optimum from all twenty starts, as the best fixed margin did</p>
+<aside>A fixed kappa is blunt. The adaptive repair only corrects a cut when the data prove it wrong: a cut is a lower bound, so if the cut from A predicts more than we measured at B, it is wrong. Every cut must pass a margin delta below every observed value. A cut that does not keeps its slope and is lowered, everywhere but at its own box, by the least amount t per changed switch that clears every violation; it is never raised, and the other cuts keep their sharpness. Its limit: it only checks visited boxes, so an unvisited box like D can still be cut off. Both kappa and delta are in the units of f: a margin of 10 misses the optimum from 5 starts of 20 on Rastrigin (range about 100) and 2 on Ackley (about 22); 100 finds it from all. The sweep avoids choosing: one kappa per parallel probe, a ladder from trusting to skeptical, bounded by ten times the spread of the values seen, so it never reaches enumeration. With no tuning it reached the optimum from all twenty starts on both.</aside>
 </section>
 <section id="run" data-transition="fade" style="background:#0E1116;color:#E8E6E1;font-family:'Public Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
 <h2 style="font-family:'EB Garamond', Georgia, serif;font-size:72px;font-weight:500;line-height:1.1">A real run: four probes per round</h2>
 <div style="display:flex;gap:48px;align-items:center">
-<video src="media/run.mp4" poster="media/run.jpg" aria-label="Rastrigin 2D, 100 boxes: an initial design of four boxes, then rounds of four probes along the row and column of the best box plus one jump; 20 boxes solved" muted loop playsinline style="width:1184px;height:666px;object-fit:contain;background:#0E1116;border:1px solid #2A313B;border-radius:12px"></video>
+<video src="media/run.mp4" poster="media/run.jpg" aria-label="Rastrigin 2D, 100 boxes: an initial design of four boxes, then rounds of four probes along the row and column of the best box plus one jump; the optimum in the 23rd box, 47 boxes solved" muted loop playsinline style="width:1184px;height:666px;object-fit:contain;background:#0E1116;border:1px solid #2A313B;border-radius:12px"></video>
 <div style="flex:1;display:flex;flex-direction:column;gap:32px">
 <p style="font-size:32px;color:#A9B1BB;line-height:1.35">Round 0: no cuts yet, an initial design of 4 boxes.</p>
 <p style="font-size:32px;color:#A9B1BB;line-height:1.35">Then 3 probes on the row or column of the best box, 1 jump.</p>
-<p style="font-size:32px;color:#A9B1BB;line-height:1.35"><span style="color:#5FD38D">0</span> after 154 evaluations; 20 of 100 boxes.</p>
+<p style="font-size:32px;color:#A9B1BB;line-height:1.35"><span style="color:#5FD38D">0</span> after 514 evaluations, in the 23rd box; the run stops after 47 of 100 boxes.</p>
+<p style="font-size:32px;color:#A9B1BB;line-height:1.35">Over 20 starts: median 424 evaluations, a third of the enumeration (1267).</p>
 </div>
 </div>
 <p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#7F8994">11 / 14 · default settings: adaptive repair, trust region of 2, 4 parallel probes</p>
-<aside>The real method on Rastrigin 2D with default settings: adaptive repair, a trust region of two, and four probes, so each round the master proposes four boxes solved in parallel. Round zero has no cuts: the starting box plus three boxes from a Latin hypercube, which is why they go everywhere; the best is the starting box at 8.95. Then each probe solves the master with its own trust region: three may change only one coordinate and stay on the row or column of the best box, the fourth may change both and jumps. The third probe of round one finds zero after 154 evaluations. In the next round no probe finds a promising box and the run stops: 20 boxes out of 100, three to four times cheaper than solving them all.</aside>
+<aside>The real method on Rastrigin 2D with default settings: adaptive repair, a trust region of two, and four probes, so each round the master proposes four boxes solved in parallel. Round zero has no cuts: the starting box plus three boxes from a Latin hypercube, which is why they go everywhere; the best is the starting box at 8.95. Then each probe solves the master with its own trust region: three may change only one coordinate and stay on the row or column of the best box, the fourth may change both and jumps. Round one drops to 0.99, one valley away; the third probe of round five finds zero, after 514 evaluations. The run cannot know it is the optimum, and keeps checking the boxes its cuts still find promising until none is left: 47 boxes out of 100, about a thousand evaluations, close to solving all hundred from this start. Over twenty starting points the median run takes 424 evaluations, a third of the enumeration.</aside>
 </section>
 <section id="scorecard" data-transition="fade" style="background:#161B22;color:#E8E6E1;font-family:'Public Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
-<h2 style="font-family:'EB Garamond', Georgia, serif;font-size:72px;font-weight:500;line-height:1.1">Five variables, 2500 evaluations, five starts</h2>
+<h2 style="font-family:'EB Garamond', Georgia, serif;font-size:72px;font-weight:500;line-height:1.1">Five variables, 2500 evaluations, twenty starts</h2>
 <table style="font-family:'Public Sans', Arial, sans-serif;font-size:32px;color:#A9B1BB">
 <tr><th style="width:24%;text-align:left;color:#E8E6E1">runs reaching the optimum</th><th style="width:19%;text-align:center;color:#FF9A3C">box subdivision</th><th style="width:19%;text-align:center;color:#7FC4E8">multistart</th><th style="width:19%;text-align:center;color:#5FD38D">CMA-ES</th><th style="width:19%;text-align:center;color:#E8E6E1">DIRECT</th></tr>
-<tr><td style="color:#E8E6E1">Styblinski-Tang</td><td style="color:#5FD38D">5/5 · 789</td><td>5/5 · 2340</td><td>3/5 · 1401</td><td>5/5 · 2505</td></tr>
-<tr><td style="color:#E8E6E1">Rastrigin</td><td style="color:#5FD38D">all*</td><td>0/5</td><td>0/5</td><td>0/5</td></tr>
-<tr><td style="color:#E8E6E1">Ackley</td><td>3/5</td><td>0/5</td><td style="color:#5FD38D">5/5 · 2001</td><td>0/5</td></tr>
-<tr><td style="color:#E8E6E1">Griewank</td><td>0/5</td><td>0/5</td><td>0/5</td><td>0/5</td></tr>
+<tr><td style="color:#E8E6E1">Styblinski-Tang</td><td style="color:#5FD38D">20/20 · 1620</td><td style="color:#5FD38D">20/20 · 2326</td><td>8/20 · 1409</td><td style="color:#5FD38D">20/20 · 2500</td></tr>
+<tr><td style="color:#E8E6E1">Rastrigin</td><td style="color:#5FD38D">11/20</td><td>0/20</td><td>0/20</td><td>0/20</td></tr>
+<tr><td style="color:#E8E6E1">Ackley</td><td>4/20</td><td>0/20</td><td style="color:#5FD38D">19/20</td><td>0/20</td></tr>
+<tr><td style="color:#E8E6E1">Griewank</td><td>0/20</td><td>0/20</td><td>0/20</td><td>0/20</td></tr>
 </table>
 <p style="font-family:'EB Garamond', Georgia, serif;font-size:44px;line-height:1.2">It wins when the grid separates the valleys, and loses when it doesn’t.</p>
-<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#7F8994">12 / 14 · cell: runs reaching the optimum · evaluations · * ten intervals per axis (README); the comparison table’s variant: 2/5</p>
-<aside>Five variables, 2500 evaluations, a gradient counted as one evaluation (an adjoint), five starts per problem. Styblinski-Tang, well-separated valleys, is home turf: every run, 789 evaluations, about three times fewer than multistart or DIRECT. On Rastrigin no baseline reaches the optimum; the box subdivision does with ten intervals per axis, the 100 000-box grid that costs 50 switches. Ackley turns the tables: its single valley is wider than any box, and CMA-ES, which follows the overall shape, wins. Griewank defeats everyone. With only 500 evaluations in total, Bayesian optimization does better on the hardest problems, at about a hundred times the computing time.</aside>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#7F8994">12 / 14 · cell: starts reaching the optimum · median evaluations · box subdivision with ten intervals per axis, multistart with fifty starts</p>
+<aside>Five variables, 2500 evaluations, a gradient counted as one evaluation (an adjoint), twenty starts per problem. Styblinski-Tang, well-separated valleys, is home turf: every run, a median of 1620 evaluations, against 2326 for multistart and the whole budget for DIRECT. On Rastrigin no baseline reaches the optimum; the box subdivision does from 11 starts of 20 with ten intervals per axis, the 100 000-box grid that costs 50 switches. Ackley turns the tables: its single valley is wider than any box, and CMA-ES, which follows the overall shape, wins, 19 starts against 4. Griewank defeats everyone. Bayesian optimization (EGO), given 500 evaluations, also solves Styblinski-Tang from every start and none of the three others, at about fifty times the computing time of the method.</aside>
 </section>
 <section id="cantilever" data-transition="fade" style="background:#0E1116;color:#E8E6E1;font-family:'Public Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
 <h2 style="font-family:'EB Garamond', Georgia, serif;font-size:72px;font-weight:500;line-height:1.1">Back to the bracket</h2>
@@ -189,13 +190,14 @@ section aside { display: none; }
 <table style="font-size:28px;color:#A9B1BB">
 <tr><th style="width:62%;text-align:left">method</th><th style="width:38%;text-align:right">C</th></tr>
 <tr><td>MMA</td><td style="color:#7FC4E8">84.0</td></tr>
-<tr><td>multistart of MMA, 63</td><td>83.0</td></tr>
-<tr><td style="color:#FF9A3C">box subdivision</td><td style="color:#FF9A3C">82.1</td></tr>
+<tr><td>multistart of MMA, 58 starts</td><td>82.4</td></tr>
+<tr><td>classic tunneling</td><td>82.9</td></tr>
+<tr><td style="color:#FF9A3C">box subdivision, 57 boxes</td><td style="color:#FF9A3C">82.1</td></tr>
 </table>
 </div>
 </div>
-<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#7F8994">13 / 14 · comparable number of designs; about half the wall time of the multistart</p>
-<aside>Back to the bracket: eighteen bars with a position, an angle, a length, a thickness and a density, 108 variables, with an adjoint gradient. Only where each bar sits and how it is turned is subdivided, ten intervals each: 540 switches. Length, thickness and density stay continuous and are optimized by MMA inside each box. Nine boxes per round in parallel. MMA from the initial design reaches 84, the symmetric design of the paper. The box subdivision improves on it in its first box and reaches 82.1 in its 32nd box. A multistart of MMA from 63 designs reaches 83, in about twice the wall time.</aside>
+<p style="position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#7F8994">13 / 14 · same budget of 56 000 designs; one run of each method</p>
+<aside>Back to the bracket: eighteen bars with a position, an angle, a length, a thickness and a density, 108 variables, with an adjoint gradient. Only where each bar sits and how it is turned is subdivided, ten intervals each: 540 switches. Length, thickness and density stay continuous and are optimized by MMA inside each box. Nine boxes per round in parallel. MMA from the initial design reaches 84, the symmetric design of the paper. The first box, a restart of MMA in the box of the initial design, already reaches 82.6; the 56 boxes chosen by the master improve it by a further 0.6%, to 82.07, found in the 54th box. With the same budget of 56 000 designs, a multistart of MMA reaches 82.4 and classic tunneling 82.9. One run of each method: the differences, about one percent, are an indication, not a verdict.</aside>
 </section>
 <section id="takeaways" data-transition="fade" style="background:#0E1116;color:#E8E6E1;font-family:'Public Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:48px">
 <h2 style="font-family:'EB Garamond', Georgia, serif;font-size:72px;font-weight:500;line-height:1.1">The idea in three lines</h2>
