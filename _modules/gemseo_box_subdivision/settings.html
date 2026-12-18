@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=2d6a4103"></script>
+    <script src="../../_static/documentation_options.js?v=2d9861b9"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -52,7 +52,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3" />
+  <meta name="docsearch:version" content="0.4" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -577,6 +577,25 @@
 <span class="sd">    :meth:`.BoxSubdivisionSettings.to_master_settings`.</span>
 <span class="sd">    """</span>
 
+    <span class="n">adaptive_correction</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"hamming"</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""How the adaptive repair corrects a cut missing a design by the margin.</span>
+
+<span class="sd">    ``"selection"`` asks the equalities of the master on a selection of the</span>
+<span class="sd">    designs, the most violated first, and ``"hamming"`` lowers the cut at</span>
+<span class="sd">    $\alpha_k$ by a multiple of the number of binaries of $\alpha_k$ a design</span>
+<span class="sd">    changes; see :mod:`gemseo_box_subdivision._secant_fix`.</span>
+<span class="sd">    """</span>
+
+    <span class="n">stall_before_shrink</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">6</span>
+<span class="w">    </span><span class="sd">"""The iterations without improvement after which the trust region shrinks.</span>
+
+<span class="sd">    The master shrinks its radius by a factor of 0.7 every that many</span>
+<span class="sd">    iterations not improving the best value, down to one.</span>
+<span class="sd">    """</span>
+
+    <span class="n">stall_before_stop</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">20</span>
+<span class="w">    </span><span class="sd">"""The iterations without improvement after which the master stops."""</span>
+
     <span class="n">trust_region_radius</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">TRUST_REGION_RADIUS</span>
 <span class="w">    </span><span class="sd">"""The radius of the trust region of the master.</span>
 
@@ -664,7 +683,20 @@
             <span class="p">)</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
 
-        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"trust_region_radius"</span><span class="p">,</span> <span class="s2">"n_parallel_points"</span><span class="p">,</span> <span class="s2">"max_iter"</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">adaptive_correction</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"selection"</span><span class="p">,</span> <span class="s2">"hamming"</span><span class="p">}:</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"The adaptive correction must be 'selection' or 'hamming'; "</span>
+                <span class="sa">f</span><span class="s2">"got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">adaptive_correction</span><span class="si">!r}</span><span class="s2">."</span>
+            <span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span>
+            <span class="s2">"trust_region_radius"</span><span class="p">,</span>
+            <span class="s2">"n_parallel_points"</span><span class="p">,</span>
+            <span class="s2">"max_iter"</span><span class="p">,</span>
+            <span class="s2">"stall_before_shrink"</span><span class="p">,</span>
+            <span class="s2">"stall_before_stop"</span><span class="p">,</span>
+        <span class="p">):</span>
             <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
                 <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> must be positive; got </span><span class="si">{</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
@@ -811,6 +843,8 @@
                 <span class="mi">1</span><span class="p">,</span>
                 <span class="n">ceil</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">trust_region_radius</span> <span class="k">if</span> <span class="n">radius</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">radius</span><span class="p">),</span>
             <span class="p">),</span>
+            <span class="s2">"step_decreasing_activation"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">stall_before_shrink</span><span class="p">,</span>
+            <span class="s2">"upper_bound_stall"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">stall_before_stop</span><span class="p">,</span>
         <span class="p">}</span>
 
         <span class="n">value</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">convexity_value</span>

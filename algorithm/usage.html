@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=2d6a4103"></script>
+    <script src="../_static/documentation_options.js?v=2d9861b9"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3" />
+  <meta name="docsearch:version" content="0.4" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -580,7 +580,7 @@ sub-problem within the selected box. Both can be specified with their settings:<
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">BoxSubdivisionSettings</span><span class="p">(</span>
     <span class="c1"># The master, and anything else it takes under its own name.</span>
     <span class="n">master_algo_name</span><span class="o">=</span><span class="s2">"BILEVEL_MASTER_OUTER_APPROXIMATION"</span><span class="p">,</span>
-    <span class="n">master_algo_settings</span><span class="o">=</span><span class="p">{</span><span class="s2">"upper_bound_stall"</span><span class="p">:</span> <span class="mi">20</span><span class="p">},</span>
+    <span class="n">master_algo_settings</span><span class="o">=</span><span class="p">{</span><span class="s2">"min_step"</span><span class="p">:</span> <span class="mi">2</span><span class="p">},</span>
     <span class="c1"># The solver of each sub-problem, and its own settings.</span>
     <span class="n">sub_problem_algo_name</span><span class="o">=</span><span class="s2">"NLOPT_COBYLA"</span><span class="p">,</span>
     <span class="n">sub_problem_algo_settings</span><span class="o">=</span><span class="p">{</span><span class="s2">"ftol_rel"</span><span class="p">:</span> <span class="mf">1e-8</span><span class="p">},</span>
@@ -621,7 +621,7 @@ those listed for the outer approximation in
 general class designates the master and the sub-problem solver and requires a
 calibrated convexity; the swept class configures the master that implements the
 sweep.</p>
-<p>Eleven settings are common to both classes:</p>
+<p>Fourteen settings are common to both classes:</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>setting</p></th>
@@ -634,43 +634,55 @@ sweep.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;adaptive&quot;</span></code></p></td>
 <td><p>safeguard against the non-convexity of the relaxed problem, <code class="docutils literal notranslate"><span class="pre">adaptive</span></code> or <code class="docutils literal notranslate"><span class="pre">convexification</span></code>; passed only to a master that declares it</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">trust_region_radius</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">adaptive_correction</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&quot;hamming&quot;</span></code></p></td>
+<td><p>correction of a cut of the adaptive repair passing above a design by less than the margin: <code class="docutils literal notranslate"><span class="pre">selection</span></code> (equalities on the most violated designs) or <code class="docutils literal notranslate"><span class="pre">hamming</span></code> (the cut lowered by a multiple of the number of changed binaries)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">stall_before_shrink</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(6\)</span></p></td>
+<td><p>iterations without improvement after which the trust region of the master shrinks by a factor of <span class="math notranslate nohighlight">\(0.7\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">stall_before_stop</span></code></p></td>
+<td><p><span class="math notranslate nohighlight">\(20\)</span></p></td>
+<td><p>iterations without improvement after which the master stops</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">trust_region_radius</span></code></p></td>
 <td><p><span class="math notranslate nohighlight">\(2\)</span></p></td>
 <td><p>radius of the trust region of the master, in number of changed components; with the Euclidean metric, in widths of the coarsest interval</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">trust_region_metric</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">trust_region_metric</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;hamming&quot;</span></code></p></td>
 <td><p>distance bounded by the trust region, <code class="docutils literal notranslate"><span class="pre">hamming</span></code> (changed components) or <code class="docutils literal notranslate"><span class="pre">euclidean</span></code> (distance between box centres)</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">trust_region_anchor</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">trust_region_anchor</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;incumbent&quot;</span></code></p></td>
 <td><p>Euclidean metric only: distance from the incumbent box, or from the <code class="docutils literal notranslate"><span class="pre">nearest</span></code> evaluated box</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">trust_region_schedule</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">trust_region_schedule</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;fixed&quot;</span></code></p></td>
 <td><p>Euclidean metric only: <code class="docutils literal notranslate"><span class="pre">fixed</span></code> radius schedule, or <code class="docutils literal notranslate"><span class="pre">diameter</span></code>, starting at the diameter of the subdivision</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">n_parallel_points</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">n_parallel_points</span></code></p></td>
 <td><p><span class="math notranslate nohighlight">\(4\)</span></p></td>
 <td><p>number of trust-region radii probed per iteration; with the swept class also the number of rungs. The pure convexification probes a single point unless a sweep is used</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">max_iter</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">max_iter</span></code></p></td>
 <td><p><span class="math notranslate nohighlight">\(80\)</span></p></td>
 <td><p>iterations of the master, not of the sub-problems</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sub_problem_max_iter</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sub_problem_max_iter</span></code></p></td>
 <td><p><span class="math notranslate nohighlight">\(40\)</span></p></td>
 <td><p>iterations of each sub-problem</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tolerance</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tolerance</span></code></p></td>
 <td><p><span class="math notranslate nohighlight">\(10^{-4}\)</span></p></td>
 <td><p>tolerance on the upper bound of the master</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sub_problem_algo_name</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sub_problem_algo_name</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;SLSQP&quot;</span></code></p></td>
 <td><p>algorithm solving each sub-problem</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sub_problem_algo_settings</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sub_problem_algo_settings</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">{}</span></code></p></td>
 <td><p>other settings of this algorithm; takes precedence over <code class="docutils literal notranslate"><span class="pre">sub_problem_max_iter</span></code></p></td>
 </tr>

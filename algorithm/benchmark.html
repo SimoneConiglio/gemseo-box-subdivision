@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=2d6a4103"></script>
+    <script src="../_static/documentation_options.js?v=2d9861b9"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3" />
+  <meta name="docsearch:version" content="0.4" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -451,14 +451,17 @@
 -->
 <section class="tex2jax_ignore mathjax_ignore" id="results">
 <h1>Results<a class="headerlink" href="#results" title="Link to this heading">#</a></h1>
-<p>This chapter reports the numerical experiments: the method against the
-exhaustive enumeration of the boxes, the variants of the method, the effect of
-the subdivision density and of the convexity settings, a comparison with
-baselines at two budgets, and an application to a topology optimization
-problem. The test problems are described in <a class="reference internal" href="problems.html"><span class="std std-doc">annex A</span></a>, the
-baselines in <a class="reference internal" href="baselines.html"><span class="std std-doc">annex B</span></a>, and the tuning of the settings in
-<a class="reference internal" href="tuning.html"><span class="std std-doc">annex C</span></a>. The analytic experiments are reproduced with
-<code class="docutils literal notranslate"><span class="pre">tox</span> <span class="pre">-e</span> <span class="pre">benchmark</span></code>.</p>
+<p>This chapter reports the numerical experiments. The <a class="reference internal" href="#results-of-the-paper">results of the
+paper</a> come first: they are obtained with the current
+version of the method, whose adaptive repair corrects the cuts passing above a
+visited box (<code class="docutils literal notranslate"><span class="pre">adaptive_correction</span></code>) and whose trust region shrinks after six
+iterations without improvement, the run stopping after twenty. The
+<a class="reference internal" href="#earlier-studies">earlier studies</a> that follow were made with version 0.4.0, on
+four problems in two and five dimensions; they are kept for the observations
+they support, and their figures are superseded by those of the paper. The test
+problems are described in <a class="reference internal" href="problems.html"><span class="std std-doc">annex A</span></a>, the baselines in
+<a class="reference internal" href="baselines.html"><span class="std std-doc">annex B</span></a>, and the tuning of the settings in <a class="reference internal" href="tuning.html"><span class="std std-doc">annex C</span></a>.
+The runs are reproduced as described in <code class="docutils literal notranslate"><span class="pre">REPLICATION.md</span></code>.</p>
 <div class="admonition important">
 <p class="admonition-title">Important</p>
 <p>All runs are given a fixed budget of equivalent evaluations. A run whose cost
@@ -469,8 +472,1623 @@ rank the progress made within the budget only. Cells whose cost is below the
 budget correspond to runs that terminated on their own criterion. Results that
 rest on truncated runs are marked as such.</p>
 </div>
+<section id="results-of-the-paper">
+<h2>Results of the paper<a class="headerlink" href="#results-of-the-paper" title="Link to this heading">#</a></h2>
+<p>The method is assessed on ten analytic functions with a known global minimum
+and an analytic gradient. Four of them, the Rastrigin, Ackley, Styblinski-Tang
+and Griewank functions, were used in two and five dimensions to select the
+settings; six were added for the comparison with the baselines, none of which
+was used to select them: the separable Schwefel and Michalewicz functions, and
+the non-separable Levy and Lunacek functions and the Rastrigin and
+Styblinski-Tang functions rotated about their minimizer. Every method is given
+<span class="math notranslate nohighlight">\(500n\)</span> equivalent evaluations in two and five dimensions and <span class="math notranslate nohighlight">\(2500\)</span> in ten and
+twenty, a gradient counting as one evaluation, and is run from the same twenty
+starting points per problem. Two configurations of the method are run, both with
+the swept convexity, four probes and the Hamming trust region of radius two: with
+ten subdivisions per variable and with two. A run reaches the optimum when its
+best value is within <span class="math notranslate nohighlight">\(10^{-4}\max(1, |f^\ast|)\)</span> of the global minimum; the
+success is compared by the exact McNemar test and the final distance by the
+Wilcoxon signed-rank test, with the Holm correction, and the data profiles of
+<code class="docutils literal notranslate"><span class="pre">gemseo-benchmark</span></code> are compared by their area with a paired bootstrap interval.</p>
+<p>The results answer three questions: does the master problem select better boxes
+than a choice without it (Q1), on which problems does the method reach the
+global minimum (Q2), and what does the swept convexity change (Q3).</p>
+<section id="selection-of-the-boxes-by-the-master-problem">
+<h3>Selection of the boxes by the master problem<a class="headerlink" href="#selection-of-the-boxes-by-the-master-problem" title="Link to this heading">#</a></h3>
+<p>On the Rastrigin function in two dimensions with <span class="math notranslate nohighlight">\(10 \times 10\)</span> boxes, the
+enumeration of the boxes, with the same sub-problems, reaches the optimum after
+<span class="math notranslate nohighlight">\(1267\)</span> evaluations. The outer approximation reaches it from all twenty starting
+points after solving 13 to 44% of the boxes, at a median cost of <span class="math notranslate nohighlight">\(424\)</span>
+evaluations, a third of that of the enumeration.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>method</p></th>
+<th class="head"><p>objective</p></th>
+<th class="head"><p>boxes solved</p></th>
+<th class="head"><p>evaluations</p></th>
+<th class="head"><p>reached</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>enumeration</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0\)</span></p></td>
+<td><p>100</p></td>
+<td><p>1267</p></td>
+<td><p>20/20</p></td>
+</tr>
+<tr class="row-odd"><td><p>outer approximation</p></td>
+<td><p><span class="math notranslate nohighlight">\(0.0\)</span></p></td>
+<td><p>13–44</p></td>
+<td><p>424 (173–574)</p></td>
+<td><p>20/20</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table P1. Enumeration of the boxes and outer approximation for the Rastrigin function, <span class="math notranslate nohighlight">\(n=2\)</span>, <span class="math notranslate nohighlight">\(100\)</span> boxes, twenty starting points: median objective value, range over the starting points of the number of boxes solved, median and range of the number of evaluations of the objective function, and number of starting points from which the optimum is reached. The outer approximation uses the adaptive repair with a calibrated margin <span class="math notranslate nohighlight">\(\delta = 100\)</span>, four probes and a trust-region radius of two, without budget; the swept convexity is assessed on the same problem below.</em></p>
+<p>The master problem is then replaced by a random box of its trust region, and its
+cuts are given zero or random slopes.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p><span class="math notranslate nohighlight">\(n\)</span></p></th>
+<th class="head"><p>method</p></th>
+<th class="head"><p>area</p></th>
+<th class="head"><p>difference</p></th>
+<th class="head"><p>reached (R, A, S, G)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>configuration</p></td>
+<td><p>0.78</p></td>
+<td><p>reference</p></td>
+<td><p>19, 20, 20, 0</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>random box in the trust region</p></td>
+<td><p>0.79</p></td>
+<td><p><span class="math notranslate nohighlight">\(+0.01\)</span> [<span class="math notranslate nohighlight">\(-0.01\)</span>, <span class="math notranslate nohighlight">\(+0.04\)</span>]</p></td>
+<td><p>20, 20, 20, 0</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>slopes set to zero</p></td>
+<td><p>0.76</p></td>
+<td><p><span class="math notranslate nohighlight">\(-0.02\)</span> [<span class="math notranslate nohighlight">\(-0.04\)</span>, <span class="math notranslate nohighlight">\(+0.01\)</span>]</p></td>
+<td><p>20, 20, 20, 0</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>random slopes</p></td>
+<td><p>0.76</p></td>
+<td><p><span class="math notranslate nohighlight">\(-0.01\)</span> [<span class="math notranslate nohighlight">\(-0.04\)</span>, <span class="math notranslate nohighlight">\(+0.01\)</span>]</p></td>
+<td><p>20, 19, 20, 0</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p>configuration</p></td>
+<td><p>0.51</p></td>
+<td><p>reference</p></td>
+<td><p>11, 4, 20, 0</p></td>
+</tr>
+<tr class="row-odd"><td><p>5</p></td>
+<td><p>random box in the trust region</p></td>
+<td><p>0.46</p></td>
+<td><p><span class="math notranslate nohighlight">\(-0.05\)</span> [<span class="math notranslate nohighlight">\(-0.09\)</span>, <span class="math notranslate nohighlight">\(-0.01\)</span>]</p></td>
+<td><p>9, 2, 20, 0</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p>slopes set to zero</p></td>
+<td><p>0.47</p></td>
+<td><p><span class="math notranslate nohighlight">\(-0.04\)</span> [<span class="math notranslate nohighlight">\(-0.08\)</span>, <span class="math notranslate nohighlight">\(-0.00\)</span>]</p></td>
+<td><p>7, 2, 20, 0</p></td>
+</tr>
+<tr class="row-odd"><td><p>5</p></td>
+<td><p>random slopes</p></td>
+<td><p>0.48</p></td>
+<td><p><span class="math notranslate nohighlight">\(-0.03\)</span> [<span class="math notranslate nohighlight">\(-0.07\)</span>, <span class="math notranslate nohighlight">\(+0.00\)</span>]</p></td>
+<td><p>3, 0, 20, 0</p></td>
+</tr>
+<tr class="row-even"><td><p>10</p></td>
+<td><p>configuration</p></td>
+<td><p>0.42</p></td>
+<td><p>reference</p></td>
+<td><p>0, 0, 20, 0</p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p>random box in the trust region</p></td>
+<td><p>0.40</p></td>
+<td><p><span class="math notranslate nohighlight">\(-0.02\)</span> [<span class="math notranslate nohighlight">\(-0.04\)</span>, <span class="math notranslate nohighlight">\(-0.01\)</span>]</p></td>
+<td><p>0, 0, 16, 0</p></td>
+</tr>
+<tr class="row-even"><td><p>10</p></td>
+<td><p>slopes set to zero</p></td>
+<td><p>0.42</p></td>
+<td><p><span class="math notranslate nohighlight">\(-0.00\)</span> [<span class="math notranslate nohighlight">\(-0.01\)</span>, <span class="math notranslate nohighlight">\(+0.01\)</span>]</p></td>
+<td><p>0, 0, 20, 0</p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p>random slopes</p></td>
+<td><p>0.43</p></td>
+<td><p><span class="math notranslate nohighlight">\(+0.01\)</span> [<span class="math notranslate nohighlight">\(-0.00\)</span>, <span class="math notranslate nohighlight">\(+0.03\)</span>]</p></td>
+<td><p>0, 0, 20, 0</p></td>
+</tr>
+<tr class="row-even"><td><p>20</p></td>
+<td><p>configuration</p></td>
+<td><p>0.51</p></td>
+<td><p>reference</p></td>
+<td><p>0, 0, 17, 0</p></td>
+</tr>
+<tr class="row-odd"><td><p>20</p></td>
+<td><p>random box in the trust region</p></td>
+<td><p>0.48</p></td>
+<td><p><span class="math notranslate nohighlight">\(-0.02\)</span> [<span class="math notranslate nohighlight">\(-0.04\)</span>, <span class="math notranslate nohighlight">\(-0.01\)</span>]</p></td>
+<td><p>0, 0, 15, 0</p></td>
+</tr>
+<tr class="row-even"><td><p>20</p></td>
+<td><p>slopes set to zero</p></td>
+<td><p>0.50</p></td>
+<td><p><span class="math notranslate nohighlight">\(-0.01\)</span> [<span class="math notranslate nohighlight">\(-0.02\)</span>, <span class="math notranslate nohighlight">\(+0.01\)</span>]</p></td>
+<td><p>0, 0, 17, 0</p></td>
+</tr>
+<tr class="row-odd"><td><p>20</p></td>
+<td><p>random slopes</p></td>
+<td><p>0.50</p></td>
+<td><p><span class="math notranslate nohighlight">\(-0.01\)</span> [<span class="math notranslate nohighlight">\(-0.02\)</span>, <span class="math notranslate nohighlight">\(+0.01\)</span>]</p></td>
+<td><p>0, 0, 18, 0</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table P2. Ablations of the master problem, twenty starting points: area under the data profile over the Rastrigin, Ackley, Styblinski–Tang and Griewank functions, difference with the configuration and its 95% bootstrap interval, and number of starting points from which the optimum of these functions is reached. Bold: success significantly different from that of the configuration after Holm correction. The configuration has ten intervals per variable in two and five dimensions and two in ten and twenty.</em></p>
+<p>The master problem contributes when the boxes are many with respect to the
+sub-problems that the budget allows: the random choice decreases the area
+significantly in five, ten and twenty dimensions, and not in two, and changes
+the success significantly in no dimension. The slopes of the cuts contribute to
+the area in five dimensions only; in ten and twenty dimensions, the ranking of
+the boxes rests on the observed values, through the repair, rather than on the
+post-optimal slopes.</p>
+</section>
+<section id="problems-on-which-the-method-reaches-the-global-minimum">
+<h3>Problems on which the method reaches the global minimum<a class="headerlink" href="#problems-on-which-the-method-reaches-the-global-minimum" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>problem</p></th>
+<th class="head"><p>5: loc.</p></th>
+<th class="head"><p>5: 2</p></th>
+<th class="head"><p>5: 10</p></th>
+<th class="head"><p>5: best</p></th>
+<th class="head"><p>10: loc.</p></th>
+<th class="head"><p>10: 2</p></th>
+<th class="head"><p>10: 10</p></th>
+<th class="head"><p>10: best</p></th>
+<th class="head"><p>20: loc.</p></th>
+<th class="head"><p>20: 2</p></th>
+<th class="head"><p>20: 10</p></th>
+<th class="head"><p>20: best</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><em>separable</em></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>Rastrigin</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>11</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-even"><td><p>Styblinski–Tang</p></td>
+<td><p>1</p></td>
+<td><p>19</p></td>
+<td><p>20</p></td>
+<td><p>20</p></td>
+<td><p>0</p></td>
+<td><p>20⁺</p></td>
+<td><p>9</p></td>
+<td><p>2</p></td>
+<td><p>0</p></td>
+<td><p>17⁺</p></td>
+<td><p>2</p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p>Schwefel</p></td>
+<td><p>0</p></td>
+<td><p>10</p></td>
+<td><p>4</p></td>
+<td><p>2</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-even"><td><p>Michalewicz</p></td>
+<td><p>1</p></td>
+<td><p>0</p></td>
+<td><p>9</p></td>
+<td><p>1</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p><em>not separable</em></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>Ackley</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>4⁻</p></td>
+<td><p>19</p></td>
+<td><p>0</p></td>
+<td><p>0⁻</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p>Griewank</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>3</p></td>
+<td><p>0⁻</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>15</p></td>
+<td><p>0⁻</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+</tr>
+<tr class="row-even"><td><p>Levy</p></td>
+<td><p>6</p></td>
+<td><p>20</p></td>
+<td><p>19</p></td>
+<td><p>20</p></td>
+<td><p>5</p></td>
+<td><p>18</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>13</p></td>
+<td><p>0⁻</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+</tr>
+<tr class="row-odd"><td><p>Lunacek</p></td>
+<td><p>0</p></td>
+<td><p>16</p></td>
+<td><p>7</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>14⁺</p></td>
+<td><p>0</p></td>
+<td><p>1</p></td>
+<td><p>0</p></td>
+<td><p>2</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-even"><td><p>rotated Rastrigin</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>2</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p>rotated Styblinski–Tang</p></td>
+<td><p>15</p></td>
+<td><p>20</p></td>
+<td><p>17</p></td>
+<td><p>20</p></td>
+<td><p>0</p></td>
+<td><p>19</p></td>
+<td><p>0</p></td>
+<td><p>9</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>1</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table P3. Number of starting points out of twenty from which the global minimum is reached, with <span class="math notranslate nohighlight">\(2500\)</span> evaluations, in five, ten and twenty dimensions: single local run (loc.), method with two and ten intervals per variable, and best of the baselines. The marks apply to the configuration compared with the baselines, ten intervals in five dimensions and two in ten and twenty: ⁺ significantly more often than every baseline, ⁻ significantly less often than at least one, after Holm correction. A problem is locally easy when the single local run reaches the minimum from at least ten starting points. In five dimensions, EGO is run with <span class="math notranslate nohighlight">\(500\)</span> evaluations.</em></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p><span class="math notranslate nohighlight">\(n\)</span></p></th>
+<th class="head"><p>class</p></th>
+<th class="head"><p>area</p></th>
+<th class="head"><p>differences</p></th>
+<th class="head"><p>better</p></th>
+<th class="head"><p>worse</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>5</p></td>
+<td><p>separable</p></td>
+<td><p>0.64</p></td>
+<td><p><span class="math notranslate nohighlight">\(+0.11\)</span> to <span class="math notranslate nohighlight">\(+0.28\)</span></p></td>
+<td><p>9/9</p></td>
+<td><p>0/9</p></td>
+</tr>
+<tr class="row-odd"><td><p>5</p></td>
+<td><p>not separable</p></td>
+<td><p>0.52</p></td>
+<td><p><span class="math notranslate nohighlight">\(-0.15\)</span> to <span class="math notranslate nohighlight">\(+0.08\)</span></p></td>
+<td><p>3/9</p></td>
+<td><p>2/9</p></td>
+</tr>
+<tr class="row-even"><td><p>10</p></td>
+<td><p>separable</p></td>
+<td><p>0.59</p></td>
+<td><p><span class="math notranslate nohighlight">\(+0.01\)</span> to <span class="math notranslate nohighlight">\(+0.24\)</span></p></td>
+<td><p>7/8</p></td>
+<td><p>0/8</p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p>not separable</p></td>
+<td><p>0.51</p></td>
+<td><p><span class="math notranslate nohighlight">\(-0.09\)</span> to <span class="math notranslate nohighlight">\(+0.25\)</span></p></td>
+<td><p>3/8</p></td>
+<td><p>4/8</p></td>
+</tr>
+<tr class="row-even"><td><p>20</p></td>
+<td><p>separable</p></td>
+<td><p>0.52</p></td>
+<td><p><span class="math notranslate nohighlight">\(+0.08\)</span> to <span class="math notranslate nohighlight">\(+0.33\)</span></p></td>
+<td><p>8/8</p></td>
+<td><p>0/8</p></td>
+</tr>
+<tr class="row-odd"><td><p>20</p></td>
+<td><p>not separable</p></td>
+<td><p>0.42</p></td>
+<td><p><span class="math notranslate nohighlight">\(-0.08\)</span> to <span class="math notranslate nohighlight">\(+0.21\)</span></p></td>
+<td><p>4/8</p></td>
+<td><p>1/8</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table P4. Area under the data profile of the configuration compared with the baselines, <span class="math notranslate nohighlight">\(2500\)</span> evaluations, by class of problems, the rotated Styblinski–Tang function, locally easy in five dimensions, being excluded, and the range of its differences with the areas of the baselines; the differences whose 95% bootstrap interval excludes zero are counted as better or worse.</em></p>
+<p>The method reaches the global minimum more often than the baselines on problems
+whose basins the subdivision separates with fewer binary variables than the
+sub-problems the budget allows: the separable Rastrigin, Michalewicz and
+Styblinski-Tang functions, and the Lunacek function, whose two funnels two
+intervals per variable separate. In five dimensions, the differences on the
+Rastrigin and Michalewicz functions are significant before the Holm correction
+only. This advantage requires a density chosen with a knowledge of the basins:
+in five dimensions, ten intervals per variable are used on the Rastrigin and
+Michalewicz functions, and two on the Schwefel, Lunacek and rotated
+Styblinski-Tang functions. On problems solved by local searches from random
+points or by CMA-ES, the baselines are better. The results per method are given
+<a class="reference internal" href="#results-per-method">below</a>.</p>
+<p>The master problems are not counted in the budget; Table P5 gives the median
+wall-clock time of a run, the analytic functions taking microseconds to
+evaluate, so that it measures the cost of each method itself.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>method</p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(n = 5\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(n = 10\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(n = 20\)</span></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>box subdivision, 10 per variable</p></td>
+<td><p>8.2</p></td>
+<td><p>5.7</p></td>
+<td><p>8.2</p></td>
+</tr>
+<tr class="row-odd"><td><p>box subdivision, 2 per variable</p></td>
+<td><p>2.1</p></td>
+<td><p>3.3</p></td>
+<td><p>3.5</p></td>
+</tr>
+<tr class="row-even"><td><p>multistart, 50 starts</p></td>
+<td><p>0.56</p></td>
+<td><p>0.57</p></td>
+<td><p>0.61</p></td>
+</tr>
+<tr class="row-odd"><td><p>multistart, 10 starts</p></td>
+<td><p>0.14</p></td>
+<td><p>0.23</p></td>
+<td><p>0.42</p></td>
+</tr>
+<tr class="row-even"><td><p>CMA-ES</p></td>
+<td><p>0.12</p></td>
+<td><p>0.18</p></td>
+<td><p>0.18</p></td>
+</tr>
+<tr class="row-odd"><td><p>IPOP-CMA-ES</p></td>
+<td><p>0.16</p></td>
+<td><p>0.18</p></td>
+<td><p>0.18</p></td>
+</tr>
+<tr class="row-even"><td><p>DIRECT</p></td>
+<td><p><span class="math notranslate nohighlight">\(&lt;0.01\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(&lt;0.01\)</span></p></td>
+<td><p><span class="math notranslate nohighlight">\(&lt;0.01\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p>DIRECT, not locally biased</p></td>
+<td><p>0.02</p></td>
+<td><p>0.02</p></td>
+<td><p>0.02</p></td>
+</tr>
+<tr class="row-even"><td><p>MLSL</p></td>
+<td><p>0.02</p></td>
+<td><p>0.03</p></td>
+<td><p>0.06</p></td>
+</tr>
+<tr class="row-odd"><td><p>tunneling</p></td>
+<td><p>0.55</p></td>
+<td><p>0.57</p></td>
+<td><p>0.65</p></td>
+</tr>
+<tr class="row-even"><td><p>EGO</p></td>
+<td><p>390</p></td>
+<td><p>—</p></td>
+<td><p>—</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table P5. Results per method: median wall-clock time of a run, in seconds, over the ten problems and the twenty starting points, with <span class="math notranslate nohighlight">\(2500\)</span> evaluations, EGO being given <span class="math notranslate nohighlight">\(500\)</span> in five dimensions, each run in one process on one core. The time of the method includes that of its master problems. —: not run.</em></p>
+</section>
+<section id="safeguard-against-non-convexity">
+<h3>Safeguard against non-convexity<a class="headerlink" href="#safeguard-against-non-convexity" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>convexity</p></th>
+<th class="head"><p>Rastrigin (range <span class="math notranslate nohighlight">\(\approx 101\)</span>)</p></th>
+<th class="head"><p>Ackley (range <span class="math notranslate nohighlight">\(\approx 22\)</span>)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>fixed, margin 10</p></td>
+<td><p>0.000 <span class="math notranslate nohighlight">\(\cdot\)</span> 654 <span class="math notranslate nohighlight">\(\cdot\)</span> 15/20</p></td>
+<td><p>0.000 <span class="math notranslate nohighlight">\(\cdot\)</span> 574 <span class="math notranslate nohighlight">\(\cdot\)</span> 18/20</p></td>
+</tr>
+<tr class="row-odd"><td><p>fixed, margin 100</p></td>
+<td><p>0.000 <span class="math notranslate nohighlight">\(\cdot\)</span> 735 <span class="math notranslate nohighlight">\(\cdot\)</span> 20/20</p></td>
+<td><p>0.000 <span class="math notranslate nohighlight">\(\cdot\)</span> 871 <span class="math notranslate nohighlight">\(\cdot\)</span> 20/20</p></td>
+</tr>
+<tr class="row-even"><td><p>sweep, <span class="math notranslate nohighlight">\(\delta_{\max} = 100\)</span></p></td>
+<td><p>0.000 <span class="math notranslate nohighlight">\(\cdot\)</span> 762 <span class="math notranslate nohighlight">\(\cdot\)</span> 20/20</p></td>
+<td><p>0.000 <span class="math notranslate nohighlight">\(\cdot\)</span> 866 <span class="math notranslate nohighlight">\(\cdot\)</span> 20/20</p></td>
+</tr>
+<tr class="row-odd"><td><p>sweep, unbounded</p></td>
+<td><p>0.000 <span class="math notranslate nohighlight">\(\cdot\)</span> 787 <span class="math notranslate nohighlight">\(\cdot\)</span> 20/20</p></td>
+<td><p>0.000 <span class="math notranslate nohighlight">\(\cdot\)</span> 876 <span class="math notranslate nohighlight">\(\cdot\)</span> 20/20</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table P6. Fixed and swept convexity, <span class="math notranslate nohighlight">\(n = 2\)</span>, twenty starting points: median distance <span class="math notranslate nohighlight">\(\cdot\)</span> median cost <span class="math notranslate nohighlight">\(\cdot\)</span> number of starting points from which the optimum is reached.</em></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p><span class="math notranslate nohighlight">\(n\)</span></p></th>
+<th class="head"><p>safeguard</p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\times 10^{-3}\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\times 1\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\times 10^{3}\)</span></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>swept convexity</p></td>
+<td><p>20</p></td>
+<td><p>19</p></td>
+<td><p>20</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>calibrated, <span class="math notranslate nohighlight">\(\delta = 100\)</span></p></td>
+<td><p>19</p></td>
+<td><p>20</p></td>
+<td><p>8</p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p>swept convexity</p></td>
+<td><p>14</p></td>
+<td><p>11</p></td>
+<td><p>8</p></td>
+</tr>
+<tr class="row-odd"><td><p>5</p></td>
+<td><p>calibrated, <span class="math notranslate nohighlight">\(\delta = 100\)</span></p></td>
+<td><p>10</p></td>
+<td><p>13</p></td>
+<td><p>4</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table P7. Rastrigin function multiplied by a factor, ten subdivisions per variable, <span class="math notranslate nohighlight">\(500n\)</span> evaluations, twenty starting points: number of starting points from which the optimum is reached.</em></p>
+<p>The swept convexity removes the only parameter expressed in the units of the
+objective, at the cost of additional mixed-integer solutions but no evaluation
+of the objective. At the same density, it reaches the optimum from as many
+starting points as the calibrated margin, within two, on the unscaled functions,
+and from more when the margin is a hundredth of the range of the objective; it
+is not invariant to the scale of the objective, which changes its success in
+five dimensions from eight to fourteen starting points.</p>
+</section>
+<section id="application-to-the-short-cantilever">
+<h3>Application to the short cantilever<a class="headerlink" href="#application-to-the-short-cantilever" title="Link to this heading">#</a></h3>
+<p>The short cantilever of the generalized geometry projection describes the
+structure by <span class="math notranslate nohighlight">\(18\)</span> bars of five variables each, <span class="math notranslate nohighlight">\(108\)</span> variables; the pose of each
+bar, its centre and angle, is subdivided into ten intervals, <span class="math notranslate nohighlight">\(540\)</span> binaries, its
+length, thickness and density remaining continuous and optimized by MMA within
+each box, nine boxes per round of the master. With <span class="math notranslate nohighlight">\(56\,000\)</span> designs per method,
+the box subdivision with ten intervals reaches <span class="math notranslate nohighlight">\(C = 82.59\)</span> in its first
+sub-problem, a restart of MMA at the centre of the box of the initial design,
+and <span class="math notranslate nohighlight">\(82.07\)</span> after <span class="math notranslate nohighlight">\(57\)</span> sub-problems, the best design being found in the
+fifty-fourth: the first sub-problem gives most of the decrease, and the <span class="math notranslate nohighlight">\(56\)</span>
+boxes selected by the master problem a further <span class="math notranslate nohighlight">\(0.63\%\)</span>. The multistart of MMA
+obtains <span class="math notranslate nohighlight">\(82.38\)</span>, and the classic tunneling method <span class="math notranslate nohighlight">\(82.92\)</span>. These are single runs
+of each method; the <a class="reference internal" href="#setting">setting</a> and the drivers are described in the
+earlier studies below.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>method</p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(C\)</span></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\log(C+1)\)</span></p></th>
+<th class="head"><p>local solves</p></th>
+<th class="head"><p>to the best</p></th>
+<th class="head"><p>evaluated</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>MMA from the initial design</p></td>
+<td><p>84.03</p></td>
+<td><p>4.4431</p></td>
+<td><p>1</p></td>
+<td><p>761</p></td>
+<td><p>761</p></td>
+</tr>
+<tr class="row-odd"><td><p>multistart of MMA</p></td>
+<td><p>82.38</p></td>
+<td><p>4.4235</p></td>
+<td><p>58¹</p></td>
+<td><p>35 296</p></td>
+<td><p>56 000</p></td>
+</tr>
+<tr class="row-even"><td><p>classic tunneling²</p></td>
+<td><p>82.92</p></td>
+<td><p>4.4299</p></td>
+<td><p>—</p></td>
+<td><p>39 877</p></td>
+<td><p>56 000</p></td>
+</tr>
+<tr class="row-odd"><td><p>box subdivision, ten intervals, Hamming</p></td>
+<td><p>82.07</p></td>
+<td><p>4.4196</p></td>
+<td><p>57¹</p></td>
+<td><p>52 258</p></td>
+<td><p>56 000</p></td>
+</tr>
+<tr class="row-even"><td><p>box subdivision, two intervals, Euclidean</p></td>
+<td><p>97.09</p></td>
+<td><p>4.5859</p></td>
+<td><p>67¹</p></td>
+<td><p>53 913</p></td>
+<td><p>56 000</p></td>
+</tr>
+<tr class="row-odd"><td><p>CMA-ES and IPOP-CMA-ES³</p></td>
+<td><p>525.07</p></td>
+<td><p>6.2654</p></td>
+<td><p>—</p></td>
+<td><p>55 786</p></td>
+<td><p>56 000</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table P8. Short cantilever problem, one run of each method: best feasible compliance, number of local optimizations (sub-problems, starts, or minimizations and tunneling phases), number of designs evaluated until the best design is found, and total number of designs evaluated. ¹ The last local optimization is interrupted by the budget. ² Nine minima found by nine minimizations and <span class="math notranslate nohighlight">\(26\)</span> tunneling searches; first minimization: <span class="math notranslate nohighlight">\(C = 84.04\)</span> after <span class="math notranslate nohighlight">\(689\)</span> designs. ³ <span class="math notranslate nohighlight">\(3112\)</span> generations of <span class="math notranslate nohighlight">\(18\)</span> designs; no restart of IPOP-CMA-ES occurs within the budget, so that both runs coincide.</em></p>
+<img alt="Box subdivision with nine probes on the short cantilever, round by round, compared with MMA from the same initial design" class="only-light" src="../_images/cantilever.gif" />
+<img alt="Box subdivision with nine probes on the short cantilever, round by round, compared with MMA from the same initial design" class="only-dark" src="../_images/cantilever-dark.gif" />
+<p><em>Figure P1. The run of the box subdivision with ten intervals, read from its
+cache of analyses by <code class="docutils literal notranslate"><span class="pre">benchmarks/cantilever/cantilever_parallel_gif.py</span></code>: the
+boxes of each round of the master, the best feasible design so far, and the best
+compliance against the designs analysed, beside MMA from the same initial
+design.</em></p>
+</section>
+<section id="results-per-method">
+<h3>Results per method<a class="headerlink" href="#results-per-method" title="Link to this heading">#</a></h3>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>method</p></th>
+<th class="head"><p>Ras.</p></th>
+<th class="head"><p>Ack.</p></th>
+<th class="head"><p>S–T</p></th>
+<th class="head"><p>Grie.</p></th>
+<th class="head"><p>Schw.</p></th>
+<th class="head"><p>Mich.</p></th>
+<th class="head"><p>Levy</p></th>
+<th class="head"><p>Lun.</p></th>
+<th class="head"><p>rot. Ras.</p></th>
+<th class="head"><p>rot. S–T</p></th>
+<th class="head"><p>area</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>box subdivision, 10 per variable</p></td>
+<td><p>11</p></td>
+<td><p>4</p></td>
+<td><p>20</p></td>
+<td><p>0</p></td>
+<td><p>4</p></td>
+<td><p>9</p></td>
+<td><p>19</p></td>
+<td><p>7</p></td>
+<td><p>2</p></td>
+<td><p>17</p></td>
+<td><p>0.59</p></td>
+</tr>
+<tr class="row-odd"><td><p>box subdivision, 2 per variable</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>19</p></td>
+<td><p>0</p></td>
+<td><p>10</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>16</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0.58</p></td>
+</tr>
+<tr class="row-even"><td><p>multistart, 50 starts</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0</p></td>
+<td><p>1</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0.57</p></td>
+</tr>
+<tr class="row-odd"><td><p>multistart, 10 starts</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>8</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0.49</p></td>
+</tr>
+<tr class="row-even"><td><p>CMA-ES</p></td>
+<td><p>0</p></td>
+<td><p>19</p></td>
+<td><p>8</p></td>
+<td><p>0</p></td>
+<td><p>1</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>17</p></td>
+<td><p>0.56</p></td>
+</tr>
+<tr class="row-odd"><td><p>IPOP-CMA-ES</p></td>
+<td><p>0</p></td>
+<td><p>19</p></td>
+<td><p>14</p></td>
+<td><p>0</p></td>
+<td><p>1</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0.58</p></td>
+</tr>
+<tr class="row-even"><td><p>DIRECT</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0.54</p></td>
+</tr>
+<tr class="row-odd"><td><p>DIRECT, not locally biased</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0.51</p></td>
+</tr>
+<tr class="row-even"><td><p>MLSL</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>1</p></td>
+<td><p>20</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0.56</p></td>
+</tr>
+<tr class="row-odd"><td><p>tunneling</p></td>
+<td><p>0</p></td>
+<td><p>4</p></td>
+<td><p>15</p></td>
+<td><p>0</p></td>
+<td><p>2</p></td>
+<td><p>1</p></td>
+<td><p>16</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0.52</p></td>
+</tr>
+<tr class="row-even"><td><p>EGO</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>1</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0.52</p></td>
+</tr>
+<tr class="row-odd"><td><p>single local run</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>1</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>1</p></td>
+<td><p>6</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>15</p></td>
+<td><p>—</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table P9. Results per method, <span class="math notranslate nohighlight">\(n = 5\)</span>: number of starting points out of twenty from which the global minimum is reached, and area under the data profile over the ten problems. —: not run.</em></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>method</p></th>
+<th class="head"><p>Ras.</p></th>
+<th class="head"><p>Ack.</p></th>
+<th class="head"><p>S–T</p></th>
+<th class="head"><p>Grie.</p></th>
+<th class="head"><p>Schw.</p></th>
+<th class="head"><p>Mich.</p></th>
+<th class="head"><p>Levy</p></th>
+<th class="head"><p>Lun.</p></th>
+<th class="head"><p>rot. Ras.</p></th>
+<th class="head"><p>rot. S–T</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>box subdivision, 10 per variable</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>1620</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2393</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>1617</p></td>
+</tr>
+<tr class="row-odd"><td><p>box subdivision, 2 per variable</p></td>
+<td><p>748</p></td>
+<td><p>876</p></td>
+<td><p>603</p></td>
+<td><p>1099</p></td>
+<td><p>708</p></td>
+<td><p>722</p></td>
+<td><p>890</p></td>
+<td><p>636</p></td>
+<td><p>1023</p></td>
+<td><p>576</p></td>
+</tr>
+<tr class="row-even"><td><p>multistart, 50 starts</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2326</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>1880</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2412</p></td>
+</tr>
+<tr class="row-odd"><td><p>multistart, 10 starts</p></td>
+<td><p>586</p></td>
+<td><p>739</p></td>
+<td><p>462</p></td>
+<td><p>650</p></td>
+<td><p>606</p></td>
+<td><p>360</p></td>
+<td><p>784</p></td>
+<td><p>578</p></td>
+<td><p>607</p></td>
+<td><p>486</p></td>
+</tr>
+<tr class="row-even"><td><p>CMA-ES</p></td>
+<td><p>1749</p></td>
+<td><p>1921</p></td>
+<td><p>1409</p></td>
+<td><p>1681</p></td>
+<td><p>1681</p></td>
+<td><p>1521</p></td>
+<td><p>1257</p></td>
+<td><p>1705</p></td>
+<td><p>1725</p></td>
+<td><p>1381</p></td>
+</tr>
+<tr class="row-odd"><td><p>IPOP-CMA-ES</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+</tr>
+<tr class="row-even"><td><p>DIRECT</p></td>
+<td><p>461</p></td>
+<td><p>353</p></td>
+<td><p>2500</p></td>
+<td><p>397</p></td>
+<td><p>1079</p></td>
+<td><p>577</p></td>
+<td><p>791</p></td>
+<td><p>593</p></td>
+<td><p>671</p></td>
+<td><p>2500</p></td>
+</tr>
+<tr class="row-odd"><td><p>DIRECT, not locally biased</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+</tr>
+<tr class="row-even"><td><p>MLSL</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+</tr>
+<tr class="row-odd"><td><p>tunneling</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+</tr>
+<tr class="row-even"><td><p>EGO</p></td>
+<td><p>500</p></td>
+<td><p>500</p></td>
+<td><p>500</p></td>
+<td><p>500</p></td>
+<td><p>500</p></td>
+<td><p>500</p></td>
+<td><p>500</p></td>
+<td><p>500</p></td>
+<td><p>500</p></td>
+<td><p>500</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table P10. Results per method, <span class="math notranslate nohighlight">\(n = 5\)</span>: median number of evaluations of the runs over the twenty starting points, with a budget of <span class="math notranslate nohighlight">\(2500\)</span>. —: not run.</em></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>method</p></th>
+<th class="head"><p>Ras.</p></th>
+<th class="head"><p>Ack.</p></th>
+<th class="head"><p>S–T</p></th>
+<th class="head"><p>Grie.</p></th>
+<th class="head"><p>Schw.</p></th>
+<th class="head"><p>Mich.</p></th>
+<th class="head"><p>Levy</p></th>
+<th class="head"><p>Lun.</p></th>
+<th class="head"><p>rot. Ras.</p></th>
+<th class="head"><p>rot. S–T</p></th>
+<th class="head"><p>area</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>box subdivision, 10 per variable</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>9</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0.33</p></td>
+</tr>
+<tr class="row-odd"><td><p>box subdivision, 2 per variable</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>18</p></td>
+<td><p>14</p></td>
+<td><p>0</p></td>
+<td><p>19</p></td>
+<td><p>0.54</p></td>
+</tr>
+<tr class="row-even"><td><p>multistart, 50 starts</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>2</p></td>
+<td><p>19</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>8</p></td>
+<td><p>0.51</p></td>
+</tr>
+<tr class="row-odd"><td><p>multistart, 10 starts</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>18</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>3</p></td>
+<td><p>0.47</p></td>
+</tr>
+<tr class="row-even"><td><p>CMA-ES</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>1</p></td>
+<td><p>7</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>9</p></td>
+<td><p>0.49</p></td>
+</tr>
+<tr class="row-odd"><td><p>IPOP-CMA-ES</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>1</p></td>
+<td><p>7</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>9</p></td>
+<td><p>0.49</p></td>
+</tr>
+<tr class="row-even"><td><p>DIRECT</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0.43</p></td>
+</tr>
+<tr class="row-odd"><td><p>DIRECT, not locally biased</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0.30</p></td>
+</tr>
+<tr class="row-even"><td><p>MLSL</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>1</p></td>
+<td><p>0.59</p></td>
+</tr>
+<tr class="row-odd"><td><p>tunneling</p></td>
+<td><p>0</p></td>
+<td><p>1</p></td>
+<td><p>0</p></td>
+<td><p>3</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>7</p></td>
+<td><p>1</p></td>
+<td><p>0</p></td>
+<td><p>6</p></td>
+<td><p>0.46</p></td>
+</tr>
+<tr class="row-even"><td><p>single local run</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>3</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>5</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>—</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table P11. Results per method, <span class="math notranslate nohighlight">\(n = 10\)</span>: number of starting points out of twenty from which the global minimum is reached, and area under the data profile over the ten problems. —: not run.</em></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>method</p></th>
+<th class="head"><p>Ras.</p></th>
+<th class="head"><p>Ack.</p></th>
+<th class="head"><p>S–T</p></th>
+<th class="head"><p>Grie.</p></th>
+<th class="head"><p>Schw.</p></th>
+<th class="head"><p>Mich.</p></th>
+<th class="head"><p>Levy</p></th>
+<th class="head"><p>Lun.</p></th>
+<th class="head"><p>rot. Ras.</p></th>
+<th class="head"><p>rot. S–T</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>box subdivision, 10 per variable</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+</tr>
+<tr class="row-odd"><td><p>box subdivision, 2 per variable</p></td>
+<td><p>2500</p></td>
+<td><p>1687</p></td>
+<td><p>1596</p></td>
+<td><p>2420</p></td>
+<td><p>1846</p></td>
+<td><p>2500</p></td>
+<td><p>2460</p></td>
+<td><p>1698</p></td>
+<td><p>2182</p></td>
+<td><p>2500</p></td>
+</tr>
+<tr class="row-even"><td><p>multistart, 50 starts</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+</tr>
+<tr class="row-odd"><td><p>multistart, 10 starts</p></td>
+<td><p>986</p></td>
+<td><p>1261</p></td>
+<td><p>746</p></td>
+<td><p>1203</p></td>
+<td><p>1334</p></td>
+<td><p>766</p></td>
+<td><p>1743</p></td>
+<td><p>1007</p></td>
+<td><p>1014</p></td>
+<td><p>775</p></td>
+</tr>
+<tr class="row-even"><td><p>CMA-ES</p></td>
+<td><p>2511</p></td>
+<td><p>2511</p></td>
+<td><p>2511</p></td>
+<td><p>2511</p></td>
+<td><p>2511</p></td>
+<td><p>2511</p></td>
+<td><p>2511</p></td>
+<td><p>2511</p></td>
+<td><p>2511</p></td>
+<td><p>2511</p></td>
+</tr>
+<tr class="row-odd"><td><p>IPOP-CMA-ES</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+</tr>
+<tr class="row-even"><td><p>DIRECT</p></td>
+<td><p>277</p></td>
+<td><p>547</p></td>
+<td><p>417</p></td>
+<td><p>379</p></td>
+<td><p>623</p></td>
+<td><p>561</p></td>
+<td><p>595</p></td>
+<td><p>457</p></td>
+<td><p>469</p></td>
+<td><p>515</p></td>
+</tr>
+<tr class="row-odd"><td><p>DIRECT, not locally biased</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+</tr>
+<tr class="row-even"><td><p>MLSL</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+</tr>
+<tr class="row-odd"><td><p>tunneling</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table P12. Results per method, <span class="math notranslate nohighlight">\(n = 10\)</span>: median number of evaluations of the runs over the twenty starting points, with a budget of <span class="math notranslate nohighlight">\(2500\)</span>. —: not run.</em></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>method</p></th>
+<th class="head"><p>Ras.</p></th>
+<th class="head"><p>Ack.</p></th>
+<th class="head"><p>S–T</p></th>
+<th class="head"><p>Grie.</p></th>
+<th class="head"><p>Schw.</p></th>
+<th class="head"><p>Mich.</p></th>
+<th class="head"><p>Levy</p></th>
+<th class="head"><p>Lun.</p></th>
+<th class="head"><p>rot. Ras.</p></th>
+<th class="head"><p>rot. S–T</p></th>
+<th class="head"><p>area</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>box subdivision, 10 per variable</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>2</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0.24</p></td>
+</tr>
+<tr class="row-odd"><td><p>box subdivision, 2 per variable</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>17</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>2</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0.44</p></td>
+</tr>
+<tr class="row-even"><td><p>multistart, 50 starts</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>1</p></td>
+<td><p>0.48</p></td>
+</tr>
+<tr class="row-odd"><td><p>multistart, 10 starts</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>19</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0.48</p></td>
+</tr>
+<tr class="row-even"><td><p>CMA-ES</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>9</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>18</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>1</p></td>
+<td><p>0.33</p></td>
+</tr>
+<tr class="row-odd"><td><p>IPOP-CMA-ES</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>8</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>18</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>1</p></td>
+<td><p>0.33</p></td>
+</tr>
+<tr class="row-even"><td><p>DIRECT</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0.27</p></td>
+</tr>
+<tr class="row-odd"><td><p>DIRECT, not locally biased</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0.19</p></td>
+</tr>
+<tr class="row-even"><td><p>MLSL</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>20</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>1</p></td>
+<td><p>0.52</p></td>
+</tr>
+<tr class="row-odd"><td><p>tunneling</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>15</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>15</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>1</p></td>
+<td><p>0.51</p></td>
+</tr>
+<tr class="row-even"><td><p>single local run</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>15</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>13</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>—</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table P13. Results per method, <span class="math notranslate nohighlight">\(n = 20\)</span>: number of starting points out of twenty from which the global minimum is reached, and area under the data profile over the ten problems. —: not run.</em></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>method</p></th>
+<th class="head"><p>Ras.</p></th>
+<th class="head"><p>Ack.</p></th>
+<th class="head"><p>S–T</p></th>
+<th class="head"><p>Grie.</p></th>
+<th class="head"><p>Schw.</p></th>
+<th class="head"><p>Mich.</p></th>
+<th class="head"><p>Levy</p></th>
+<th class="head"><p>Lun.</p></th>
+<th class="head"><p>rot. Ras.</p></th>
+<th class="head"><p>rot. S–T</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>box subdivision, 10 per variable</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+</tr>
+<tr class="row-odd"><td><p>box subdivision, 2 per variable</p></td>
+<td><p>2068</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2191</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2244</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+</tr>
+<tr class="row-even"><td><p>multistart, 50 starts</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+</tr>
+<tr class="row-odd"><td><p>multistart, 10 starts</p></td>
+<td><p>1668</p></td>
+<td><p>2144</p></td>
+<td><p>1264</p></td>
+<td><p>1780</p></td>
+<td><p>2500</p></td>
+<td><p>1540</p></td>
+<td><p>2500</p></td>
+<td><p>1746</p></td>
+<td><p>1710</p></td>
+<td><p>1286</p></td>
+</tr>
+<tr class="row-even"><td><p>CMA-ES</p></td>
+<td><p>2509</p></td>
+<td><p>2509</p></td>
+<td><p>2509</p></td>
+<td><p>2509</p></td>
+<td><p>2509</p></td>
+<td><p>2509</p></td>
+<td><p>2509</p></td>
+<td><p>2509</p></td>
+<td><p>2509</p></td>
+<td><p>2509</p></td>
+</tr>
+<tr class="row-odd"><td><p>IPOP-CMA-ES</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+</tr>
+<tr class="row-even"><td><p>DIRECT</p></td>
+<td><p>119</p></td>
+<td><p>119</p></td>
+<td><p>463</p></td>
+<td><p>119</p></td>
+<td><p>463</p></td>
+<td><p>2500</p></td>
+<td><p>463</p></td>
+<td><p>847</p></td>
+<td><p>329</p></td>
+<td><p>855</p></td>
+</tr>
+<tr class="row-odd"><td><p>DIRECT, not locally biased</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+</tr>
+<tr class="row-even"><td><p>MLSL</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+</tr>
+<tr class="row-odd"><td><p>tunneling</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+<td><p>2500</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Table P14. Results per method, <span class="math notranslate nohighlight">\(n = 20\)</span>: median number of evaluations of the runs over the twenty starting points, with a budget of <span class="math notranslate nohighlight">\(2500\)</span>. —: not run.</em></p>
+</section>
+</section>
+<section id="earlier-studies">
+<h2>Earlier studies<a class="headerlink" href="#earlier-studies" title="Link to this heading">#</a></h2>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The studies below were made with version 0.4.0 of the package, before the
+correction of the cuts of the adaptive repair and the stalls of six and twenty
+iterations, on the four first problems in two and five dimensions with
+<span class="math notranslate nohighlight">\(500\)</span> evaluations per variable, and for the cantilever with an earlier campaign.
+Their figures differ from those of the <a class="reference internal" href="#results-of-the-paper">results of the paper</a>,
+which supersede them.</p>
+</div>
 <section id="comparison-with-the-enumeration-of-the-boxes">
-<h2>Comparison with the enumeration of the boxes<a class="headerlink" href="#comparison-with-the-enumeration-of-the-boxes" title="Link to this heading">#</a></h2>
+<h3>Comparison with the enumeration of the boxes<a class="headerlink" href="#comparison-with-the-enumeration-of-the-boxes" title="Link to this heading">#</a></h3>
 <p>The reference is the enumeration, which solves the sub-problem of every box.
 It is exhaustive and parallel and requires no cuts; the outer approximation is
 of interest only if it reaches the same optimum with fewer sub-problems. Both
@@ -534,7 +2152,7 @@ since its sub-problems are bounded by the box instead of restoring feasibility
 with respect to a box constraint. It is retained in the following.</p>
 </section>
 <section id="variants-of-the-method">
-<h2>Variants of the method<a class="headerlink" href="#variants-of-the-method" title="Link to this heading">#</a></h2>
+<h3>Variants of the method<a class="headerlink" href="#variants-of-the-method" title="Link to this heading">#</a></h3>
 <p>The master explores the design space through two mechanisms, and the
 subdivision adds a third setting:</p>
 <ul class="simple">
@@ -569,7 +2187,7 @@ reached over the budget, is used to rank the variants.</p>
 <img alt="Fraction of the targets reached by each variant of the method against the evaluations spent" class="only-dark" src="../_images/variant_profiles-dark.svg" />
 <p><em>Figure 1. Data profiles of the variants of the method, twenty starting points.</em></p>
 <section id="twenty-starting-points">
-<h3>Twenty starting points<a class="headerlink" href="#twenty-starting-points" title="Link to this heading">#</a></h3>
+<h4>Twenty starting points<a class="headerlink" href="#twenty-starting-points" title="Link to this heading">#</a></h4>
 <p>Every variant is run from the twenty starting points of the
 <a class="reference internal" href="#comparison-with-the-baselines">comparison with the baselines</a> and paired by
 starting point with the configuration compared with them, swept with four probes
@@ -760,7 +2378,7 @@ python<span class="w"> </span>docs/figures.py<span class="w"> </span>variant_pro
 </div>
 </section>
 <section id="first-study-five-starting-points">
-<h3>First study, five starting points<a class="headerlink" href="#first-study-five-starting-points" title="Link to this heading">#</a></h3>
+<h4>First study, five starting points<a class="headerlink" href="#first-study-five-starting-points" title="Link to this heading">#</a></h4>
 <p>The configuration was chosen from the following study, with the five first
 starting points, on which the targets were generated.</p>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -986,7 +2604,7 @@ reaches it from two of twenty.</p>
 </section>
 </section>
 <section id="density-of-the-subdivision">
-<h2>Density of the subdivision<a class="headerlink" href="#density-of-the-subdivision" title="Link to this heading">#</a></h2>
+<h3>Density of the subdivision<a class="headerlink" href="#density-of-the-subdivision" title="Link to this heading">#</a></h3>
 <p>The number of boxes is the product of the subdivisions and grows exponentially
 with the dimension, whereas the master works with the one-hot binaries, whose
 number <span class="math notranslate nohighlight">\(\sum_j m_j\)</span> grows linearly. Five variables with ten subdivisions each
@@ -1087,7 +2705,7 @@ whereas no density reaches the optimum of Ackley from more than three starting
 points, nor that of Griewank from any, within this budget. The default of
 <code class="docutils literal notranslate"><span class="pre">benchmarks/baselines.py</span></code> bounds the enumeration accordingly.</p>
 <section id="proposed-density">
-<h3>Proposed density<a class="headerlink" href="#proposed-density" title="Link to this heading">#</a></h3>
+<h4>Proposed density<a class="headerlink" href="#proposed-density" title="Link to this heading">#</a></h4>
 <p>The density can be proposed by counting the basins along jittered axial scans of
 each component, as described in <a class="reference internal" href="methodology.html#estimation-of-the-subdivision-density"><span class="std std-ref">the
 methodology</span></a>. Each problem
@@ -1639,7 +3257,7 @@ python<span class="w"> </span>docs/figures.py<span class="w"> </span>data_profil
 </section>
 </section>
 <section id="comparison-at-a-budget-of-500-evaluations">
-<h2>Comparison at a budget of 500 evaluations<a class="headerlink" href="#comparison-at-a-budget-of-500-evaluations" title="Link to this heading">#</a></h2>
+<h3>Comparison at a budget of 500 evaluations<a class="headerlink" href="#comparison-at-a-budget-of-500-evaluations" title="Link to this heading">#</a></h3>
 <p>The comparison above gives each method <span class="math notranslate nohighlight">\(500\)</span> equivalent evaluations per
 variable, which is large for industrial applications, and excludes Bayesian
 optimization, whose cost per iteration is cubic in the number of points: an EGO
@@ -1793,7 +3411,7 @@ evaluations, typical of industrial problems, and Table 6 the case of a budget
 large enough to afford the densities the box subdivision requires.</p>
 </section>
 <section id="application-to-the-ggp-short-cantilever">
-<h2>Application to the GGP short cantilever<a class="headerlink" href="#application-to-the-ggp-short-cantilever" title="Link to this heading">#</a></h2>
+<h3>Application to the GGP short cantilever<a class="headerlink" href="#application-to-the-ggp-short-cantilever" title="Link to this heading">#</a></h3>
 <p>The analytic problems above are inexpensive, of low dimension and without
 constraints. The short cantilever of
 <a class="reference external" href="https://github.com/SimoneConiglio/generalized_geometry_projection">generalized geometry projection</a>
@@ -1804,7 +3422,7 @@ fraction constraint of <span class="math notranslate nohighlight">\(0.4\)</span>
 the objective of the disciplines is <span class="math notranslate nohighlight">\(\log(C + 1)\)</span>; the results are given in
 terms of <span class="math notranslate nohighlight">\(C\)</span>.</p>
 <section id="setting">
-<h3>Setting<a class="headerlink" href="#setting" title="Link to this heading">#</a></h3>
+<h4>Setting<a class="headerlink" href="#setting" title="Link to this heading">#</a></h4>
 <p>The problem is solved with the preset <code class="docutils literal notranslate"><span class="pre">short_cantilever_mna</span></code> of the GGP package,
 which reproduces the script <code class="docutils literal notranslate"><span class="pre">GGP_main.m</span></code> of the MATLAB implementation with the
 Moving Node Approach (MNA): a cubic characteristic function of width <span class="math notranslate nohighlight">\(1\)</span>, the
@@ -1868,83 +3486,22 @@ searches from the first minimizer, in which the KKT test ended the runs while
 the compliance was still decreasing; no value was tuned on the result of the
 run. The driver is <code class="docutils literal notranslate"><span class="pre">benchmarks/cantilever/classic_tunneling.py</span></code>.</p>
 </section>
-<section id="results-of-the-paper">
-<h3>Results of the paper<a class="headerlink" href="#results-of-the-paper" title="Link to this heading">#</a></h3>
+<section id="runs-of-the-paper">
+<h4>Runs of the paper<a class="headerlink" href="#runs-of-the-paper" title="Link to this heading">#</a></h4>
 <p>The runs reported in the paper all use the preset <code class="docutils literal notranslate"><span class="pre">short_cantilever_mna</span></code> at
 commit <code class="docutils literal notranslate"><span class="pre">c03c4c9</span></code> of the GGP repository, in the GGP environment, with a budget
 of <span class="math notranslate nohighlight">\(56\,000\)</span> designs per method; they are replicated by
 <code class="docutils literal notranslate"><span class="pre">reproduce/cantilever.sh</span></code>, see <code class="docutils literal notranslate"><span class="pre">REPLICATION.md</span></code>, and their results are in
-<code class="docutils literal notranslate"><span class="pre">benchmarks/shards/ggp-cantilever-mna/</span></code>.</p>
-<div class="pst-scrollable-table-container"><table class="table">
-<thead>
-<tr class="row-odd"><th class="head"><p>method</p></th>
-<th class="head"><p><span class="math notranslate nohighlight">\(C\)</span></p></th>
-<th class="head"><p><span class="math notranslate nohighlight">\(\log(C + 1)\)</span></p></th>
-<th class="head"><p>local solves</p></th>
-<th class="head"><p>designs to the best</p></th>
-<th class="head"><p>designs evaluated</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p>MMA from the initial design of <code class="docutils literal notranslate"><span class="pre">GGP_main.m</span></code></p></td>
-<td><p><span class="math notranslate nohighlight">\(84.03\)</span></p></td>
-<td><p><span class="math notranslate nohighlight">\(4.4431\)</span></p></td>
-<td><p>1</p></td>
-<td><p>761</p></td>
-<td><p>761</p></td>
-</tr>
-<tr class="row-odd"><td><p>multistart of MMA</p></td>
-<td><p><span class="math notranslate nohighlight">\(82.38\)</span></p></td>
-<td><p><span class="math notranslate nohighlight">\(4.4235\)</span></p></td>
-<td><p>58¹</p></td>
-<td><p>35296</p></td>
-<td><p>56000</p></td>
-</tr>
-<tr class="row-even"><td><p>classic tunneling²</p></td>
-<td><p><span class="math notranslate nohighlight">\(82.92\)</span></p></td>
-<td><p><span class="math notranslate nohighlight">\(4.4299\)</span></p></td>
-<td><p>—</p></td>
-<td><p>39877</p></td>
-<td><p>56000</p></td>
-</tr>
-<tr class="row-odd"><td><p>box subdivision, ten intervals, Hamming</p></td>
-<td><p><span class="math notranslate nohighlight">\(82.30\)</span></p></td>
-<td><p><span class="math notranslate nohighlight">\(4.4224\)</span></p></td>
-<td><p>72</p></td>
-<td><p>43180</p></td>
-<td><p>56000</p></td>
-</tr>
-<tr class="row-even"><td><p>box subdivision, two intervals, Euclidean</p></td>
-<td><p><span class="math notranslate nohighlight">\(97.18\)</span></p></td>
-<td><p><span class="math notranslate nohighlight">\(4.5868\)</span></p></td>
-<td><p>64</p></td>
-<td><p>38467</p></td>
-<td><p>56000</p></td>
-</tr>
-<tr class="row-odd"><td><p>CMA-ES and IPOP-CMA-ES³</p></td>
-<td><p><span class="math notranslate nohighlight">\(525.07\)</span></p></td>
-<td><p><span class="math notranslate nohighlight">\(6.2654\)</span></p></td>
-<td><p>—</p></td>
-<td><p>55786</p></td>
-<td><p>56000</p></td>
-</tr>
-</tbody>
-</table>
-</div>
-<p><em>Table 10. Short cantilever, one run of each method: best feasible compliance,
-number of local optimizations, number of designs evaluated until the best one
-was found, and total number of designs evaluated. ¹ The last start is
-interrupted by the budget. ² Nine minima found by nine minimizations and <span class="math notranslate nohighlight">\(26\)</span>
-tunneling searches. ³ <span class="math notranslate nohighlight">\(3112\)</span> generations of <span class="math notranslate nohighlight">\(18\)</span> designs; no restart of
-IPOP-CMA-ES occurs within the budget, so that both runs coincide.</em></p>
+<code class="docutils literal notranslate"><span class="pre">benchmarks/shards/ggp-cantilever-mna/</span></code>. They are given in
+<a class="reference internal" href="#application-to-the-short-cantilever">Table P8</a>.</p>
 </section>
 <section id="earlier-campaign">
-<h3>Earlier campaign<a class="headerlink" href="#earlier-campaign" title="Link to this heading">#</a></h3>
+<h4>Earlier campaign<a class="headerlink" href="#earlier-campaign" title="Link to this heading">#</a></h4>
 <p>The rest of this section describes an earlier campaign, made before the one of
 the paper with nine probes and <span class="math notranslate nohighlight">\(63\)</span> boxes, a multistart from <span class="math notranslate nohighlight">\(63\)</span> initial
 designs and, for the classic tunneling only, a NumPy port of <code class="docutils literal notranslate"><span class="pre">GGP_main.m</span></code>. Its
-runs are not those of Table 10, and its results are superseded by it; they are
-kept for the observations below and the animations, which come from it.</p>
+runs are not those of Table P8, and its results are superseded by it; they are
+kept for the observations below.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>method</p></th>
@@ -1988,13 +3545,6 @@ evaluated. ¹ Designs of the runs from initial designs 0 to 8, the best being
 found by run 8; the runs are executed in parallel. ² Added after the other
 rows, on a NumPy port of <code class="docutils literal notranslate"><span class="pre">GGP_main.m</span></code> rather than on the GGP preset, see below;
 designs of all processes, in the order they were analysed.</em></p>
-<img alt="Box subdivision with nine probes on the cantilever, compared with MMA from the same initial design" class="only-light" src="../_images/cantilever.gif" />
-<img alt="Box subdivision with nine probes on the cantilever, compared with MMA from the same initial design" class="only-dark" src="../_images/cantilever-dark.gif" />
-<p><em>Figure 6. Box subdivision on the short cantilever, by round of the master.
-Left: the boxes of the current round during their local solutions, infeasible
-designs marked with an asterisk. Right: the best feasible design so far, and the
-best compliance against the number of designs evaluated by all processes,
-compared with MMA from the same initial design.</em></p>
 <p>MMA from the initial design of <code class="docutils literal notranslate"><span class="pre">GGP_main.m</span></code> converges to the symmetric design
 reported in the GGP paper, with <span class="math notranslate nohighlight">\(C = 84.0\)</span>. The multistart reaches <span class="math notranslate nohighlight">\(C = 83.0\)</span>
 from three of its <span class="math notranslate nohighlight">\(63\)</span> initial designs (runs 8, 62 and 34); seven runs end below
@@ -2061,6 +3611,7 @@ version, and are not part of the test suite.</p>
 </section>
 </section>
 </section>
+</section>
 
 
                 </article>
@@ -2109,21 +3660,32 @@ version, and are not part of the test suite.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#comparison-with-the-enumeration-of-the-boxes">Comparison with the enumeration of the boxes</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#variants-of-the-method">Variants of the method</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#twenty-starting-points">Twenty starting points</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#first-study-five-starting-points">First study, five starting points</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#results-of-the-paper">Results of the paper</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#selection-of-the-boxes-by-the-master-problem">Selection of the boxes by the master problem</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#problems-on-which-the-method-reaches-the-global-minimum">Problems on which the method reaches the global minimum</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#safeguard-against-non-convexity">Safeguard against non-convexity</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#application-to-the-short-cantilever">Application to the short cantilever</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#results-per-method">Results per method</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#density-of-the-subdivision">Density of the subdivision</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#proposed-density">Proposed density</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#earlier-studies">Earlier studies</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#comparison-with-the-enumeration-of-the-boxes">Comparison with the enumeration of the boxes</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#variants-of-the-method">Variants of the method</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#twenty-starting-points">Twenty starting points</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#first-study-five-starting-points">First study, five starting points</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#comparison-at-a-budget-of-500-evaluations">Comparison at a budget of 500 evaluations</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#application-to-the-ggp-short-cantilever">Application to the GGP short cantilever</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#setting">Setting</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#results-of-the-paper">Results of the paper</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#earlier-campaign">Earlier campaign</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#density-of-the-subdivision">Density of the subdivision</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#proposed-density">Proposed density</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#comparison-at-a-budget-of-500-evaluations">Comparison at a budget of 500 evaluations</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#application-to-the-ggp-short-cantilever">Application to the GGP short cantilever</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#setting">Setting</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#runs-of-the-paper">Runs of the paper</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#earlier-campaign">Earlier campaign</a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>

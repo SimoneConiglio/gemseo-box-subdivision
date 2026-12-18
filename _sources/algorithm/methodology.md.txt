@@ -419,7 +419,21 @@ $$
 
 where $\delta$ is a convexity margin (`min_dfk`). The violations are collected and
 a least-squares correction is applied to each slope, so that the cuts are
-consistent with the whole history. This repair replaces $\kappa$ rather than
+consistent with the whole history. With more visited points than binaries, the
+least-squares system is overdetermined and its solution can leave a cut above a
+visited point. Such a cut is corrected as set by `adaptive_correction`:
+
+- `"hamming"`, the default, lowers the cut by $t$ for each binary of
+  $\alpha^{(i)}$ that a point changes, $s^{(i)} \leftarrow s^{(i)} + t\,
+  \alpha^{(i)}$ with $t$ the least value meeting every inequality, so that the cut
+  is lowered at the points not visited too and never raised;
+- `"selection"` imposes the equalities of the least-squares correction on a
+  selection of the visited points only, the most violated first, while an
+  inequality remains violated.
+
+Where neither meets every inequality, the slope receives the smallest correction
+that does, a least-distance problem solved by non-negative least squares. This
+repair replaces $\kappa$ rather than
 complementing it: the margin $\delta$ enforces the convexity that the constant
 would otherwise impose, based on the observed values rather than on a worst case,
 so that setting both applies the correction twice. Being a margin on the

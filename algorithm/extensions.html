@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=2d6a4103"></script>
+    <script src="../_static/documentation_options.js?v=2d9861b9"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3" />
+  <meta name="docsearch:version" content="0.4" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -454,8 +454,197 @@
 <p>This annex gives the detailed results of the four extensions of the method and
 the repeated runs at larger budgets on which their ranking relies. The main
 findings are summarized in <a class="reference internal" href="benchmark.html#extensions"><span class="std std-ref">the results</span></a>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This annex reports the studies made with version 0.4.0 of the package, before
+the correction of the cuts of the adaptive repair and the stalls of six and
+twenty iterations. Tables D.1 to D.4 were run again for the paper with the
+current version; their values, below, differ, and in one case reverse the
+ranking: with <span class="math notranslate nohighlight">\(10\,000\)</span> evaluations on Ackley in five variables, the flat
+subdivision now reaches the optimum from nineteen starting points of twenty and
+the deep hierarchy from five, against four and twelve in Table D.4.</p>
+<p><strong>Table D.1 with the current version.</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>subdivision</p></th>
+<th class="head"><p>boxes</p></th>
+<th class="head"><p>binaries</p></th>
+<th class="head"><p>distance</p></th>
+<th class="head"><p>cost</p></th>
+<th class="head"><p>reached</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>all 5 variables, <span class="math notranslate nohighlight">\(m=2\)</span></p></td>
+<td><p>32</p></td>
+<td><p>10</p></td>
+<td><p>1.99</p></td>
+<td><p>535</p></td>
+<td><p>0/20</p></td>
+</tr>
+<tr class="row-odd"><td><p>3 variables, <span class="math notranslate nohighlight">\(m=4\)</span></p></td>
+<td><p>64</p></td>
+<td><p>12</p></td>
+<td><p>0.00</p></td>
+<td><p>946</p></td>
+<td><p>17/20</p></td>
+</tr>
+<tr class="row-even"><td><p>2 variables, <span class="math notranslate nohighlight">\(m=10\)</span></p></td>
+<td><p>100</p></td>
+<td><p>20</p></td>
+<td><p>0.00</p></td>
+<td><p>1480</p></td>
+<td><p>20/20</p></td>
+</tr>
+<tr class="row-odd"><td><p>2 variables, <span class="math notranslate nohighlight">\(m=5\)</span></p></td>
+<td><p>25</p></td>
+<td><p>10</p></td>
+<td><p>1.99</p></td>
+<td><p>847</p></td>
+<td><p>0/20</p></td>
+</tr>
+<tr class="row-even"><td><p>1 variable, <span class="math notranslate nohighlight">\(m=10\)</span></p></td>
+<td><p>10</p></td>
+<td><p>10</p></td>
+<td><p>3.98</p></td>
+<td><p>420</p></td>
+<td><p>5/20</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Partial subdivision of the partly multimodal function, twenty starting points: median distance, median cost and starting points reaching the optimum.</em></p>
+<p><strong>Table D.2 with the current version.</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>encoding</p></th>
+<th class="head"><p>binaries</p></th>
+<th class="head"><p>resolution</p></th>
+<th class="head"><p>Rastrigin</p></th>
+<th class="head"><p>Ackley</p></th>
+<th class="head"><p>Styblinski–Tang</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>flat, <span class="math notranslate nohighlight">\(m=10\)</span></p></td>
+<td><p>50</p></td>
+<td><p>10</p></td>
+<td><p>0.00† (13/20)</p></td>
+<td><p>4.94† (4/20)</p></td>
+<td><p>0.00 (19/20)</p></td>
+</tr>
+<tr class="row-odd"><td><p>flat, <span class="math notranslate nohighlight">\(m=16\)</span></p></td>
+<td><p>80</p></td>
+<td><p>16</p></td>
+<td><p>1.99† (3/20)</p></td>
+<td><p>11.99†</p></td>
+<td><p>0.00 (15/20)</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(m=2\)</span>, <span class="math notranslate nohighlight">\(L=4\)</span></p></td>
+<td><p>40</p></td>
+<td><p>16</p></td>
+<td><p>4.06† (1/20)</p></td>
+<td><p>15.62†</p></td>
+<td><p>5.51 (1/20)</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(m=2\)</span>, <span class="math notranslate nohighlight">\(L=5\)</span></p></td>
+<td><p>50</p></td>
+<td><p>32</p></td>
+<td><p>6.09† (2/20)</p></td>
+<td><p>13.27†</p></td>
+<td><p>7.48</p></td>
+</tr>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(m=4\)</span>, <span class="math notranslate nohighlight">\(L=2\)</span></p></td>
+<td><p>40</p></td>
+<td><p>16</p></td>
+<td><p>2.53† (1/20)</p></td>
+<td><p>7.40†</p></td>
+<td><p>3.67 (4/20)</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(m=4\)</span>, <span class="math notranslate nohighlight">\(L=3\)</span></p></td>
+<td><p>60</p></td>
+<td><p>64</p></td>
+<td><p>8.54</p></td>
+<td><p>9.15†</p></td>
+<td><p>4.21</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Flat and multi-resolution encodings, twenty starting points: median distance (starting points reaching the optimum, when non-zero). † median run stopped by the budget.</em></p>
+<p><strong>Table D.3 with the current version.</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>method</p></th>
+<th class="head"><p>Rastrigin</p></th>
+<th class="head"><p>Ackley</p></th>
+<th class="head"><p>Styblinski–Tang</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>flat, <span class="math notranslate nohighlight">\(m=2\)</span></p></td>
+<td><p>4.97</p></td>
+<td><p>9.71</p></td>
+<td><p>0.00, 19/20, 621</p></td>
+</tr>
+<tr class="row-odd"><td><p>flat, <span class="math notranslate nohighlight">\(m=10\)</span></p></td>
+<td><p>0.00, 13/20, 2500†</p></td>
+<td><p>4.94, 4/20, 2500†</p></td>
+<td><p>0.00, 19/20, 1378</p></td>
+</tr>
+<tr class="row-even"><td><p>two levels, by value</p></td>
+<td><p>4.97</p></td>
+<td><p>9.71, 5/20, 1950</p></td>
+<td><p>0.00, 19/20, 1128</p></td>
+</tr>
+<tr class="row-odd"><td><p>two levels, by cuts</p></td>
+<td><p>2.98</p></td>
+<td><p>7.08, 5/20, 2500†</p></td>
+<td><p>0.00, 19/20, 1070</p></td>
+</tr>
+<tr class="row-even"><td><p>deep, 4 levels of 2</p></td>
+<td><p>4.97</p></td>
+<td><p>9.71, 5/20, 1258</p></td>
+<td><p>0.00, 19/20, 1508</p></td>
+</tr>
+<tr class="row-odd"><td><p>frontier, best first</p></td>
+<td><p>8.42†</p></td>
+<td><p>9.71†</p></td>
+<td><p>0.00, 20/20, 2500†</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Hierarchies and flat subdivisions, twenty starting points: median distance, and, when non-zero, starting points reaching the optimum and median cost. † median run stopped by the budget; the frontier expands boxes until the budget is spent.</em></p>
+<p><strong>Table D.4 with the current version.</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>budget</p></th>
+<th class="head"><p>flat, <span class="math notranslate nohighlight">\(m=10\)</span></p></th>
+<th class="head"><p>deep, 4 levels of 2</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>2500</p></td>
+<td><p>4.94 <span class="math notranslate nohighlight">\(\cdot\)</span> 2500 <span class="math notranslate nohighlight">\(\cdot\)</span> 4/20 (20 runs truncated)</p></td>
+<td><p>9.71 <span class="math notranslate nohighlight">\(\cdot\)</span> 1258 <span class="math notranslate nohighlight">\(\cdot\)</span> 5/20</p></td>
+</tr>
+<tr class="row-odd"><td><p>5000</p></td>
+<td><p>0.00 <span class="math notranslate nohighlight">\(\cdot\)</span> 4562 <span class="math notranslate nohighlight">\(\cdot\)</span> 18/20 (6 runs truncated)</p></td>
+<td><p>9.71 <span class="math notranslate nohighlight">\(\cdot\)</span> 1358 <span class="math notranslate nohighlight">\(\cdot\)</span> 5/20</p></td>
+</tr>
+<tr class="row-even"><td><p>10 000</p></td>
+<td><p>0.00 <span class="math notranslate nohighlight">\(\cdot\)</span> 4562 <span class="math notranslate nohighlight">\(\cdot\)</span> 19/20</p></td>
+<td><p>9.71 <span class="math notranslate nohighlight">\(\cdot\)</span> 1358 <span class="math notranslate nohighlight">\(\cdot\)</span> 5/20</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Effect of the budget on Ackley, twenty starting points: median distance <span class="math notranslate nohighlight">\(\cdot\)</span> median cost <span class="math notranslate nohighlight">\(\cdot\)</span> starting points reaching the optimum.</em></p>
+</div>
 <p>Unless stated otherwise, the experiments use five variables and <span class="math notranslate nohighlight">\(2500\)</span>
-equivalent evaluations. Tables D.1 to D.4, which appear in the paper, were run
+equivalent evaluations. Tables D.1 to D.4, which appeared in an earlier version
+of the paper, were run
 from the twenty starting points of the
 <a class="reference internal" href="benchmark.html#comparison-with-the-baselines"><span class="std std-ref">comparison with the baselines</span></a>
 (<code class="docutils literal notranslate"><span class="pre">benchmarks/paper_tables.py</span></code>), except the positional row of Table D.2; the

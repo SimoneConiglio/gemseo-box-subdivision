@@ -1,36 +1,37 @@
 {
  "2": {
   "rastrigin": {
-   "lower bound": 19,
-   "unknown": 1
+   "lower bound": 3,
+   "budget": 17
   },
   "ackley": {
-   "lower bound": 19,
-   "unknown": 1
+   "lower bound": 7,
+   "budget": 12,
+   "repeated values": 1
   },
   "styblinski_tang": {
    "lower bound": 20
   },
   "griewank": {
-   "lower bound": 20
+   "budget": 17,
+   "lower bound": 3
   }
  },
  "5": {
   "rastrigin": {
-   "lower bound": 19,
-   "unknown": 1
+   "budget": 16,
+   "lower bound": 2,
+   "repeated values": 2
   },
   "ackley": {
-   "lower bound": 7,
-   "budget": 13
+   "budget": 20
   },
   "styblinski_tang": {
-   "lower bound": 17,
-   "unknown": 3
+   "lower bound": 19,
+   "budget": 1
   },
   "griewank": {
-   "budget": 8,
-   "lower bound": 12
+   "budget": 20
   }
  }
 }

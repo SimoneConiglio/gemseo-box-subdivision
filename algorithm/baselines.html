@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=2d6a4103"></script>
+    <script src="../_static/documentation_options.js?v=2d9861b9"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3" />
+  <meta name="docsearch:version" content="0.4" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -660,8 +660,8 @@ own stopping rule ends a run when every tunneling search from a minimizer has
 failed, after a fixed number of searches. The benchmark sets no such number, so
 that the run stops at its budget like the other methods. With two searches per
 variable, run apart as a check of sensitivity from the first five starting
-points of <a class="reference internal" href="benchmark.html#comparison-with-the-baselines"><span class="std std-ref">Table 6</span></a> and from those
-of Table 9, the distances are unchanged except on Griewank in five variables,
+points of <a class="reference internal" href="benchmark.html#comparison-with-the-baselines"><span class="std std-ref">Table 6</span></a> of the earlier
+studies and from those of Table 9, the distances are unchanged except on Griewank in five variables,
 <span class="math notranslate nohighlight">\(0.160\)</span> instead of <span class="math notranslate nohighlight">\(0.123\)</span>, while the median costs of the two-dimensional runs
 over the budget of <span class="math notranslate nohighlight">\(500\)</span> evaluations per variable fall to
 between <span class="math notranslate nohighlight">\(477\)</span> and <span class="math notranslate nohighlight">\(603\)</span> evaluations of their <span class="math notranslate nohighlight">\(1000\)</span>.</p>
@@ -678,6 +678,24 @@ asymptotes to it (Papadopoulos, Farrell and Surowiec, 2021). Their tunneling
 function, the type and strength of their poles, their treatment of the
 constraints and their stopping rules could not be verified from an accessible
 source, and this variant is therefore not implemented.</p>
+</section>
+<section id="baselines-added-for-the-paper">
+<h2>Baselines added for the paper<a class="headerlink" href="#baselines-added-for-the-paper" title="Link to this heading">#</a></h2>
+<p>The <a class="reference internal" href="benchmark.html#results-of-the-paper"><span class="std std-ref">results of the paper</span></a> add four baselines,
+run by the same module from the same starting points:</p>
+<ul class="simple">
+<li><p>the multistart of GEMSEO with <span class="math notranslate nohighlight">\(10\)</span> starting points instead of <span class="math notranslate nohighlight">\(50\)</span>, which
+gives each SLSQP run five times more evaluations;</p></li>
+<li><p>IPOP-CMA-ES (Auger and Hansen, 2005), CMA-ES restarted with a doubled
+population, from the same starting point and initial standard deviation;</p></li>
+<li><p>DIRECT without its local bias, with its tolerances set to zero so that it
+spends the budget; SciPy checks the number of evaluations only between
+iterations, so that this variant exceeds the budget by up to 30%, which
+favours it;</p></li>
+<li><p>multilevel single linkage (MLSL, Rinnooy Kan and Timmer, 1987), in the
+low-discrepancy variant <code class="docutils literal notranslate"><span class="pre">G_MLSL_LDS</span></code> of NLopt, with SLSQP as local optimizer.</p></li>
+</ul>
+<p>These settings are fixed choices, not tuned on the problems.</p>
 </section>
 <section id="summary-of-the-methods">
 <h2>Summary of the methods<a class="headerlink" href="#summary-of-the-methods" title="Link to this heading">#</a></h2>
@@ -815,6 +833,9 @@ searches, and are not expected to change the comparison.</p>
 <section id="references">
 <h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
 <ul class="simple">
+<li><p>Auger, A., &amp; Hansen, N. (2005). <em>A restart CMA evolution strategy with
+increasing population size.</em> 2005 IEEE Congress on Evolutionary Computation,
+2, 1769-1776.</p></li>
 <li><p>Rinnooy Kan, A. H. G., &amp; Timmer, G. T. (1987). <em>Stochastic global optimization
 methods. Part II: Multi level methods.</em> Mathematical Programming, 39(1), 57-78.</p></li>
 <li><p>Kraft, D. (1988). <em>A software package for sequential quadratic programming.</em>
@@ -903,6 +924,7 @@ Structures, Structural Dynamics, and Materials Conference.</p></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#direct">DIRECT</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ego">EGO</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tunneling">Tunneling</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#baselines-added-for-the-paper">Baselines added for the paper</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#summary-of-the-methods">Summary of the methods</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#budget-accounting">Budget accounting</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#methods-not-included">Methods not included</a></li>

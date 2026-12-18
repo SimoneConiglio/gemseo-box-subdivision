@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=2d6a4103"></script>
+    <script src="_static/documentation_options.js?v=2d9861b9"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -56,7 +56,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3" />
+  <meta name="docsearch:version" content="0.4" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -441,14 +441,131 @@ and this project adheres to
 <h2>Unreleased<a class="headerlink" href="#unreleased" title="Link to this heading">#</a></h2>
 </section>
 <section id="id1">
-<span id="040-2026-12-08"></span><h2>0.4.0 (2026-12-08)<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<span id="100-2026-12-18"></span><h2>1.0.0 (2026-12-18)<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<p>The cuts of the adaptive repair no longer pass above a visited box: they are
+corrected by the least multiple of their box that satisfies every condition,
+and the trust region of the master waits six iterations without improvement
+before shrinking. Every result of the paper was obtained again with these
+corrections, on ten problems in up to twenty dimensions and on the short
+cantilever, and the documentation, the video and the talk report them.</p>
+<section id="added">
+<h3>Added<a class="headerlink" href="#added" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>The material of a talk in <code class="docutils literal notranslate"><span class="pre">talk/</span></code>: a 14-slide deck, the method on a single
+slide as HTML and PowerPoint, and the narrated video; <code class="docutils literal notranslate"><span class="pre">docs/video.py</span></code>, the
+Manim source of the video and of the animations.</p></li>
+<li><p>The setting <code class="docutils literal notranslate"><span class="pre">adaptive_correction</span></code> of <code class="docutils literal notranslate"><span class="pre">BoxSubdivisionSettings</span></code>: the cuts of
+the adaptive repair missing a visited box by the margin are corrected either
+by the least multiple of their box that satisfies every condition
+(<code class="docutils literal notranslate"><span class="pre">&quot;hamming&quot;</span></code>, the default), which lowers the cut in proportion to the number
+of components changed and never raises it, or by the least-squares equalities
+of the master imposed on a selection of the visited boxes, the most violated
+first (<code class="docutils literal notranslate"><span class="pre">&quot;selection&quot;</span></code>), with a least-distance problem solved by non-negative
+least squares where they cannot all be met.</p></li>
+<li><p>The settings <code class="docutils literal notranslate"><span class="pre">stall_before_shrink</span></code> and <code class="docutils literal notranslate"><span class="pre">stall_before_stop</span></code> of
+<code class="docutils literal notranslate"><span class="pre">BoxSubdivisionSettings</span></code>, passed to the master as
+<code class="docutils literal notranslate"><span class="pre">step_decreasing_activation</span></code> and <code class="docutils literal notranslate"><span class="pre">upper_bound_stall</span></code>: the iterations without
+improvement after which the trust region shrinks, six by default, and after
+which the run stops, twenty by default.</p></li>
+<li><p>A warning when HiGHS stops a master problem at its time limit, with or
+without a solution.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">benchmarks/compare_corrections.py</span></code> and the step <code class="docutils literal notranslate"><span class="pre">corrections</span></code> of
+<code class="docutils literal notranslate"><span class="pre">reproduce/analytic.sh</span></code>: the two corrections with stalls of three and ten,
+six and twenty, and ten and thirty iterations, in two, five and ten
+dimensions. Summaries in <code class="docutils literal notranslate"><span class="pre">docs/_static/corrections.json</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">benchmarks.variants.MASTER_TIME_LIMIT</span></code>: the master problems of the
+configurations solved by HiGHS are limited to ten minutes per solve in
+addition to 1000 nodes, the node limit bounding no time spent at the root.</p></li>
+<li><p>The summaries of the dimension studies in 10, 20 and 100 dimensions also
+without the Griewank function (<code class="docutils literal notranslate"><span class="pre">without_easy</span></code>).</p></li>
+<li><p>The table of the median wall-clock time of each method, from the times
+recorded by every run.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">benchmarks/run_round2.py</span></code>: the configuration compared with the baselines,
+its initial boxes drawn with the seed of the starting point (<code class="docutils literal notranslate"><span class="pre">seeded</span></code>), since
+the master draws them with the default seed of GEMSEO so that every starting
+point shares all but one; and the Rastrigin function multiplied by <span class="math notranslate nohighlight">\(10^{-3}\)</span>
+and <span class="math notranslate nohighlight">\(10^3\)</span> (<code class="docutils literal notranslate"><span class="pre">rastrigin_milli</span></code>, <code class="docutils literal notranslate"><span class="pre">rastrigin_kilo</span></code>), solved by the swept and the
+calibrated convexity. Summaries in <code class="docutils literal notranslate"><span class="pre">docs/_static/round2.json</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">benchmarks/run_problems.py</span></code>: the configuration and the baselines on ten
+problems in five, ten and twenty dimensions, of which six are new in
+<code class="docutils literal notranslate"><span class="pre">benchmarks/problems.py</span></code>: the Schwefel, Michalewicz, Levy and Lunacek
+functions, and the Rastrigin and Styblinski-Tang functions rotated by a fixed
+random orthogonal matrix. The runs are grouped into separable and
+non-separable problems, and into problems that a single local run solves or
+not; a run exceeding two hours is recorded as aborted. Summaries in
+<code class="docutils literal notranslate"><span class="pre">docs/_static/problems.json</span></code>.</p></li>
+<li><p>The baseline <code class="docutils literal notranslate"><span class="pre">local</span></code>, a single SLSQP run from the starting point, used to
+identify the problems that a local solver solves.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">benchmarks/test_problems.py</span></code>: the gradients, minima and rotations of the new
+problems.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">benchmarks/run_round3.py</span></code>: the configuration restarted from random points
+until its budget is spent (<code class="docutils literal notranslate"><span class="pre">restarted</span></code>), its initial boxes seeded by the
+starting point on the added problems, and the four first problems with bounds
+shifted so that their minimizer lies neither near a face nor near the centre
+of its box (<code class="docutils literal notranslate"><span class="pre">*_shifted</span></code>). Summaries in <code class="docutils literal notranslate"><span class="pre">docs/_static/round3.json</span></code>.</p></li>
+</ul>
+</section>
+<section id="changed">
+<h3>Changed<a class="headerlink" href="#changed" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>The trust region of the master shrinks after six iterations without
+improvement instead of three, and the run stops after twenty instead of ten.</p></li>
+<li><p>Every result of the paper was obtained again with the corrected cuts of the
+adaptive repair (<code class="docutils literal notranslate"><span class="pre">adaptive_correction</span> <span class="pre">=</span> <span class="pre">&quot;hamming&quot;</span></code>) and the stalls of six and
+twenty iterations.</p></li>
+<li><p>The bounds of the Michalewicz, Levy and Lunacek functions and of the rotated
+functions place every component of their minimizer between 15 and 35 % or
+between 65 and 85 % of its interval with two and ten subdivisions; the
+components of the Michalewicz minimizer stay at least 2.8 % of an interval
+from a face. The Michalewicz minimizer had a component on a face, and the
+Lunacek one lay near the centre of its box.</p></li>
+<li><p>The manuscript is organized around three questions, with the detail of the
+settings, variants and per-problem results moved to an online resource
+(<code class="docutils literal notranslate"><span class="pre">paper/supplement.tex</span></code>).</p></li>
+<li><p>The figure of the exploration of the method is drawn for the first of the
+twenty starting points, seed 11, instead of seed 12, which is not one of them.</p></li>
+<li><p>The figures of the manuscript are saved at 300 dpi, and the filled contours
+of the test problems are rasterized: the figure took 11.6 MB.</p></li>
+<li><p>The benchmarks draw the initial boxes of every configuration of the method
+with the seed of the starting point, instead of the default seed of GEMSEO.</p></li>
+<li><p>The chapter of the results of the documentation opens with the results of
+the paper; the studies of version 0.4.0 follow as earlier studies, and the
+annexes give the current values of the tables rerun for the paper.</p></li>
+<li><p>The animation of the cantilever is drawn from the run of the paper.</p></li>
+<li><p>The package is declared stable.</p></li>
+</ul>
+</section>
+<section id="fixed">
+<h3>Fixed<a class="headerlink" href="#fixed" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>The initial design of the master keeps its distinct boxes where the
+mixed-integer problem replacing a repeated box has no solution, instead of
+failing.</p></li>
+<li><p>The master solved by CBC through OR-Tools gives each variable the type of its
+design space: the epigraph variable was integer once the best value was a
+whole number, such as the minimum 0 of the Rastrigin and Griewank functions,
+which rounded the lower bound of the master up. The coefficients negligible
+beside the largest of their row are dropped, CBC aborting the process on
+them.</p></li>
+<li><p>The cuts of the adaptive repair no longer pass above a visited box: the
+least-squares correction of the master leaves some inequalities violated when
+there are more visited boxes than binaries.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">benchmarks/configurations_by_dimension.py</span></code> reads the compact histories of the
+runs in two and five dimensions.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">.gitattributes</span></code> marks the compressed and binary files as binary, so that the
+normalization of the line endings no longer corrupts them.</p></li>
+</ul>
+</section>
+</section>
+<section id="id2">
+<span id="040-2026-12-08"></span><h2>0.4.0 (2026-12-08)<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
 <p>The master of the swept construction can be solved by HiGHS with a time or node
 limit, its probes laid out in a triangular design, and its trust region measured
 by the Euclidean distance between box centres rather than by the Hamming one.
 The benchmarks gain the runs, the statistics and the scripts behind the paper,
 which <code class="docutils literal notranslate"><span class="pre">REPLICATION.md</span></code> explains how to reproduce.</p>
-<section id="added">
-<h3>Added<a class="headerlink" href="#added" title="Link to this heading">#</a></h3>
+<section id="id3">
+<span id="added-1"></span><h3>Added<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>The settings <code class="docutils literal notranslate"><span class="pre">master_milp_solver</span></code>, <code class="docutils literal notranslate"><span class="pre">master_time_limit</span></code> and <code class="docutils literal notranslate"><span class="pre">master_node_limit</span></code>
 of <code class="docutils literal notranslate"><span class="pre">SweptBoxSubdivisionSettings</span></code>: the mixed-integer problems of the master can
@@ -571,8 +688,8 @@ reproduce every table and figure of the paper.</p></li>
 distribution.</p></li>
 </ul>
 </section>
-<section id="fixed">
-<h3>Fixed<a class="headerlink" href="#fixed" title="Link to this heading">#</a></h3>
+<section id="id4">
+<span id="fixed-1"></span><h3>Fixed<a class="headerlink" href="#id4" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>The solves of HiGHS through SciPy drop the coefficients of a cut negligible
 beside the largest of its row, on which HiGHS could stall, receive the time
@@ -590,10 +707,10 @@ when the installed master lacks merge request 139 of
 </ul>
 </section>
 </section>
-<section id="id2">
-<span id="030-2026-10-03"></span><h2>0.3.0 (2026-10-03)<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
-<section id="id3">
-<span id="added-1"></span><h3>Added<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
+<section id="id5">
+<span id="030-2026-10-03"></span><h2>0.3.0 (2026-10-03)<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<section id="id6">
+<span id="added-2"></span><h3>Added<a class="headerlink" href="#id6" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">benchmarks/basin_spacing.py</span></code>, which <strong>proposes the number of subdivisions
 per variable</strong> instead of requiring it declared. The density was the one
@@ -686,8 +803,8 @@ GEKPLS. The results page reports MMA, the multistart and the box
 subdivision with nine probes.</p></li>
 </ul>
 </section>
-<section id="changed">
-<h3>Changed<a class="headerlink" href="#changed" title="Link to this heading">#</a></h3>
+<section id="id7">
+<span id="changed-1"></span><h3>Changed<a class="headerlink" href="#id7" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>The results page profiles the variants <strong>before</strong> comparing with the
 baselines, and the comparison keeps only the best variant of each dimension:
@@ -696,8 +813,8 @@ table and figure are rebuilt from the runs of the profiles, five starting
 points instead of three.</p></li>
 </ul>
 </section>
-<section id="id4">
-<span id="fixed-1"></span><h3>Fixed<a class="headerlink" href="#id4" title="Link to this heading">#</a></h3>
+<section id="id8">
+<span id="fixed-2"></span><h3>Fixed<a class="headerlink" href="#id8" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>The constraint formulation no longer fails when only some of the variables
 are subdivided: the adapter starting a sub-problem inside its box sets the
@@ -802,8 +919,8 @@ gets a feed-forward evaluation and no warning.</p></li>
 </ul>
 </section>
 </section>
-<section id="id5">
-<span id="020-2026-09-19"></span><h2>0.2.0 (2026-09-19)<a class="headerlink" href="#id5" title="Link to this heading">#</a></h2>
+<section id="id9">
+<span id="020-2026-09-19"></span><h2>0.2.0 (2026-09-19)<a class="headerlink" href="#id9" title="Link to this heading">#</a></h2>
 <p>The settings, in two entry points: the general construction, which names the
 master and the solver running inside a box, and the swept one, which asks the
 master to sweep the convexity rather than asking its user for a margin in the
@@ -816,8 +933,8 @@ calibrated one on every problem of the benchmark, and reaches it from more
 starting points on two of them. The numbers this release reports are therefore
 the ones a user gets without first tuning the method to the problem they are
 about to solve.</p>
-<section id="id6">
-<span id="added-2"></span><h3>Added<a class="headerlink" href="#id6" title="Link to this heading">#</a></h3>
+<section id="id10">
+<span id="added-3"></span><h3>Added<a class="headerlink" href="#id10" title="Link to this heading">#</a></h3>
 <ul>
 <li><p>The algorithm of each of the two levels is a setting, with its own settings:
 <code class="docutils literal notranslate"><span class="pre">BoxSubdivisionSettings.master_algo_name</span></code> and <code class="docutils literal notranslate"><span class="pre">master_algo_settings</span></code> for the
@@ -868,8 +985,8 @@ sweep.</p>
 </li>
 </ul>
 </section>
-<section id="id7">
-<span id="changed-1"></span><h3>Changed<a class="headerlink" href="#id7" title="Link to this heading">#</a></h3>
+<section id="id11">
+<span id="changed-2"></span><h3>Changed<a class="headerlink" href="#id11" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p><strong>Every setting is given by name.</strong> The three settings classes are keyword-only,
 since which one holds which setting follows what applies to what rather than an
@@ -927,8 +1044,8 @@ published. See <code class="docutils literal notranslate"><span class="pre">CONT
 old name still works, and warns; given both, <code class="docutils literal notranslate"><span class="pre">master_algo_settings</span></code> wins.</p></li>
 </ul>
 </section>
-<section id="id8">
-<span id="fixed-2"></span><h3>Fixed<a class="headerlink" href="#id8" title="Link to this heading">#</a></h3>
+<section id="id12">
+<span id="fixed-3"></span><h3>Fixed<a class="headerlink" href="#id12" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>A variable of size <span class="math notranslate nohighlight">\(s\)</span> subdivided into <span class="math notranslate nohighlight">\(m\)</span> was always <span class="math notranslate nohighlight">\(s\)</span> independent choices
 of one subdivision out of <span class="math notranslate nohighlight">\(m\)</span>, one one-hot group per component, and it still
@@ -941,15 +1058,15 @@ the same master.</p></li>
 </ul>
 </section>
 </section>
-<section id="id9">
-<span id="010-2026-09-15"></span><h2>0.1.0 (2026-09-15)<a class="headerlink" href="#id9" title="Link to this heading">#</a></h2>
+<section id="id13">
+<span id="010-2026-09-15"></span><h2>0.1.0 (2026-09-15)<a class="headerlink" href="#id13" title="Link to this heading">#</a></h2>
 <p>First public release.</p>
 <p>The method, its four constructions and the benchmark that measures them. The
 results are measurements on the problems reported, not a claim of generalization:
 the settings were tuned on those very problems, and the convexity margin is in
 the units of the objective, so it does not transfer between them unchanged.</p>
-<section id="id10">
-<span id="added-3"></span><h3>Added<a class="headerlink" href="#id10" title="Link to this heading">#</a></h3>
+<section id="id14">
+<span id="added-4"></span><h3>Added<a class="headerlink" href="#id14" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>EGO, the Bayesian optimization of <code class="docutils literal notranslate"><span class="pre">egobox</span></code>, is a fifth baseline, and with it a
 comparison at one budget of five hundred evaluations that every method can
@@ -1018,8 +1135,8 @@ formulation solving the sub-problem in the normalized variables of the box.</p><
 formulations, and the convexification tuned for each of them.</p></li>
 </ul>
 </section>
-<section id="id11">
-<span id="changed-2"></span><h3>Changed<a class="headerlink" href="#id11" title="Link to this heading">#</a></h3>
+<section id="id15">
+<span id="changed-3"></span><h3>Changed<a class="headerlink" href="#id15" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>The multi-resolution encoding, one categorical variable per level, is part of
 the package rather than of the benchmarks: <code class="docutils literal notranslate"><span class="pre">MultiResolution</span></code> and
@@ -1073,8 +1190,8 @@ GitHub Pages by a dedicated workflow.</p></li>
 navigation, a page outline and cards on the landing pages.</p></li>
 </ul>
 </section>
-<section id="id12">
-<span id="fixed-3"></span><h3>Fixed<a class="headerlink" href="#id12" title="Link to this heading">#</a></h3>
+<section id="id16">
+<span id="fixed-4"></span><h3>Fixed<a class="headerlink" href="#id16" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>The trust region of the master measures a distance. The design spaces of this
 package now weigh every subdivision alike, so that the distance between two
@@ -1159,29 +1276,35 @@ CDNs, or a local build, left unreachable.</p></li>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unreleased">Unreleased</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">0.4.0 (2026-12-08)</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">1.0.0 (2026-12-18)</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#added">Added</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#changed">Changed</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fixed">Fixed</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">0.3.0 (2026-10-03)</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">0.4.0 (2026-12-08)</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Added</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#changed">Changed</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">Fixed</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">0.3.0 (2026-10-03)</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">Added</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">Changed</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">Fixed</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#documentation">Documentation</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">0.2.0 (2026-09-19)</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">Added</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">Changed</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#deprecated">Deprecated</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">Fixed</a></li>
-</ul>
-</li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">0.1.0 (2026-09-15)</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">0.2.0 (2026-09-19)</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">Added</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">Changed</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#deprecated">Deprecated</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">Fixed</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id13">0.1.0 (2026-09-15)</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id14">Added</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id15">Changed</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id16">Fixed</a></li>
 </ul>
 </li>
 </ul>

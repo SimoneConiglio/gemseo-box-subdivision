@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=2d6a4103"></script>
+    <script src="../_static/documentation_options.js?v=2d9861b9"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3" />
+  <meta name="docsearch:version" content="0.4" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -766,7 +766,21 @@ at <span class="math notranslate nohighlight">\(\alpha^{(i)}\)</span> must not o
 \ \le\ u(\alpha^{(j)}) - \delta ,\]</div>
 <p>where <span class="math notranslate nohighlight">\(\delta\)</span> is a convexity margin (<code class="docutils literal notranslate"><span class="pre">min_dfk</span></code>). The violations are collected and
 a least-squares correction is applied to each slope, so that the cuts are
-consistent with the whole history. This repair replaces <span class="math notranslate nohighlight">\(\kappa\)</span> rather than
+consistent with the whole history. With more visited points than binaries, the
+least-squares system is overdetermined and its solution can leave a cut above a
+visited point. Such a cut is corrected as set by <code class="docutils literal notranslate"><span class="pre">adaptive_correction</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;hamming&quot;</span></code>, the default, lowers the cut by <span class="math notranslate nohighlight">\(t\)</span> for each binary of
+<span class="math notranslate nohighlight">\(\alpha^{(i)}\)</span> that a point changes, <span class="math notranslate nohighlight">\(s^{(i)} \leftarrow s^{(i)} + t\,
+\alpha^{(i)}\)</span> with <span class="math notranslate nohighlight">\(t\)</span> the least value meeting every inequality, so that the cut
+is lowered at the points not visited too and never raised;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;selection&quot;</span></code> imposes the equalities of the least-squares correction on a
+selection of the visited points only, the most violated first, while an
+inequality remains violated.</p></li>
+</ul>
+<p>Where neither meets every inequality, the slope receives the smallest correction
+that does, a least-distance problem solved by non-negative least squares. This
+repair replaces <span class="math notranslate nohighlight">\(\kappa\)</span> rather than
 complementing it: the margin <span class="math notranslate nohighlight">\(\delta\)</span> enforces the convexity that the constant
 would otherwise impose, based on the observed values rather than on a worst case,
 so that setting both applies the correction twice. Being a margin on the

@@ -293,6 +293,34 @@ accounting: `Level` is a counter that spends a share of the budget of a run and
 raises an exception when this share is exhausted, so that a hierarchy and a flat
 run are compared at equal cost.
 
+## Corrections of the master
+
+The scenario solves the master within
+`_master_fixes.master_fixes`, which patches
+functions of SciPy and of the master for the duration of the run only:
+
+- the solves of HiGHS through SciPy drop the coefficients negligible beside the
+  largest of their row, receive their time limit, and accept a solve stopped at
+  the node limit with the best solution found, warning when a solve stops at
+  its time limit (`_highs_limit`);
+- the least squares of the adaptive convexification fall back on the plain SVD
+  driver of LAPACK where the divide-and-conquer one fails to converge
+  (`_lstsq_fallback`);
+- the initial design keeps the distinct boxes found so far where the
+  mixed-integer problem replacing a repeated box has no solution, instead of
+  failing (`_initial_design_fallback`);
+- the solves of CBC through OR-Tools give each variable the type of its design
+  space, instead of making the epigraph variable integer when the best value is
+  a whole number, which rounded the lower bound up, and drop the negligible
+  coefficients on which CBC aborts the process (`_ortools_master`);
+- the adaptive convexification satisfies its inequalities, the cuts it leaves
+  above an evaluated design being corrected as set by `adaptive_correction`
+  (`_secant_fix`), see
+  [Adaptive convexification](methodology.md#adaptive-convexification).
+
+A script driving the master without the scenario enters the same context, or
+calls `_master_fixes.install` once.
+
 ## Verification
 
 - The Jacobians of `BoxConstraint` and `BoxMapping` are verified against finite

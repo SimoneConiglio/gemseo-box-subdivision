@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=2d6a4103"></script>
+    <script src="../_static/documentation_options.js?v=2d9861b9"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3" />
+  <meta name="docsearch:version" content="0.4" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -721,6 +721,34 @@ raises an exception when this share is exhausted, so that a hierarchy and a flat
 run are compared at equal cost.</p>
 </section>
 </section>
+<section id="corrections-of-the-master">
+<h2>Corrections of the master<a class="headerlink" href="#corrections-of-the-master" title="Link to this heading">#</a></h2>
+<p>The scenario solves the master within
+<code class="docutils literal notranslate"><span class="pre">_master_fixes.master_fixes</span></code>, which patches
+functions of SciPy and of the master for the duration of the run only:</p>
+<ul class="simple">
+<li><p>the solves of HiGHS through SciPy drop the coefficients negligible beside the
+largest of their row, receive their time limit, and accept a solve stopped at
+the node limit with the best solution found, warning when a solve stops at
+its time limit (<code class="docutils literal notranslate"><span class="pre">_highs_limit</span></code>);</p></li>
+<li><p>the least squares of the adaptive convexification fall back on the plain SVD
+driver of LAPACK where the divide-and-conquer one fails to converge
+(<code class="docutils literal notranslate"><span class="pre">_lstsq_fallback</span></code>);</p></li>
+<li><p>the initial design keeps the distinct boxes found so far where the
+mixed-integer problem replacing a repeated box has no solution, instead of
+failing (<code class="docutils literal notranslate"><span class="pre">_initial_design_fallback</span></code>);</p></li>
+<li><p>the solves of CBC through OR-Tools give each variable the type of its design
+space, instead of making the epigraph variable integer when the best value is
+a whole number, which rounded the lower bound up, and drop the negligible
+coefficients on which CBC aborts the process (<code class="docutils literal notranslate"><span class="pre">_ortools_master</span></code>);</p></li>
+<li><p>the adaptive convexification satisfies its inequalities, the cuts it leaves
+above an evaluated design being corrected as set by <code class="docutils literal notranslate"><span class="pre">adaptive_correction</span></code>
+(<code class="docutils literal notranslate"><span class="pre">_secant_fix</span></code>), see
+<a class="reference internal" href="methodology.html#adaptive-convexification"><span class="std std-ref">Adaptive convexification</span></a>.</p></li>
+</ul>
+<p>A script driving the master without the scenario enters the same context, or
+calls <code class="docutils literal notranslate"><span class="pre">_master_fixes.install</span></code> once.</p>
+</section>
 <section id="verification">
 <h2>Verification<a class="headerlink" href="#verification" title="Link to this heading">#</a></h2>
 <ul class="simple">
@@ -818,6 +846,7 @@ change in the published results.</p></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hierarchies">Hierarchies</a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#corrections-of-the-master">Corrections of the master</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#verification">Verification</a></li>
 </ul>
   </nav></div>

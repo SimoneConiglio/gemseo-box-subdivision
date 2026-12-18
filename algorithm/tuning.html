@@ -40,7 +40,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=2d6a4103"></script>
+    <script src="../_static/documentation_options.js?v=2d9861b9"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.3" />
+  <meta name="docsearch:version" content="0.4" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -457,9 +457,171 @@ mechanisms that keep the cuts valid, the sweep that avoids choosing between thei
 values, the trust region that limits the region searched by the master, the two
 limits that terminate a run, and the dependence of these settings on the size of
 the boxes.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This annex reports the tuning made with version 0.4.0 of the package, before the
+correction of the cuts of the adaptive repair and the stalls of six and twenty
+iterations. Tables C.1, C.2b, C.3 and C.6 were run again for the paper with the
+current version; their values follow. With four probes, the adaptive repair now
+reaches the optimum of Rastrigin in two variables from all twenty starting
+points for every margin from <span class="math notranslate nohighlight">\(30\)</span> to <span class="math notranslate nohighlight">\(300\)</span>; in five variables, a trust-region
+radius of one or two reaches that of Rastrigin from seventeen and thirteen
+starting points, and a radius of five from five.</p>
+<p><strong>Table C.1 with the current version.</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>probes</p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\delta = 1\)</span></p></th>
+<th class="head"><p>10</p></th>
+<th class="head"><p>30</p></th>
+<th class="head"><p>100</p></th>
+<th class="head"><p>300</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>6/20</p></td>
+<td><p>14/20</p></td>
+<td><p>13/20</p></td>
+<td><p>15/20 (541)</p></td>
+<td><p>12/20</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>12/20</p></td>
+<td><p>15/20 (654)</p></td>
+<td><p>20/20 (754)</p></td>
+<td><p>20/20 (735)</p></td>
+<td><p>20/20 (758)</p></td>
+</tr>
+<tr class="row-even"><td><p>8</p></td>
+<td><p>17/20 (1000)</p></td>
+<td><p>20/20 (1000)</p></td>
+<td><p>20/20 (1000)</p></td>
+<td><p>18/20 (1000)</p></td>
+<td><p>20/20 (1000)</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Adaptive repair on Rastrigin, <span class="math notranslate nohighlight">\(n=2\)</span>: starting points reaching the optimum (median cost, when at least fifteen) against the number of parallel probes and the margin <span class="math notranslate nohighlight">\(\delta\)</span>.</em></p>
+<p><strong>Table C.2b with the current version.</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p><span class="math notranslate nohighlight">\(\delta\)</span></p></th>
+<th class="head"><p>fraction of the range</p></th>
+<th class="head"><p>distance</p></th>
+<th class="head"><p>cost</p></th>
+<th class="head"><p>reached</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>100</p></td>
+<td><p>448%</p></td>
+<td><p>4.945</p></td>
+<td><p>2500</p></td>
+<td><p>4/20</p></td>
+</tr>
+<tr class="row-odd"><td><p>30</p></td>
+<td><p>135%</p></td>
+<td><p>7.076</p></td>
+<td><p>2500</p></td>
+<td><p>5/20</p></td>
+</tr>
+<tr class="row-even"><td><p>10</p></td>
+<td><p>45%</p></td>
+<td><p>6.689</p></td>
+<td><p>2500</p></td>
+<td><p>5/20</p></td>
+</tr>
+<tr class="row-odd"><td><p>3</p></td>
+<td><p>13%</p></td>
+<td><p>7.076</p></td>
+<td><p>2500</p></td>
+<td><p>2/20</p></td>
+</tr>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>4%</p></td>
+<td><p>7.076</p></td>
+<td><p>2500</p></td>
+<td><p>1/20</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Effect of the margin <span class="math notranslate nohighlight">\(\delta\)</span> on Ackley, <span class="math notranslate nohighlight">\(n = 5\)</span>, <span class="math notranslate nohighlight">\(m = 10\)</span> (range of the objective <span class="math notranslate nohighlight">\(22.3\)</span>): median distance, median cost and starting points reaching the optimum.</em></p>
+<p><strong>Table C.3 with the current version.</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p><span class="math notranslate nohighlight">\(\kappa = 10\)</span></p></th>
+<th class="head"><p>30</p></th>
+<th class="head"><p>50</p></th>
+<th class="head"><p>100</p></th>
+<th class="head"><p>200</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><span class="math notranslate nohighlight">\(n=2\)</span></p></td>
+<td><p>11.44 <span class="math notranslate nohighlight">\(\cdot\)</span> 0/20</p></td>
+<td><p>0.00 <span class="math notranslate nohighlight">\(\cdot\)</span> 18/20</p></td>
+<td><p>0.00 <span class="math notranslate nohighlight">\(\cdot\)</span> 14/20</p></td>
+<td><p>0.00 <span class="math notranslate nohighlight">\(\cdot\)</span> 15/20</p></td>
+<td><p>0.00 <span class="math notranslate nohighlight">\(\cdot\)</span> 12/20</p></td>
+</tr>
+<tr class="row-odd"><td><p><span class="math notranslate nohighlight">\(n=5\)</span></p></td>
+<td><p>34.61 <span class="math notranslate nohighlight">\(\cdot\)</span> 0/20</p></td>
+<td><p>19.19 <span class="math notranslate nohighlight">\(\cdot\)</span> 1/20</p></td>
+<td><p>1.99 <span class="math notranslate nohighlight">\(\cdot\)</span> 5/20</p></td>
+<td><p>1.99 <span class="math notranslate nohighlight">\(\cdot\)</span> 2/20</p></td>
+<td><p>2.98 <span class="math notranslate nohighlight">\(\cdot\)</span> 2/20</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Convexification constant <span class="math notranslate nohighlight">\(\kappa\)</span> on Rastrigin, one probe, adaptive repair disabled: median distance <span class="math notranslate nohighlight">\(\cdot\)</span> starting points reaching the optimum.</em></p>
+<p><strong>Table C.6 with the current version.</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>radius</p></th>
+<th class="head"><p>Rastrigin</p></th>
+<th class="head"><p>Ackley</p></th>
+<th class="head"><p>Styblinski–Tang</p></th>
+<th class="head"><p>Griewank</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>0.000 <span class="math notranslate nohighlight">\(\cdot\)</span> 2500 <span class="math notranslate nohighlight">\(\cdot\)</span> 17/20</p></td>
+<td><p>4.94</p></td>
+<td><p>0.000 <span class="math notranslate nohighlight">\(\cdot\)</span> 1450 <span class="math notranslate nohighlight">\(\cdot\)</span> 19/20</p></td>
+<td><p>0.052</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>0.000 <span class="math notranslate nohighlight">\(\cdot\)</span> 2500 <span class="math notranslate nohighlight">\(\cdot\)</span> 13/20</p></td>
+<td><p>4.94</p></td>
+<td><p>0.000 <span class="math notranslate nohighlight">\(\cdot\)</span> 1378 <span class="math notranslate nohighlight">\(\cdot\)</span> 19/20</p></td>
+<td><p>0.069</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p>0.000 <span class="math notranslate nohighlight">\(\cdot\)</span> 2500 <span class="math notranslate nohighlight">\(\cdot\)</span> 13/20</p></td>
+<td><p>9.06</p></td>
+<td><p>0.000 <span class="math notranslate nohighlight">\(\cdot\)</span> 1412 <span class="math notranslate nohighlight">\(\cdot\)</span> 19/20</p></td>
+<td><p>0.084</p></td>
+</tr>
+<tr class="row-odd"><td><p>5</p></td>
+<td><p>0.995 <span class="math notranslate nohighlight">\(\cdot\)</span> 2500 <span class="math notranslate nohighlight">\(\cdot\)</span> 5/20</p></td>
+<td><p>10.05</p></td>
+<td><p>0.000 <span class="math notranslate nohighlight">\(\cdot\)</span> 1678 <span class="math notranslate nohighlight">\(\cdot\)</span> 19/20</p></td>
+<td><p>0.093</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Trust-region radius, <span class="math notranslate nohighlight">\(n = 5\)</span>: median distance <span class="math notranslate nohighlight">\(\cdot\)</span> median cost <span class="math notranslate nohighlight">\(\cdot\)</span> starting points reaching the optimum (Ackley and Griewank: median distance only, many runs being stopped by the budget).</em></p>
+</div>
 <p>All experiments use the problems of <a class="reference internal" href="problems.html"><span class="std std-doc">annex A</span></a>; the conclusions
 apply to these landscapes and are not general rules. Tables C.1, C.2b, C.3 and
-C.6, which appear in the paper, were run from the twenty starting points of the
+C.6, which appeared in an earlier version of the paper, were run from the twenty starting points of the
 <a class="reference internal" href="benchmark.html#comparison-with-the-baselines"><span class="std std-ref">comparison with the baselines</span></a>
 (<code class="docutils literal notranslate"><span class="pre">benchmarks/paper_tables.py</span></code>). The other tables of this annex come from an
 earlier study with eight starting points in two dimensions and three, five or
@@ -687,8 +849,9 @@ or, when the trust region is inactive, the stall counter is reached:</p>
 The Upper bound stopped changing for 10 iterations.
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">upper_bound_stall</span></code> defaults to ten: the master stops after ten iterations without
-improvement of the incumbent, whatever its lower bound. With one box solved per
+<p><code class="docutils literal notranslate"><span class="pre">upper_bound_stall</span></code> defaults to ten in the master, which these runs used: the
+master stops after ten iterations without improvement of the incumbent, whatever
+its lower bound. The scenario now passes <code class="docutils literal notranslate"><span class="pre">stall_before_stop</span></code>, twenty by default. With one box solved per
 iteration, this limits a run to a few dozen boxes out of a hundred, as observed in
 the
 <a class="reference internal" href="benchmark.html#comparison-with-the-enumeration-of-the-boxes"><span class="std std-ref">comparison with the enumeration</span></a>:

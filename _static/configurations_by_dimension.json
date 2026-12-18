@@ -1,187 +1,187 @@
 {
  "2": {
   "low": {
-   "area": 0.8523,
-   "reached": 60
+   "area": 0.778353125,
+   "reached": 59
   },
   "high": {
-   "area": 0.445045625,
+   "area": 0.4812975,
    "reached": 20
   },
   "multistart": {
-   "area": 0.734700625,
+   "area": 0.695413125,
    "reached": 42
   },
   "cmaes": {
-   "area": 0.71986875,
+   "area": 0.65336625,
    "reached": 37
   },
   "ipop_cmaes": {
-   "area": 0.739528125,
+   "area": 0.66887125,
    "reached": 40
   },
   "direct": {
-   "area": 0.8963999999999999,
+   "area": 0.8581375,
    "reached": 60
   },
   "direct_global": {
-   "area": 0.8276624999999999,
+   "area": 0.8124374999999999,
    "reached": 40
   },
   "mlsl": {
-   "area": 0.834430625,
+   "area": 0.767950625,
    "reached": 58
   },
   "tunneling": {
-   "area": 0.7397356249999999,
+   "area": 0.705421875,
    "reached": 40
   }
  },
  "5": {
   "low": {
-   "area": 0.6134094999999999,
-   "reached": 42
+   "area": 0.514304,
+   "reached": 35
   },
   "high": {
-   "area": 0.52085925,
-   "reached": 20
+   "area": 0.46215275,
+   "reached": 19
   },
   "multistart": {
-   "area": 0.52444125,
+   "area": 0.507328,
    "reached": 20
   },
   "cmaes": {
-   "area": 0.63527375,
+   "area": 0.609742,
    "reached": 27
   },
   "ipop_cmaes": {
-   "area": 0.6425575,
+   "area": 0.61847375,
    "reached": 33
   },
   "direct": {
-   "area": 0.75934,
+   "area": 0.758525,
    "reached": 20
   },
   "direct_global": {
-   "area": 0.676925,
+   "area": 0.691825,
    "reached": 0
   },
   "mlsl": {
-   "area": 0.471867,
+   "area": 0.45918775,
    "reached": 20
   },
   "tunneling": {
-   "area": 0.64477275,
+   "area": 0.59097375,
    "reached": 19
   }
  },
  "10": {
   "high": {
-   "area": 0.364311375,
+   "area": 0.42426,
    "reached": 20
   },
   "multistart": {
-   "area": 0.482699125,
+   "area": 0.525766125,
    "reached": 23
   },
   "cmaes": {
-   "area": 0.562893,
+   "area": 0.59500675,
    "reached": 28
   },
   "ipop_cmaes": {
-   "area": 0.582833125,
+   "area": 0.616908,
    "reached": 38
   },
   "direct": {
-   "area": 0.414555,
+   "area": 0.45259499999999997,
    "reached": 0
   },
   "direct_global": {
-   "area": 0.3268225,
+   "area": 0.3718075,
    "reached": 0
   },
   "mlsl": {
-   "area": 0.5255815,
+   "area": 0.604941375,
    "reached": 20
   },
   "tunneling": {
-   "area": 0.406166625,
+   "area": 0.45697987500000004,
    "reached": 6
   },
   "low": {
-   "area": 0.401574,
-   "reached": 30
+   "area": 0.31615725,
+   "reached": 17
   }
  },
  "20": {
   "high": {
-   "area": 0.6066321875,
-   "reached": 18
+   "area": 0.674324625,
+   "reached": 20
   },
   "multistart": {
-   "area": 0.479799375,
+   "area": 0.4704093125,
    "reached": 20
   },
   "cmaes": {
-   "area": 0.6498134375,
+   "area": 0.6143705625,
    "reached": 32
   },
   "ipop_cmaes": {
-   "area": 0.6604435625,
+   "area": 0.6242801874999999,
    "reached": 40
   },
   "direct": {
-   "area": 0.35513249999999996,
+   "area": 0.36876999999999993,
    "reached": 0
   },
   "direct_global": {
-   "area": 0.223285,
+   "area": 0.2523625,
    "reached": 0
   },
   "mlsl": {
-   "area": 0.4860903125,
+   "area": 0.46896362500000005,
    "reached": 20
   },
   "tunneling": {
-   "area": 0.572388,
+   "area": 0.5519186875,
    "reached": 15
   },
   "low": {
-   "area": 0.42539618749999997,
-   "reached": 16
+   "area": 0.331543625,
+   "reached": 7
   }
  },
  "100": {
   "high": {
-   "area": 0.5033127375,
+   "area": 0.42036926249999995,
    "reached": 0
   },
   "multistart": {
-   "area": 0.30800648750000004,
+   "area": 0.305779925,
    "reached": 19
   },
   "cmaes": {
-   "area": 0.4973662,
+   "area": 0.45089665000000007,
    "reached": 40
   },
   "ipop_cmaes": {
-   "area": 0.5000244375,
+   "area": 0.4605385625,
    "reached": 40
   },
   "direct": {
-   "area": 0.13749999999999998,
+   "area": 0.0875,
    "reached": 0
   },
   "direct_global": {
-   "area": 0.13749999999999998,
+   "area": 0.0875,
    "reached": 0
   },
   "mlsl": {
-   "area": 0.32449874999999995,
+   "area": 0.32818994999999995,
    "reached": 20
   },
   "tunneling": {
-   "area": 0.39910114999999996,
+   "area": 0.3664532875,
    "reached": 15
   }
  }

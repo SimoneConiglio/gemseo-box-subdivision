@@ -17,57 +17,63 @@ within the selected box.
 
 ## Summary of the results
 
-The method is suited to landscapes with a moderate number of well-separated
-basins. When the subdivision separates them, it reaches the optimum at between
-a quarter and a third of the cost of the enumeration of the boxes, and on
-Rastrigin in five variables from eleven of twenty starting points, where no
-baseline reaches it from any, a difference significant against each of them
-(see [the paired tests](benchmark.md#paired-tests)). DIRECT reaches the targets
-of the data profiles earlier in both dimensions. When the subdivision does not
-separate the basins, its results are the worst of the four methods compared, and
-no setting was found to compensate.
+The [results of the paper](benchmark.md#results-of-the-paper) answer three
+questions.
 
-The size of the master is determined by the number of binaries rather than by
-the number of boxes: the master grows as $\sum_j m_j$ whereas the number of
-boxes grows as $\prod_j m_j$. One hundred thousand boxes over five variables
-correspond to fifty binaries, and this density reaches the optimum of Rastrigin
-in five dimensions, which none of the baselines does. The limit is the ratio
-between the number of binaries and the number of sub-problems affordable within
-the budget: beyond about fifty coefficients for fifty cuts the cut model is
-underdetermined and the results degrade.
+**Does the master problem select better boxes?** It contributes when the boxes
+are many with respect to the sub-problems allowed by the budget. In two
+dimensions, with $100$ boxes, a random choice of the boxes within the trust
+region is as effective; in five, ten and twenty dimensions it decreases the area
+under the data profile by $0.05$, $0.02$ and $0.02$, without changing the
+success significantly. The slopes of the cuts contribute in five dimensions
+only; in higher dimensions, the ranking of the boxes rests on the observed
+values, through the repair of the cuts. Against the enumeration of the $100$
+boxes of the Rastrigin function in two dimensions, the outer approximation
+reaches the optimum from all twenty starting points at a median cost of a third
+of that of the enumeration.
 
-Two settings determined whether a run succeeded, and both fail without warning
-when set incorrectly: the safeguard against non-convexity, either the adaptive
-repair of the cut slopes or the convexification constant but not both, and the
-trust region of the master, which must count the number of components changed by
-a candidate and use a radius of about two. Weighting the subdivisions by their
-indices, as the upstream design space does by default for a numeric catalogue,
-does not define a distance; this default degraded the results of the method
-until it was identified.
+**On which problems does it reach the global minimum?** More often than the
+baselines on problems whose basins the subdivision separates with fewer binary
+variables than the sub-problems the budget allows: the Styblinski-Tang function
+in ten and twenty dimensions and the Lunacek function in ten with two intervals
+per variable, significantly against every baseline, and the Rastrigin and
+Michalewicz functions in five dimensions with ten intervals, a difference
+significant before the correction for multiple comparisons only. This advantage
+requires a density chosen with a knowledge of the basins. On problems that local
+searches or CMA-ES solve, such as the Ackley function and, in high dimension,
+the Levy and Griewank functions, the baselines are better, since each box is
+solved once from its centre. No method solves the rotated Rastrigin function in
+ten or twenty dimensions.
 
-The first of these settings no longer needs to be chosen. Sweeping a ladder of
-convexity values over the parallel probes of the master, without any supplied
-value, reaches the same median distance to the optimum as the calibrated
-configuration on all problems of the
-[comparison of the variants](benchmark.md#variants-of-the-method), and reaches
-it from more starting points on two of them. The density of the subdivision and
-the trust region remain to be set. The sweep was evaluated on four problems in
-two and five dimensions with five starting points each, which are the problems of
-this study and not a separate test set. See
-[the results](benchmark.md#swept-convexity) and
-[annex C](tuning.md#swept-convexity).
+**What does the swept convexity change?** It removes the only parameter of the
+method expressed in the units of the objective: it solved the Rastrigin function
+in two dimensions multiplied by $10^3$ from twenty starting points, and in five
+from eight, whereas a margin calibrated on the unscaled function solved it from
+eight and four. It is not invariant to the scale of the objective, and the
+subdivision density still has to be chosen by the user.
 
 On the short cantilever of the GGP package, a constrained problem with $108$
-variables and adjoint gradients, in the setting of the MATLAB implementation of
-the GGP paper, MMA from the reference initial design reaches $C = 84.0$, a
-multistart of MMA from $63$ initial designs $83.0$, and the box subdivision with
-nine probes and $63$ boxes $82.1$, for a comparable number of designs;
-classic tunneling, added afterwards on a port of the MATLAB code, reaches
-$82.8$ with the same budget.
+variables and adjoint gradients, the method obtained a compliance of $82.07$,
+$2\%$ below the $84.03$ of MMA from the initial design, close to the $82.38$ of
+a multistart of MMA and the $82.92$ of the classic tunneling method, most of
+this decrease being obtained by its first sub-problem. On a single run of each
+method and with an unknown global optimum, no advantage can be claimed.
 
-## Findings and limitations
+The settings of the method were selected on four of the analytic functions,
+which favours it on them; no convergence guarantee holds for the configurations
+used; the analytic problems are bound constrained and cheap, the cost of the
+master problems, most of the wall-clock time of these runs, not being counted in
+the budget.
 
-The following findings are supported by the experiments:
+## Findings of the earlier studies
+
+The following findings come from the
+[earlier studies](benchmark.md#earlier-studies), made with version 0.4.0 on four
+problems in two and five dimensions; their figures are superseded by those of
+the paper. In particular, with the current version and $10\,000$ evaluations,
+the flat subdivision reaches the optimum of Ackley in five variables from
+nineteen starting points of twenty and the deep hierarchy from five, which
+reverses the last of these findings:
 
 - compared with the exhaustive enumeration of the boxes, the outer approximation
   reaches the same optimum after solving 20 to 36% of the boxes, at between a
@@ -169,9 +175,9 @@ miss it; and a singular optimum lies in a degenerate part of the feasible set of
 zero volume, which no sampling of feasibility reaches.
 
 **Convexity without calibration.** The margin and the constant are absolute
-quantities in the units of the objective. The sweep removes them, and on the
-variants it performs as well as the calibrated margin on all problems and better
-on two. Three points remain: the headroom of the unbounded form was chosen on the
+quantities in the units of the objective. The sweep removes them, and reaches the
+optimum from as many starting points as the calibrated margin, within two, on
+the unscaled functions of the paper. Three points remain: the headroom of the unbounded form was chosen on the
 two problems of annex C and requires validation on other problems; the pure
 convexification has not been swept, only the adaptive repair; and the sweep is
 driven from this package because the released master does not implement it, a
