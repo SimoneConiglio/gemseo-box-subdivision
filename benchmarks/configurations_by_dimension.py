@@ -42,6 +42,7 @@ from benchmarks import data_profiles
 from benchmarks.problems import PROBLEMS
 from benchmarks.run_statistics import CACHE
 from benchmarks.run_statistics import COMPARED
+from benchmarks.run_statistics import FAILURES
 from benchmarks.run_statistics import SEEDS
 from benchmarks.statistics import run_area
 
@@ -85,7 +86,11 @@ def _small(dimension: int) -> dict[str, dict]:
         optimum = PROBLEMS[run["problem"]].optimum(dimension)
         budget = data_profiles.budget_of(run["method"], dimension)
         table[run["method"], run["problem"], run["seed"]] = (
-            run_area(run["history"], targets[run["problem"]], budget),
+            run_area(
+                data_profiles.expand_history(run["history"]),
+                targets[run["problem"]],
+                budget,
+            ),
             run["best"] - optimum <= data_profiles.TOLERANCE * max(1.0, abs(optimum)),
         )
     names = {"low": COMPARED[dimension], "high": "high_dimensions"}
@@ -117,7 +122,19 @@ def _scaled(summary: dict, dimension: int) -> dict[str, dict]:
 
 
 def main() -> None:
-    """Write the area and the successes of each method in each dimension."""
+    """Write the area and the successes of each method in each dimension.
+
+    The configuration for high dimensions is first run in two and five variables
+    from the starting points it has not been run from.
+    """
+    for dimension in data_profiles.DIMENSIONS:
+        data_profiles.collect(
+            dimension,
+            ("high_dimensions",),
+            seeds=SEEDS,
+            cache=CACHE / f"{dimension}.jsonl",
+            failures=FAILURES / f"{dimension}.json",
+        )
     scaled = json.loads(
         data_profiles.OUTPUT.with_name("dimensions_scaled.json").read_text()
     )

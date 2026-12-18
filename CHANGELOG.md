@@ -45,11 +45,63 @@ and this project adheres to
   which the run stops, twenty by default.
 - A warning when HiGHS stops a master problem at its time limit, with or
   without a solution.
+- `benchmarks/compare_corrections.py` and the step `corrections` of
+  `reproduce/analytic.sh`: the two corrections with stalls of three and ten,
+  six and twenty, and ten and thirty iterations, in two, five and ten
+  dimensions. Summaries in `docs/_static/corrections.json`.
+- `benchmarks.variants.MASTER_TIME_LIMIT`: the master problems of the
+  configurations solved by HiGHS are limited to ten minutes per solve in
+  addition to 1000 nodes, the node limit bounding no time spent at the root.
+- The summaries of the dimension studies in 10, 20 and 100 dimensions also
+  without the Griewank function (`without_easy`).
+- The table of the median wall-clock time of each method, from the times
+  recorded by every run.
+- `benchmarks/run_round2.py`: the configuration compared with the baselines,
+  its initial boxes drawn with the seed of the starting point (`seeded`), since
+  the master draws them with the default seed of GEMSEO so that every starting
+  point shares all but one; and the Rastrigin function multiplied by $10^{-3}$
+  and $10^3$ (`rastrigin_milli`, `rastrigin_kilo`), solved by the swept and the
+  calibrated convexity. Summaries in `docs/_static/round2.json`.
+- `benchmarks/run_problems.py`: the configuration and the baselines on ten
+  problems in five, ten and twenty dimensions, of which six are new in
+  `benchmarks/problems.py`: the Schwefel, Michalewicz, Levy and Lunacek
+  functions, and the Rastrigin and Styblinski-Tang functions rotated by a fixed
+  random orthogonal matrix. The runs are grouped into separable and
+  non-separable problems, and into problems that a single local run solves or
+  not; a run exceeding two hours is recorded as aborted. Summaries in
+  `docs/_static/problems.json`.
+- The baseline `local`, a single SLSQP run from the starting point, used to
+  identify the problems that a local solver solves.
+- `benchmarks/test_problems.py`: the gradients, minima and rotations of the new
+  problems.
+- `benchmarks/run_round3.py`: the configuration restarted from random points
+  until its budget is spent (`restarted`), its initial boxes seeded by the
+  starting point on the added problems, and the four first problems with bounds
+  shifted so that their minimizer lies neither near a face nor near the centre
+  of its box (`*_shifted`). Summaries in `docs/_static/round3.json`.
 
 ### Changed
 
 - The trust region of the master shrinks after six iterations without
   improvement instead of three, and the run stops after twenty instead of ten.
+- Every result of the paper was obtained again with the corrected cuts of the
+  adaptive repair (`adaptive_correction = "hamming"`) and the stalls of six and
+  twenty iterations.
+- The bounds of the Michalewicz, Levy and Lunacek functions and of the rotated
+  functions place every component of their minimizer between 15 and 35 % or
+  between 65 and 85 % of its interval with two and ten subdivisions; the
+  components of the Michalewicz minimizer stay at least 2.8 % of an interval
+  from a face. The Michalewicz minimizer had a component on a face, and the
+  Lunacek one lay near the centre of its box.
+- The manuscript is organized around three questions, with the detail of the
+  settings, variants and per-problem results moved to an online resource
+  (`paper/supplement.tex`).
+- The figure of the exploration of the method is drawn for the first of the
+  twenty starting points, seed 11, instead of seed 12, which is not one of them.
+- The figures of the manuscript are saved at 300 dpi, and the filled contours
+  of the test problems are rasterized: the figure took 11.6 MB.
+- The benchmarks draw the initial boxes of every configuration of the method
+  with the seed of the starting point, instead of the default seed of GEMSEO.
 
 ### Fixed
 
@@ -65,6 +117,10 @@ and this project adheres to
 - The cuts of the adaptive repair no longer pass above a visited box: the
   least-squares correction of the master leaves some inequalities violated when
   there are more visited boxes than binaries.
+- `benchmarks/configurations_by_dimension.py` reads the compact histories of the
+  runs in two and five dimensions.
+- `.gitattributes` marks the compressed and binary files as binary, so that the
+  normalization of the line endings no longer corrupts them.
 
 ## 0.4.0 (2026-12-08)
 

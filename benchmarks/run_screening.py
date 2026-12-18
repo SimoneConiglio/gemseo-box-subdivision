@@ -53,6 +53,9 @@ PER_VARIABLE = 250
 RUN_TIMEOUT = 2400.0
 """The wall time after which a run is stopped and counted as a failure."""
 
+RETRY_TIMEOUT = 12 * RUN_TIMEOUT
+"""The wall time of a run made again after stopping at :data:`RUN_TIMEOUT`."""
+
 REFERENCE = "swept"
 """The method the others are compared with."""
 
@@ -89,18 +92,24 @@ def _setup(methods: tuple[str, ...]) -> None:
     run_dimensions.RUN_TIMEOUT = RUN_TIMEOUT
 
 
-def run(methods: tuple[str, ...]) -> None:
+def run(methods: tuple[str, ...], retry: bool = False) -> None:
     """Make the missing runs of some methods.
 
     Args:
         methods: The methods.
+        retry: Whether to make again the aborted runs, with :data:`RETRY_TIMEOUT`.
     """
     SHARDS.mkdir(exist_ok=True)
     for method in methods:
         _setup((method,))
         run_dimensions.ABORTS = SHARDS / f"screen-{DIMENSION}-{method}-aborts.json"
         run_dimensions.SCIP_RUNS = SHARDS / f"screen-{DIMENSION}-{method}-scip.jsonl"
-        results = run_dimensions._collect(DIMENSION, _cache(method))  # noqa: SLF001
+        if retry:
+            results = run_dimensions.retry_aborts(
+                DIMENSION, _cache(method), RETRY_TIMEOUT, None
+            )
+        else:
+            results = run_dimensions._collect(DIMENSION, _cache(method))  # noqa: SLF001
         print(f"{method}: {len(results)} runs", flush=True)  # noqa: T201
 
 
@@ -118,8 +127,15 @@ def summary() -> None:
         for method in methods
         for line in _cache(method).read_text().splitlines()
     ]
-    targets = data_profiles.compute_targets([Result(**run) for run in runs])
+    targets = data_profiles.compute_targets([
+        Result(**{**run, "history": data_profiles.expand_history(run["history"])})
+        for run in runs
+    ])
     table = run_dimensions._table(runs, targets, DIMENSION)  # noqa: SLF001
+    for method in methods:
+        # The runs stopped at the time cap or aborted by both solvers fail.
+        run_dimensions.ABORTS = SHARDS / f"screen-{DIMENSION}-{method}-aborts.json"
+        run_dimensions._add_aborts(table, DIMENSION)  # noqa: SLF001
     complete = tuple(
         method
         for method in methods
@@ -155,6 +171,7 @@ def main() -> None:
     runner = commands.add_parser("run")
     runner.add_argument("methods", nargs="*")
     runner.add_argument("--group", type=int, choices=GROUPS)
+    runner.add_argument("--retry", action="store_true")
     commands.add_parser("summary")
     arguments = parser.parse_args()
     if arguments.command == "summary":
@@ -164,7 +181,7 @@ def main() -> None:
     methods = tuple(arguments.methods)
     if arguments.group is not None:
         methods += GROUPS[arguments.group]
-    run(methods)
+    run(methods, arguments.retry)
 
 
 if __name__ == "__main__":

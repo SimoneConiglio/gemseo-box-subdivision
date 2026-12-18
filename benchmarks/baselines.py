@@ -34,6 +34,7 @@ reporting both brackets the comparison instead of picking the flattering one.
 from __future__ import annotations
 
 import logging
+from contextlib import contextmanager
 from contextlib import suppress
 from dataclasses import dataclass
 from dataclasses import field
@@ -64,6 +65,7 @@ from gemseo_box_subdivision import BoxSubdivisionScenario
 from gemseo_box_subdivision import SweptBoxSubdivisionSettings
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
     from collections.abc import Mapping
 
     from numpy import ndarray
@@ -144,6 +146,17 @@ class Result:
     history: tuple[float, ...] = field(default=(), repr=False, compare=False)
     """The best value after each equivalent evaluation, under the adjoint
     convention, which is what :mod:`benchmarks.data_profiles` compares."""
+    ends: tuple[int, ...] = ()
+    """The cost at which each successive run ended, for a method restarted
+    until its budget is spent."""
+    time_s: float = field(default=0.0, compare=False)
+    """The wall-clock time of the run, in seconds, zero where not measured.
+
+    Measured around the whole run, in a process of its own, with the
+    linear-algebra libraries on one thread; it depends on the machine and on
+    what else runs on it."""
+    cpu_s: float = field(default=0.0, compare=False)
+    """The processor time of the run, in seconds, zero where not measured."""
 
     @property
     def truncated(self) -> bool:
@@ -243,6 +256,37 @@ def _starting_point(problem: Problem, dimension: int, seed: int) -> ndarray:
     )
 
 
+@contextmanager
+def initial_design_seeded(seed: int) -> Iterator[None]:
+    """Draw the initial boxes of the master with a given seed.
+
+    The master draws its initial design, one box per probe, with the default
+    seed of GEMSEO unless told otherwise, so that runs from different starting
+    points would share all but the box that contains the starting point. The
+    runs of the benchmarks draw it with the seed of their starting point, so
+    that the runs from different starting points are independent.
+
+    Args:
+        seed: The seed of the initial design.
+
+    Yields:
+        Nothing.
+    """
+    import gemseo  # noqa: PLC0415
+
+    original = gemseo.compute_doe
+
+    def compute_doe(*args, **settings):  # noqa: ANN002, ANN003, ANN202
+        settings.setdefault("seed", seed)
+        return original(*args, **settings)
+
+    gemseo.compute_doe = compute_doe
+    try:
+        yield
+    finally:
+        gemseo.compute_doe = original
+
+
 def run_box_subdivision(
     problem: Problem,
     dimension: int,
@@ -298,7 +342,7 @@ def run_box_subdivision(
     # A budget spent inside a linearization leaves the discipline without its
     # output, which GEMSEO then reports as a missing key rather than as the
     # budget error raised underneath it.
-    with suppress(BudgetExceededError, KeyError):
+    with suppress(BudgetExceededError, KeyError), initial_design_seeded(seed):
         scenario.execute(
             BiLevelMasterOuterApproximation_Settings(
                 max_iter=10000, ub_tol=1e-4, **settings
@@ -320,6 +364,9 @@ def run_swept_box_subdivision(
     levels: int = 1,
     trust_region: Mapping[str, Any] = MappingProxyType({}),
     sweep: Mapping[str, Any] = MappingProxyType({}),
+    counter: BudgetedCounter | None = None,
+    start: ndarray | None = None,
+    design_seed: int | None = None,
 ) -> Result:
     """Run the method with the convexity swept rather than calibrated.
 
@@ -353,14 +400,21 @@ def run_swept_box_subdivision(
             ``trust_region_schedule`` and ``trust_region_radius``.
         sweep: The settings of the sweep to change, among ``probe_design``,
             ``headroom`` and ``radius_span``.
+        counter: The counter of the calls, shared by successive runs.
+            If ``None``, create one with the budget.
+        start: The starting point.
+            If ``None``, draw it with the seed.
+        design_seed: The seed of the initial boxes of the master.
+            If ``None``, use the seed of the starting point.
 
     Returns:
         The outcome of the run.
     """
-    counter = BudgetedCounter(problem, dimension, budget, adjoint)
-    design_space = _design_space(
-        problem, dimension, _starting_point(problem, dimension, seed)
-    )
+    if counter is None:
+        counter = BudgetedCounter(problem, dimension, budget, adjoint)
+    if start is None:
+        start = _starting_point(problem, dimension, seed)
+    design_space = _design_space(problem, dimension, start)
     scenario = BoxSubdivisionScenario(
         [Objective(counter, dimension)],
         "f",
@@ -382,7 +436,10 @@ def run_swept_box_subdivision(
     # Executed without arguments, so that the run is the one the settings
     # describe: the master is named and configured by them, and the ladder is
     # driven around its solves where the installed master does not sweep.
-    with suppress(BudgetExceededError, KeyError):
+    with (
+        suppress(BudgetExceededError, KeyError),
+        initial_design_seeded(seed if design_seed is None else design_seed),
+    ):
         scenario.execute()
 
     return _result("box_subdivision_swept", problem, dimension, seed, counter, adjoint)
@@ -789,6 +846,40 @@ def _result(
     )
 
 
+def run_local(
+    problem: Problem, dimension: int, seed: int, budget: int, adjoint: bool
+) -> Result:
+    """Run a single local optimization from the starting point.
+
+    Its success rate measures how often the optimum is reached without any
+    global search, that is how easy the problem is for a local solver.
+
+    Args:
+        problem: The problem.
+        dimension: The number of design variables.
+        seed: The seed of the starting point.
+        budget: The budget in equivalent objective evaluations.
+        adjoint: Whether a gradient costs one objective evaluation.
+
+    Returns:
+        The outcome of the run.
+    """
+    counter = BudgetedCounter(problem, dimension, budget, adjoint)
+    design_space = _design_space(
+        problem, dimension, _starting_point(problem, dimension, seed)
+    )
+    optimization_problem = OptimizationProblem(design_space)
+    optimization_problem.objective = MDOFunction(
+        counter.objective, "f", jac=counter.gradient
+    )
+    with suppress(BudgetExceededError):
+        OptimizationLibraryFactory().execute(
+            optimization_problem, algo_name="SLSQP", max_iter=10000
+        )
+
+    return _result("local", problem, dimension, seed, counter, adjoint)
+
+
 RUNNERS = {
     "box_subdivision": run_box_subdivision,
     "box_subdivision_swept": run_swept_box_subdivision,
@@ -801,6 +892,7 @@ RUNNERS = {
     "ipop_cmaes": run_ipop_cmaes,
     "multistart_10": run_multistart_10,
     "mlsl": run_mlsl,
+    "local": run_local,
 }
 """The runner of each method."""
 

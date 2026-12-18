@@ -12,6 +12,8 @@ repos:
       # !! prefix is specific to mkdocs
       exclude: mkdocs.yml
     - id: check-added-large-files
+      # The manuscript is versioned on purpose; its figures make it large.
+      exclude: ^paper/main\.pdf$
     - id: check-json
     - id: pretty-format-json
       args: [

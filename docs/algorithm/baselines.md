@@ -219,8 +219,8 @@ own stopping rule ends a run when every tunneling search from a minimizer has
 failed, after a fixed number of searches. The benchmark sets no such number, so
 that the run stops at its budget like the other methods. With two searches per
 variable, run apart as a check of sensitivity from the first five starting
-points of [Table 6](benchmark.md#comparison-with-the-baselines) and from those
-of Table 9, the distances are unchanged except on Griewank in five variables,
+points of [Table 6](benchmark.md#comparison-with-the-baselines) of the earlier
+studies and from those of Table 9, the distances are unchanged except on Griewank in five variables,
 $0.160$ instead of $0.123$, while the median costs of the two-dimensional runs
 over the budget of $500$ evaluations per variable fall to
 between $477$ and $603$ evaluations of their $1000$.
@@ -239,6 +239,24 @@ asymptotes to it (Papadopoulos, Farrell and Surowiec, 2021). Their tunneling
 function, the type and strength of their poles, their treatment of the
 constraints and their stopping rules could not be verified from an accessible
 source, and this variant is therefore not implemented.
+
+## Baselines added for the paper
+
+The [results of the paper](benchmark.md#results-of-the-paper) add four baselines,
+run by the same module from the same starting points:
+
+- the multistart of GEMSEO with $10$ starting points instead of $50$, which
+  gives each SLSQP run five times more evaluations;
+- IPOP-CMA-ES (Auger and Hansen, 2005), CMA-ES restarted with a doubled
+  population, from the same starting point and initial standard deviation;
+- DIRECT without its local bias, with its tolerances set to zero so that it
+  spends the budget; SciPy checks the number of evaluations only between
+  iterations, so that this variant exceeds the budget by up to 30%, which
+  favours it;
+- multilevel single linkage (MLSL, Rinnooy Kan and Timmer, 1987), in the
+  low-discrepancy variant `G_MLSL_LDS` of NLopt, with SLSQP as local optimizer.
+
+These settings are fixed choices, not tuned on the problems.
 
 ## Summary of the methods
 
@@ -307,6 +325,9 @@ searches, and are not expected to change the comparison.
 
 ## References
 
+- Auger, A., & Hansen, N. (2005). *A restart CMA evolution strategy with
+  increasing population size.* 2005 IEEE Congress on Evolutionary Computation,
+  2, 1769-1776.
 - Rinnooy Kan, A. H. G., & Timmer, G. T. (1987). *Stochastic global optimization
   methods. Part II: Multi level methods.* Mathematical Programming, 39(1), 57-78.
 - Kraft, D. (1988). *A software package for sequential quadratic programming.*

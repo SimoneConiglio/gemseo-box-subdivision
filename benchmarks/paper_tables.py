@@ -23,6 +23,9 @@ on the same starting points. A run is counted as reaching the optimum within
 :data:`benchmarks.data_profiles.TOLERANCE`, as in the comparison with the
 baselines.
 
+The initial boxes of the master are drawn with the seed of the starting point
+in every cell, so that the twenty runs of a cell start from twenty designs.
+
 The two-dimensional tuning of the master was first measured on a harness of its
 own; its cells are now runs of :func:`benchmarks.baselines.run_box_subdivision`
 on the Rastrigin problem of the benchmark, ten subdivisions per variable and
@@ -47,6 +50,8 @@ import warnings
 from concurrent.futures import ProcessPoolExecutor
 from concurrent.futures import as_completed
 from statistics import median
+from time import perf_counter
+from time import process_time
 from typing import Any
 
 from benchmarks import data_profiles
@@ -352,8 +357,11 @@ def _enumeration_start(seed: int):  # noqa: ANN202
     return default_rng(seed).uniform(RASTRIGIN_LOWER_BOUND, RASTRIGIN_UPPER_BOUND, 2)
 
 
-def run(cell: dict, seed: int) -> dict[str, Any]:  # noqa: C901, PLR0911
+def run(cell: dict, seed: int) -> dict[str, Any]:
     """Run one cell from one starting point.
+
+    The initial boxes of the master are drawn with the seed of the starting
+    point, whatever the runner of the cell (:func:`.initial_design_seeded`).
 
     Args:
         cell: The definition of the cell.
@@ -361,8 +369,24 @@ def run(cell: dict, seed: int) -> dict[str, Any]:  # noqa: C901, PLR0911
 
     Returns:
         The distance to the optimum and the cost, with the number of boxes
-        solved for the enumeration harness.
+        solved for the enumeration harness, and the wall-clock and processor
+        times of the run, in seconds.
     """
+    from benchmarks.baselines import initial_design_seeded
+
+    start, start_cpu = perf_counter(), process_time()
+    with initial_design_seeded(seed):
+        outcome = _run(cell, seed)
+
+    return {
+        **outcome,
+        "time_s": perf_counter() - start,
+        "cpu_s": process_time() - start_cpu,
+    }
+
+
+def _run(cell: dict, seed: int) -> dict[str, Any]:  # noqa: C901, PLR0911
+    """Run one cell from one starting point, see :func:`run`."""
     data_profiles._single_threaded()
     logging.disable(logging.CRITICAL)
     warnings.simplefilter("ignore")

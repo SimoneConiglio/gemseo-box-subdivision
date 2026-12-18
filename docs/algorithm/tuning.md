@@ -16,9 +16,62 @@ values, the trust region that limits the region searched by the master, the two
 limits that terminate a run, and the dependence of these settings on the size of
 the boxes.
 
+:::{note}
+This annex reports the tuning made with version 0.4.0 of the package, before the
+correction of the cuts of the adaptive repair and the stalls of six and twenty
+iterations. Tables C.1, C.2b, C.3 and C.6 were run again for the paper with the
+current version; their values follow. With four probes, the adaptive repair now
+reaches the optimum of Rastrigin in two variables from all twenty starting
+points for every margin from $30$ to $300$; in five variables, a trust-region
+radius of one or two reaches that of Rastrigin from seventeen and thirteen
+starting points, and a radius of five from five.
+
+**Table C.1 with the current version.**
+
+| probes | $\delta = 1$ | 10 | 30 | 100 | 300 |
+|---|---|---|---|---|---|
+| 1 | 6/20 | 14/20 | 13/20 | 15/20 (541) | 12/20 |
+| 4 | 12/20 | 15/20 (654) | 20/20 (754) | 20/20 (735) | 20/20 (758) |
+| 8 | 17/20 (1000) | 20/20 (1000) | 20/20 (1000) | 18/20 (1000) | 20/20 (1000) |
+
+*Adaptive repair on Rastrigin, $n=2$: starting points reaching the optimum (median cost, when at least fifteen) against the number of parallel probes and the margin $\delta$.*
+
+**Table C.2b with the current version.**
+
+| $\delta$ | fraction of the range | distance | cost | reached |
+|---|---|---|---|---|
+| 100 | 448% | 4.945 | 2500 | 4/20 |
+| 30 | 135% | 7.076 | 2500 | 5/20 |
+| 10 | 45% | 6.689 | 2500 | 5/20 |
+| 3 | 13% | 7.076 | 2500 | 2/20 |
+| 1 | 4% | 7.076 | 2500 | 1/20 |
+
+*Effect of the margin $\delta$ on Ackley, $n = 5$, $m = 10$ (range of the objective $22.3$): median distance, median cost and starting points reaching the optimum.*
+
+**Table C.3 with the current version.**
+
+|  | $\kappa = 10$ | 30 | 50 | 100 | 200 |
+|---|---|---|---|---|---|
+| $n=2$ | 11.44 $\cdot$ 0/20 | 0.00 $\cdot$ 18/20 | 0.00 $\cdot$ 14/20 | 0.00 $\cdot$ 15/20 | 0.00 $\cdot$ 12/20 |
+| $n=5$ | 34.61 $\cdot$ 0/20 | 19.19 $\cdot$ 1/20 | 1.99 $\cdot$ 5/20 | 1.99 $\cdot$ 2/20 | 2.98 $\cdot$ 2/20 |
+
+*Convexification constant $\kappa$ on Rastrigin, one probe, adaptive repair disabled: median distance $\cdot$ starting points reaching the optimum.*
+
+**Table C.6 with the current version.**
+
+| radius | Rastrigin | Ackley | Styblinski–Tang | Griewank |
+|---|---|---|---|---|
+| 1 | 0.000 $\cdot$ 2500 $\cdot$ 17/20 | 4.94 | 0.000 $\cdot$ 1450 $\cdot$ 19/20 | 0.052 |
+| 2 | 0.000 $\cdot$ 2500 $\cdot$ 13/20 | 4.94 | 0.000 $\cdot$ 1378 $\cdot$ 19/20 | 0.069 |
+| 3 | 0.000 $\cdot$ 2500 $\cdot$ 13/20 | 9.06 | 0.000 $\cdot$ 1412 $\cdot$ 19/20 | 0.084 |
+| 5 | 0.995 $\cdot$ 2500 $\cdot$ 5/20 | 10.05 | 0.000 $\cdot$ 1678 $\cdot$ 19/20 | 0.093 |
+
+*Trust-region radius, $n = 5$: median distance $\cdot$ median cost $\cdot$ starting points reaching the optimum (Ackley and Griewank: median distance only, many runs being stopped by the budget).*
+:::
+
 All experiments use the problems of [annex A](problems.md); the conclusions
 apply to these landscapes and are not general rules. Tables C.1, C.2b, C.3 and
-C.6, which appear in the paper, were run from the twenty starting points of the
+C.6, which appeared in an earlier version of the paper, were run from the twenty starting points of the
 [comparison with the baselines](benchmark.md#comparison-with-the-baselines)
 (`benchmarks/paper_tables.py`). The other tables of this annex come from an
 earlier study with eight starting points in two dimensions and three, five or

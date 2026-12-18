@@ -44,10 +44,12 @@ from typing import TYPE_CHECKING
 from typing import Any
 
 from numpy import array
+from numpy.random import default_rng
 
 from benchmarks import baselines
 from benchmarks.baselines import BudgetedCounter
 from benchmarks.baselines import Result
+from benchmarks.baselines import initial_design_seeded
 from benchmarks.baselines import run_box_subdivision
 from benchmarks.baselines import run_swept_box_subdivision
 from benchmarks.problems import Counter
@@ -217,6 +219,87 @@ def _master_replaced(mode: str, seed: int) -> Iterator[None]:
         core.OuterApproximationOptimizer._solve_milp = original
 
 
+def run_seeded(
+    problem: Problem, dimension: int, seed: int, budget: int, name: str = "seeded"
+) -> Result:
+    """Run the configuration with its initial boxes drawn from the starting point.
+
+    Args:
+        problem: The problem.
+        dimension: The number of design variables.
+        seed: The seed of the starting point and of the initial design.
+        budget: The budget in equivalent evaluations.
+        name: The name of the variant.
+
+    Returns:
+        The outcome of the run.
+    """
+    n_subdivisions = 10 if dimension == 5 else 0
+    result = run_swept_box_subdivision(
+        problem, dimension, seed, budget, True, n_subdivisions=n_subdivisions
+    )
+    return replace(result, method=name)
+
+
+def run_restarted(
+    problem: Problem, dimension: int, seed: int, budget: int, name: str = "restarted"
+) -> Result:
+    """Run the configuration again from random points until the budget is spent.
+
+    The first run is that of the configuration. When a run stops on its own
+    criteria before the budget is spent, the next one starts from a point drawn
+    at random in the bounds, with its initial boxes drawn with another seed, and
+    the runs share the budget.
+
+    Args:
+        problem: The problem.
+        dimension: The number of design variables.
+        seed: The seed of the starting point.
+        budget: The budget in equivalent evaluations.
+        name: The name of the variant.
+
+    Returns:
+        The outcome of the runs.
+    """
+    n_subdivisions = 10 if dimension == 5 else 0
+    counter = BudgetedCounter(problem, dimension, budget, True)
+    restart = 0
+    ends = []
+    while counter.cost(dimension, True) < budget:
+        spent = counter.cost(dimension, True)
+        if restart == 0:
+            run_swept_box_subdivision(
+                problem,
+                dimension,
+                seed,
+                budget,
+                True,
+                n_subdivisions=n_subdivisions,
+                counter=counter,
+            )
+        else:
+            restart_seed = 1000 * seed + restart
+            start = default_rng(restart_seed).uniform(
+                problem.lower_bound, problem.upper_bound, dimension
+            )
+            run_swept_box_subdivision(
+                problem,
+                dimension,
+                seed,
+                budget,
+                True,
+                n_subdivisions=n_subdivisions,
+                counter=counter,
+                start=start,
+                design_seed=restart_seed,
+            )
+        ends.append(min(counter.cost(dimension, True), budget))
+        if ends[-1] == spent:
+            break
+        restart += 1
+    return replace(_result(name, problem, dimension, seed, counter), ends=tuple(ends))
+
+
 def run_ablation(
     mode: str, problem: Problem, dimension: int, seed: int, budget: int
 ) -> Result:
@@ -376,6 +459,13 @@ EUCLIDEAN_DIAMETER = {
 }
 """The Euclidean trust region starting at the diameter of the subdivision."""
 
+MASTER_TIME_LIMIT = 600_000
+"""The time limit of each solve of the master by HiGHS, in milliseconds.
+
+The limit of the nodes bounds no time spent at the root, where the linear problem
+of the master can stall near the minimizer of the Griewank function.
+"""
+
 EUCLIDEAN_NEAREST = {
     "trust_region_metric": "euclidean",
     "trust_region_anchor": "nearest",
@@ -385,7 +475,31 @@ EUCLIDEAN_NEAREST = {
 
 VARIANTS: dict[str, tuple[str, Callable[[Problem, int, int, int], Result]]] = {
     "swept": ("swept, 4 probes", partial(run_swept, "swept")),
+    **{
+        f"{correction}_{shrink}_{stop}": (
+            (
+                f"swept, 4 probes, {correction} correction of the cuts, shrink after"
+                f" {shrink} and stop after {stop} stalled iterations"
+            ),
+            partial(
+                run_swept,
+                f"{correction}_{shrink}_{stop}",
+                sweep={
+                    "adaptive_correction": correction,
+                    "stall_before_shrink": shrink,
+                    "stall_before_stop": stop,
+                },
+            ),
+        )
+        for correction in ("selection", "hamming")
+        for shrink, stop in ((3, 10), (6, 20), (10, 30))
+    },
     "margin_100": ("calibrated, margin 100", run_calibrated),
+    "seeded": ("configuration, initial boxes seeded by the start", run_seeded),
+    "restarted": (
+        "configuration, restarted until the budget is spent",
+        run_restarted,
+    ),
     "probes_8": (
         "swept, 8 probes",
         partial(run_swept, "probes_8", n_parallel_points=8),
@@ -563,14 +677,22 @@ def _screening_variants() -> dict[str, tuple[str, Callable[..., Result]]]:
             "swept, 10 per variable, HiGHS, 1000 nodes",
             {
                 "n_subdivisions": 10,
-                "sweep": {"master_milp_solver": "highs", "master_node_limit": 1000},
+                "sweep": {
+                    "master_milp_solver": "highs",
+                    "master_node_limit": 1000,
+                    "master_time_limit": MASTER_TIME_LIMIT,
+                },
             },
         ),
         "euclidean_diameter_nodes": (
             "swept, Euclidean, diameter, HiGHS, 1000 nodes",
             {
                 "trust_region": EUCLIDEAN_DIAMETER,
-                "sweep": {"master_milp_solver": "highs", "master_node_limit": 1000},
+                "sweep": {
+                    "master_milp_solver": "highs",
+                    "master_node_limit": 1000,
+                    "master_time_limit": MASTER_TIME_LIMIT,
+                },
             },
         ),
         "density_10_euclidean_diameter_nodes": (
@@ -578,7 +700,11 @@ def _screening_variants() -> dict[str, tuple[str, Callable[..., Result]]]:
             {
                 "n_subdivisions": 10,
                 "trust_region": EUCLIDEAN_DIAMETER,
-                "sweep": {"master_milp_solver": "highs", "master_node_limit": 1000},
+                "sweep": {
+                    "master_milp_solver": "highs",
+                    "master_node_limit": 1000,
+                    "master_time_limit": MASTER_TIME_LIMIT,
+                },
             },
         ),
         "density_10_triangular_10": (
@@ -612,6 +738,10 @@ def run(
     """
     logging.disable(logging.CRITICAL)
     try:
-        return VARIANTS[variant][1](problem, dimension, seed, budget)
+        # The runners which build their scenarios themselves, such as the deep
+        # hierarchy, draw their initial boxes with the seed of the starting
+        # point too.
+        with initial_design_seeded(seed):
+            return VARIANTS[variant][1](problem, dimension, seed, budget)
     finally:
         logging.disable(logging.NOTSET)

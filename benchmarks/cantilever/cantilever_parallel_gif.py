@@ -26,11 +26,22 @@ from the GGP repository, with the preset the run used:
     python <this repository>/benchmarks/cantilever/cantilever_parallel_gif.py \
         <record prefix> benchmarks/box_subdivision_mna/mma_mna.json \
         <this repository>/docs/_static/figures --preset short_cantilever_mna
+
+A run of ``ggp_study.py`` is read instead from its cache of analyses, in the
+order they were made, with the log of the run giving the sub-problems of each
+round of the master:
+
+    python <this repository>/benchmarks/cantilever/cantilever_parallel_gif.py \
+        box_low.cache.bin \
+        <this repository>/benchmarks/shards/ggp-cantilever-mna/mma.json \
+        <this repository>/docs/_static/figures --preset short_cantilever_mna \
+        --log box_low.log
 """
 
 from __future__ import annotations
 
 import json
+import re
 import sys
 from io import BytesIO
 from pathlib import Path
@@ -74,6 +85,41 @@ def load(prefix: str) -> list[np.ndarray]:
     return streams
 
 
+def read_cache(path: Path, n_elements: int) -> np.ndarray:
+    """Return the analyses of a cache of ``ggp_study.py`` as the rows of a stream.
+
+    A record of the cache is the design, the objective, the volume constraint
+    and the gradient with respect to the element densities; a row of a stream is
+    the time, the objective, the volume and the design. The time is replaced by
+    the rank of the analysis.
+    """
+    n_x = 18 * sc2d.VPC
+    data = np.fromfile(path, dtype=np.float64)
+    width = n_x + 2 + n_elements
+    records = data[: data.size // width * width].reshape(-1, width)
+    return np.column_stack((
+        np.arange(len(records), dtype=float),
+        records[:, n_x : n_x + 2],
+        records[:, :n_x],
+    ))
+
+
+def round_sizes(log: Path) -> list[int]:
+    """Return the number of sub-problems of each round of the master in a log."""
+    pattern = re.compile(r"Start sub_problem execution|: iteration \d+$")
+    sizes, count = [], 0
+    for line in log.read_text().splitlines():
+        match = pattern.search(line)
+        if match is None:
+            continue
+        if match.group().startswith("Start"):
+            count += 1
+        else:
+            sizes.append(count)
+            count = 0
+    return [*sizes, count] if count else sizes
+
+
 def box_starts(x: np.ndarray, split: np.ndarray) -> list[int]:
     """Return the index of the first design of each box of one process."""
     poses = x[:, split]
@@ -110,6 +156,11 @@ def main() -> None:  # noqa: C901, PLR0915
         index = sys.argv.index("--preset")
         preset = sys.argv[index + 1]
         del sys.argv[index : index + 2]
+    log = None
+    if "--log" in sys.argv:
+        index = sys.argv.index("--log")
+        log = Path(sys.argv[index + 1])
+        del sys.argv[index : index + 2]
     prefix, mma_path, out = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
     sc2d.select_preset(preset)
     spec = sc2d.load_spec()
@@ -119,7 +170,8 @@ def main() -> None:  # noqa: C901, PLR0915
 
     # Every solve of every process, in the order they happened, with its box.
     boxes = []
-    for stream in load(prefix):
+    streams = load(prefix) if log is None else [read_cache(Path(prefix), len(coords))]
+    for stream in streams:
         starts = box_starts(stream[:, 3:], split)
         for start, end in zip(starts, [*starts[1:], len(stream)], strict=True):
             boxes.append(stream[start:end])
@@ -143,11 +195,18 @@ def main() -> None:  # noqa: C901, PLR0915
 
     # The boxes of a round start together, those of the next once all are
     # solved; the first box is the master's start, a round of its own.
-    rounds = [[0]]
-    for number in range(1, len(boxes)):
-        if boxes[number][0, 0] - boxes[rounds[-1][0]][0, 0] > ROUND_GAP:
-            rounds.append([])
-        rounds[-1].append(number)
+    if log is None:
+        rounds = [[0]]
+        for number in range(1, len(boxes)):
+            if boxes[number][0, 0] - boxes[rounds[-1][0]][0, 0] > ROUND_GAP:
+                rounds.append([])
+            rounds[-1].append(number)
+    else:
+        rounds, number = [], 0
+        for size in round_sizes(log):
+            rounds.append(list(range(number, min(number + size, len(boxes)))))
+            number += size
+        rounds = [members for members in rounds if members]
 
     # The last solve of each box, to frame a round from its first start to it.
     last = {
@@ -165,9 +224,13 @@ def main() -> None:  # noqa: C901, PLR0915
         frames.extend((number, members, int(step)) for step in steps)
 
     mma = json.loads(mma_path.read_text())
-    mma_best = best_feasible(
-        np.asarray(mma["history"])[1::2], np.asarray(mma["volume_history"])[1::2]
-    )
+    if "history" in mma:
+        mma_best = best_feasible(
+            np.asarray(mma["history"])[1::2], np.asarray(mma["volume_history"])[1::2]
+        )
+    else:
+        # A record of ggp_study.py keeps the best feasible objective, log(C + 1).
+        mma_best = np.expm1(np.asarray(mma["best"]))
     designs = np.arange(1, len(rows) + 1)
 
     images = {}

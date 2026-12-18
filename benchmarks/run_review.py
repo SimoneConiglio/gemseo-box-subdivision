@@ -98,6 +98,11 @@ def main() -> None:
             dimension, METHODS, seeds=SEEDS, cache=CACHE / f"review-{dimension}.jsonl"
         )
         print(f"{dimension} variables: {len(results)} runs", flush=True)  # noqa: T201
+        if not (CACHE / f"{dimension}.jsonl").exists():
+            # The runs of the configuration are those of the step baselines,
+            # which may run on another machine: compared once they are there.
+            print(f"{dimension} variables: runs of the step baselines missing")  # noqa: T201
+            continue
         runs = [
             json.loads(line)
             for name in (f"{dimension}.jsonl", f"review-{dimension}.jsonl")

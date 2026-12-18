@@ -127,16 +127,24 @@ def _table(runs: list[dict], targets: dict, dimension: int) -> dict:
     return table
 
 
-def _summary(table: dict, methods: tuple[str, ...]) -> dict:
-    """Return the success, the median distance and cost, and the mean area."""
+def _summary(
+    table: dict, methods: tuple[str, ...], problems: tuple[str, ...] | None = None
+) -> dict:
+    """Return the success, the median distance and cost, and the mean area.
+
+    Args:
+        table: The outcome of each run, by method, problem and seed.
+        methods: The methods.
+        problems: The problems; if ``None``, :data:`data_profiles.PROBLEM_NAMES`.
+
+    Returns:
+        The summary of each method that ran on every problem and seed.
+    """
+    problems = data_profiles.PROBLEM_NAMES if problems is None else problems
     return {
         method: {
-            "area": sum(
-                table[method, p, s]["area"]
-                for p in data_profiles.PROBLEM_NAMES
-                for s in SEEDS
-            )
-            / (len(data_profiles.PROBLEM_NAMES) * len(SEEDS)),
+            "area": sum(table[method, p, s]["area"] for p in problems for s in SEEDS)
+            / (len(problems) * len(SEEDS)),
             **{
                 problem: {
                     "reached": sum(table[method, problem, s]["reached"] for s in SEEDS),
@@ -147,13 +155,46 @@ def _summary(table: dict, methods: tuple[str, ...]) -> dict:
                         table[method, problem, s]["cost"] for s in SEEDS
                     ),
                 }
-                for problem in data_profiles.PROBLEM_NAMES
+                for problem in problems
             },
         }
         for method in methods
-        if all(
-            (method, p, s) in table for p in data_profiles.PROBLEM_NAMES for s in SEEDS
-        )
+        if all((method, p, s) in table for p in problems for s in SEEDS)
+    }
+
+
+EASY = ("griewank",)
+"""The problems that become easier for local searches as the dimension grows.
+
+The Griewank function (Locatelli, 2003); the summaries are also given
+without them.
+"""
+
+
+def without_easy(
+    table: dict, reference: str, methods: tuple[str, ...]
+) -> dict[str, object]:
+    """Return the summary and the differences of areas without :data:`EASY`.
+
+    The targets are those of all the problems.
+
+    Args:
+        table: The outcome of each run, by method, problem and seed.
+        reference: The method compared with the others.
+        methods: The methods.
+
+    Returns:
+        The problems, the summary and the differences of the areas.
+    """
+    problems = tuple(p for p in data_profiles.PROBLEM_NAMES if p not in EASY)
+    summary = _summary(table, methods, problems)
+    others = tuple(m for m in summary if m != reference)
+    return {
+        "problems": list(problems),
+        "summary": summary,
+        "areas": compare_areas(table, reference, others, problems)
+        if reference in summary
+        else [],
     }
 
 
@@ -224,6 +265,7 @@ def _collect(dimension: int, cache=None) -> list:  # noqa: ANN001
         returncode = _run_capped([sys.executable, "-c", code])
         if returncode == 0:
             return None
+        print(f"{task}: return code {returncode}", file=sys.stderr, flush=True)  # noqa: T201
         if returncode is None:
             # Stopped at the time cap: SCIP would not be faster.
             return (dimension, *task)
@@ -249,6 +291,39 @@ def _collect(dimension: int, cache=None) -> list:  # noqa: ANN001
         aborts += [list(a) for a in executor.map(run, tasks) if a is not None]
     ABORTS.write_text(json.dumps(aborts) + "\n")
     return _finished(cache)
+
+
+def retry_aborts(dimension: int, cache, timeout: float, memory: int | None) -> list:  # noqa: ANN001
+    """Make again the aborted runs of :data:`METHODS`, with other caps.
+
+    The aborts of the methods on :data:`data_profiles.PROBLEM_NAMES` are removed
+    from :data:`ABORTS`, and the runs are made again, each with the wall time
+    ``timeout`` and the address space ``memory``; a run aborting again is recorded
+    in :data:`ABORTS` again.
+
+    Args:
+        dimension: The number of design variables.
+        cache: The file of the runs.
+        timeout: The wall time after which a run is stopped.
+        memory: The address space a run may take; if ``None``, no limit.
+
+    Returns:
+        The outcome of every run that finished.
+    """
+    global RUN_TIMEOUT, RUN_MEMORY  # noqa: PLW0603
+    aborts = json.loads(ABORTS.read_text()) if ABORTS.exists() else []
+    kept = [
+        abort
+        for abort in aborts
+        if not (
+            abort[0] == dimension
+            and abort[1] in METHODS
+            and abort[2] in data_profiles.PROBLEM_NAMES
+        )
+    ]
+    ABORTS.write_text(json.dumps(kept) + "\n")
+    RUN_TIMEOUT, RUN_MEMORY = timeout, memory
+    return _collect(dimension, cache)
 
 
 def _run_capped(command: list[str]) -> int | None:
@@ -328,7 +403,7 @@ def main() -> None:
     """Run every method in 10 and 20 variables and write the summaries."""
     logging.disable(logging.CRITICAL)
     warnings.simplefilter("ignore")
-    output = {"5": _five_variables()}
+    output = {}
     for dimension in DIMENSIONS:
         results = _collect(dimension)
         print(f"{dimension} variables: {len(results)} runs", flush=True)  # noqa: T201
@@ -350,8 +425,16 @@ def main() -> None:
             "summary": _summary(table, METHODS),
             "tests": tests,
             "areas": areas,
+            "without_easy": without_easy(table, REFERENCE, METHODS),
         }
         _print(output[str(dimension)], dimension)
+    if all((CACHE / name).exists() for name in ("5.jsonl", "review-5.jsonl")):
+        output = {"5": _five_variables(), **output}
+    else:
+        # The runs in five variables are those of the steps baselines and
+        # review, which may run on another machine: the summary is then written
+        # without them, and complete once their runs are in the cache.
+        print("five variables: runs of the steps baselines and review missing")  # noqa: T201
     OUTPUT.write_text(json.dumps(output, indent=1) + "\n", encoding="utf-8")
 
 

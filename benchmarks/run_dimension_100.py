@@ -66,13 +66,6 @@ GROUPS = {
         ("cmaes", "ipop_cmaes", "multistart", "mlsl", "direct", "direct_global"),
         data_profiles.PROBLEM_NAMES,
     ),
-    # The configuration of the rest of the study, ten subdivisions per variable,
-    # i.e. 1000 binary variables, and the Hamming trust region, with the master
-    # solved as the reference is, by HiGHS limited to 1000 nodes.
-    5: (("density_10_nodes",), ("rastrigin",)),
-    6: (("density_10_nodes",), ("ackley",)),
-    7: (("density_10_nodes",), ("styblinski_tang",)),
-    8: (("density_10_nodes",), ("griewank",)),
 }
 """The methods and problems of each group, of similar cost, one per machine."""
 
@@ -81,6 +74,12 @@ RUN_TIMEOUT = 2 * 3600.0
 
 RUN_MEMORY = 6 * 2**30
 """The address space a run may take, beyond which it fails."""
+
+RETRY_TIMEOUT = 4 * RUN_TIMEOUT
+"""The wall time of a run made again after aborting."""
+
+RETRY_MEMORY = 12 * 2**30
+"""The address space of a run made again after aborting."""
 
 SHARDS = Path(__file__).parent / "shards"
 """The directory of the runs."""
@@ -108,11 +107,13 @@ def _setup(methods: tuple[str, ...]) -> None:
     run_dimensions.RUN_MEMORY = RUN_MEMORY
 
 
-def run(group: int) -> None:
+def run(group: int, retry: bool = False) -> None:
     """Make the missing runs of a group.
 
     Args:
         group: The group.
+        retry: Whether to make again the aborted runs, with :data:`RETRY_TIMEOUT`
+            and :data:`RETRY_MEMORY`.
     """
     # Read by the processes making the runs.
     os.environ["BENCHMARK_COMPACT_HISTORY"] = "1"
@@ -128,7 +129,12 @@ def run(group: int) -> None:
         stem = cache.with_suffix("")
         run_dimensions.ABORTS = stem.with_name(f"{stem.name}-aborts.json")
         run_dimensions.SCIP_RUNS = stem.with_name(f"{stem.name}-scip.jsonl")
-        results = run_dimensions._collect(DIMENSION, cache)  # noqa: SLF001
+        if retry:
+            results = run_dimensions.retry_aborts(
+                DIMENSION, cache, RETRY_TIMEOUT, RETRY_MEMORY
+            )
+        else:
+            results = run_dimensions._collect(DIMENSION, cache)  # noqa: SLF001
         print(f"{method}: {len(results)} runs", flush=True)  # noqa: T201
 
 
@@ -178,6 +184,7 @@ def summary() -> None:
                 f"{REFERENCE} minus {entry['baseline']:>14}: "
                 f"{entry['difference']:+.3f} [{low:+.3f}, {high:+.3f}]"
             )
+    output["without_easy"] = run_dimensions.without_easy(table, REFERENCE, complete)
     OUTPUT.write_text(json.dumps(output, indent=1) + "\n", encoding="utf-8")
 
 
@@ -187,12 +194,13 @@ def main() -> None:
     commands = parser.add_subparsers(dest="command", required=True)
     runner = commands.add_parser("run")
     runner.add_argument("--group", type=int, choices=GROUPS, required=True)
+    runner.add_argument("--retry", action="store_true")
     commands.add_parser("summary")
     arguments = parser.parse_args()
     if arguments.command == "summary":
         summary()
     else:
-        run(arguments.group)
+        run(arguments.group, arguments.retry)
 
 
 if __name__ == "__main__":
