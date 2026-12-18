@@ -33,6 +33,12 @@ and this project adheres to
 - The initial design of the master keeps its distinct boxes where the
   mixed-integer problem replacing a repeated box has no solution, instead of
   failing.
+- The master solved by CBC through OR-Tools gives each variable the type of its
+  design space: the epigraph variable was integer once the best value was a
+  whole number, such as the minimum 0 of the Rastrigin and Griewank functions,
+  which rounded the lower bound of the master up. The coefficients negligible
+  beside the largest of their row are dropped, CBC aborting the process on
+  them.
 
 ## 0.4.0 (2026-12-08)
 
