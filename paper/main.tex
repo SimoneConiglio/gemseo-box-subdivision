@@ -712,8 +712,8 @@ discipline computes $x(\xi,\alpha)$ with its analytic Jacobian. The
 sub-problems are solved by SLSQP \citep{kraft1988} for the analytic problems and
 by MMA \citep{svanberg1987,gemseomma} for the topology optimization problem, and
 the master problems by CBC through OR-Tools, without time limit, or, in the
-configuration for high dimensions of Online Resource~1, by HiGHS \citep{huangfu2018} through
-SciPy.
+configuration for high dimensions of Online Resource~1 in one hundred dimensions, by HiGHS
+\citep{huangfu2018} through SciPy, limited to $1000$ nodes and ten minutes per solve.
 
 The initial boxes, one per probe, are those of a Latin hypercube design
 \citep{mckay1979} over the interval indices, optimized by simulated annealing
@@ -1073,7 +1073,7 @@ method reaches the minimum of the Lunacek function from two starting points and
 of no other non-separable problem. In two dimensions, where the method and
 DIRECT reach the minimum of the Rastrigin, Ackley and Styblinski--Tang functions
 from nineteen or twenty starting points, and in one hundred dimensions, with a
-configuration selected for high dimensions, the results are given in Online Resource~1, \emph{Comparison with the baselines in two and five dimensions} and \emph{Trend with the dimension and configuration for high dimensions}.
+configuration selected for high dimensions, the results are given in Online Resource~1, \emph{Comparison with the baselines in two and five dimensions} and \emph{Trend with the dimension and configuration for high dimensions}. In one hundred dimensions, this configuration reaches no optimum; its area over the Rastrigin, Ackley, Styblinski--Tang and Griewank functions is smaller than those of CMA-ES and IPOP-CMA-ES, which reach the optima of the Ackley and Griewank functions from every starting point, and its distances to the optima of the Rastrigin and Styblinski--Tang functions are the smallest. Without the Griewank function, which becomes easier for local searches as the dimension grows \citep{locatelli2003}, its area is larger than those of all baselines.
 \subsection{Setting of the safeguard (Q3)}\label{sec:sweep-results}
 
 A calibrated margin $\delta$ has to match the range of the objective: on the
