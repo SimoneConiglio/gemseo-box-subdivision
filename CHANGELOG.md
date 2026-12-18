@@ -38,6 +38,16 @@ and this project adheres to
   of the master imposed on a selection of the visited boxes, the most violated
   first (`"selection"`), with a least-distance problem solved by non-negative
   least squares where they cannot all be met.
+- The settings `stall_before_shrink` and `stall_before_stop` of
+  `BoxSubdivisionSettings`, passed to the master as
+  `step_decreasing_activation` and `upper_bound_stall`: the iterations without
+  improvement after which the trust region shrinks, six by default, and after
+  which the run stops, twenty by default.
+
+### Changed
+
+- The trust region of the master shrinks after six iterations without
+  improvement instead of three, and the run stops after twenty instead of ten.
 
 ### Fixed
 
