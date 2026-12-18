@@ -12,6 +12,7 @@ repos:
       # !! prefix is specific to mkdocs
       exclude: mkdocs.yml
     - id: check-added-large-files
+      exclude: ^talk/
     - id: check-json
     - id: pretty-format-json
       args: [

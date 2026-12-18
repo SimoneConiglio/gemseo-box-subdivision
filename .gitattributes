@@ -13,6 +13,7 @@
 *.hdf5 binary
 *.idx binary
 *.jpg binary
+*.mp4 binary
 *.npy binary
 *.out binary
 *.pack binary
