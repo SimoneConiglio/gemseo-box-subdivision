@@ -1,0 +1,351 @@
+# Copyright 2026 Simone Coniglio
+#
+# This program is free software; you can redistribute it and/or
+# modify it under the terms of the GNU Lesser General Public
+# License version 3 as published by the Free Software Foundation.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# Lesser General Public License for more details.
+#
+# You should have received a copy of the GNU Lesser General Public License
+# along with this program; if not, write to the Free Software Foundation,
+# Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+r"""Make the adaptive convexification of the master satisfy its inequalities.
+
+The adaptive convexification corrects the slope $s_k$ of the cut at each design
+$\alpha_k$ of the history so that the cut passes below every other design
+$\alpha_j$ by the convexity margin $m$:
+
+$$f_k + (s_k - c_k) \cdot (\alpha_j - \alpha_k) \le f_j - m
+\quad\Longleftrightarrow\quad
+c_k \cdot (\alpha_j - \alpha_k) \ge r_{kj}
+= s_k \cdot (\alpha_j - \alpha_k) - (f_j - f_k) + m.$$
+
+The master writes the correction as $c_k = \Delta_k \delta$, with $\Delta_k$ the
+matrix of the differences $\alpha_j - \alpha_k$, sets the negative $r_{kj}$ to
+zero and solves $\Delta_k^\top \Delta_k \delta = r_k$ in the least-squares sense.
+With more designs than binaries, the system is overdetermined and its
+least-squares solution leaves inequalities violated: the cut then passes above
+designs it has evaluated.
+
+The correction of the master is kept for every cut it makes pass below every
+other design by the margin. For the other cuts, the equalities of the master are
+asked on a selection of the designs only: the most violated design first, then,
+while an inequality is violated, the most violated one, with at most as many
+designs as binaries. The correction is the least one meeting the equalities of
+the selection; the designs left out are dominated by the selection, their
+inequalities holding. Where the equalities of a selection cannot all be met,
+the correction is the smallest one satisfying the inequalities,
+$\min \|c_k\|$ subject to $\Delta_k^\top c_k \ge r_k$, a least-distance problem
+solved exactly by non-negative least squares (Lawson and Hanson, *Solving Least
+Squares Problems*, 1974, chapter 23). The designs equal to $\alpha_k$ give no
+inequality and are left out. The least-distance problem always has a solution:
+for distinct one-hot designs with as many ones each, $c_k = -M \alpha_k$
+satisfies every inequality for $M$ large enough. Where the cut already satisfies
+them all, the slope is kept.
+
+Within :func:`correction` with the mode ``"hamming"``, the cuts missing a
+design are corrected by $c_k = -t \alpha_k$ instead, $t$ being the least that
+satisfies every inequality: the cut is lowered by $t$ for each binary of
+$\alpha_k$ a design changes, at the designs not evaluated too.
+
+The bilateral adaptation of the master, which asks for the equalities, is left
+to the master. The correction applies within :func:`installed` only.
+"""
+
+from __future__ import annotations
+
+from contextlib import contextmanager
+from typing import TYPE_CHECKING
+from typing import Any
+
+from gemseo_bilevel_outer_approximation.algos.opt.core.outer_approximation_optimizer import (  # noqa: E501
+    OuterApproximationOptimizer,
+)
+from numpy import abs as np_abs
+from numpy import any as np_any
+from numpy import argmax
+from numpy import array
+from numpy import asarray
+from numpy import maximum
+from numpy import ndarray
+from numpy import vstack
+from numpy import zeros
+from numpy.linalg import lstsq as numpy_lstsq
+from scipy.optimize import nnls
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+    from collections.abc import Iterator
+
+_NAME = "_update_sensitivities_wt_secant_method"
+"""The method of the master computing the corrected slopes."""
+
+_original = getattr(OuterApproximationOptimizer, _NAME)
+"""The method of the master."""
+
+_TOLERANCE = 1e-9
+"""The violation tolerated, relative to the largest right-hand side."""
+
+
+def least_distance(matrix: ndarray, bounds: ndarray) -> ndarray:
+    r"""Return the vector of least norm satisfying linear inequalities.
+
+    The solution scales with the right-hand side, which is therefore divided by
+    its largest magnitude before the solve and the solution multiplied by it
+    after: the test of infeasibility, on the last residual, is then relative.
+
+    Args:
+        matrix: The matrix $G$ of the inequalities, one row per inequality.
+        bounds: Their right-hand side $h$, with at least one positive entry.
+
+    Returns:
+        The solution of $\min \|x\|$ subject to $G x \ge h$.
+
+    Raises:
+        ValueError: When the inequalities have no solution.
+    """
+    n_rows, n_columns = matrix.shape
+    scale = np_abs(bounds).max()
+    system = vstack([matrix.T, bounds[None, :] / scale])
+    target = zeros(n_columns + 1)
+    target[-1] = 1.0
+    weights, _ = nnls(system, target, maxiter=50 * (n_columns + 1 + n_rows))
+    residual = system @ weights - target
+    if abs(residual[-1]) < 1e-12:  # noqa: PLR2004
+        msg = "The inequalities of the convexification have no solution."
+        raise ValueError(msg)
+
+    return -scale * residual[:n_columns] / residual[-1]
+
+
+def _violations(differences: ndarray, bounds: ndarray, correction: ndarray) -> ndarray:
+    """Return by how much a correction misses each inequality, zero if it holds."""
+    return bounds - differences @ correction
+
+
+def _selected_correction(differences: ndarray, bounds: ndarray) -> ndarray:
+    """Return a correction meeting every inequality from equalities on a few.
+
+    The designs are selected one at a time, the most violated first, and the
+    correction is the least one meeting the equalities of the master on the
+    selection; the others are dominated once they hold. The selection never
+    holds more designs than binaries. Where its equalities cannot all be met,
+    the correction is the least one meeting the inequalities,
+    :func:`least_distance`, which always exists.
+
+    Args:
+        differences: The differences of the designs with the one of the cut.
+        bounds: The right-hand sides of the inequalities.
+
+    Returns:
+        The correction.
+    """
+    tolerance = _TOLERANCE * max(1.0, float(np_abs(bounds).max()))
+    selection = [int(argmax(bounds))]
+    while len(selection) <= differences.shape[1]:
+        matrix = differences[selection]
+        target = maximum(bounds[selection], 0.0)
+        correction = numpy_lstsq(matrix, target, rcond=None)[0]
+        if np_abs(matrix @ correction - target).max() > tolerance:
+            break
+
+        violations = _violations(differences, bounds, correction)
+        worst = int(argmax(violations))
+        if violations[worst] <= tolerance:
+            return correction
+
+        if worst in selection:
+            break
+
+        selection.append(worst)
+
+    return least_distance(differences, bounds)
+
+
+def _hamming_correction(
+    differences: ndarray, bounds: ndarray, design: ndarray
+) -> ndarray:
+    r"""Return the least multiple of the design meeting every inequality.
+
+    The correction is $c = -t \alpha_k$: it lowers the cut at any design
+    $\alpha$ by $t \alpha_k \\cdot (\alpha_k - \alpha)$, the number of ones of
+    $\alpha_k$ that $\alpha$ does not have, at the designs not evaluated too, so
+    that a margin growing without bound lowers the cut everywhere but at
+    $\alpha_k$. Where a design has every one of $\alpha_k$, no multiple lowers
+    the cut there, and the correction is :func:`least_distance`, as it is where
+    the multiple leaves an inequality violated, which designs that are not
+    one-hot allow.
+
+    Args:
+        differences: The differences of the designs with the one of the cut.
+        bounds: The right-hand sides of the inequalities.
+        design: The design of the cut.
+
+    Returns:
+        The correction.
+    """
+    distances = -(differences @ design)
+    violated = bounds > 0.0
+    if (distances[violated] <= 0.0).any():
+        return least_distance(differences, bounds)
+
+    correction = -float((bounds[violated] / distances[violated]).max()) * design
+    tolerance = _TOLERANCE * max(1.0, float(np_abs(bounds).max()))
+    if _violations(differences, bounds, correction).max() > tolerance:
+        return least_distance(differences, bounds)
+
+    return correction
+
+
+def corrected_slopes(
+    alpha_hist: Iterable[ndarray],
+    slopes_hist: Iterable[ndarray],
+    fopt_hist: Iterable[float],
+    min_dfk: float,
+    master_slopes: Iterable[ndarray] | None = None,
+    mode: str = "selection",
+) -> list[ndarray]:
+    """Return the slopes corrected so that each cut passes below the others.
+
+    Args:
+        alpha_hist: The designs.
+        slopes_hist: The slopes of the cuts at the designs.
+        fopt_hist: The values of the objective at the designs.
+        min_dfk: The convexity margin.
+        master_slopes: The slopes corrected by the master, kept for the cuts
+            they make pass below every other design by the margin.
+            If ``None``, every cut is corrected by :func:`_selected_correction`.
+            Used by the ``"selection"`` mode only.
+        mode: The correction of the cuts missing a design by the margin,
+            ``"selection"``, see :func:`_selected_correction`, or ``"hamming"``,
+            see :func:`_hamming_correction`.
+
+    Returns:
+        The corrected slopes, each with the shape of its slope.
+    """
+    designs = array([asarray(alpha).real.ravel() for alpha in alpha_hist])
+    values = asarray([float(asarray(value).real) for value in fopt_hist])
+    master_slopes = None if master_slopes is None else list(master_slopes)
+    corrected = []
+    for k, slope in enumerate(slopes_hist):
+        slope = asarray(slope).real
+        flat = slope.ravel()
+        differences = designs - designs[k]
+        # Binary designs: their differences are exact.
+        kept = np_any(differences != 0.0, axis=1)  # noqa: RUF069
+        differences = differences[kept]
+        bounds = differences @ flat - (values[kept] - values[k]) + min_dfk
+        if not bounds.size or (bounds <= 0.0).all():
+            corrected.append(slope.copy())
+            continue
+
+        if mode == "hamming":
+            correction = _hamming_correction(differences, bounds, designs[k])
+            corrected.append((flat - correction).reshape(slope.shape))
+            continue
+
+        if master_slopes is not None:
+            master = asarray(master_slopes[k]).real.reshape(slope.shape)
+            tolerance = _TOLERANCE * max(1.0, float(np_abs(bounds).max()))
+            missed = _violations(differences, bounds, flat - master.ravel())
+            if missed.max() <= tolerance:
+                corrected.append(master)
+                continue
+
+        correction = _selected_correction(differences, bounds)
+        corrected.append((flat - correction).reshape(slope.shape))
+
+    return corrected
+
+
+def _update_sensitivities_wt_secant_method(
+    self: OuterApproximationOptimizer,
+    alpha_hist: Iterable[ndarray],
+    slopes_hist: Iterable[ndarray],
+    fopt_hist: Iterable[float],
+    min_dfk: float,
+) -> Any:
+    """Correct the slopes as the master does, unless a cut misses a design.
+
+    Args:
+        self: The master.
+        alpha_hist: The designs.
+        slopes_hist: The slopes of the cuts at the designs.
+        fopt_hist: The values of the objective at the designs.
+        min_dfk: The convexity margin.
+
+    Returns:
+        The corrected slopes.
+    """
+    if _mode == "hamming" and not self.use_bilateral_adaptation:
+        return corrected_slopes(
+            alpha_hist, slopes_hist, fopt_hist, min_dfk, mode="hamming"
+        )
+
+    master = _original(self, alpha_hist, slopes_hist, fopt_hist, min_dfk)
+    if self.use_bilateral_adaptation:
+        return master
+
+    return corrected_slopes(alpha_hist, slopes_hist, fopt_hist, min_dfk, master)
+
+
+_depth = 0
+"""How many :func:`installed` contexts are open."""
+
+MODES = ("selection", "hamming")
+"""The corrections of the cuts missing a design by the margin."""
+
+_mode = "hamming"
+"""The correction applied, one of :data:`MODES`."""
+
+
+@contextmanager
+def correction(mode: str) -> Iterator[None]:
+    """Correct the cuts missing a design by the margin as ``mode`` says.
+
+    Args:
+        mode: One of :data:`MODES`.
+
+    Yields:
+        Nothing.
+
+    Raises:
+        ValueError: When the mode is unknown.
+    """
+    global _mode  # noqa: PLW0603
+    if mode not in MODES:
+        msg = f"The correction must be one of {list(MODES)}; got {mode!r}."
+        raise ValueError(msg)
+
+    previous, _mode = _mode, mode
+    try:
+        yield
+    finally:
+        _mode = previous
+
+
+@contextmanager
+def installed() -> Iterator[None]:
+    """Make the master correct its slopes with :func:`corrected_slopes`.
+
+    The contexts nest: the method of the master is restored when the outermost
+    one closes.
+
+    Yields:
+        Nothing.
+    """
+    global _depth  # noqa: PLW0603
+    if not _depth:
+        setattr(
+            OuterApproximationOptimizer, _NAME, _update_sensitivities_wt_secant_method
+        )
+    _depth += 1
+    try:
+        yield
+    finally:
+        _depth -= 1
+        if not _depth:
+            setattr(OuterApproximationOptimizer, _NAME, _original)
