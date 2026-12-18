@@ -19,7 +19,8 @@ changes made.
 the method were made and every experiment of the paper was run again; they
 are described in the last section, *Final changes*. The numbers quoted in the
 answers are those of the intermediate version; the final values, which differ,
-are those of the revised manuscript and of the last section. Section, table and figure numbers refer to the revised
+are those of the revised manuscript and of the last section. Section, table and
+figure numbers refer to the revised
 manuscript; those prefixed with S refer to Online Resource 1. The new runs are
 made by `benchmarks/run_round3.py` and summarized in
 `docs/_static/round3.json`.
@@ -218,7 +219,8 @@ significantly on no problem.
 The trust region now shrinks after six iterations without improvement instead
 of three, and the run stops after twenty instead of ten. With three, the radius
 reached one after six iterations, so that the lower-bound criterion was soon
-tested within a trust region of the boxes adjacent to the incumbent only. In ten dimensions, the longer
+tested within a trust region of the boxes adjacent to the incumbent only. In ten
+dimensions, the longer
 stalls increase the area by 0.006 [0.002, 0.011]; in two and five dimensions,
 they change it by less than 0.001.
 
@@ -264,4 +266,3 @@ but one of MLSL in twenty dimensions.
   invariant to the scale either, and the text says so.
 - **Cantilever.** The method with ten intervals reaches a compliance of 82.07,
   against 82.30 before; the method with two intervals reaches 97.09.
-

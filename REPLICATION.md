@@ -130,7 +130,8 @@ reproduce/analytic.sh <step> [<step> ...]     # or: reproduce/analytic.sh all
 The steps can be run in any order, except `review`, which reads the runs of
 `baselines`, and `figures`, which reads the outputs of the others. Every run
 records its wall-clock and processor times (`time_s`, `cpu_s`), from which the
-table of the times per method is made. The per-run files are kept in `benchmarks/.statistics/`, which is
+table of the times per method is made. The per-run files are kept in
+`benchmarks/.statistics/`, which is
 not versioned; deleting it reruns everything from scratch. The `dimensions`
 step is by far the longest, the 100-variable runs being stopped at their own
 time and memory limits.

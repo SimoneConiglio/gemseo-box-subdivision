@@ -18,10 +18,10 @@ from __future__ import annotations
 
 import pytest
 from numpy import eye
+from numpy import full
 from numpy import linspace
 from numpy import pi
 from numpy import sin
-from numpy import full
 from numpy.random import default_rng
 from numpy.testing import assert_allclose
 from scipy.optimize import approx_fprime

@@ -177,7 +177,8 @@ zero volume, which no sampling of feasibility reaches.
 **Convexity without calibration.** The margin and the constant are absolute
 quantities in the units of the objective. The sweep removes them, and reaches the
 optimum from as many starting points as the calibrated margin, within two, on
-the unscaled functions of the paper. Three points remain: the headroom of the unbounded form was chosen on the
+the unscaled functions of the paper. Three points remain: the headroom of the
+unbounded form was chosen on the
 two problems of annex C and requires validation on other problems; the pure
 convexification has not been swept, only the adaptive repair; and the sweep is
 driven from this package because the released master does not implement it, a

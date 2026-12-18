@@ -34,7 +34,9 @@ starting points, and a radius of five from five.
 | 4 | 12/20 | 15/20 (654) | 20/20 (754) | 20/20 (735) | 20/20 (758) |
 | 8 | 17/20 (1000) | 20/20 (1000) | 20/20 (1000) | 18/20 (1000) | 20/20 (1000) |
 
-*Adaptive repair on Rastrigin, $n=2$: starting points reaching the optimum (median cost, when at least fifteen) against the number of parallel probes and the margin $\delta$.*
+*Adaptive repair on Rastrigin, $n=2$: starting points reaching the optimum
+(median cost, when at least fifteen) against the number of parallel probes and
+the margin $\delta$.*
 
 **Table C.2b with the current version.**
 
@@ -46,7 +48,9 @@ starting points, and a radius of five from five.
 | 3 | 13% | 7.076 | 2500 | 2/20 |
 | 1 | 4% | 7.076 | 2500 | 1/20 |
 
-*Effect of the margin $\delta$ on Ackley, $n = 5$, $m = 10$ (range of the objective $22.3$): median distance, median cost and starting points reaching the optimum.*
+*Effect of the margin $\delta$ on Ackley, $n = 5$, $m = 10$ (range of the
+objective $22.3$): median distance, median cost and starting points reaching the
+optimum.*
 
 **Table C.3 with the current version.**
 
@@ -55,7 +59,8 @@ starting points, and a radius of five from five.
 | $n=2$ | 11.44 $\cdot$ 0/20 | 0.00 $\cdot$ 18/20 | 0.00 $\cdot$ 14/20 | 0.00 $\cdot$ 15/20 | 0.00 $\cdot$ 12/20 |
 | $n=5$ | 34.61 $\cdot$ 0/20 | 19.19 $\cdot$ 1/20 | 1.99 $\cdot$ 5/20 | 1.99 $\cdot$ 2/20 | 2.98 $\cdot$ 2/20 |
 
-*Convexification constant $\kappa$ on Rastrigin, one probe, adaptive repair disabled: median distance $\cdot$ starting points reaching the optimum.*
+*Convexification constant $\kappa$ on Rastrigin, one probe, adaptive repair
+disabled: median distance $\cdot$ starting points reaching the optimum.*
 
 **Table C.6 with the current version.**
 
@@ -66,12 +71,15 @@ starting points, and a radius of five from five.
 | 3 | 0.000 $\cdot$ 2500 $\cdot$ 13/20 | 9.06 | 0.000 $\cdot$ 1412 $\cdot$ 19/20 | 0.084 |
 | 5 | 0.995 $\cdot$ 2500 $\cdot$ 5/20 | 10.05 | 0.000 $\cdot$ 1678 $\cdot$ 19/20 | 0.093 |
 
-*Trust-region radius, $n = 5$: median distance $\cdot$ median cost $\cdot$ starting points reaching the optimum (Ackley and Griewank: median distance only, many runs being stopped by the budget).*
+*Trust-region radius, $n = 5$: median distance $\cdot$ median cost $\cdot$
+starting points reaching the optimum (Ackley and Griewank: median distance only,
+many runs being stopped by the budget).*
 :::
 
 All experiments use the problems of [annex A](problems.md); the conclusions
 apply to these landscapes and are not general rules. Tables C.1, C.2b, C.3 and
-C.6, which appeared in an earlier version of the paper, were run from the twenty starting points of the
+C.6, which appeared in an earlier version of the paper, were run from the twenty
+starting points of the
 [comparison with the baselines](benchmark.md#comparison-with-the-baselines)
 (`benchmarks/paper_tables.py`). The other tables of this annex come from an
 earlier study with eight starting points in two dimensions and three, five or
@@ -237,7 +245,8 @@ The Upper bound stopped changing for 10 iterations.
 
 `upper_bound_stall` defaults to ten in the master, which these runs used: the
 master stops after ten iterations without improvement of the incumbent, whatever
-its lower bound. The scenario now passes `stall_before_stop`, twenty by default. With one box solved per
+its lower bound. The scenario now passes `stall_before_stop`, twenty by default.
+With one box solved per
 iteration, this limits a run to a few dozen boxes out of a hundred, as observed in
 the
 [comparison with the enumeration](benchmark.md#comparison-with-the-enumeration-of-the-boxes):

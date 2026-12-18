@@ -158,6 +158,8 @@ convention = "google"
   "unnecessary-assign",
   "implicit-namespace-package",
 ]
+# The scripts of the reproduction are run directly, not imported.
+"reproduce/*.py" = ["T", "implicit-namespace-package"]
 
 [format]
 docstring-code-format = true

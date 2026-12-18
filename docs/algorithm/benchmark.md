@@ -67,7 +67,14 @@ evaluations, a third of that of the enumeration.
 | enumeration | $0.0$ | 100 | 1267 | 20/20 |
 | outer approximation | $0.0$ | 13–44 | 424 (173–574) | 20/20 |
 
-*Table P1. Enumeration of the boxes and outer approximation for the Rastrigin function, $n=2$, $100$ boxes, twenty starting points: median objective value, range over the starting points of the number of boxes solved, median and range of the number of evaluations of the objective function, and number of starting points from which the optimum is reached. The outer approximation uses the adaptive repair with a calibrated margin $\delta = 100$, four probes and a trust-region radius of two, without budget; the swept convexity is assessed on the same problem below.*
+*Table P1. Enumeration of the boxes and outer approximation for the Rastrigin
+function, $n=2$, $100$ boxes, twenty starting points: median objective value,
+range over the starting points of the number of boxes solved, median and range
+of the number of evaluations of the objective function, and number of starting
+points from which the optimum is reached. The outer approximation uses the
+adaptive repair with a calibrated margin $\delta = 100$, four probes and a
+trust-region radius of two, without budget; the swept convexity is assessed on
+the same problem below.*
 
 The master problem is then replaced by a random box of its trust region, and its
 cuts are given zero or random slopes.
@@ -91,7 +98,13 @@ cuts are given zero or random slopes.
 | 20 | slopes set to zero | 0.50 | $-0.01$ [$-0.02$, $+0.01$] | 0, 0, 17, 0 |
 | 20 | random slopes | 0.50 | $-0.01$ [$-0.02$, $+0.01$] | 0, 0, 18, 0 |
 
-*Table P2. Ablations of the master problem, twenty starting points: area under the data profile over the Rastrigin, Ackley, Styblinski–Tang and Griewank functions, difference with the configuration and its 95% bootstrap interval, and number of starting points from which the optimum of these functions is reached. Bold: success significantly different from that of the configuration after Holm correction. The configuration has ten intervals per variable in two and five dimensions and two in ten and twenty.*
+*Table P2. Ablations of the master problem, twenty starting points: area under
+the data profile over the Rastrigin, Ackley, Styblinski–Tang and Griewank
+functions, difference with the configuration and its 95% bootstrap interval, and
+number of starting points from which the optimum of these functions is reached.
+Bold: success significantly different from that of the configuration after Holm
+correction. The configuration has ten intervals per variable in two and five
+dimensions and two in ten and twenty.*
 
 The master problem contributes when the boxes are many with respect to the
 sub-problems that the budget allows: the random choice decreases the area
@@ -118,7 +131,15 @@ post-optimal slopes.
 | rotated Rastrigin | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | rotated Styblinski–Tang | 15 | 20 | 17 | 20 | 0 | 19 | 0 | 9 | 0 | 0 | 0 | 1 |
 
-*Table P3. Number of starting points out of twenty from which the global minimum is reached, with $2500$ evaluations, in five, ten and twenty dimensions: single local run (loc.), method with two and ten intervals per variable, and best of the baselines. The marks apply to the configuration compared with the baselines, ten intervals in five dimensions and two in ten and twenty: ⁺ significantly more often than every baseline, ⁻ significantly less often than at least one, after Holm correction. A problem is locally easy when the single local run reaches the minimum from at least ten starting points. In five dimensions, EGO is run with $500$ evaluations.*
+*Table P3. Number of starting points out of twenty from which the global minimum
+is reached, with $2500$ evaluations, in five, ten and twenty dimensions: single
+local run (loc.), method with two and ten intervals per variable, and best of
+the baselines. The marks apply to the configuration compared with the baselines,
+ten intervals in five dimensions and two in ten and twenty: ⁺ significantly more
+often than every baseline, ⁻ significantly less often than at least one, after
+Holm correction. A problem is locally easy when the single local run reaches the
+minimum from at least ten starting points. In five dimensions, EGO is run with
+$500$ evaluations.*
 
 | $n$ | class | area | differences | better | worse |
 |---|---|---|---|---|---|
@@ -129,7 +150,11 @@ post-optimal slopes.
 | 20 | separable | 0.52 | $+0.08$ to $+0.33$ | 8/8 | 0/8 |
 | 20 | not separable | 0.42 | $-0.08$ to $+0.21$ | 4/8 | 1/8 |
 
-*Table P4. Area under the data profile of the configuration compared with the baselines, $2500$ evaluations, by class of problems, the rotated Styblinski–Tang function, locally easy in five dimensions, being excluded, and the range of its differences with the areas of the baselines; the differences whose 95% bootstrap interval excludes zero are counted as better or worse.*
+*Table P4. Area under the data profile of the configuration compared with the
+baselines, $2500$ evaluations, by class of problems, the rotated Styblinski–Tang
+function, locally easy in five dimensions, being excluded, and the range of its
+differences with the areas of the baselines; the differences whose 95% bootstrap
+interval excludes zero are counted as better or worse.*
 
 The method reaches the global minimum more often than the baselines on problems
 whose basins the subdivision separates with fewer binary variables than the
@@ -162,7 +187,10 @@ evaluate, so that it measures the cost of each method itself.
 | tunneling | 0.55 | 0.57 | 0.65 |
 | EGO | 390 | — | — |
 
-*Table P5. Results per method: median wall-clock time of a run, in seconds, over the ten problems and the twenty starting points, with $2500$ evaluations, EGO being given $500$ in five dimensions, each run in one process on one core. The time of the method includes that of its master problems. —: not run.*
+*Table P5. Results per method: median wall-clock time of a run, in seconds, over
+the ten problems and the twenty starting points, with $2500$ evaluations, EGO
+being given $500$ in five dimensions, each run in one process on one core. The
+time of the method includes that of its master problems. —: not run.*
 
 ### Safeguard against non-convexity
 
@@ -173,7 +201,9 @@ evaluate, so that it measures the cost of each method itself.
 | sweep, $\delta_{\max} = 100$ | 0.000 $\cdot$ 762 $\cdot$ 20/20 | 0.000 $\cdot$ 866 $\cdot$ 20/20 |
 | sweep, unbounded | 0.000 $\cdot$ 787 $\cdot$ 20/20 | 0.000 $\cdot$ 876 $\cdot$ 20/20 |
 
-*Table P6. Fixed and swept convexity, $n = 2$, twenty starting points: median distance $\cdot$ median cost $\cdot$ number of starting points from which the optimum is reached.*
+*Table P6. Fixed and swept convexity, $n = 2$, twenty starting points: median
+distance $\cdot$ median cost $\cdot$ number of starting points from which the
+optimum is reached.*
 
 | $n$ | safeguard | $\times 10^{-3}$ | $\times 1$ | $\times 10^{3}$ |
 |---|---|---|---|---|
@@ -182,7 +212,9 @@ evaluate, so that it measures the cost of each method itself.
 | 5 | swept convexity | 14 | 11 | 8 |
 | 5 | calibrated, $\delta = 100$ | 10 | 13 | 4 |
 
-*Table P7. Rastrigin function multiplied by a factor, ten subdivisions per variable, $500n$ evaluations, twenty starting points: number of starting points from which the optimum is reached.*
+*Table P7. Rastrigin function multiplied by a factor, ten subdivisions per
+variable, $500n$ evaluations, twenty starting points: number of starting points
+from which the optimum is reached.*
 
 The swept convexity removes the only parameter expressed in the units of the
 objective, at the cost of additional mixed-integer solutions but no evaluation
@@ -217,16 +249,23 @@ earlier studies below.
 | box subdivision, two intervals, Euclidean | 97.09 | 4.5859 | 67¹ | 53 913 | 56 000 |
 | CMA-ES and IPOP-CMA-ES³ | 525.07 | 6.2654 | — | 55 786 | 56 000 |
 
-*Table P8. Short cantilever problem, one run of each method: best feasible compliance, number of local optimizations (sub-problems, starts, or minimizations and tunneling phases), number of designs evaluated until the best design is found, and total number of designs evaluated. ¹ The last local optimization is interrupted by the budget. ² Nine minima found by nine minimizations and $26$ tunneling searches; first minimization: $C = 84.04$ after $689$ designs. ³ $3112$ generations of $18$ designs; no restart of IPOP-CMA-ES occurs within the budget, so that both runs coincide.*
+*Table P8. Short cantilever problem, one run of each method: best feasible
+compliance, number of local optimizations (sub-problems, starts, or
+minimizations and tunneling phases), number of designs evaluated until the best
+design is found, and total number of designs evaluated. ¹ The last local
+optimization is interrupted by the budget. ² Nine minima found by nine
+minimizations and $26$ tunneling searches; first minimization: $C = 84.04$ after
+$689$ designs. ³ $3112$ generations of $18$ designs; no restart of IPOP-CMA-ES
+occurs within the budget, so that both runs coincide.*
 
 ```{image} ../_static/figures/cantilever.gif
 :class: only-light
-:alt: Box subdivision with nine probes on the short cantilever, round by round, compared with MMA from the same initial design
+:alt: Box subdivision with nine probes on the short cantilever, compared with MMA
 ```
 
 ```{image} ../_static/figures/cantilever-dark.gif
 :class: only-dark
-:alt: Box subdivision with nine probes on the short cantilever, round by round, compared with MMA from the same initial design
+:alt: Box subdivision with nine probes on the short cantilever, compared with MMA
 ```
 
 *Figure P1. The run of the box subdivision with ten intervals, read from its
@@ -252,7 +291,9 @@ design.*
 | EGO | 0 | 0 | 20 | 0 | 0 | 1 | 0 | 0 | 0 | 20 | 0.52 |
 | single local run | 0 | 0 | 1 | 0 | 0 | 1 | 6 | 0 | 0 | 15 | — |
 
-*Table P9. Results per method, $n = 5$: number of starting points out of twenty from which the global minimum is reached, and area under the data profile over the ten problems. —: not run.*
+*Table P9. Results per method, $n = 5$: number of starting points out of twenty
+from which the global minimum is reached, and area under the data profile over
+the ten problems. —: not run.*
 
 | method | Ras. | Ack. | S–T | Grie. | Schw. | Mich. | Levy | Lun. | rot. Ras. | rot. S–T |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -268,7 +309,8 @@ design.*
 | tunneling | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 |
 | EGO | 500 | 500 | 500 | 500 | 500 | 500 | 500 | 500 | 500 | 500 |
 
-*Table P10. Results per method, $n = 5$: median number of evaluations of the runs over the twenty starting points, with a budget of $2500$. —: not run.*
+*Table P10. Results per method, $n = 5$: median number of evaluations of the
+runs over the twenty starting points, with a budget of $2500$. —: not run.*
 
 | method | Ras. | Ack. | S–T | Grie. | Schw. | Mich. | Levy | Lun. | rot. Ras. | rot. S–T | area |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -284,7 +326,9 @@ design.*
 | tunneling | 0 | 1 | 0 | 3 | 0 | 0 | 7 | 1 | 0 | 6 | 0.46 |
 | single local run | 0 | 0 | 0 | 3 | 0 | 0 | 5 | 0 | 0 | 0 | — |
 
-*Table P11. Results per method, $n = 10$: number of starting points out of twenty from which the global minimum is reached, and area under the data profile over the ten problems. —: not run.*
+*Table P11. Results per method, $n = 10$: number of starting points out of
+twenty from which the global minimum is reached, and area under the data profile
+over the ten problems. —: not run.*
 
 | method | Ras. | Ack. | S–T | Grie. | Schw. | Mich. | Levy | Lun. | rot. Ras. | rot. S–T |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -299,7 +343,8 @@ design.*
 | MLSL | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 |
 | tunneling | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 |
 
-*Table P12. Results per method, $n = 10$: median number of evaluations of the runs over the twenty starting points, with a budget of $2500$. —: not run.*
+*Table P12. Results per method, $n = 10$: median number of evaluations of the
+runs over the twenty starting points, with a budget of $2500$. —: not run.*
 
 | method | Ras. | Ack. | S–T | Grie. | Schw. | Mich. | Levy | Lun. | rot. Ras. | rot. S–T | area |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -315,7 +360,9 @@ design.*
 | tunneling | 0 | 0 | 0 | 15 | 0 | 0 | 15 | 0 | 0 | 1 | 0.51 |
 | single local run | 0 | 0 | 0 | 15 | 0 | 0 | 13 | 0 | 0 | 0 | — |
 
-*Table P13. Results per method, $n = 20$: number of starting points out of twenty from which the global minimum is reached, and area under the data profile over the ten problems. —: not run.*
+*Table P13. Results per method, $n = 20$: number of starting points out of
+twenty from which the global minimum is reached, and area under the data profile
+over the ten problems. —: not run.*
 
 | method | Ras. | Ack. | S–T | Grie. | Schw. | Mich. | Levy | Lun. | rot. Ras. | rot. S–T |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -330,7 +377,8 @@ design.*
 | MLSL | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 |
 | tunneling | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 | 2500 |
 
-*Table P14. Results per method, $n = 20$: median number of evaluations of the runs over the twenty starting points, with a budget of $2500$. —: not run.*
+*Table P14. Results per method, $n = 20$: median number of evaluations of the
+runs over the twenty starting points, with a budget of $2500$. —: not run.*
 
 ## Earlier studies
 
