@@ -1,0 +1,821 @@
+{
+ "summary": {
+  "swept": {
+   "area": 0.543759,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 12.93446774221357,
+    "median_cost": 1887
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.514116917626552,
+    "median_cost": 2958
+   },
+   "styblinski_tang": {
+    "reached": 5,
+    "median_gap": 3.410605131648481e-13,
+    "median_cost": 3547
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.5675654291102966,
+    "median_cost": 2156
+   }
+  },
+  "probes_10": {
+   "area": 0.5688165,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 12.934467742212803,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.514116917626552,
+    "median_cost": 3947
+   },
+   "styblinski_tang": {
+    "reached": 5,
+    "median_gap": 3.410605131648481e-13,
+    "median_cost": 4603
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.34091539843559926,
+    "median_cost": 5000
+   }
+  },
+  "triangular_6": {
+   "area": 0.5387815,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 12.934467742212803,
+    "median_cost": 3714
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.514116917626552,
+    "median_cost": 3573
+   },
+   "styblinski_tang": {
+    "reached": 5,
+    "median_gap": 3.410605131648481e-13,
+    "median_cost": 3676
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.3409355620340161,
+    "median_cost": 4860
+   }
+  },
+  "triangular_10": {
+   "area": 0.5765184999999999,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 12.934467742212803,
+    "median_cost": 4518
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.514116917626552,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 4,
+    "median_gap": 3.410605131648481e-13,
+    "median_cost": 4989
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.3307579146313836,
+    "median_cost": 5000
+   }
+  },
+  "triangular_10_span_8": {
+   "area": 0.5765184999999999,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 12.934467742212803,
+    "median_cost": 4518
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.514116917626552,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 4,
+    "median_gap": 3.410605131648481e-13,
+    "median_cost": 4989
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.3307579146313836,
+    "median_cost": 5000
+   }
+  },
+  "headroom_1": {
+   "area": 0.5371555,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 12.934467742212803,
+    "median_cost": 2037
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.514116917626552,
+    "median_cost": 3012
+   },
+   "styblinski_tang": {
+    "reached": 5,
+    "median_gap": 3.410605131648481e-13,
+    "median_cost": 3209
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.5497707100130842,
+    "median_cost": 3139
+   }
+  },
+  "headroom_0.1": {
+   "area": 0.48891,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 12.93446774221357,
+    "median_cost": 1671
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.514116917626552,
+    "median_cost": 1912
+   },
+   "styblinski_tang": {
+    "reached": 3,
+    "median_gap": 3.410605131648481e-13,
+    "median_cost": 1653
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.5493392135208471,
+    "median_cost": 2963
+   }
+  },
+  "triangular_10_headroom_1": {
+   "area": 0.55824,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 12.934467742212803,
+    "median_cost": 4551
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.514116917626552,
+    "median_cost": 4826
+   },
+   "styblinski_tang": {
+    "reached": 5,
+    "median_gap": 3.410605131648481e-13,
+    "median_cost": 5000
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.5169383824897209,
+    "median_cost": 5000
+   }
+  },
+  "euclidean_nearest": {
+   "area": 0.510229,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 12.934467742212803,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.799031422031533,
+    "median_cost": 3589
+   },
+   "styblinski_tang": {
+    "reached": 1,
+    "median_gap": 28.27343824360389,
+    "median_cost": 5000
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.2954609391844514,
+    "median_cost": 5000
+   }
+  },
+  "triangular_10_euclidean_nearest": {
+   "area": 0.543847,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 12.934467742212803,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.514116917626552,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 5,
+    "median_gap": 3.410605131648481e-13,
+    "median_cost": 5000
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.4735427941419664,
+    "median_cost": 5000
+   }
+  },
+  "euclidean_diameter": {
+   "area": 0.6225745,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 12.934467742212803,
+    "median_cost": 4798
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.514116917626552,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 5,
+    "median_gap": 3.410605131648481e-13,
+    "median_cost": 3672
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.3307579146313836,
+    "median_cost": 5000
+   }
+  },
+  "triangular_10_euclidean_diameter": {
+   "area": 0.571998,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 12.934467742212803,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.514116917626552,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 5,
+    "median_gap": 3.410605131648481e-13,
+    "median_cost": 5000
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.5111955967361425,
+    "median_cost": 5000
+   }
+  },
+  "density_10": {
+   "area": 0.2036265,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 67.4175550643036,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 17.432608757732172,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 4,
+    "median_gap": 1.1368683772161603e-13,
+    "median_cost": 3951
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 1.4653176457009232,
+    "median_cost": 5000
+   }
+  },
+  "density_10_triangular_10": {
+   "area": 0.185054,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 70.62770276419013,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.255644507332942,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 1,
+    "median_gap": 14.138013271116051,
+    "median_cost": 5000
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 1.4232870396563766,
+    "median_cost": 5000
+   }
+  },
+  "cmaes": {
+   "area": 0.439337,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 37.808368591384124,
+    "median_cost": 5005
+   },
+   "ackley": {
+    "reached": 5,
+    "median_gap": 9.425885538760781e-08,
+    "median_cost": 5005
+   },
+   "styblinski_tang": {
+    "reached": 0,
+    "median_gap": 56.54687619395281,
+    "median_cost": 5005
+   },
+   "griewank": {
+    "reached": 2,
+    "median_gap": 0.007396040334254672,
+    "median_cost": 5005
+   }
+  },
+  "ipop_cmaes": {
+   "area": 0.439337,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 37.8083686550311,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 5,
+    "median_gap": 1.358658043848493e-07,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 0,
+    "median_gap": 56.546876193956564,
+    "median_cost": 5000
+   },
+   "griewank": {
+    "reached": 2,
+    "median_gap": 0.007396040334254672,
+    "median_cost": 5000
+   }
+  },
+  "multistart": {
+   "area": 0.378943,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 72.63177384391209,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.759621006740048,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 0,
+    "median_gap": 56.546876193961,
+    "median_cost": 5000
+   },
+   "griewank": {
+    "reached": 5,
+    "median_gap": 0.0,
+    "median_cost": 5000
+   }
+  },
+  "mlsl": {
+   "area": 0.3815175,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 76.61166580750591,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.533378465200975,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 0,
+    "median_gap": 56.54687619394997,
+    "median_cost": 5000
+   },
+   "griewank": {
+    "reached": 5,
+    "median_gap": 0.0,
+    "median_cost": 5000
+   }
+  },
+  "tunneling": {
+   "area": 0.44580549999999997,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 22.884053275326664,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 2.316848791907596,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 0,
+    "median_gap": 70.68359524250388,
+    "median_cost": 5000
+   },
+   "griewank": {
+    "reached": 3,
+    "median_gap": 4.795706054494531e-10,
+    "median_cost": 5000
+   }
+  },
+  "direct": {
+   "area": 0.26248499999999997,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 54.396601125010335,
+    "median_cost": 119
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 9.713693710363554,
+    "median_cost": 119
+   },
+   "styblinski_tang": {
+    "reached": 0,
+    "median_gap": 41.899622717403645,
+    "median_cost": 463
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 1.0190618360830115,
+    "median_cost": 119
+   }
+  },
+  "density_10_euclidean_fixed_2": {
+   "area": 0.159352,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 43.95389904253233,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 17.35592052660244,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 0,
+    "median_gap": 84.82031429092547,
+    "median_cost": 2763
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.36657532557737726,
+    "median_cost": 5000
+   }
+  },
+  "density_10_euclidean_fixed_4": {
+   "area": 0.251872,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 63.57210062104804,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.37501642869176,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 0,
+    "median_gap": 84.82074569846782,
+    "median_cost": 2585
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.13560543657185264,
+    "median_cost": 5000
+   }
+  },
+  "density_10_euclidean_diameter_nodes": {
+   "area": 0.21004,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 48.86300447479391,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.37739129900913,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 0,
+    "median_gap": 84.82139280978276,
+    "median_cost": 5000
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.5177738114620912,
+    "median_cost": 5000
+   }
+  },
+  "density_10_probes_100": {
+   "area": 0.075676,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 95.51572025805606,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.869829068716875,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 0,
+    "median_gap": 177.5010332316641,
+    "median_cost": 4126
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 3.07838582360951,
+    "median_cost": 5000
+   }
+  },
+  "probes_100": {
+   "area": 0.4029445,
+   "rastrigin": {
+    "reached": 0,
+    "median_gap": 12.93446774221286,
+    "median_cost": 5000
+   },
+   "ackley": {
+    "reached": 0,
+    "median_gap": 18.799031422026072,
+    "median_cost": 5000
+   },
+   "styblinski_tang": {
+    "reached": 0,
+    "median_gap": 28.27343809711158,
+    "median_cost": 5000
+   },
+   "griewank": {
+    "reached": 0,
+    "median_gap": 0.6861539997799666,
+    "median_cost": 5000
+   }
+  }
+ },
+ "areas": [
+  {
+   "baseline": "probes_10",
+   "area_method": 0.543759,
+   "area_baseline": 0.5688165,
+   "difference": -0.02505750000000002,
+   "ci95": [
+    -0.10747600000000006,
+    0.04770099999999999
+   ]
+  },
+  {
+   "baseline": "triangular_6",
+   "area_method": 0.543759,
+   "area_baseline": 0.5387815,
+   "difference": 0.004977499999999979,
+   "ci95": [
+    -0.1149995,
+    0.11199549999999998
+   ]
+  },
+  {
+   "baseline": "triangular_10",
+   "area_method": 0.543759,
+   "area_baseline": 0.5765184999999999,
+   "difference": -0.03275950000000001,
+   "ci95": [
+    -0.11980650000000004,
+    0.039099500000000044
+   ]
+  },
+  {
+   "baseline": "triangular_10_span_8",
+   "area_method": 0.543759,
+   "area_baseline": 0.5765184999999999,
+   "difference": -0.03275950000000001,
+   "ci95": [
+    -0.11980650000000004,
+    0.039099500000000044
+   ]
+  },
+  {
+   "baseline": "headroom_1",
+   "area_method": 0.543759,
+   "area_baseline": 0.5371555000000001,
+   "difference": 0.00660349999999994,
+   "ci95": [
+    -0.010267000000000026,
+    0.026607499999999916
+   ]
+  },
+  {
+   "baseline": "headroom_0.1",
+   "area_method": 0.543759,
+   "area_baseline": 0.48891,
+   "difference": 0.05484899999999997,
+   "ci95": [
+    -0.025822000000000032,
+    0.13551999999999995
+   ]
+  },
+  {
+   "baseline": "triangular_10_headroom_1",
+   "area_method": 0.543759,
+   "area_baseline": 0.55824,
+   "difference": -0.014481000000000032,
+   "ci95": [
+    -0.10567350000000005,
+    0.058255999999999995
+   ]
+  },
+  {
+   "baseline": "euclidean_nearest",
+   "area_method": 0.543759,
+   "area_baseline": 0.5102289999999999,
+   "difference": 0.03353000000000002,
+   "ci95": [
+    -0.05939950000000001,
+    0.10831600000000001
+   ]
+  },
+  {
+   "baseline": "triangular_10_euclidean_nearest",
+   "area_method": 0.543759,
+   "area_baseline": 0.5438470000000001,
+   "difference": -8.799999999997699e-05,
+   "ci95": [
+    -0.07688599999999994,
+    0.07670999999999999
+   ]
+  },
+  {
+   "baseline": "euclidean_diameter",
+   "area_method": 0.543759,
+   "area_baseline": 0.6225745,
+   "difference": -0.07881550000000001,
+   "ci95": [
+    -0.141358,
+    -0.028411999999999993
+   ]
+  },
+  {
+   "baseline": "triangular_10_euclidean_diameter",
+   "area_method": 0.543759,
+   "area_baseline": 0.571998,
+   "difference": -0.028238999999999993,
+   "ci95": [
+    -0.10034499999999999,
+    0.0422685
+   ]
+  },
+  {
+   "baseline": "density_10",
+   "area_method": 0.543759,
+   "area_baseline": 0.2036265,
+   "difference": 0.3401325,
+   "ci95": [
+    0.247086,
+    0.45177749999999994
+   ]
+  },
+  {
+   "baseline": "density_10_triangular_10",
+   "area_method": 0.543759,
+   "area_baseline": 0.185054,
+   "difference": 0.35870499999999994,
+   "ci95": [
+    0.2778675,
+    0.42439400000000005
+   ]
+  },
+  {
+   "baseline": "cmaes",
+   "area_method": 0.543759,
+   "area_baseline": 0.439337,
+   "difference": 0.10442200000000001,
+   "ci95": [
+    0.01625399999999999,
+    0.16362799999999997
+   ]
+  },
+  {
+   "baseline": "ipop_cmaes",
+   "area_method": 0.543759,
+   "area_baseline": 0.439337,
+   "difference": 0.10442200000000001,
+   "ci95": [
+    0.01625399999999999,
+    0.16362799999999997
+   ]
+  },
+  {
+   "baseline": "multistart",
+   "area_method": 0.543759,
+   "area_baseline": 0.37894300000000003,
+   "difference": 0.16481599999999996,
+   "ci95": [
+    0.06601599999999999,
+    0.23314099999999996
+   ]
+  },
+  {
+   "baseline": "mlsl",
+   "area_method": 0.543759,
+   "area_baseline": 0.38151749999999995,
+   "difference": 0.16224149999999998,
+   "ci95": [
+    0.05816700000000001,
+    0.23374350000000002
+   ]
+  },
+  {
+   "baseline": "tunneling",
+   "area_method": 0.543759,
+   "area_baseline": 0.44580549999999997,
+   "difference": 0.09795349999999999,
+   "ci95": [
+    0.01852149999999997,
+    0.1710445
+   ]
+  },
+  {
+   "baseline": "direct",
+   "area_method": 0.543759,
+   "area_baseline": 0.26248499999999997,
+   "difference": 0.28127399999999997,
+   "ci95": [
+    0.20823600000000003,
+    0.33493400000000007
+   ]
+  },
+  {
+   "baseline": "density_10_euclidean_fixed_2",
+   "area_method": 0.543759,
+   "area_baseline": 0.159352,
+   "difference": 0.38440700000000005,
+   "ci95": [
+    0.3088264375,
+    0.4282559999999999
+   ]
+  },
+  {
+   "baseline": "density_10_euclidean_fixed_4",
+   "area_method": 0.543759,
+   "area_baseline": 0.251872,
+   "difference": 0.29188699999999995,
+   "ci95": [
+    0.22784849999999998,
+    0.3413475
+   ]
+  },
+  {
+   "baseline": "density_10_euclidean_diameter_nodes",
+   "area_method": 0.543759,
+   "area_baseline": 0.21003999999999995,
+   "difference": 0.333719,
+   "ci95": [
+    0.2558365,
+    0.387841
+   ]
+  },
+  {
+   "baseline": "density_10_probes_100",
+   "area_method": 0.543759,
+   "area_baseline": 0.075676,
+   "difference": 0.4680829999999999,
+   "ci95": [
+    0.3904185,
+    0.5255835
+   ]
+  },
+  {
+   "baseline": "probes_100",
+   "area_method": 0.543759,
+   "area_baseline": 0.4029445,
+   "difference": 0.14081449999999995,
+   "ci95": [
+    0.06008599999999999,
+    0.20821399999999998
+   ]
+  }
+ ]
+}

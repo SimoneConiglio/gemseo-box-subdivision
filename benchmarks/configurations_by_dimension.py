@@ -86,7 +86,11 @@ def _small(dimension: int) -> dict[str, dict]:
         optimum = PROBLEMS[run["problem"]].optimum(dimension)
         budget = data_profiles.budget_of(run["method"], dimension)
         table[run["method"], run["problem"], run["seed"]] = (
-            run_area(run["history"], targets[run["problem"]], budget),
+            run_area(
+                data_profiles.expand_history(run["history"]),
+                targets[run["problem"]],
+                budget,
+            ),
             run["best"] - optimum <= data_profiles.TOLERANCE * max(1.0, abs(optimum)),
         )
     names = {"low": COMPARED[dimension], "high": "high_dimensions"}
