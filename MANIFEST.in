@@ -1,2 +1,5 @@
 # The manuscript is not part of the package and has a licence of its own.
 prune paper
+
+# The talk is not part of the package either.
+prune talk
