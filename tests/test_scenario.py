@@ -677,3 +677,19 @@ def test_a_caller_adapter_runs_the_sub_problems() -> None:
     )
     scenario.execute()
     assert RecordingAdapter.boxes
+
+
+def test_the_stalls_configure_the_master() -> None:
+    """The stalls must reach the master under its own names, and be positive."""
+    master_settings = BoxSubdivisionSettings().to_master_settings()
+    assert master_settings["step_decreasing_activation"] == 6
+    assert master_settings["upper_bound_stall"] == 20
+
+    master_settings = BoxSubdivisionSettings(
+        stall_before_shrink=3, stall_before_stop=10
+    ).to_master_settings()
+    assert master_settings["step_decreasing_activation"] == 3
+    assert master_settings["upper_bound_stall"] == 10
+
+    with pytest.raises(ValueError, match="stall_before_stop must be positive"):
+        BoxSubdivisionSettings(stall_before_stop=0)
