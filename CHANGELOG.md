@@ -28,6 +28,12 @@ and this project adheres to
 
 ## Unreleased
 
+### Fixed
+
+- The initial design of the master keeps its distinct boxes where the
+  mixed-integer problem replacing a repeated box has no solution, instead of
+  failing.
+
 ## 0.4.0 (2026-12-08)
 
 The master of the swept construction can be solved by HiGHS with a time or node
