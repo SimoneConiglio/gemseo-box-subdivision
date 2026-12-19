@@ -2,8 +2,7 @@ A bi-level heuristic is proposed for multimodal design optimization with local
 gradient-based solvers. The design space is divided into a grid of boxes,
 encoded by one categorical variable per component. A mixed-integer master
 problem selects boxes from cuts whose slopes come from post-optimal sensitivity
-analysis, and a local optimizer solves the problem within each box; the master
-problem grows with the sum of the subdivisions, not their product. The cuts,
+analysis, and a local optimizer solves the problem within each box. The cuts,
 invalid for a non-convex value function, are lowered in proportion to the
 number of components changed until they pass below the solved boxes by a
 convexity margin, which is swept over parallel probes instead of being
