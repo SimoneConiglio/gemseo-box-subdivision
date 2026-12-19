@@ -22,6 +22,14 @@ multimodal design optimization*. Two independent environments are needed:
 Every script resumes: each run is appended to a file as soon as it ends, so
 that a job killed, or submitted again, makes only its missing runs.
 
+The manuscript lives in its own repository. The scripts write its tables and
+figures to `paper/`, which is not versioned here; clone the manuscript there to
+regenerate them in place:
+
+```bash
+git clone https://github.com/SimoneConiglio/gemseo-box-subdivision-paper.git paper
+```
+
 ## 1. What can be checked without running the experiments
 
 The raw results of the runs are committed, so the tables and the figures can be

@@ -12,9 +12,8 @@ repos:
       # !! prefix is specific to mkdocs
       exclude: mkdocs.yml
     - id: check-added-large-files
-      # The manuscript and the talk are versioned on purpose; their figures and
-      # video make them large.
-      exclude: ^paper/main\.pdf$|^talk/
+      # The talk is versioned on purpose; its figures and video make it large.
+      exclude: ^talk/
     - id: check-json
     - id: pretty-format-json
       args: [

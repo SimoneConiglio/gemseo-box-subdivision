@@ -37,4 +37,6 @@ benchmarks/shards/ggp-cantilever-mna/logs/
 benchmarks/shards/ggp-cantilever-mna/densities.json
 # The environment created by reproduce/install-analytic.sh.
 .venv-paper/
+# The manuscript, cloned from its own repository.
+paper/
 /.venv-runs

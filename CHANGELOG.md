@@ -28,6 +28,13 @@ and this project adheres to
 
 ## Unreleased
 
+### Removed
+
+- The manuscript, moved to its own repository,
+  [gemseo-box-subdivision-paper](https://github.com/SimoneConiglio/gemseo-box-subdivision-paper),
+  with its history. The scripts of `REPLICATION.md` still write its tables and
+  figures to `paper/`, where it can be cloned.
+
 ## 1.0.0 (2026-12-18)
 
 The cuts of the adaptive repair no longer pass above a visited box: they are

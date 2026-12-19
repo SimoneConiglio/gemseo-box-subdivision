@@ -155,7 +155,9 @@ refine a box instead of subdividing the whole space finely.
 ## Replication of the paper
 
 [REPLICATION.md](REPLICATION.md) explains how to install the environments and
-run the scripts that reproduce every table and figure of the paper.
+run the scripts that reproduce every table and figure of the paper. The
+manuscript lives in its own repository,
+[gemseo-box-subdivision-paper](https://github.com/SimoneConiglio/gemseo-box-subdivision-paper).
 
 ## Development
 

@@ -1,4 +1,5 @@
-# The manuscript is not part of the package and has a licence of its own.
+# The manuscript, cloned in paper/ to regenerate its tables and figures, is not
+# part of the package.
 prune paper
 
 # The talk is not part of the package either.
