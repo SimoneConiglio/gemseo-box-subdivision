@@ -18,6 +18,17 @@ Commons, PO Box 1866, Mountain View, CA 94042, USA.
 gemseo-box-subdivision is a [GEMSEO](https://gemseo.org) plugin for the study of
 optimization algorithms.
 
+## Paper, talk and video
+
+| material | link |
+|----------|------|
+| Manuscript (PDF) | [main.pdf](https://github.com/SimoneConiglio/gemseo-box-subdivision-paper/blob/main/main.pdf) |
+| Online Resource 1 (PDF) | [supplement.pdf](https://github.com/SimoneConiglio/gemseo-box-subdivision-paper/blob/main/supplement.pdf) |
+| Slides of the talk (HTML) | [index.html](https://simoneconiglio.github.io/gemseo-box-subdivision-talk/presentation/index.html) |
+| The method on one slide (PowerPoint) | [one-pager.pptx](https://github.com/SimoneConiglio/gemseo-box-subdivision-talk/raw/main/presentation/one-pager.pptx) |
+| Narrated video (MP4, 27 min) | [box_subdivision.mp4](https://simoneconiglio.github.io/gemseo-box-subdivision-talk/video/box_subdivision.mp4) |
+| Code, documentation and experiments | [gemseo-box-subdivision](https://github.com/SimoneConiglio/gemseo-box-subdivision) |
+
 ## Installation
 
 ```shell

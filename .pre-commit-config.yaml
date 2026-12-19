@@ -12,8 +12,6 @@ repos:
       # !! prefix is specific to mkdocs
       exclude: mkdocs.yml
     - id: check-added-large-files
-      # The talk is versioned on purpose; its figures and video make it large.
-      exclude: ^talk/
     - id: check-json
     - id: pretty-format-json
       args: [

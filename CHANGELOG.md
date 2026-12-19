@@ -34,6 +34,9 @@ and this project adheres to
   [gemseo-box-subdivision-paper](https://github.com/SimoneConiglio/gemseo-box-subdivision-paper),
   with its history. The scripts of `REPLICATION.md` still write its tables and
   figures to `paper/`, where it can be cloned.
+- The material of the talk, moved to its own repository,
+  [gemseo-box-subdivision-talk](https://github.com/SimoneConiglio/gemseo-box-subdivision-talk),
+  with its history; `docs/video.py`, the source of the video, stays here.
 
 ## 1.0.0 (2026-12-18)
 
