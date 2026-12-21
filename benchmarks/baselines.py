@@ -65,7 +65,7 @@ from gemseo_box_subdivision import BoxSubdivisionScenario
 from gemseo_box_subdivision import SweptBoxSubdivisionSettings
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Generator
     from collections.abc import Mapping
 
     from numpy import ndarray
@@ -257,7 +257,7 @@ def _starting_point(problem: Problem, dimension: int, seed: int) -> ndarray:
 
 
 @contextmanager
-def initial_design_seeded(seed: int) -> Iterator[None]:
+def initial_design_seeded(seed: int) -> Generator[None, None, None]:
     """Draw the initial boxes of the master with a given seed.
 
     The master draws its initial design, one box per probe, with the default
@@ -895,7 +895,7 @@ def run_dirmin(
 def run_dirmin_paired(
     problem: Problem, dimension: int, seed: int, budget: int, adjoint: bool
 ) -> Result:
-    """Run DIRMIN starting from the paired random point and skipping the domain center."""
+    """Run DIRMIN from the paired starting point without local search at the center."""
     from benchmarks.additional_baselines import execute_dirmin  # noqa: PLC0415
 
     counter = execute_dirmin(

@@ -34,6 +34,7 @@ Three families that were absent from the initial comparison:
 from __future__ import annotations
 
 import math
+import operator
 import warnings
 from contextlib import suppress
 from dataclasses import dataclass
@@ -234,19 +235,21 @@ def execute_dirmin(
                     u_minus[m] -= delta
                     f_plus = counter.objective(to_x(u_plus))
                     f_minus = counter.objective(to_x(u_minus))
-                    w_list.append(
-                        (min(f_plus, f_minus), m, u_plus, f_plus, u_minus, f_minus)
-                    )
+                    w_list.append((
+                        min(f_plus, f_minus),
+                        m,
+                        u_plus,
+                        f_plus,
+                        u_minus,
+                        f_minus,
+                    ))
 
-                w_list.sort(key=lambda item: item[0])
+                w_list.sort(key=operator.itemgetter(0))
                 for _, m, u_plus, f_plus, u_minus, f_minus in w_list:
                     ell[m] = delta
-                    centers.append(u_plus)
-                    lengths.append(ell.copy())
-                    values.append(f_plus)
-                    centers.append(u_minus)
-                    lengths.append(ell.copy())
-                    values.append(f_minus)
+                    centers.extend((u_plus, u_minus))
+                    lengths.extend((ell.copy(), ell.copy()))
+                    values.extend((f_plus, f_minus))
                 lengths[idx] = ell
 
     return counter
@@ -335,14 +338,15 @@ def execute_turbo(
             state.best_value = float(y_tr.min().item())
             restart_idx += 1
 
-            while not state.restart_triggered and counter.cost(dimension, adjoint) < budget:
+            while (
+                not state.restart_triggered
+                and counter.cost(dimension, adjoint) < budget
+            ):
                 x_fit = x_tr[-max_gp_points:] if x_tr.shape[0] > max_gp_points else x_tr
                 y_fit = y_tr[-max_gp_points:] if y_tr.shape[0] > max_gp_points else y_tr
 
                 train_y = -y_fit
-                likelihood = GaussianLikelihood(
-                    noise_constraint=Interval(1e-8, 1e-3)
-                )
+                likelihood = GaussianLikelihood(noise_constraint=Interval(1e-8, 1e-3))
                 covar_module = ScaleKernel(
                     MaternKernel(
                         nu=2.5,
@@ -358,8 +362,9 @@ def execute_turbo(
                     outcome_transform=Standardize(m=1),
                 )
                 mll = ExactMarginalLogLikelihood(model.likelihood, model)
-                with suppress(Exception), gpytorch.settings.max_cholesky_size(
-                    float("inf")
+                with (
+                    suppress(Exception),
+                    gpytorch.settings.max_cholesky_size(float("inf")),
                 ):
                     fit_gpytorch_mll(
                         mll, optimizer_kwargs={"options": {"maxiter": mll_maxiter}}
@@ -373,7 +378,7 @@ def execute_turbo(
                     )
                     weights = weights / weights.mean()
                     weights = weights / torch.prod(weights.pow(1.0 / len(weights)))
-                except Exception:
+                except (AttributeError, RuntimeError, ValueError):
                     weights = torch.ones(dimension, dtype=dtype)
 
                 tr_lb = torch.clamp(x_center - weights * state.length / 2.0, 0.0, 1.0)
@@ -400,7 +405,7 @@ def execute_turbo(
                         gpytorch.settings.max_cholesky_size(float("inf")),
                     ):
                         x_next = ts(x_cand, num_samples=q_now)
-                except Exception:
+                except (RuntimeError, ValueError):
                     x_next = x_cand[:q_now]
 
                 y_next = eval_batch(x_next)
@@ -533,7 +538,7 @@ def execute_gekpls_ego(
                 x_c2 = np.vstack(zooms)
                 ei2 = _eval_ei(sm, x_c2, f_min)
                 x_next = x_c2[int(np.argmax(ei2))]
-            except Exception:
+            except (np.linalg.LinAlgError, RuntimeError, ValueError):
                 x_next = rng.uniform(lb, ub, size=(dimension,))
 
             if np.min(np.linalg.norm(x_train - x_next, axis=1)) < 1e-10 * span:

@@ -39,7 +39,9 @@ from scipy.stats import wilcoxon
 
 
 def median(values: Any) -> float:
+    """Return the median of a sequence of numbers."""
     return float(np.median(list(values)))
+
 
 REPO = Path(__file__).resolve().parent.parent
 SHARDS = REPO / "benchmarks" / "shards" / "problems"
@@ -47,8 +49,26 @@ ROUND4_PATH = REPO / "docs" / "_static" / "round4.json"
 OUT_PATH = REPO / "docs" / "_static" / "additional_baselines.json"
 
 SEEDS_20 = (
-    11, 101, 202, 303, 404, 505, 606, 707, 808, 909,
-    1010, 1111, 1212, 1313, 1414, 1515, 1616, 1717, 1818, 1919,
+    11,
+    101,
+    202,
+    303,
+    404,
+    505,
+    606,
+    707,
+    808,
+    909,
+    1010,
+    1111,
+    1212,
+    1313,
+    1414,
+    1515,
+    1616,
+    1717,
+    1818,
+    1919,
 )
 PROBLEMS_10 = (
     "rastrigin",
@@ -73,7 +93,7 @@ N_BOOTSTRAP = 10_000
 
 
 def _load_modules() -> tuple[Any, Any]:
-    """Load benchmarks/problems.py and benchmarks/additional_baselines.py without requiring gemseo."""
+    """Load problems and additional_baselines without requiring gemseo."""
     for mod_name in ("gemseo", "gemseo.core", "gemseo.core.discipline"):
         if mod_name not in sys.modules:
             sys.modules[mod_name] = types.ModuleType(mod_name)
@@ -137,7 +157,11 @@ def _done_seeds(dimension: int, method: str, problem: str) -> set[int]:
     path = _shard_path(dimension, method, problem)
     if not path.exists():
         return set()
-    return {json.loads(line)["seed"] for line in path.read_text().splitlines() if line.strip()}
+    return {
+        json.loads(line)["seed"]
+        for line in path.read_text().splitlines()
+        if line.strip()
+    }
 
 
 def _run_one(args: tuple[str, int, str, int, int]) -> dict[str, Any]:
@@ -149,7 +173,13 @@ def _run_one(args: tuple[str, int, str, int, int]) -> dict[str, Any]:
     c0 = time.process_time()
     if method == "dirmin":
         counter = a_mod.execute_dirmin(
-            p_mod.Counter, problem, dimension, seed, budget, True, paired_no_center=False
+            p_mod.Counter,
+            problem,
+            dimension,
+            seed,
+            budget,
+            True,
+            paired_no_center=False,
         )
     elif method == "dirmin_paired":
         counter = a_mod.execute_dirmin(
@@ -164,7 +194,8 @@ def _run_one(args: tuple[str, int, str, int, int]) -> dict[str, Any]:
             p_mod.Counter, problem, dimension, seed, budget, True
         )
     else:
-        raise ValueError(f"Unknown method: {method}")
+        msg = f"Unknown method: {method}"
+        raise ValueError(msg)
     time_s = time.perf_counter() - t0
     cpu_s = time.process_time() - c0
 
@@ -199,7 +230,7 @@ def _collect_method(
     SHARDS.mkdir(parents=True, exist_ok=True)
     t_all = time.perf_counter()
     if deterministic:
-        # Run once per (dim, problem) and write one record per seed (matching DIRECT shards)
+        # Run once per (dim, problem) and duplicate across 20 seeds (like DIRECT).
         tasks = [
             (method, dim, prob, SEEDS_20[0], budget)
             for dim in dimensions
@@ -219,8 +250,9 @@ def _collect_method(
                     if s not in done:
                         row = dict(rec, seed=s)
                         fh.write(json.dumps(row) + "\n")
+        dt = time.perf_counter() - t_all
         print(
-            f"[{method}] wrote {len(results)} deterministic groups (x20 seeds) in {time.perf_counter() - t_all:.1f}s",
+            f"[{method}] wrote {len(results)} deterministic groups in {dt:.1f}s",
             flush=True,
         )
         return
@@ -239,7 +271,7 @@ def _collect_method(
     if max_runs is not None and len(tasks) > max_runs:
         tasks = tasks[:max_runs]
     print(
-        f"[{method}] running {len(tasks)}/{total_missing} missing runs across {max_workers} workers...",
+        f"[{method}] running {len(tasks)}/{total_missing} runs ({max_workers} workers)",
         flush=True,
     )
     completed = 0
@@ -250,8 +282,9 @@ def _collect_method(
                 fh.write(json.dumps(rec) + "\n")
             completed += 1
             if completed % 20 == 0 or completed == len(tasks):
+                dt = time.perf_counter() - t_all
                 print(
-                    f"  [{method}] {completed}/{len(tasks)} done ({time.perf_counter() - t_all:.1f}s)",
+                    f"  [{method}] {completed}/{len(tasks)} done ({dt:.1f}s)",
                     flush=True,
                 )
 
@@ -271,7 +304,11 @@ def _mcnemar(first: list[bool], second: list[bool]) -> tuple[int, int, float]:
     only_second = sum(b and not a for a, b in zip(first, second, strict=True))
     if only_first + only_second == 0:
         return 0, 0, 1.0
-    return only_first, only_second, float(binomtest(only_first, only_first + only_second).pvalue)
+    return (
+        only_first,
+        only_second,
+        float(binomtest(only_first, only_first + only_second).pvalue),
+    )
 
 
 def _signed_rank(first: list[float], second: list[float]) -> float:
@@ -288,9 +325,43 @@ def analyze() -> None:
     aborts_set = {tuple(a) for a in r4.get("aborts", [])}
 
     existing_by_dim = {
-        5: ("density_10", "swept", "multistart", "multistart_10", "cmaes", "ipop_cmaes", "direct", "direct_global", "mlsl", "tunneling", "egobox"),
-        10: ("swept", "density_10", "multistart", "multistart_10", "cmaes", "ipop_cmaes", "direct", "direct_global", "mlsl", "tunneling"),
-        20: ("swept", "density_10", "multistart", "multistart_10", "cmaes", "ipop_cmaes", "direct", "direct_global", "mlsl", "tunneling"),
+        5: (
+            "density_10",
+            "swept",
+            "multistart",
+            "multistart_10",
+            "cmaes",
+            "ipop_cmaes",
+            "direct",
+            "direct_global",
+            "mlsl",
+            "tunneling",
+            "egobox",
+        ),
+        10: (
+            "swept",
+            "density_10",
+            "multistart",
+            "multistart_10",
+            "cmaes",
+            "ipop_cmaes",
+            "direct",
+            "direct_global",
+            "mlsl",
+            "tunneling",
+        ),
+        20: (
+            "swept",
+            "density_10",
+            "multistart",
+            "multistart_10",
+            "cmaes",
+            "ipop_cmaes",
+            "direct",
+            "direct_global",
+            "mlsl",
+            "tunneling",
+        ),
     }
     added_by_dim = {
         5: ("dirmin", "dirmin_paired", "turbo", "gekpls"),
@@ -306,8 +377,12 @@ def analyze() -> None:
         classes = dim_r4["classes"]
         ref = "density_10" if dim == 5 else "swept"
         all_methods = existing_by_dim[dim] + tuple(
-            m for m in added_by_dim[dim]
-            if all(_shard_path(dim, m, p).exists() and len(_done_seeds(dim, m, p)) == 20 for p in PROBLEMS_10)
+            m
+            for m in added_by_dim[dim]
+            if all(
+                _shard_path(dim, m, p).exists() and len(_done_seeds(dim, m, p)) == 20
+                for p in PROBLEMS_10
+            )
         )
 
         table: dict[tuple[str, str, int], dict[str, Any]] = {}
@@ -338,8 +413,10 @@ def analyze() -> None:
                         rec = recs[s]
                         gap = float(rec["best"]) - opt
                         hist = _expand_history(rec["history"])
-                        # Use 2500-step area for all methods (same as round4.json for egobox too!)
-                        eval_budget = 500 if m == "egobox" else (200 if m == "gekpls" else 2500)
+                        # Area over each method's own budget (matching round4.json).
+                        eval_budget = (
+                            500 if m == "egobox" else (200 if m == "gekpls" else 2500)
+                        )
                         table[m, p, s] = {
                             "gap": gap,
                             "cost": int(rec["cost_adjoint"]),
@@ -355,17 +432,24 @@ def analyze() -> None:
             summary[m] = {
                 p: {
                     "reached": sum(table[m, p, s]["reached"] for s in SEEDS_20),
-                    "median_gap": float(median(table[m, p, s]["gap"] for s in SEEDS_20)),
-                    "median_cost": float(median(table[m, p, s]["cost"] for s in SEEDS_20)),
+                    "median_gap": float(
+                        median(table[m, p, s]["gap"] for s in SEEDS_20)
+                    ),
+                    "median_cost": float(
+                        median(table[m, p, s]["cost"] for s in SEEDS_20)
+                    ),
                     "area": float(np.mean([table[m, p, s]["area"] for s in SEEDS_20])),
-                    "area_2500": float(np.mean([table[m, p, s]["area_2500"] for s in SEEDS_20])),
+                    "area_2500": float(
+                        np.mean([table[m, p, s]["area_2500"] for s in SEEDS_20])
+                    ),
                 }
                 for p in PROBLEMS_10
             }
 
-        # Paired tests of reference vs all baselines (excluding secondary box config and diagnostic dirmin_paired)
+        # Paired tests of reference vs main baselines (excluding diagnostic).
         main_others = tuple(
-            m for m in all_methods
+            m
+            for m in all_methods
             if m not in (ref, "swept", "density_10", "dirmin_paired")
         )
         tests = []
@@ -373,16 +457,26 @@ def analyze() -> None:
             for p in PROBLEMS_10:
                 ours = [table[ref, p, s] for s in SEEDS_20]
                 theirs = [table[other, p, s] for s in SEEDS_20]
-                o1, o2, ps = _mcnemar([r["reached"] for r in ours], [r["reached"] for r in theirs])
+                o1, o2, ps = _mcnemar(
+                    [r["reached"] for r in ours], [r["reached"] for r in theirs]
+                )
                 tests.append({
                     "baseline": other,
                     "problem": p,
-                    "reached": [sum(r["reached"] for r in ours), sum(r["reached"] for r in theirs)],
-                    "median_gap": [float(median(r["gap"] for r in ours)), float(median(r["gap"] for r in theirs))],
+                    "reached": [
+                        sum(r["reached"] for r in ours),
+                        sum(r["reached"] for r in theirs),
+                    ],
+                    "median_gap": [
+                        float(median(r["gap"] for r in ours)),
+                        float(median(r["gap"] for r in theirs)),
+                    ],
                     "only_method": o1,
                     "only_baseline": o2,
                     "p_success": ps,
-                    "p_gap": _signed_rank([r["gap"] for r in ours], [r["gap"] for r in theirs]),
+                    "p_gap": _signed_rank(
+                        [r["gap"] for r in ours], [r["gap"] for r in theirs]
+                    ),
                 })
         for key in ("p_success", "p_gap"):
             for test, corr in zip(tests, _holm([t[key] for t in tests]), strict=True):
@@ -394,11 +488,16 @@ def analyze() -> None:
             for p in PROBLEMS_10:
                 ours = [table[ref, p, s] for s in SEEDS_20]
                 theirs = [table["dirmin_paired", p, s] for s in SEEDS_20]
-                o1, o2, ps = _mcnemar([r["reached"] for r in ours], [r["reached"] for r in theirs])
+                o1, o2, ps = _mcnemar(
+                    [r["reached"] for r in ours], [r["reached"] for r in theirs]
+                )
                 diag_tests.append({
                     "baseline": "dirmin_paired",
                     "problem": p,
-                    "reached": [sum(r["reached"] for r in ours), sum(r["reached"] for r in theirs)],
+                    "reached": [
+                        sum(r["reached"] for r in ours),
+                        sum(r["reached"] for r in theirs),
+                    ],
                     "only_method": o1,
                     "only_baseline": o2,
                     "p_success": ps,
@@ -413,7 +512,9 @@ def analyze() -> None:
             if not members:
                 continue
             a_map = {
-                m: np.array([np.mean([table[m, p, s]["area"] for p in members]) for s in SEEDS_20])
+                m: np.array([
+                    np.mean([table[m, p, s]["area"] for p in members]) for s in SEEDS_20
+                ])
                 for m in (ref, *area_methods)
             }
             c_list = []
@@ -425,29 +526,39 @@ def analyze() -> None:
                     "area_method": float(a_map[ref].mean()),
                     "area_baseline": float(a_map[other].mean()),
                     "difference": float(diff.mean()),
-                    "ci95": [float(np.percentile(boot, 2.5)), float(np.percentile(boot, 97.5))],
+                    "ci95": [
+                        float(np.percentile(boot, 2.5)),
+                        float(np.percentile(boot, 97.5)),
+                    ],
                 })
             areas_by_class[cname] = c_list
 
         out["dimensions"][str(dim)] = {
             "reference": ref,
             "methods": list(all_methods),
-            "median_time_s": {m: round(float(median(v)), 4) if v else 0.0 for m, v in times_by_method.items()},
+            "median_time_s": {
+                m: round(float(median(v)), 4) if v else 0.0
+                for m, v in times_by_method.items()
+            },
             "summary": summary,
             "tests": tests,
             "diag_tests_dirmin_paired": diag_tests,
             "areas": areas_by_class,
         }
 
-    # DIRMIN center-artifact diagnostics: shifted bounds (5D/10D/20D) & mirrored Lunacek (5D/10D/20D)
+    # DIRMIN center-artifact diagnostics: shifted bounds and mirrored Lunacek.
     lun = p_mod.PROBLEMS["lunacek"]
-    lun_mirror = dataclasses.replace(lun, name="lunacek_mirror", lower_bound=-6.2, upper_bound=3.8)
+    lun_mirror = dataclasses.replace(
+        lun, name="lunacek_mirror", lower_bound=-6.2, upper_bound=3.8
+    )
     diag_problems = [*[p_mod.PROBLEMS[k] for k in SHIFTED_4], lun, lun_mirror]
     dirmin_diag = {}
     for dim in (5, 10, 20):
         dirmin_diag[str(dim)] = {}
         for prob in diag_problems:
-            c = a_mod.execute_dirmin(p_mod.Counter, prob, dim, 11, 2500, True, paired_no_center=False)
+            c = a_mod.execute_dirmin(
+                p_mod.Counter, prob, dim, 11, 2500, True, paired_no_center=False
+            )
             opt = prob.optimum(dim)
             gap = float(c.best - opt)
             dirmin_diag[str(dim)][prob.name] = {
@@ -464,6 +575,7 @@ def analyze() -> None:
 
 
 def main() -> None:
+    """Run selected additional baselines and/or aggregate their statistics."""
     args = sys.argv[1:]
     max_runs: int | None = None
     if "--limit" in args:
@@ -472,14 +584,39 @@ def main() -> None:
         args = args[:idx] + args[idx + 2 :]
     cmd = args[0] if args else "all"
     if cmd in ("dirmin", "all"):
-        _collect_method("dirmin", (5, 10, 20), PROBLEMS_10, 2500, max_workers=4, deterministic=True)
-        _collect_method("dirmin_paired", (5, 10, 20), PROBLEMS_10, 2500, max_workers=4, deterministic=False)
+        _collect_method(
+            "dirmin", (5, 10, 20), PROBLEMS_10, 2500, max_workers=4, deterministic=True
+        )
+        _collect_method(
+            "dirmin_paired",
+            (5, 10, 20),
+            PROBLEMS_10,
+            2500,
+            max_workers=4,
+            deterministic=False,
+        )
     if cmd in ("turbo", "all"):
         dims = tuple(int(x) for x in args[1:]) if len(args) > 1 else (5, 10, 20)
-        _collect_method("turbo", dims, PROBLEMS_10, 2500, max_workers=4, deterministic=False, max_runs=max_runs)
+        _collect_method(
+            "turbo",
+            dims,
+            PROBLEMS_10,
+            2500,
+            max_workers=4,
+            deterministic=False,
+            max_runs=max_runs,
+        )
     if cmd in ("gekpls", "all"):
         dims = tuple(int(x) for x in args[1:]) if len(args) > 1 else (5, 10)
-        _collect_method("gekpls", dims, PROBLEMS_10, 200, max_workers=4, deterministic=False, max_runs=max_runs)
+        _collect_method(
+            "gekpls",
+            dims,
+            PROBLEMS_10,
+            200,
+            max_workers=4,
+            deterministic=False,
+            max_runs=max_runs,
+        )
     if cmd in ("analyze", "all"):
         analyze()
 
