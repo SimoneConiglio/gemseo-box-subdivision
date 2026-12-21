@@ -880,6 +880,50 @@ def run_local(
     return _result("local", problem, dimension, seed, counter, adjoint)
 
 
+def run_dirmin(
+    problem: Problem, dimension: int, seed: int, budget: int, adjoint: bool
+) -> Result:
+    """Run DIRMIN (Liuzzi, Lucidi and Piccialli, 2010), deterministic."""
+    from benchmarks.additional_baselines import execute_dirmin  # noqa: PLC0415
+
+    counter = execute_dirmin(
+        Counter, problem, dimension, seed, budget, adjoint, paired_no_center=False
+    )
+    return _result("dirmin", problem, dimension, seed, counter, adjoint)
+
+
+def run_dirmin_paired(
+    problem: Problem, dimension: int, seed: int, budget: int, adjoint: bool
+) -> Result:
+    """Run DIRMIN starting from the paired random point and skipping the domain center."""
+    from benchmarks.additional_baselines import execute_dirmin  # noqa: PLC0415
+
+    counter = execute_dirmin(
+        Counter, problem, dimension, seed, budget, adjoint, paired_no_center=True
+    )
+    return _result("dirmin_paired", problem, dimension, seed, counter, adjoint)
+
+
+def run_turbo(
+    problem: Problem, dimension: int, seed: int, budget: int, adjoint: bool
+) -> Result:
+    """Run TuRBO-1 (Eriksson et al., 2019) with restarts."""
+    from benchmarks.additional_baselines import execute_turbo  # noqa: PLC0415
+
+    counter = execute_turbo(Counter, problem, dimension, seed, budget, adjoint)
+    return _result("turbo", problem, dimension, seed, counter, adjoint)
+
+
+def run_gekpls_ego(
+    problem: Problem, dimension: int, seed: int, budget: int, adjoint: bool
+) -> Result:
+    """Run gradient-enhanced EGO using SMT's GEKPLS surrogate."""
+    from benchmarks.additional_baselines import execute_gekpls_ego  # noqa: PLC0415
+
+    counter = execute_gekpls_ego(Counter, problem, dimension, seed, budget, adjoint)
+    return _result("gekpls", problem, dimension, seed, counter, adjoint)
+
+
 RUNNERS = {
     "box_subdivision": run_box_subdivision,
     "box_subdivision_swept": run_swept_box_subdivision,
@@ -893,6 +937,10 @@ RUNNERS = {
     "multistart_10": run_multistart_10,
     "mlsl": run_mlsl,
     "local": run_local,
+    "dirmin": run_dirmin,
+    "dirmin_paired": run_dirmin_paired,
+    "turbo": run_turbo,
+    "gekpls": run_gekpls_ego,
 }
 """The runner of each method."""
 
