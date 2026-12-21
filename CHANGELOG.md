@@ -26,7 +26,38 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 1.1.0 (2026-12-21)
+
+Three additional baselines from the literature review---DIRMIN, TuRBO-1 and
+gradient-enhanced EGO (SMT GEKPLS-EGO)---have been implemented, benchmarked
+across the twenty paired starting points on the ten analytic problems, and
+analysed against the published targets of `round4.json`.
+
+### Added
+
+- `benchmarks/additional_baselines.py` and runners `dirmin`, `dirmin_paired`,
+  `turbo` and `gekpls` in `benchmarks/baselines.py`:
+  - **DIRMIN** (Liuzzi, Lucidi and Piccialli, 2010), coupling DIRECT
+    hyper-rectangle partitioning with SLSQP local minimizations, plus the
+    paired-start diagnostic variant `dirmin_paired` (skipping local search at
+    the domain centre) to isolate centre-point bias.
+  - **TuRBO-1** (Eriksson et al., 2019), trust-region Bayesian optimization with
+    restarts (`botorch`/`gpytorch`), run for $2500$ evaluations in five, ten and
+    twenty dimensions.
+  - **GEKPLS-EGO** (Bouhlel et al., 2019; Saves et al., 2024), gradient-enhanced
+    Bayesian optimization using SMT's `GEKPLS` surrogate with scalar outputs and
+    analytic derivatives ($200$ equivalent adjoint evaluations in five and ten
+    dimensions).
+- `benchmarks/run_additional_baselines.py`: resumable parallel runner writing
+  compact JSONL shards to `benchmarks/shards/problems/` (110 new shard files)
+  and producing `docs/_static/additional_baselines.json` with exact paired
+  McNemar/Holm tests, paired bootstrap data-profile area intervals and the
+  DIRMIN domain-centre sensitivity diagnostic (shifted bounds and mirrored
+  Lunacek bounds).
+- `benchmarks/test_additional_baselines.py`: unit tests verifying budget
+  enforcement and numerical validity for all added baselines.
+- Optional dependency group `benchmark-extra` (`botorch`, `smt`) in
+  `pyproject.toml`.
 
 ### Removed
 
