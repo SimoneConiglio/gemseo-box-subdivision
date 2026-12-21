@@ -28,6 +28,11 @@ and this project adheres to
 
 ## Unreleased
 
+### Added
+
+- `docs/video_short.py`, a square video of the method in under three minutes,
+  with captions, for social networks.
+
 ### Fixed
 
 - The narrated video: each figure appears as the sentence on it starts, the
