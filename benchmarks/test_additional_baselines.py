@@ -10,7 +10,7 @@
 # Lesser General Public License for more details.
 #
 # You should have received a copy of the GNU Lesser General Public License
-# along with this program; if not, write to the Free Software Foundation.
+# along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 """Unit tests for DIRMIN, TuRBO-1 and SMT GEKPLS-EGO baselines."""
 
@@ -69,9 +69,7 @@ def test_turbo_budget_and_finite() -> None:
     pytest.importorskip("botorch")
     p_mod, a_mod = _load_standalone()
     prob = p_mod.PROBLEMS["styblinski_tang"]
-    counter = a_mod.execute_turbo(
-        p_mod.Counter, prob, 2, 11, 60, True, batch_size=10
-    )
+    counter = a_mod.execute_turbo(p_mod.Counter, prob, 2, 11, 60, True, batch_size=10)
     assert counter.n_objective > 0
     assert counter.n_gradient == 0
     assert counter.cost(2, True) <= 60
