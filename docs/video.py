@@ -571,18 +571,24 @@ class CutChart:
         group.add(Dot(self.ax.c2p(i + 1, a), radius=0.06, color=color))
         return group
 
+    def bound_point(self, solved, k, kappa=0.0):
+        """Return the point of the bound of an unsolved box."""
+        return self.ax.c2p(
+            k + 1, float(np.clip(self.toy.bound(solved, k, kappa), *self.Y))
+        )
+
+    def bound_markers(self, solved, kappa=0.0):
+        """Return the markers of the bounds of the unsolved boxes, by box."""
+        return {
+            k: Triangle(color=YELLOW, fill_opacity=1)
+            .scale(0.09)
+            .move_to(self.bound_point(solved, k, kappa))
+            for k in range(self.toy.M)
+            if k not in solved
+        }
+
     def bounds(self, solved, kappa=0.0):
-        markers = VGroup()
-        for k in range(self.toy.M):
-            if k in solved:
-                continue
-            y = float(np.clip(self.toy.bound(solved, k, kappa), *self.Y))
-            markers.add(
-                Triangle(color=YELLOW, fill_opacity=1)
-                .scale(0.09)
-                .move_to(self.ax.c2p(k + 1, y))
-            )
-        return markers
+        return VGroup(*self.bound_markers(solved, kappa).values())
 
 
 def gaussian_process(xs, ys, grid, length=1.1):
@@ -1028,14 +1034,14 @@ class S04Baselines(Captioned):
             ei = expected_improvement(mean, std, styblinski_1d(points).min())
             ei_curve = curve(ei_ax, grid, ei / ei.max(), color=ACCENT, stroke_width=3)
             pick = grid[int(np.argmax(ei))]
-            data = VGroup(*[
-                Dot(ax.c2p(x, styblinski_1d(x)), radius=0.07, color=WHITE)
-                for x in points
-            ])
-            return VGroup(band, line, data), ei_curve, pick
+            return VGroup(band, line), ei_curve, pick
+
+        def point(x):
+            return Dot(ax.c2p(x, styblinski_1d(x)), radius=0.07, color=WHITE)
 
         fit, ei_curve, pick = model(xs)
-        self.play(FadeIn(fit))
+        data = VGroup(*[point(x) for x in xs])
+        self.play(FadeIn(fit), FadeIn(data))
         self.hush()
         self.narrate(
             "The next point goes where the model expects the biggest improvement: either "
@@ -1045,6 +1051,11 @@ class S04Baselines(Captioned):
         arrow = Arrow(ei_ax.c2p(pick, 1.3), ei_ax.c2p(pick, 0.9), buff=0, color=ACCENT)
         self.play(GrowArrow(arrow))
         for _ in range(2):
+            # The new point is evaluated where the arrow points, then the
+            # model is fitted again; the points already seen do not move.
+            new = point(pick)
+            self.play(FadeIn(new, scale=2))
+            data.add(new)
             xs = np.append(xs, pick)
             new_fit, new_ei, pick = model(xs)
             self.play(
@@ -1347,9 +1358,7 @@ class S07Cuts(Captioned):
         toy = Toy()
         chart = CutChart(toy)
         self.narrate(
-            "Now put the boxes side by side, numbered one to ten, with value going up. "
-            "A value and a slope are enough to draw a line through the other boxes: a "
-            "guess at what each of them is worth. This line is called a cut."
+            "Now put the boxes side by side, numbered one to ten, with value going up."
         )
         self.play(
             Create(chart.ax),
@@ -1358,53 +1367,85 @@ class S07Cuts(Captioned):
             Create(chart.zero),
         )
         solved = [5]
-        self.play(Create(chart.value(5, YELLOW)))
         cuts = VGroup(chart.cut(5))
+        self.narrate(
+            "A value and a slope are enough to draw a line through the other boxes: a "
+            "guess at what each of them is worth."
+        )
+        self.play(Create(chart.value(5, YELLOW)))
         self.play(Create(cuts[0]), run_time=1.5)
-        self.hush()
+        self.narrate("This line is called a cut.")
         self.narrate(
             "Box six was pressed against its right wall, so its cut slopes down to the "
             "right: things should get better that way, and worse to the left."
         )
-        self.wait(1)
-        self.hush()
-        markers = chart.bounds(solved)
+        self.play(Indicate(cuts[0], color=ACCENT, scale_factor=1.05))
+        markers = chart.bound_markers(solved)
         self.narrate(
             "The cut is meant as a lower bound: no box should be better than the line "
-            "says. The master problem reads off, for each unsolved box, its bound, here "
-            "the yellow markers, and picks the box whose bound is lowest: the most "
-            "promising box that hasn't been ruled out."
+            "says."
         )
-        self.play(FadeIn(markers))
-        self.hush()
-        lines = (
-            (
-                "So it solves box ten. Surprise: seventeen, much worse than predicted. But "
-                "box ten was pressed against its left wall, steeply, so its cut says "
-                "the left is far better."
-            ),
-            (
-                "With two cuts, the bound at each box is the highest of the two lines: the "
-                "tightest claim wins. The lowest bound is now box nine."
-            ),
-            (
-                "Box nine gives minus twenty-three, and a cut sloping down to the left. "
-                "Then box eight: the bottom of a valley, minus twenty-five point oh three, "
-                "and a perfectly flat cut."
-            ),
+        self.narrate(
+            "The master problem reads off, for each unsolved box, its bound, here the "
+            "yellow markers,"
         )
-        for step in range(3):
+        self.play(*[FadeIn(m) for m in markers.values()])
+
+        def pick(line, expected):
+            # The box chosen is the one the narration names.
             k = toy.next_box(solved)
-            chosen = markers[[m for m in range(toy.M) if m not in solved].index(k)]
-            self.play(Indicate(chosen, color=ACCENT, scale_factor=2))
+            assert k == expected, (k, expected)
+            self.narrate(line)
+            self.play(Indicate(markers[k], color=ACCENT, scale_factor=2))
+            return k
+
+        def solve(k, *lines):
+            # The value of the box, then its cut, each as the sentence on it starts;
+            # the marker of the box leaves, the others stay on their boxes.
             solved.append(k)
             new_cut = chart.cut(k)
-            new_markers = chart.bounds(solved)
-            self.narrate(lines[step])
-            self.play(Create(chart.value(k, YELLOW)), Create(new_cut), run_time=1.5)
+            self.narrate(lines[0])
+            self.play(Create(chart.value(k, YELLOW)), FadeOut(markers.pop(k)))
+            if len(lines) > 1:
+                self.narrate(lines[1])
+            self.play(Create(new_cut), run_time=1.5)
             cuts.add(new_cut)
-            self.play(Transform(markers, new_markers))
-            self.hush()
+
+        def raise_bounds():
+            self.play(*[
+                m.animate.move_to(chart.bound_point(solved, j))
+                for j, m in markers.items()
+            ])
+
+        k = pick(
+            "and picks the box whose bound is lowest: the most promising box that "
+            "hasn't been ruled out.",
+            9,
+        )
+        solve(
+            k,
+            "So it solves box ten. Surprise: seventeen, much worse than predicted.",
+            "But box ten was pressed against its left wall, steeply, so its cut says "
+            "the left is far better.",
+        )
+        self.narrate(
+            "With two cuts, the bound at each box is the highest of the two lines: the "
+            "tightest claim wins."
+        )
+        raise_bounds()
+        k = pick("The lowest bound is now box nine.", 8)
+        solve(
+            k, "Box nine gives minus twenty-three, and a cut sloping down to the left."
+        )
+        raise_bounds()
+        k = pick("Then box eight:", 7)
+        solve(
+            k,
+            "the bottom of a valley, minus twenty-five point oh three, and a perfectly "
+            "flat cut.",
+        )
+        raise_bounds()
+        self.hush()
         k = toy.next_box(solved)
         best = DashedLine(
             chart.ax.c2p(0.5, toy.u[7]), chart.ax.c2p(10.5, toy.u[7]), color=GOOD
@@ -1801,13 +1842,27 @@ class S10Sweep(Captioned):
             text("Ackley, range ≈ 22:  δ = 10 → 18/20,  δ = 100 → 20/20", 28),
             text("the right value depends on the spread of f", 30, GREY_A),
         ).arrange(DOWN, buff=0.4)
+        self.narrate(
+            "Both fixes share an annoying problem: kappa and delta are measured in the "
+            "units of the objective."
+        )
         self.play(FadeIn(units[0]))
         self.narrate(
-            "Both fixes share an annoying problem: kappa and delta are measured in the units of the objective. Rastrigin's values span about a hundred; Ackley's, about twenty-two. A margin of ten misses the optimum from five starting points out of twenty on Rastrigin, and from two on Ackley; a hundred finds it from all of them. The right value depends on the spread of the objective, which you'd have to know before the run."
+            "Rastrigin's values span about a hundred: a margin of ten misses the "
+            "optimum from five starting points out of twenty, a margin of a hundred "
+            "from none."
         )
-        self.play(
-            LaggedStart(*[FadeIn(u) for u in units[1:]], lag_ratio=0.8), run_time=4
+        self.play(FadeIn(units[1]))
+        self.narrate(
+            "Ackley's span about twenty-two: a margin of ten misses it from two "
+            "starting points, a hundred from none."
         )
+        self.play(FadeIn(units[2]))
+        self.narrate(
+            "The right value depends on the spread of the objective, which you'd have "
+            "to know before the run."
+        )
+        self.play(FadeIn(units[3]))
         self.hush()
         self.play(FadeOut(units))
 
@@ -1824,13 +1879,18 @@ class S10Sweep(Captioned):
             Line(ladder[0][0].get_right(), ladder[-1][0].get_right()),
         ).set_color(GREY_B)
         VGroup(rails, ladder).shift(3 * LEFT + 1.3 * UP)
+        self.narrate(
+            "The third fix avoids choosing. Think of kappa as a skepticism dial. Turned "
+            "down, the master trusts its cuts and proposes boxes near what already looks "
+            "good. Turned up, it distrusts them and reaches for boxes far away; turned "
+            "all the way up, as we saw, it would visit everything."
+        )
         self.play(
             Create(rails), LaggedStart(*[FadeIn(r) for r in ladder], lag_ratio=0.15)
         )
         probes = VGroup(*[
             Dot(ladder[k][0].get_center(), color=YELLOW) for k in range(4)
         ])
-        self.play(FadeIn(probes))
         expl = (
             VGroup(
                 text("probe k ↔ rung k: small κ = neighbouring box,", 24),
@@ -1842,16 +1902,27 @@ class S10Sweep(Captioned):
             .move_to(1.8 * RIGHT + 0.1 * UP)
         )
         self.narrate(
-            "The third fix avoids choosing. Think of kappa as a skepticism dial. Turned down, the master trusts its cuts and proposes boxes near what already looks good. Turned up, it distrusts them and reaches for boxes far away; turned all the way up, as we saw, it would visit everything. The master already proposes several boxes per iteration, to be solved in parallel. So give each proposal a different setting of the dial: a ladder, from trusting to skeptical. A setting that proposes a box already solved climbs a rung. The top of the ladder comes from the data, ten times the spread of the values seen so far, so the dial never reaches enumeration. And when every rung proposes only boxes already solved, the search stops."
+            "The master already proposes several boxes per iteration, to be solved in "
+            "parallel. So give each proposal a different setting of the dial: a ladder, "
+            "from trusting to skeptical."
         )
+        self.play(FadeIn(probes))
         self.play(FadeIn(expl[:2]))
+        self.narrate("A setting that proposes a box already solved climbs a rung.")
         self.play(
             probes[1].animate.move_to(ladder[2][0].get_center()),
             Flash(ladder[1][0], color=YELLOW),
         )
         self.play(FadeIn(expl[2]))
+        self.narrate(
+            "The top of the ladder comes from the data, ten times the spread of the "
+            "values seen so far, so the dial never reaches enumeration."
+        )
         self.play(probes[2].animate.move_to(ladder[4][0].get_center()))
         self.play(FadeIn(expl[3]))
+        self.narrate(
+            "And when every rung proposes only boxes already solved, the search stops."
+        )
         self.say(
             "With no tuning at all, this reached the optimum from all twenty starting points on both Rastrigin and Ackley, as the best fixed margin did, without having to choose it.",
             4,
@@ -1907,17 +1978,21 @@ class S11TrustRegion(Captioned):
             lab = MathTex(
                 rf"\text{{incumbent}}\ ({inc[0]},{inc[1]})", font_size=30
             ).next_to(VGroup(left, right), DOWN, buff=0.15)
-            self.play(FadeIn(hl), FadeIn(mark), FadeIn(lab))
             if inc == (1, 1):
-                self.say(
-                    "One natural idea is to weight each interval by its index. From box one-one, that lets the master go anywhere...",
-                    2.5,
+                self.narrate(
+                    "One natural idea is to weight each interval by its index. From "
+                    "box one-one, that lets the master go anywhere..."
                 )
             else:
-                self.say(
-                    "...and from box seven-six, nowhere at all. The region depends on where you stand, not on how far you move. Counting the axes that change gives the same cross everywhere.",
-                    3,
+                self.narrate("...and from box seven-six, nowhere at all.")
+            self.play(FadeIn(hl), FadeIn(mark), FadeIn(lab))
+            if inc != (1, 1):
+                self.narrate(
+                    "The region depends on where you stand, not on how far you move. "
+                    "Counting the axes that change gives the same cross everywhere."
                 )
+                self.play(Indicate(lt, color=GOOD))
+            self.hush()
             self.play(FadeOut(hl), FadeOut(mark), FadeOut(lab))
         self.say(
             "So the rule is: count the axes that change, and allow about two.",
@@ -2099,14 +2174,17 @@ class S12Run(Captioned):
 
 class S14aPartial(Captioned):
     def construct(self):
-        title = text("3 · Subdividing only the multimodal variables", 38).to_edge(
-            UP, buff=0.4
-        )
+        title = text(
+            "Future work · Subdividing only the multimodal variables", 34
+        ).to_edge(UP, buff=0.4)
         self.narrate(
-            "So the method works when the grid fits the landscape. What if it doesn't? A few situations, and what to do about each. First: only some variables are bumpy."
+            "So the method works when the grid fits the landscape. What if it doesn't? The rest of this video is about directions for future work: ideas that are sketched, some of them already coded, but not yet put to the test on real problems. First: only some variables are bumpy."
         )
         self.play(FadeIn(title))
         land = Landscape(partly_multimodal, side=5.0, center=3.6 * LEFT + 0.1 * DOWN)
+        self.narrate(
+            "Here the function wiggles along x one, and is a smooth bowl along x two."
+        )
         self.play(FadeIn(land.image), Create(land.frame))
         lines = VGroup(*[
             Line(
@@ -2118,6 +2196,13 @@ class S14aPartial(Captioned):
             )
             for k in range(1, 10)
         ])
+        f = MathTex(r"f = 10 + x_1^2 - 10\cos(2\pi x_1) + x_2^2", font_size=32)
+        f.move_to(2.9 * RIGHT + 1.2 * DOWN)
+        self.play(Write(f))
+        self.narrate(
+            "Cutting x two buys nothing: the local solver handles it. So only x one is "
+            "cut, ten boxes instead of a hundred."
+        )
         self.play(LaggedStart(*[Create(line) for line in lines], lag_ratio=0.08))
         x1 = text("x₁: subdivided (multimodal)", 22).next_to(land.frame, DOWN, buff=0.1)
         x2 = (
@@ -2137,14 +2222,6 @@ class S14aPartial(Captioned):
             .move_to(2.9 * RIGHT + 0.8 * UP)
         )
         self.play(FadeIn(code))
-        f = MathTex(r"f = 10 + x_1^2 - 10\cos(2\pi x_1) + x_2^2", font_size=32).next_to(
-            code, DOWN, buff=0.5
-        )
-        self.play(Write(f))
-        self.say(
-            "Here the function wiggles along x one, and is a smooth bowl along x two. Cutting x two buys nothing: the local solver handles it. So only x one is cut, ten boxes instead of a hundred.",
-            3,
-        )
         self.say(
             "That pays off only when the bumpiness really is concentrated in a few variables.",
             3,
@@ -2154,9 +2231,9 @@ class S14aPartial(Captioned):
 
 class S14bDensity(Captioned):
     def construct(self):
-        title = text("4 · Estimating the density: counting the basins", 38).to_edge(
-            UP, buff=0.4
-        )
+        title = text(
+            "Future work · Estimating the density: counting the basins", 34
+        ).to_edge(UP, buff=0.4)
         self.narrate(
             "Second: how fine should the grid be? Too coarse, and one box holds several valleys. Too fine, and there are more switches than the budget can ever learn about: in five dimensions, ten intervals per axis gave the best results, and sixteen were markedly worse. The sweet spot is one interval per valley, so let's count valleys."
         )
@@ -2173,6 +2250,7 @@ class S14bDensity(Captioned):
             y_axis_config={"include_ticks": False},
         ).move_to(3.0 * RIGHT + 0.6 * UP)
         self.play(Create(ax))
+        self.hush()
         formula = MathTex(
             r"N_j = \mathbb{E}_{x_\perp}\big[\#\{\text{minima of } t \mapsto f(x_\perp + t\,e_j)\}\big]",
             r"\qquad m_j = N_j",
@@ -2201,6 +2279,23 @@ class S14bDensity(Captioned):
                 .next_to(ax.c2p(ts[p], vs[p]), UP, buff=0.05)
                 for p in peaks
             ])
+            self.narrate(
+                (
+                    (
+                        "Pick a random line through the space, sample along it, and count "
+                        "the dips deep enough to matter."
+                    ),
+                    (
+                        "One subtlety: sample at random positions along the line. Evenly "
+                        "spaced samples can fall in step with a regular landscape, and "
+                        "miss its dips entirely."
+                    ),
+                    (
+                        "And the count can only be too low, never too high: a scan only "
+                        "sees the dips it resolves."
+                    ),
+                )[scan]
+            )
             self.play(FadeIn(anchor, scale=2), run_time=0.4)
             self.play(Create(line), FadeIn(dots), run_time=0.8)
             self.play(Create(curve), run_time=1)
@@ -2220,16 +2315,9 @@ class S14bDensity(Captioned):
             if count_label is None:
                 count_label = new_label
             if scan == 0:
+                self.narrate("Repeat for many lines, and average.")
                 self.play(Write(formula))
-                self.say(
-                    "Pick a random line through the space, sample along it, and count the dips deep enough to matter. Repeat for many lines, and average.",
-                    3,
-                )
-            elif scan == 1:
-                self.say(
-                    "One subtlety: sample at random positions along the line. Evenly spaced samples can fall in step with a regular landscape, and miss its dips entirely.",
-                    3,
-                )
+            self.hush()
             self.play(
                 FadeOut(line),
                 FadeOut(anchor),
@@ -2239,10 +2327,6 @@ class S14bDensity(Captioned):
                 run_time=0.5,
             )
         self.say(
-            "And the count can only be too low, never too high: a scan only sees the dips it resolves.",
-            3,
-        )
-        self.say(
             "If the count keeps growing as you sample more finely, one interval per valley is the wrong idea for this problem, which brings us to the third case.",
             3,
         )
@@ -2251,7 +2335,9 @@ class S14bDensity(Captioned):
 
 class S14cHierarchies(Captioned):
     def construct(self):
-        title = text("5 · Hierarchies of subdivisions", 38).to_edge(UP, buff=0.4)
+        title = text("Future work · Hierarchies of subdivisions", 38).to_edge(
+            UP, buff=0.4
+        )
         self.narrate(
             "Third: a single valley so wide that no affordable grid separates anything. That's Ackley. The answer is to zoom."
         )
@@ -2297,6 +2383,10 @@ class S14cHierarchies(Captioned):
 
         # Two levels.
         f0 = frames[0]
+        self.narrate(
+            "Solve a coarse grid, then give the most promising boxes a grid of their "
+            "own."
+        )
         self.play(Create(subgrid(f0, 4)))
         best = [child(f0, 4, 1, 2), child(f0, 4, 3, 0)]
         self.play(
@@ -2304,14 +2394,13 @@ class S14cHierarchies(Captioned):
             *[FadeIn(b.set_stroke(ACCENT, 4)) for b in best],
         )
         self.play(*[Create(subgrid(b, 4, ACCENT, 1)) for b in best])
-        self.say(
-            "Solve a coarse grid, then give the most promising boxes a grid of their own.",
-            2.5,
-        )
 
         # Deep.
         sq = frames[1]
         picks = [(0, 1), (1, 0), (1, 1), (0, 0)]
+        self.narrate(
+            "Or go all the way: split each axis in two, keep the best half, and repeat."
+        )
         for level, (i, j) in enumerate(picks):
             self.play(Create(subgrid(sq, 2, GREY_C, 2 - 0.3 * level)), run_time=0.5)
             nxt = child(sq, 2, i, j).set_stroke(ACCENT, 3)
@@ -2321,18 +2410,23 @@ class S14cHierarchies(Captioned):
             r"2^4 = 16 \text{ per variable,}\ 2n \text{ binaries per level}",
             font_size=26,
         ).next_to(frames[1], DOWN, buff=0.15)
-        self.play(FadeIn(res))
-        self.say(
-            "Or go all the way: split each axis in two, keep the best half, and repeat. Four levels give sixteen intervals per axis, while each level only ever chooses between two per axis.",
-            2.5,
+        self.narrate(
+            "Four levels give sixteen intervals per axis, while each level only ever "
+            "chooses between two per axis."
         )
+        self.play(FadeIn(res))
 
         # Frontier.
         f2 = frames[2]
+        self.narrate("Or keep every open box in a priority queue,")
         self.play(Create(subgrid(f2, 2)))
         a = child(f2, 2, 0, 1).set_stroke(ACCENT, 3)
         self.play(Create(a))
         self.play(Create(subgrid(a, 2, ACCENT, 1)))
+        self.narrate(
+            "so the search can come back to an earlier branch: a spatial "
+            "branch-and-bound."
+        )
         b = child(f2, 2, 1, 0).set_stroke(GOOD, 3)
         back = text("backtracking", 22, GOOD).next_to(f2, DOWN, buff=0.15)
         self.play(Create(b), FadeIn(back))
@@ -2340,15 +2434,11 @@ class S14cHierarchies(Captioned):
         bb = child(b, 2, 1, 1).set_stroke(GOOD, 3)
         self.play(Create(bb), Create(subgrid(bb, 2, GOOD, 1)))
         self.say(
-            "Or keep every open box in a priority queue, so the search can come back to an earlier branch: a spatial branch-and-bound.",
-            3,
-        )
-        self.say(
             "The catch: each zoom starts a fresh master, and the cuts learned at the coarser level are thrown away.",
             3,
         )
         self.say(
-            "Still, on Ackley, the hierarchies found the optimum from five starts out of twenty, against four for the best flat grid: a small gain.",
+            "In a first test on Ackley, the hierarchies found the optimum from five starts out of twenty, against four for the best flat grid: a small gain, which remains to be confirmed.",
             3.5,
         )
         self.clear_all()
@@ -2356,7 +2446,9 @@ class S14cHierarchies(Captioned):
 
 class S14dMultiResolution(Captioned):
     def construct(self):
-        title = text("6 · Multi-resolution encoding", 38).to_edge(UP, buff=0.4)
+        title = text("Future work · Multi-resolution encoding", 38).to_edge(
+            UP, buff=0.4
+        )
         self.narrate(
             "Fourth: can we zoom without forgetting? Put every zoom level into one master."
         )
@@ -2365,6 +2457,7 @@ class S14dMultiResolution(Captioned):
         lo_l = MathTex("L_j", font_size=30).next_to(bar, LEFT)
         hi_l = MathTex("U_j", font_size=30).next_to(bar, RIGHT)
         self.play(Create(bar), FadeIn(lo_l), FadeIn(hi_l))
+        self.hush()
         m = 4
         w = 11 / m
         coarse = VGroup(*[
@@ -2381,6 +2474,9 @@ class S14dMultiResolution(Captioned):
             )
             for k in range(m)
         ])
+        self.narrate(
+            "Write the box index in base m. The first digit picks the coarse region,"
+        )
         self.play(Create(coarse), FadeIn(digits1))
         d1 = 2
         sel1 = Rectangle(
@@ -2404,6 +2500,7 @@ class S14dMultiResolution(Captioned):
             )
             for k in range(m)
         ])
+        self.narrate("the second the region inside it.")
         self.play(Create(l1), Create(l2), Create(zoom), Create(fine), FadeIn(digits2))
         d2 = 1
         sel2 = Rectangle(
@@ -2415,16 +2512,14 @@ class S14dMultiResolution(Captioned):
         ).shift(1.3 * DOWN)
         idx[1].set_color(BLUE)
         idx[3].set_color(ACCENT)
+        self.narrate("Each digit gets its own row of switches.")
         self.play(Write(idx))
         formula = MathTex(
             r"l_j(\alpha) = L_j + \Delta_j \sum_{k=1}^{L} m^{-k}\, d_k(\alpha_j)",
             font_size=36,
         ).next_to(idx, DOWN, buff=0.4)
         self.play(Write(formula))
-        self.say(
-            "Write the box index in base m. The first digit picks the coarse region, the second the region inside it. Each digit gets its own row of switches.",
-            3,
-        )
+        self.wait(1)
         self.clear_all()
 
         head = VGroup(
@@ -2445,15 +2540,18 @@ class S14dMultiResolution(Captioned):
         bin_eq = MathTex(
             r"n\,m^L \quad\text{versus}\quad n\,m\,L \ \text{binaries}", font_size=36
         ).move_to(1.3 * DOWN)
-        self.play(FadeIn(head), Create(rule))
-        for row in rows[1:]:
-            self.play(FadeIn(row, shift=0.2 * UP), run_time=0.6)
         self.narrate(
             "The flat encoding needs n times m to the L binaries; the levels need only n "
-            "times m times L. A resolution of a thousand per variable costs one hundred "
-            "binaries instead of five thousand."
+            "times m times L."
         )
+        self.play(FadeIn(head), Create(rule))
         self.play(Write(bin_eq))
+        self.narrate(
+            "A resolution of a thousand per variable costs one hundred binaries "
+            "instead of five thousand."
+        )
+        for row in rows[1:]:
+            self.play(FadeIn(row, shift=0.2 * UP), run_time=0.6)
         self.say(
             "Since one master holds all the digits, it keeps every cut, and can change a coarse and a fine digit in the same step.",
             3,
@@ -2461,6 +2559,11 @@ class S14dMultiResolution(Captioned):
         self.say(
             "The catch: a cut adds up the effect of each digit separately. In a bumpy landscape, the effect of the fine digit depends on which coarse region you're in, and the cuts can't express that.",
             3.5,
+        )
+        self.say(
+            "All four are open questions: each would have to be tried on real "
+            "problems before it can be recommended.",
+            3,
         )
         self.clear_all()
 

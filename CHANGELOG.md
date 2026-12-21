@@ -28,6 +28,14 @@ and this project adheres to
 
 ## Unreleased
 
+### Fixed
+
+- The narrated video: each figure appears as the sentence on it starts, the
+  points of the Gaussian process stay where they are between iterations, the
+  markers of the bounds of the outer approximation stay on their boxes and the
+  box indicated is the one solved next, and the extensions are presented as
+  directions for future work.
+
 ### Removed
 
 - The manuscript, moved to its own repository,
