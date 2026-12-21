@@ -372,10 +372,10 @@ class L6Run(Short):
             solves[k : k + N_PARALLEL_POINTS]
             for k in range(0, len(solves), N_PARALLEL_POINTS)
         ]
-        land = Landscape(rastrigin, side=5.2, center=1.05 * UP)
+        land = Landscape(rastrigin, side=4.8, center=1.45 * UP)
         self.line(
-            "Here is a real run on two-dimensional Rastrigin: a hundred boxes, and four "
-            "boxes proposed at once in each round, to be solved in parallel."
+            "A real run on two-dimensional Rastrigin: a hundred boxes, and four "
+            "proposed in each round, to be solved in parallel."
         )
         self.play(FadeIn(land.image), Create(land.frame), Create(land.grid(10)))
         n_box, best = ValueTracker(0), ValueTracker(np.nan)
