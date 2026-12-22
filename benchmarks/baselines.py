@@ -65,7 +65,7 @@ from gemseo_box_subdivision import BoxSubdivisionScenario
 from gemseo_box_subdivision import SweptBoxSubdivisionSettings
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Generator
     from collections.abc import Mapping
 
     from numpy import ndarray
@@ -257,7 +257,7 @@ def _starting_point(problem: Problem, dimension: int, seed: int) -> ndarray:
 
 
 @contextmanager
-def initial_design_seeded(seed: int) -> Iterator[None]:
+def initial_design_seeded(seed: int) -> Generator[None, None, None]:
     """Draw the initial boxes of the master with a given seed.
 
     The master draws its initial design, one box per probe, with the default
@@ -880,6 +880,50 @@ def run_local(
     return _result("local", problem, dimension, seed, counter, adjoint)
 
 
+def run_dirmin(
+    problem: Problem, dimension: int, seed: int, budget: int, adjoint: bool
+) -> Result:
+    """Run DIRMIN (Liuzzi, Lucidi and Piccialli, 2010), deterministic."""
+    from benchmarks.additional_baselines import execute_dirmin  # noqa: PLC0415
+
+    counter = execute_dirmin(
+        Counter, problem, dimension, seed, budget, adjoint, paired_no_center=False
+    )
+    return _result("dirmin", problem, dimension, seed, counter, adjoint)
+
+
+def run_dirmin_paired(
+    problem: Problem, dimension: int, seed: int, budget: int, adjoint: bool
+) -> Result:
+    """Run DIRMIN from the paired starting point without local search at the center."""
+    from benchmarks.additional_baselines import execute_dirmin  # noqa: PLC0415
+
+    counter = execute_dirmin(
+        Counter, problem, dimension, seed, budget, adjoint, paired_no_center=True
+    )
+    return _result("dirmin_paired", problem, dimension, seed, counter, adjoint)
+
+
+def run_turbo(
+    problem: Problem, dimension: int, seed: int, budget: int, adjoint: bool
+) -> Result:
+    """Run TuRBO-1 (Eriksson et al., 2019) with restarts."""
+    from benchmarks.additional_baselines import execute_turbo  # noqa: PLC0415
+
+    counter = execute_turbo(Counter, problem, dimension, seed, budget, adjoint)
+    return _result("turbo", problem, dimension, seed, counter, adjoint)
+
+
+def run_gekpls_ego(
+    problem: Problem, dimension: int, seed: int, budget: int, adjoint: bool
+) -> Result:
+    """Run gradient-enhanced EGO using SMT's GEKPLS surrogate."""
+    from benchmarks.additional_baselines import execute_gekpls_ego  # noqa: PLC0415
+
+    counter = execute_gekpls_ego(Counter, problem, dimension, seed, budget, adjoint)
+    return _result("gekpls", problem, dimension, seed, counter, adjoint)
+
+
 RUNNERS = {
     "box_subdivision": run_box_subdivision,
     "box_subdivision_swept": run_swept_box_subdivision,
@@ -893,6 +937,10 @@ RUNNERS = {
     "multistart_10": run_multistart_10,
     "mlsl": run_mlsl,
     "local": run_local,
+    "dirmin": run_dirmin,
+    "dirmin_paired": run_dirmin_paired,
+    "turbo": run_turbo,
+    "gekpls": run_gekpls_ego,
 }
 """The runner of each method."""
 

@@ -37,6 +37,11 @@ benchmark = [
     "egobox >=0.37,<1",
     "gemseo-benchmark >=4,<5",
 ]
+benchmark-extra = [
+    # TuRBO-1 (trust-region Bayesian optimization) and GEKPLS-EGO (gradient-enhanced BO).
+    "botorch >=0.12",
+    "smt >=2.9",
+]
 dev = [
     "covdefaults >=2",
     "pytest >=7,<9",
