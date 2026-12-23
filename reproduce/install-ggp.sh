@@ -28,6 +28,9 @@ RUN="$CONDA run -n ggp-paper"
 # The packages of the runs, at their versions, over those of conda: the wheel of
 # NumPy, with its own BLAS, changes the designs at the twelfth digit, which the
 # master amplifies into other boxes.
+# The OpenTURNS of conda, which pip cannot uninstall, would be mixed with its
+# wheel and break its import.
+"$CONDA" remove -y -n ggp-paper --force openturns || true
 grep '==' reproduce/ggp-pip-freeze.txt > "${TMPDIR:-/tmp}/ggp-pins.txt"
 $RUN pip install --no-deps --ignore-installed -r "${TMPDIR:-/tmp}/ggp-pins.txt"
 $RUN pip install --no-deps -e "$GGP_DIR" -e "$HERE"
