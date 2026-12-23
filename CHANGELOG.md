@@ -40,6 +40,9 @@ and this project adheres to
   markers of the bounds of the outer approximation stay on their boxes and the
   box indicated is the one solved next, and the extensions are presented as
   directions for future work.
+- The animation of the cantilever run: the boxes of a round, read from the
+  cache of a serial run, advance together, as the probes of a parallel run,
+  instead of one after the other.
 
 ## 1.1.0 (2026-12-21)
 

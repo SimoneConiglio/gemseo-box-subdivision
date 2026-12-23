@@ -100,11 +100,13 @@ reproduce/install-ggp.sh ../generalized_geometry_projection
 
 It clones the GGP repository if needed, checks out the commit, creates the conda
 environment `ggp-paper` from its `environment.yml` unless it exists, and
-installs CMA-ES, the GEMSEO plugins, the GGP code and this package into it.
-The runs of the paper were made in the environment recorded in
-`reproduce/ggp-pip-freeze.txt`; the script, which rebuilds an equivalent one,
-has not been run end to end on a clean machine, and a difference with that file
-is the first thing to check if a result differs.
+installs into it the packages of `reproduce/ggp-pip-freeze.txt` at their
+versions, over those of conda, then the GGP code and this package. The packages
+matter to the last digit: with the NumPy of conda-forge instead of its wheel,
+the designs differ at the twelfth digit from the second one, and the run of the
+box subdivision, the same for some ten thousand designs, then reaches other
+boxes and ends at $C = 82.37$ instead of $82.07$. In the environment of the
+script, the designs of the run of the paper are reproduced to the last digit.
 
 ## 3. Running the experiments
 

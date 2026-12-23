@@ -143,6 +143,31 @@ def density_image(geometry, design: np.ndarray, coords: np.ndarray) -> np.ndarra
     return image
 
 
+def in_parallel(box_of: np.ndarray, rounds: list[list[int]]) -> np.ndarray:
+    """Return the order of the solves as if the boxes of each round ran together.
+
+    The analyses of a serial run are kept box after box. Within a round, they
+    are interleaved by their progress through their box, so that every box of
+    the round advances at once, as the probes of a parallel run do.
+
+    Args:
+        box_of: The box of each solve, in the order of the run.
+        rounds: The boxes of each round of the master.
+
+    Returns:
+        The indices of the solves, in the parallel order.
+    """
+    # A box the log puts in no round comes last.
+    round_of = np.full(box_of.max() + 1, len(rounds))
+    for number, members in enumerate(rounds):
+        round_of[members] = number
+    progress = np.empty(len(box_of))
+    for box in np.unique(box_of):
+        indices = np.flatnonzero(box_of == box)
+        progress[indices] = np.arange(1, len(indices) + 1) / len(indices)
+    return np.lexsort((progress, round_of[box_of]))
+
+
 def best_feasible(compliance: np.ndarray, volume: np.ndarray) -> np.ndarray:
     """Return the best feasible compliance after each solve, in compliance."""
     feasible = np.where(volume <= TOLERANCE, np.expm1(compliance), np.inf)
@@ -176,23 +201,6 @@ def main() -> None:  # noqa: C901, PLR0915
         for start, end in zip(starts, [*starts[1:], len(stream)], strict=True):
             boxes.append(stream[start:end])
     boxes.sort(key=operator.itemgetter((0, 0)))
-    rows = np.vstack([
-        np.column_stack((box, np.full(len(box), number)))
-        for number, box in enumerate(boxes)
-    ])
-    rows = rows[np.argsort(rows[:, 0], kind="stable")]
-    _when, log_c, volume, x = rows[:, 0], rows[:, 1], rows[:, 2], rows[:, 3:-1]
-    box_of = rows[:, -1].astype(int)
-    compliance = np.expm1(log_c)
-    feasible = volume <= TOLERANCE
-    best = best_feasible(log_c, volume)
-    best_index = np.zeros(len(rows), dtype=int)
-    current = -1
-    for i in range(len(rows)):
-        if feasible[i] and (current < 0 or compliance[i] < compliance[current]):
-            current = i
-        best_index[i] = current
-
     # The boxes of a round start together, those of the next once all are
     # solved; the first box is the master's start, a round of its own.
     if log is None:
@@ -207,6 +215,27 @@ def main() -> None:  # noqa: C901, PLR0915
             rounds.append(list(range(number, min(number + size, len(boxes)))))
             number += size
         rounds = [members for members in rounds if members]
+
+    rows = np.vstack([
+        np.column_stack((box, np.full(len(box), number)))
+        for number, box in enumerate(boxes)
+    ])
+    rows = rows[np.argsort(rows[:, 0], kind="stable")]
+    if log is not None:
+        # A serial run solves the boxes of a round one after the other: show
+        # them as the parallel run that the master proposes.
+        rows = rows[in_parallel(rows[:, -1].astype(int), rounds)]
+    _when, log_c, volume, x = rows[:, 0], rows[:, 1], rows[:, 2], rows[:, 3:-1]
+    box_of = rows[:, -1].astype(int)
+    compliance = np.expm1(log_c)
+    feasible = volume <= TOLERANCE
+    best = best_feasible(log_c, volume)
+    best_index = np.zeros(len(rows), dtype=int)
+    current = -1
+    for i in range(len(rows)):
+        if feasible[i] and (current < 0 or compliance[i] < compliance[current]):
+            current = i
+        best_index[i] = current
 
     # The last solve of each box, to frame a round from its first start to it.
     last = {
