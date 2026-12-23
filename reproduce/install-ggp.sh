@@ -3,8 +3,8 @@
 #
 # Usage: reproduce/install-ggp.sh [directory of the GGP clone]
 # Requires conda, mamba or micromamba. The environment of the runs of the paper
-# is recorded in reproduce/ggp-pip-freeze.txt; this script rebuilds an
-# equivalent one and has not been run end to end on a clean machine.
+# is recorded in reproduce/ggp-pip-freeze.txt, whose packages this script
+# installs at their versions.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 HERE=$(pwd)
@@ -25,7 +25,10 @@ if ! "$CONDA" env list | grep -qE '(^|[[:space:]/])ggp-paper([[:space:]]|$)'; th
   esac
 fi
 RUN="$CONDA run -n ggp-paper"
-$RUN pip install cma==4.6.0 gemseo==6.3.3 gemseo-mma==4.0.0 \
-  gemseo-bilevel-outer-approximation==0.1.1 ortools==9.15.6755
+# The packages of the runs, at their versions, over those of conda: the wheel of
+# NumPy, with its own BLAS, changes the designs at the twelfth digit, which the
+# master amplifies into other boxes.
+grep '==' reproduce/ggp-pip-freeze.txt > "${TMPDIR:-/tmp}/ggp-pins.txt"
+$RUN pip install --no-deps --ignore-installed -r "${TMPDIR:-/tmp}/ggp-pins.txt"
 $RUN pip install --no-deps -e "$GGP_DIR" -e "$HERE"
 echo "Run the cantilever with: $CONDA activate ggp-paper && reproduce/cantilever.sh $GGP_DIR"
