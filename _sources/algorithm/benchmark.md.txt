@@ -272,7 +272,8 @@ occurs within the budget, so that both runs coincide.*
 cache of analyses by `benchmarks/cantilever/cantilever_parallel_gif.py`: the
 boxes of each round of the master, the best feasible design so far, and the best
 compliance against the designs analysed, beside MMA from the same initial
-design.*
+design. The boxes of a round, solved one after the other in this run, are shown
+advancing together, as the probes of a parallel run.*
 
 ### Results per method
 
