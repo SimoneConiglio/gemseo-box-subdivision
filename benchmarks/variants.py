@@ -301,7 +301,13 @@ def run_restarted(
 
 
 def run_ablation(
-    mode: str, problem: Problem, dimension: int, seed: int, budget: int
+    mode: str,
+    problem: Problem,
+    dimension: int,
+    seed: int,
+    budget: int,
+    n_subdivisions: int | None = None,
+    name: str = "",
 ) -> Result:
     """Run the configuration with a part of its master problem replaced.
 
@@ -311,16 +317,21 @@ def run_ablation(
         dimension: The number of design variables.
         seed: The seed of the starting point and of the random selection.
         budget: The budget in equivalent evaluations.
+        n_subdivisions: The number of subdivisions per variable.
+            If ``None``, ten in five dimensions and the default density
+            otherwise, as the configuration of the ablations of the paper.
+        name: The name of the variant. If empty, use ``mode``.
 
     Returns:
         The outcome of the run.
     """
-    n_subdivisions = 10 if dimension == 5 else 0
+    if n_subdivisions is None:
+        n_subdivisions = 10 if dimension == 5 else 0
     with _master_replaced(mode, seed):
         result = run_swept_box_subdivision(
             problem, dimension, seed, budget, True, n_subdivisions=n_subdivisions
         )
-    return replace(result, method=mode)
+    return replace(result, method=name or mode)
 
 
 def run_calibrated(
@@ -577,6 +588,30 @@ VARIANTS: dict[str, tuple[str, Callable[[Problem, int, int, int], Result]]] = {
     "random_slopes": (
         "slopes drawn at random",
         partial(run_ablation, "random_slopes"),
+    ),
+    "density_10_random_box": (
+        "random box in the trust region, 10 per variable",
+        partial(
+            run_ablation, "random_box", n_subdivisions=10, name="density_10_random_box"
+        ),
+    ),
+    "density_10_zero_slopes": (
+        "slopes set to zero, 10 per variable",
+        partial(
+            run_ablation,
+            "zero_slopes",
+            n_subdivisions=10,
+            name="density_10_zero_slopes",
+        ),
+    ),
+    "density_10_random_slopes": (
+        "slopes drawn at random, 10 per variable",
+        partial(
+            run_ablation,
+            "random_slopes",
+            n_subdivisions=10,
+            name="density_10_random_slopes",
+        ),
     ),
     "density_10_euclidean_diameter": (
         "swept, 10 per variable, Euclidean, diameter",
