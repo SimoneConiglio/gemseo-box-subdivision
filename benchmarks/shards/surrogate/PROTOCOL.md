@@ -78,3 +78,13 @@ per variable kept for a local optimization over the whole design space.
   functions, dimensions and seeds, values within 1e-6 being ties.
 - Then one confirmation on seeds never used, against the current method, and a
   comparison with the methods of the paper on the seeds of the paper.
+
+Outcome of the tuning (`tuning-3.jsonl`), mean ranks: `2_10_10` 2.94, `1_10_10`
+3.28, `1_5_10` 3.36, `2_5_10` 3.46, `2_0_10` 3.63, `2_0_0` (current) 4.33. Setting
+frozen by the rule: `gp_cut_3_2_10_10`.
+
+Third confirmation, written before its runs: seeds 9001 to 9020, never used, 12
+functions, 10 and 20 variables, against `gp_cut_3_2`. Same tests as above. Success,
+in each dimension: significantly better on more functions than worse, and at most
+one function significantly worse. The comparison with the methods of the paper, on
+its seeds, is reported whatever it shows.
