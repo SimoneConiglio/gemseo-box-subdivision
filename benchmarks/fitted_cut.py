@@ -89,7 +89,7 @@ if __name__ == "__main__" and sys.argv[1] == "all":
     run_all(*sys.argv[2:])
 elif __name__ == "__main__":
     mode, prob, dim, seed = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
-    t = time.time(); budget = {5: 2500, 10: 2500, 20: 5000}[dim]
+    t = time.time(); budget = {5: 2500, 10: 2500, 20: 2500}[dim]
     if mode.startswith("fit"):
         lam, c, tau = map(float, mode.split("_")[1:]); install(lam, c, tau)
         r = variants.run_swept(mode, PROBLEMS[prob], dim, seed, budget, n_subdivisions=10)
