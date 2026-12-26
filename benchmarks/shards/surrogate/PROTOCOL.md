@@ -38,3 +38,18 @@ Written before its runs.
 
 In `tuning-2.jsonl`, the fields `certified` and `gap_max` of the runs `gp_cut` are
 placeholders: this version gives no certificate on the surrogate.
+
+## Outcome of the second confirmation
+
+`python benchmarks/shards/surrogate/report.py` prints every comparison. Wins and
+losses of `gp_cut_3_2`, then functions of 12 significantly better and worse.
+
+| against | 10 variables | 20 variables |
+|---|---|---|
+| `random` | 221/15, 11 and 0 | 233/7, 12 and 0 |
+| `two` | 162/38, 7 and 1 | 165/70, 7 and 1 |
+| `gp_all_3_2` | 67/71, 0 and 0 | 89/107, 0 and 0 |
+
+The criterion is met in both dimensions. Against `two`, the function significantly
+worse is Styblinski-Tang in 10 variables, by about 1e-3 except for one run far from the optimum,
+and its rotated version in 20 variables.
