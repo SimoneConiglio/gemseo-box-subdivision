@@ -114,3 +114,10 @@ Written before the runs. The method is frozen: `gp_cut_3_2_10_10`.
   the paper. Controls: the same run with a random box of the trust region instead of
   the surrogate, seeds 1 and 2; the surrogate with 1800 iterations per box.
   One run each: no statistical claim.
+
+Outcome on the shifted bounds (`shifted-report.txt`, `report_shifted.py`). Optimum
+reached, of 80 runs: 61 in 10 variables (DIRMIN 40) and 41 in 20 (the swept
+configuration with two intervals 32, DIRMIN 20). Significantly worse on Griewank in 10
+variables than DIRMIN, CMA-ES, MLSL and the multistart, and on Ackley in 20 than
+CMA-ES and TuRBO. The control value of GEKPLS was not reproduced (9.018 for 10.459,
+Ackley, 10 variables, seed 101); that of TuRBO was.
