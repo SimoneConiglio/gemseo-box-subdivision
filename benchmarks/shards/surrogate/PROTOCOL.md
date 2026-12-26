@@ -10,3 +10,14 @@ Written before the confirmation runs.
   functions of a dimension, differences below 1e-6 counted as ties.
 - Success, in each dimension: significantly better on at least 7 functions of 12
   and significantly worse on none.
+
+## Outcome
+
+Wins and losses against `random`, then functions significantly better and worse.
+
+- 10 variables: 212/26, 11 better, 1 worse (Styblinski-Tang, 4/15): **not met**.
+- 20 variables: 221/19, 11 better, 0 worse: **met**.
+
+On Styblinski-Tang in 10 variables, 9 runs of 20 stay in the wrong basin of
+several variables: the surrogate, started from 4 boxes, fits a long length scale
+and hardly samples the intervals of the other basin.
