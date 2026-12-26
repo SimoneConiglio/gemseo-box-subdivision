@@ -17,12 +17,18 @@
 The surrogate interpolates the values of the sub-problems solved, over the
 indices of the intervals, and is minimized over the boxes not yet solved.
 
-Modes: ``random`` (random box in the trust region), or ``<model>_<region>_<kappa>``
+Modes: ``random`` (random box in the trust region), ``two`` (the configuration of
+the paper, two intervals), or ``<model>_<region>_<kappa>``
 with model among ``quad`` (full quadratic in the interval indices), ``add`` (one
 free smooth function per variable, linear in the one-hot variables), ``gp``
 (``add`` and a product kernel), ``cat`` (as ``gp`` with unordered intervals),
-region ``tr`` (trust region of the probe) or ``all``, and kappa the largest
-weight of the standard deviation, spread over the probes. No random number.
+region ``tr`` (trust region of the probe), ``all`` (local search over every box),
+``cut`` (outer approximation of the surrogate, repaired cuts and a mixed-integer
+program), ``oa`` (tangent cuts of ``add``, too slow) or ``sep`` (one linear cut of
+``add``), and kappa the largest
+weight of the standard deviation, spread over the probes. A fourth field is the
+number of covers of the initial boxes, each visiting every interval once, instead
+of the four random boxes of the master. No random number.
 
 Usage:
     python -m benchmarks.surrogate_master <mode> <problem> <dimension> <seed>
@@ -126,6 +132,194 @@ class Surrogate:
         return self.mean + self.std * mu
 
 
+def outer_approximation(s, kappa, excluded, start, max_cuts=60, tol=1e-3):
+    r"""Minimize the lower confidence bound of an additive surrogate by cuts.
+
+    Over the one-hot vector $a$, the covariances with the boxes solved are linear,
+    $k(a) = F a$, and so is the prior variance, $c^T a$. The prediction is then
+    linear and $\sigma(a) = \sqrt{c^T a - a^T F^T K^{-1} F a}$ is concave, so that
+    the bound is convex: its tangents are valid cuts, without convexification.
+
+    Returns:
+        The box, its bound in the units of the surrogate, the lower bound of the
+        master, and the number of cuts.
+    """
+    from scipy.optimize import Bounds, LinearConstraint, milp
+    from scipy.sparse import csr_matrix
+
+    n, m, t, g = s.n, s.m, s.theta, s.grid
+    T = s.table(t[3])
+    # Covariance of interval v of variable j with each box solved.
+    F = np.stack([
+        (np.exp(t[0]) * np.outer(g[s.Z[:, j]], g) + np.exp(t[1]) * T[s.Z[:, j]]
+         + np.exp(t[5]) * np.outer(g[s.Z[:, j]] ** 2, g**2)) / n
+        for j in range(n)
+    ], 1).reshape(len(s.Z), n * m) + np.exp(t[0]) / n
+    c = np.tile((np.exp(t[0]) * (1 + g**2) + np.exp(t[1]) + np.exp(t[5]) * g**4) / n, n)
+    linear = F.T @ s.weights
+    W = solve_triangular(s.cho[0], F, lower=True, check_finite=False)
+    N = n * m
+    onehot = np.zeros((n, N + 1))
+    for j in range(n):
+        onehot[j, j * m : (j + 1) * m] = 1
+    rows, low = [], []
+    integrality = np.r_[np.ones(N), 0]
+    bounds = Bounds(np.r_[np.zeros(N), -np.inf if False else -1e4], np.r_[np.ones(N), 0.0])
+    encode = lambda z: np.eye(m)[z].ravel()
+
+    def cut(a):
+        w = W @ a
+        sd = np.sqrt(max(c @ a - w @ w, 1e-12))
+        grad = (0.5 * c - W.T @ w) / sd
+        # eta >= -kappa (sd + grad (x - a))
+        rows.append(np.r_[kappa * grad, 1.0])
+        low.append(-kappa * (sd - grad @ a))
+        return linear @ a - kappa * sd
+
+    best, value, bound = None, np.inf, -np.inf
+    if kappa:
+        for z in start:
+            v = cut(encode(z))
+            if z.tobytes() not in excluded and v < value:
+                best, value = z, v
+    n_cuts = 0
+    seen = set(excluded)
+    nogoods = []
+    while n_cuts < max_cuts:
+        A = np.array(rows + nogoods) if rows or nogoods else np.zeros((0, N + 1))
+        L = np.array(low + [-(n - 1.0)] * len(nogoods))
+        constraints = [LinearConstraint(csr_matrix(onehot), 1, 1)]
+        if len(A):
+            constraints.append(LinearConstraint(csr_matrix(A), L, np.inf))
+        r = milp(np.r_[linear, 1.0], integrality=integrality, bounds=bounds if kappa else Bounds(np.zeros(N + 1), np.r_[np.ones(N), 0.0]), constraints=constraints, options={"mip_rel_gap": 1e-6, "time_limit": 20})
+        if r.x is None:
+            break
+        n_cuts += 1
+        z = r.x[:N].reshape(n, m).argmax(1)
+        a = encode(z)
+        bound = r.mip_dual_bound if r.mip_dual_bound is not None else r.fun
+        if z.tobytes() in excluded:
+            # A box already solved is removed, as the master of the method does.
+            nogoods.append(np.r_[-a, 0.0])
+            continue
+        v = cut(a) if kappa else linear @ a
+        if v < value:
+            best, value = z, v
+        if value - bound <= tol:
+            break
+    return best, value, bound, n_cuts
+
+
+def separable_cut(s, kappa):
+    """Return the coefficients of the additive surrogate over the one-hot vector.
+
+    The coefficient of an interval of a variable is the posterior mean of the
+    function of that variable less kappa times its own posterior standard
+    deviation, so that the whole bound is one linear cut.
+    """
+    n, m, t, g = s.n, s.m, s.theta, s.grid
+    T = s.table(t[3])
+    F = np.stack([
+        (np.exp(t[0]) * np.outer(g[s.Z[:, j]], g) + np.exp(t[1]) * T[s.Z[:, j]]
+         + np.exp(t[5]) * np.outer(g[s.Z[:, j]] ** 2, g**2)) / n
+        for j in range(n)
+    ], 1).reshape(len(s.Z), n * m)
+    prior = np.tile((np.exp(t[0]) * g**2 + np.exp(t[1]) + np.exp(t[5]) * g**4) / n, n)
+    W = solve_triangular(s.cho[0], F, lower=True, check_finite=False)
+    return F.T @ s.weights - kappa * np.sqrt(np.maximum(prior - (W * W).sum(0), 0))
+
+
+def solve_master(cost, n, m, excluded):
+    """Minimize one linear cut over the boxes not excluded, with the MILP."""
+    from scipy.optimize import Bounds, LinearConstraint, milp
+    from scipy.sparse import csr_matrix, kron, eye
+
+    N = n * m
+    E = np.array([np.frombuffer(z, dtype=np.int64) for z in excluded])
+    A = np.eye(m)[E].reshape(len(E), N)
+    r = milp(cost, integrality=np.ones(N), bounds=Bounds(0, 1), constraints=[
+        LinearConstraint(kron(eye(n), np.ones((1, m))).tocsr(), 1, 1),
+        LinearConstraint(csr_matrix(A), -np.inf, n - 1),
+    ])
+    return None if r.x is None else r.x.reshape(n, m).argmax(1)
+
+
+def cuts_master(s, kappa, excluded, start, max_iter=5, nodes=50, gap=0.02):
+    """Minimize the surrogate bound by outer approximation over the one-hot vector.
+
+    The method of the package applied to the surrogate, whose evaluations are
+    free. The slope of a cut for an interval is the change of the surrogate when
+    one variable takes this interval, so that a cut is exact at the boxes at a
+    Hamming distance of one. Each cut is then lowered by the least multiple of the
+    Hamming distance that puts it below every value of the surrogate known, which
+    is the adaptive repair of the method. The mixed-integer program minimizes the
+    largest cut over the boxes not excluded; its solution gives the next cut.
+
+    Returns:
+        The best box, its value, and the number of mixed-integer programs.
+    """
+    from scipy.optimize import Bounds, LinearConstraint, milp
+    from scipy.sparse import csr_matrix, eye, hstack, kron
+
+    n, m = s.n, s.m
+    N = n * m
+    eyem = np.eye(m)
+    known, values = [], []
+    centers, slopes, best, value = [], [], None, np.inf
+
+    def add(z):
+        nonlocal best, value
+        C = np.concatenate([z[None], neighbours(z, m, 1)])
+        q = (s.predict(C, kappa) - s.mean) / s.std
+        delta = np.zeros((n, m))
+        j = np.repeat(np.arange(n), m - 1)
+        delta[j, C[1:][np.arange(len(j)), j]] = q[1:] - q[0]
+        centers.append((z, q[0]))
+        slopes.append(delta)
+        known.append(C)
+        values.append(q)
+        for i in np.argsort(q, kind="stable"):
+            if q[i] >= value:
+                break
+            if C[i].tobytes() not in excluded:
+                best, value = C[i], q[i]
+                break
+
+    for z in start:
+        add(z)
+    E = np.array([np.frombuffer(z, dtype=np.int64) for z in excluded])
+    nogood = hstack([csr_matrix(eyem[E].reshape(len(E), N)), csr_matrix((len(E), 1))]).tocsr()
+    onehot = hstack([kron(eye(n), np.ones((1, m))), csr_matrix((n, 1))]).tocsr()
+    visited = {z.tobytes() for z in start}
+    iteration = 0
+    for iteration in range(1, max_iter + 1):
+        K, q = np.concatenate(known), np.concatenate(values)
+        rows, low = [], []
+        for (z, v), delta in zip(centers, slopes):
+            cut = v + delta[np.arange(n)[None], K].sum(1)
+            h = (K != z).sum(1)
+            # The adaptive repair; the cut is exact at one change of variable.
+            far = h > 0
+            c = max(0.0, ((cut - q)[far] / h[far]).max()) if far.any() else 0.0
+            a = eyem[z].ravel()
+            # eta - (delta + c a_k) . a >= v - c n
+            rows.append(np.r_[-(delta.ravel() + c * a), 1.0])
+            low.append(v - c * n)
+        r = milp(np.r_[np.zeros(N), 1.0], integrality=np.r_[np.ones(N), 0], bounds=Bounds(np.r_[np.zeros(N), -1e4], np.r_[np.ones(N), 1e4]), constraints=[
+            LinearConstraint(onehot, 1, 1),
+            LinearConstraint(nogood, -np.inf, n - 1),
+            LinearConstraint(np.array(rows), low, np.inf),
+        ], options={"node_limit": nodes, "mip_rel_gap": gap})
+        if r.x is None:
+            break
+        z = r.x[:N].reshape(n, m).argmax(1)
+        if z.tobytes() in visited:
+            break
+        visited.add(z.tobytes())
+        add(z)
+    return best, value, iteration
+
+
 def neighbours(z, m, radius):
     """Return the boxes at a Hamming distance of at most two."""
     n = len(z)
@@ -143,6 +337,38 @@ def neighbours(z, m, radius):
     two[r, j[a]] = v[a]
     two[r, j[b]] = v[b]
     return np.concatenate([one, two])
+
+
+def covering_boxes(start, m, covers):
+    """Return the box of the starting point and boxes covering every interval.
+
+    Each cover is a Latin design: every interval of every variable appears once.
+    The orders are the ranks of a Kronecker sequence, shifted cyclically so that
+    the first box is that of the starting point. No random number is used.
+    """
+    n = len(start)
+    primes = [p for p in range(2, 1000) if all(p % q for q in range(2, int(p**0.5) + 1))][:n]
+    boxes = []
+    for c in range(covers):
+        k = np.arange(1 + c * m, 1 + (c + 1) * m)[:, None]
+        rank = np.argsort(np.argsort((k * np.sqrt(np.array(primes))) % 1.0, axis=0), axis=0)
+        boxes.append((start + rank - (rank[0] if c == 0 else 0)) % m)
+    boxes = np.concatenate(boxes)
+    _, first = np.unique(boxes, axis=0, return_index=True)
+    return boxes[np.sort(first)]
+
+
+def install_design(covers):
+    def build_doe(self, n, algorithm="lhs", x0=None):
+        sizes = [self.n_catalogues[v] for v in self.design_space.variable_names for _ in range(self.n_members[v])]
+        d, m = len(sizes), sizes[0]
+        Z = covering_boxes(np.asarray(x0, float).reshape(d, m).argmax(1), m, covers)
+        return np.eye(m)[Z].reshape(len(Z), d * m)
+
+    core.OuterApproximationOptimizer.build_doe = build_doe
+
+
+STATS = []
 
 
 def install(model, region, kappa):
@@ -188,7 +414,18 @@ def install(model, region, kappa):
             i = int(np.argmin(q))
             return C[i], q[i]
 
-        if region == "tr":
+        if region == "oa":
+            # As starting cuts, the best boxes solved and those pending.
+            first = [z for z in Z[np.argsort(f, kind="stable")[:3]]]
+            best, value, bound, n_cuts = outer_approximation(s, k, excluded, first)
+            STATS.append((k, n_cuts, value - bound))
+        elif region == "cut":
+            first = [z for z in Z[np.argsort(f, kind="stable")[:3]]]
+            best, value, n_milp = cuts_master(s, k, excluded, first)
+            STATS.append((k, n_milp, 0.0))
+        elif region == "sep":
+            best, value = solve_master(separable_cut(s, k), n, m, excluded), 0.0
+        elif region == "tr":
             best, value = pick(neighbours(cur, m, radius))
         else:
             best, value = None, np.inf
@@ -241,6 +478,13 @@ def run_all(out, modes, dim, problems, seeds):
     print("ALL DONE", len(path.read_text().splitlines()), "runs in", out)
 
 
+def oa_summary():
+    if not STATS:
+        return {}
+    a = np.array(STATS, float)
+    return {"oa": {"solves": len(a), "cuts_median": float(np.median(a[:, 1])), "cuts_max": float(a[:, 1].max()), "certified": float((a[:, 2] <= 1.001e-3).mean()), "gap_max": float(a[:, 2].max())}}
+
+
 def main(mode, prob, dim, seed, budget=2500):
     from benchmarks import variants
     from benchmarks.problems import PROBLEMS
@@ -249,11 +493,15 @@ def main(mode, prob, dim, seed, budget=2500):
     if mode == "random":
         with variants._master_replaced("random_box", seed):
             r = variants.run_swept(mode, PROBLEMS[prob], dim, seed, budget, n_subdivisions=10)
+    elif mode == "two":
+        r = variants.run_swept(mode, PROBLEMS[prob], dim, seed, budget, n_subdivisions=2)
     else:
-        model, region, kappa = mode.split("_")
+        model, region, kappa, *covers = mode.split("_")
+        if covers:
+            install_design(int(covers[0]))
         install(model, region, float(kappa))
         r = variants.run_swept(mode, PROBLEMS[prob], dim, seed, budget, n_subdivisions=10)
-    print("\nRESULT " + json.dumps({"mode": mode, "problem": prob, "dim": dim, "seed": seed, "best": float(r.best), "cost": int(r.cost_adjoint), "t": round(time.time() - t, 1)}), flush=True)
+    print("\nRESULT " + json.dumps({"mode": mode, "problem": prob, "dim": dim, "seed": seed, "best": float(r.best), "cost": int(r.cost_adjoint), "t": round(time.time() - t, 1), **oa_summary()}), flush=True)
 
 
 if __name__ == "__main__":

@@ -21,3 +21,17 @@ Wins and losses against `random`, then functions significantly better and worse.
 On Styblinski-Tang in 10 variables, 9 runs of 20 stay in the wrong basin of
 several variables: the surrogate, started from 4 boxes, fits a long length scale
 and hardly samples the intervals of the other basin.
+
+# Second confirmation: covering start and outer approximation of the surrogate
+
+Written before its runs.
+
+- Tuning: seeds 7001 to 7010, and the seeds of the paper on Styblinski-Tang in 10
+  variables (`tuning-2.jsonl`). Setting frozen: `gp_cut_3_2`.
+- Confirmation: seeds 8001 to 8020, never used before, 12 functions, 10 and 20
+  variables, 10 intervals per variable, 2500 equivalent evaluations.
+- Main comparison: `gp_cut_3_2` against `random`, same test and same criterion of
+  success as above.
+- Secondary comparisons, reported whatever they show: against `two`, the
+  configuration of the paper with two intervals, and against `gp_all_3_2`, the same
+  surrogate minimized by local search.
