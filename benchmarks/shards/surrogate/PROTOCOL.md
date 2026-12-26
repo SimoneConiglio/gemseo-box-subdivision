@@ -53,3 +53,13 @@ losses of `gp_cut_3_2`, then functions of 12 significantly better and worse.
 The criterion is met in both dimensions. Against `two`, the function significantly
 worse is Styblinski-Tang in 10 variables, by about 1e-3 except for one run far from the optimum,
 and its rotated version in 20 variables.
+
+# Comparison with the methods of the paper
+
+`gp_cut_3_2` on the seeds of the paper, against the runs already recorded in
+`benchmarks/shards/problems`; `PYTHONPATH=src:. python
+benchmarks/shards/surrogate/report_baselines.py` writes `baselines-report.txt`.
+The seeds of Styblinski-Tang in 10 variables were used for tuning.
+
+Runs reaching the optimum, of 200: 118 in 10 variables, the best baseline (DIRMIN)
+80; 42 in 20 variables, against 81 for DIRMIN.
