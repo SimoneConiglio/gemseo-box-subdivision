@@ -35,3 +35,6 @@ Written before its runs.
 - Secondary comparisons, reported whatever they show: against `two`, the
   configuration of the paper with two intervals, and against `gp_all_3_2`, the same
   surrogate minimized by local search.
+
+In `tuning-2.jsonl`, the fields `certified` and `gap_max` of the runs `gp_cut` are
+placeholders: this version gives no certificate on the surrogate.

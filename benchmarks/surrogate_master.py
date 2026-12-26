@@ -422,7 +422,7 @@ def install(model, region, kappa):
         elif region == "cut":
             first = [z for z in Z[np.argsort(f, kind="stable")[:3]]]
             best, value, n_milp = cuts_master(s, k, excluded, first)
-            STATS.append((k, n_milp, 0.0))
+            STATS.append((k, n_milp, np.nan))
         elif region == "sep":
             best, value = solve_master(separable_cut(s, k), n, m, excluded), 0.0
         elif region == "tr":
@@ -482,7 +482,10 @@ def oa_summary():
     if not STATS:
         return {}
     a = np.array(STATS, float)
-    return {"oa": {"solves": len(a), "cuts_median": float(np.median(a[:, 1])), "cuts_max": float(a[:, 1].max()), "certified": float((a[:, 2] <= 1.001e-3).mean()), "gap_max": float(a[:, 2].max())}}
+    out = {"solves": len(a), "milps_median": float(np.median(a[:, 1])), "milps_max": float(a[:, 1].max())}
+    if not np.isnan(a[:, 2]).any():
+        out |= {"certified": float((a[:, 2] <= 1.001e-3).mean()), "gap_max": float(a[:, 2].max())}
+    return {"oa": out}
 
 
 def main(mode, prob, dim, seed, budget=2500):
