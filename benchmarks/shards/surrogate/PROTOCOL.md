@@ -88,3 +88,11 @@ functions, 10 and 20 variables, against `gp_cut_3_2`. Same tests as above. Succe
 in each dimension: significantly better on more functions than worse, and at most
 one function significantly worse. The comparison with the methods of the paper, on
 its seeds, is reported whatever it shows.
+
+Outcome of the third confirmation (`third-report.txt`, written by
+`report_third.py`): criterion met. Against `gp_cut_3_2`, 103/33 in 10 variables
+(4 functions significantly better, 0 worse) and 180/18 in 20 variables (8, 0).
+On the seeds of the paper, optimum reached in 154 runs of 200 in 10 variables
+(DIRMIN 80) and 131 in 20 variables (DIRMIN, paired 81); no method of the paper is
+significantly better on any function. In 20 variables Ackley is solved in 18 runs
+of 20, its shifted version in 2.
