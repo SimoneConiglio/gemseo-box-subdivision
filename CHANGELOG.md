@@ -32,6 +32,10 @@ and this project adheres to
 
 - `docs/video_short.py`, a square video of the method in under three minutes,
   with captions, for social networks.
+- The ablations of the master problem with ten intervals per variable in ten
+  and twenty dimensions (`benchmarks/run_ablations_density_10.py`), and the
+  table of the ablations of the paper with the median distances to the optimum
+  (`benchmarks/ablation_table.py`).
 
 ### Fixed
 
