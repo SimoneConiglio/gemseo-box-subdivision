@@ -179,6 +179,17 @@ class BaseBoxSubdivisionSettings(ABC):
     changes; see :mod:`gemseo_box_subdivision._secant_fix`.
     """
 
+    slope_extrapolation: str = "adjacent"
+    r"""How the slopes of the cuts are extrapolated across the intervals.
+
+    The post-optimal slope of a cut is a derivative at its box, which the cut
+    extends linearly over the whole range of each component. ``"adjacent"``
+    keeps this first-order prediction at the adjacent intervals and extends it
+    as a constant beyond them; ``"linear"`` keeps the slopes of the post-optimal
+    analysis. The two coincide with two intervals per variable; see
+    :mod:`gemseo_box_subdivision._bounded_slopes`.
+    """
+
     stall_before_shrink: int = 6
     """The iterations without improvement after which the trust region shrinks.
 
@@ -273,6 +284,13 @@ class BaseBoxSubdivisionSettings(ABC):
             msg = (
                 f"The mechanism must be one of {list(self.MECHANISMS)}; "
                 f"got {self.mechanism!r}."
+            )
+            raise ValueError(msg)
+
+        if self.slope_extrapolation not in {"adjacent", "linear"}:
+            msg = (
+                "The slope extrapolation must be 'adjacent' or 'linear'; "
+                f"got {self.slope_extrapolation!r}."
             )
             raise ValueError(msg)
 

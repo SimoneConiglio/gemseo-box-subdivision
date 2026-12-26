@@ -28,6 +28,17 @@ and this project adheres to
 
 ## Unreleased
 
+### Changed
+
+- The slopes of the cuts are extrapolated as a constant beyond the intervals
+  adjacent to the box at which each cut is built (`slope_extrapolation =
+  "adjacent"`), instead of linearly over the whole range of the component. The
+  post-optimal slope is a derivative at the box: extended over up to nine
+  intervals, it drew the master to the far intervals, and with ten intervals
+  per variable in ten dimensions a random choice of the boxes did better. The
+  former behaviour is `slope_extrapolation = "linear"`; with two intervals per
+  variable, the two are identical.
+
 ### Added
 
 - `docs/video_short.py`, a square video of the method in under three minutes,

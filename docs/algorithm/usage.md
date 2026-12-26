@@ -204,6 +204,7 @@ Fourteen settings are common to both classes:
 |---------|---------|-------------|
 | `mechanism` | `"adaptive"` | safeguard against the non-convexity of the relaxed problem, `adaptive` or `convexification`; passed only to a master that declares it |
 | `adaptive_correction` | `"hamming"` | correction of a cut of the adaptive repair passing above a design by less than the margin: `selection` (equalities on the most violated designs) or `hamming` (the cut lowered by a multiple of the number of changed binaries) |
+| `slope_extrapolation` | `"adjacent"` | extrapolation of the post-optimal slopes of a cut across the intervals of a component: `adjacent` (the slope of each interval beyond the adjacent ones is that of the adjacent one on the same side) or `linear` (the slopes of the post-optimal analysis, a derivative at the box extended over the whole component); the two coincide with two intervals per variable |
 | `stall_before_shrink` | $6$ | iterations without improvement after which the trust region of the master shrinks by a factor of $0.7$ |
 | `stall_before_stop` | $20$ | iterations without improvement after which the master stops |
 | `trust_region_radius` | $2$ | radius of the trust region of the master, in number of changed components; with the Euclidean metric, in widths of the coarsest interval |
