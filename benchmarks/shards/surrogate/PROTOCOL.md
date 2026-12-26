@@ -96,3 +96,21 @@ On the seeds of the paper, optimum reached in 154 runs of 200 in 10 variables
 (DIRMIN 80) and 131 in 20 variables (DIRMIN, paired 81); no method of the paper is
 significantly better on any function. In 20 variables Ackley is solved in 18 runs
 of 20, its shifted version in 2.
+
+# Shifted functions and short cantilever
+
+Written before the runs. The method is frozen: `gp_cut_3_2_10_10`.
+
+- Shifted bounds (`benchmarks/run_shifted.py`): Rastrigin, Ackley, Griewank and
+  Styblinski-Tang, 10 and 20 variables, the 20 seeds, budget and settings of the
+  paper for every method (GEKPLS: 200 evaluations, 10 variables). Same tests. The
+  outcome is reported whatever it is. Three of these functions were used to tune
+  the method, with other seeds and other variants of Styblinski-Tang.
+- Cantilever (`benchmarks/cantilever/surrogate_study.py`): problem, first box, nine
+  probes and 56000 designs of `box_low`. The frozen setting is transposed without
+  tuning: two covers of the 54 poses, i.e. 20 boxes; a quarter of the iterations of
+  a box, as 10 for 40 on the analytic problems, i.e. 450 for 1800; 10 designs per
+  variable, i.e. 1080, for the final MMA. This is the run compared with the table of
+  the paper. Controls: the same run with a random box of the trust region instead of
+  the surrogate, seeds 1 and 2; the surrogate with 1800 iterations per box.
+  One run each: no statistical claim.
