@@ -488,11 +488,52 @@ def oa_summary():
     return {"oa": out}
 
 
+def run_polished(mode, problem, dim, seed, budget, sub_iter, reserve):
+    """Run the method with loose sub-problems, then a local optimization.
+
+    The last evaluations, `reserve` per variable, go to a local optimization over
+    the whole design space from the best point found.
+    """
+    from contextlib import suppress
+
+    from benchmarks import variants
+    from benchmarks.baselines import BudgetedCounter, BudgetExceededError
+
+    class Recorder(BudgetedCounter):
+        x = None
+
+        def objective(self, x):
+            before = self.best
+            value = super().objective(x)
+            if value < before:
+                self.x = np.array(x, float)
+            return value
+
+    counter = Recorder(problem, dim, budget - reserve * dim, True)
+    settings = {"sweep": {"sub_problem_max_iter": sub_iter}} if sub_iter else {}
+    result = variants.run_swept(mode, problem, dim, seed, budget, n_subdivisions=10, counter=counter, **settings)
+    before = counter.best
+    if reserve:
+        counter.budget = budget
+        bounds = [(problem.lower_bound, problem.upper_bound)] * dim
+        with suppress(BudgetExceededError):
+            minimize(counter.objective, counter.x, jac=counter.gradient, method="L-BFGS-B", bounds=bounds, options={"ftol": 1e-15, "gtol": 1e-10})
+    return counter.best, counter.cost(dim, True), before
+
+
 def main(mode, prob, dim, seed, budget=2500):
     from benchmarks import variants
     from benchmarks.problems import PROBLEMS
 
     t = time.time()
+    if mode.count("_") == 5:
+        # model_region_kappa_covers_iterations-of-a-box_final-evaluations-per-variable
+        model, region, kappa, covers, sub_iter, reserve = mode.split("_")
+        install_design(int(covers))
+        install(model, region, float(kappa))
+        best, cost, before = run_polished(mode, PROBLEMS[prob], dim, seed, budget, int(sub_iter), int(reserve))
+        print("\nRESULT " + json.dumps({"mode": mode, "problem": prob, "dim": dim, "seed": seed, "best": float(best), "cost": int(cost), "t": round(time.time() - t, 1), "before_polish": float(before), **oa_summary()}), flush=True)
+        return
     if mode == "random":
         with variants._master_replaced("random_box", seed):
             r = variants.run_swept(mode, PROBLEMS[prob], dim, seed, budget, n_subdivisions=10)

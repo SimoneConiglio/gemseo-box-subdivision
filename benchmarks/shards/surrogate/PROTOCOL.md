@@ -63,3 +63,18 @@ The seeds of Styblinski-Tang in 10 variables were used for tuning.
 
 Runs reaching the optimum, of 200: 118 in 10 variables, the best baseline (DIRMIN)
 80; 42 in 20 variables, against 81 for DIRMIN.
+
+# Improvements: cheaper boxes and a final local optimization
+
+In 10 and 20 variables a box costs about 50 evaluations, so that the 20 covering
+boxes take 20 % to 47 % of the budget in most cases. The modes `gp_cut_3_c_i_r`
+use `c` covers, `i` iterations per box (0: the default, 40), and `r` evaluations
+per variable kept for a local optimization over the whole design space.
+
+- Tuning, written before its runs: `gp_cut_3_2_0_0` (the current method),
+  `gp_cut_3_2_0_10`, `gp_cut_3_2_10_10`, `gp_cut_3_2_5_10`, `gp_cut_3_1_10_10`,
+  `gp_cut_3_1_5_10`; 7 functions, 10 and 20 variables, seeds 7011 to 7014.
+- Choice: one setting for both dimensions, the lowest mean rank over all the
+  functions, dimensions and seeds, values within 1e-6 being ties.
+- Then one confirmation on seeds never used, against the current method, and a
+  comparison with the methods of the paper on the seeds of the paper.
