@@ -21,6 +21,7 @@ from typing import ClassVar
 import pytest
 from gemseo.algos.design_space import DesignSpace
 from gemseo.core.discipline import Discipline
+from gemseo.disciplines.analytic import AnalyticDiscipline
 from gemseo.settings.opt import NLOPT_COBYLA_Settings
 from gemseo.settings.opt import SLSQP_Settings
 from gemseo_bilevel_outer_approximation.algos.opt.bilevel_master_outer_approximation.bilevel_master_outer_approximation_settings import (  # noqa: E501
@@ -172,6 +173,24 @@ def test_the_levels_start_from_the_box_of_the_initial_design(start) -> None:
     lower_bound, upper_bound = _selected_box(scenario)
     assert (lower_bound <= start).all()
     assert (start <= upper_bound).all()
+
+
+@pytest.mark.parametrize("levels", [1, 2])
+def test_a_variable_that_is_not_subdivided_is_optimized(levels) -> None:
+    """The sub-problems must optimize the variables that are not subdivided."""
+    space = DesignSpace()
+    space.add_variable("x", lower_bound=-2.0, upper_bound=2.0, value=1.5)
+    space.add_variable("y", lower_bound=-2.0, upper_bound=2.0, value=1.5)
+    scenario = create_box_subdivision_scenario(
+        [AnalyticDiscipline({"f": "(x - 0.3)**2 + (y + 0.7)**2"})],
+        "f",
+        space,
+        n_subdivisions={"x": 2},
+        levels=levels,
+        settings=BoxSubdivisionSettings(max_iter=10),
+    )
+    scenario.execute()
+    assert_allclose(scenario.optimization_result.f_opt, 0.0, atol=1e-6)
 
 
 def test_the_levels_start_from_the_center_without_an_initial_design() -> None:
