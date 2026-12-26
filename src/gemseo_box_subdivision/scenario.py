@@ -323,7 +323,11 @@ class BoxSubdivisionScenario(MDOScenario):
         super().__init__(
             [MDOChain([MultiResolutionMapping(self.subdivision), *disciplines])],
             objective_name,
-            self.subdivision.create_design_space(),
+            # The run starts from the box of the initial design, as with the flat
+            # encoding, and from the central one where the design space has none.
+            self.subdivision.create_design_space(
+                value=design_space.get_current_value(as_dict=True)
+            ),
             name=name,
             formulation_name="Benders",
             main_problem_design_variables=[
