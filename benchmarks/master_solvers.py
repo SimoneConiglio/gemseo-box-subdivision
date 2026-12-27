@@ -140,7 +140,9 @@ def nomad(boxes, seed, attempt):
         try:
             value = boxes([x.get_coord(i) for i in range(boxes.n)])
         except Exception:
-            return 0  # The evaluation fails; the run is ended by the exception kept.
+            # The run is over, and ends with the exception kept. NOMAD crashes on a long
+            # series of failed evaluations, so it receives the worst value until it stops.
+            value = max(boxes.values.values(), default=0.0)
         x.setBBO(repr(float(value)).encode("utf-8"))
         return 1
 

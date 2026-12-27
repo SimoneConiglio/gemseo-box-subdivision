@@ -64,3 +64,32 @@ correction of the driver, and was run again.
   If no function separates two masters, they are reported as equivalent on this set.
 - The surrogate master was tuned on several of these functions with other seeds; the
   other masters have their default settings. The outcome is reported whatever it is.
+
+## Outcome of the full comparison (`full-report.txt`, written by `report_full.py`)
+
+2880 runs, none missing. Eight runs of NOMAD crashed twice: NOMAD fails on a long
+series of refused evaluations, which it received once the budget was spent. The driver
+now gives it the worst value until it stops; five recorded runs repeated with this
+change return the same values, and the eight runs were launched again.
+
+| Master | rank 10 | optima 10 (/240) | rank 20 | optima 20 (/240) |
+|---|---|---|---|---|
+| `gpfull` | 1.88 | 189 | 1.71 | 152 |
+| `rbfopt` | 2.43 | 150 | 2.18 | 107 |
+| `randomtr` | 3.47 | 60 | 3.23 | 19 |
+| `nomad` | 3.80 | 66 | 4.13 | 15 |
+| `oafull` | 3.93 | 44 | 4.47 | 6 |
+| `uniform` | 5.50 | 8 | 5.28 | 11 |
+
+- Question 1. `gpfull` meets the criterion in both dimensions: significantly better
+  than both random masters on 8 and 10 functions, worse on none. `rbfopt` does not:
+  better than both on 8 and 7 functions, but worse than `randomtr` on 2 (Styblinski-Tang
+  and Michalewicz). `nomad` (2 and 0; worse than `randomtr` on 4 and 7) and `oafull`
+  (0 and 0; worse on 4 and 8) do not.
+- Question 2, functions significantly better/worse: `gpfull` against `rbfopt` 3/0 in 10
+  variables and 4/1 in 20 (worse on `ackley_shifted`); `gpfull` against `nomad` 9/0 and
+  11/0; `rbfopt` against `nomad` 7/0 and 9/0.
+- Tuning. Nine of the 12 functions served to tune the surrogate master, with other
+  seeds. On the other three (`ackley`, `griewank`, `rastrigin`, whose optimum is at the
+  centre of the domain), optima of `gpfull` and `rbfopt`: 60 and 51 of 60 in 10
+  variables, 56 and 43 in 20. On the two shifted functions: 35 and 40 of 40, 22 and 22.
