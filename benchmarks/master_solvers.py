@@ -174,8 +174,13 @@ def rbfopt(boxes, seed, attempt):
         nlp_solver_path=str(path / "ipopt"),
     )
     n = boxes.n
+    # Its model needs n + 1 points: the next boxes of the covering design.
+    for z in sm.covering_boxes(boxes.order[0], boxes.m, 2 + n // boxes.m):
+        if len(boxes.order) > n:
+            break
+        boxes(z)
     black_box = r.RbfoptUserBlackBox(n, np.zeros(n), np.full(n, boxes.m - 1.0), np.array(["I"] * n), boxes)
-    algorithm = r.RbfoptAlgorithm(settings, black_box, init_node_pos=boxes.Z.astype(float), init_node_val=boxes.f, do_init_strategy=n + 1 > len(boxes.order))
+    algorithm = r.RbfoptAlgorithm(settings, black_box, init_node_pos=boxes.Z.astype(float), init_node_val=boxes.f, do_init_strategy=False)
     algorithm.set_output_stream(open(os.devnull, "w"))
     algorithm.optimize()
 

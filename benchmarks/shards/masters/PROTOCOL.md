@@ -42,3 +42,25 @@ Added during the trial, after 167 runs and before any comparison of the solvers.
 on some of these functions with other seeds; the solvers have their default settings.
 Seed 10002 of CASMOPOLITAN on `rastrigin_shifted` failed in its session, before the
 correction of the driver, and was run again.
+
+# Full comparison, written before its runs
+
+- Masters: `rbfopt`, `nomad`, `gpfull`, `oafull`, `randomtr`, `uniform`. The two
+  masters of the package run with their whole budget, as the others do. Left out after
+  the trial: SMAC and CMA-ES with margin (1 and 3 optima of 20), CASMOPOLITAN (16
+  minutes per run). `gp`, `gpseq` and `oa` are close to the variants kept.
+- 12 functions, 10 and 20 variables, seeds 11001 to 11020, never used; everything
+  else as in the trial. 2880 runs.
+- RBFOpt needs one point more than the variables: in 20 variables it receives a 21st
+  box, the next of the covering design, paid out of its budget.
+- Tests: two-sided Wilcoxon signed rank per function, Holm correction over the 12
+  functions of a dimension and a pair of masters, differences below 1e-6 being ties.
+- Question 1, whether the formulation serves several solvers: each of `rbfopt`,
+  `nomad`, `gpfull` and `oafull` against `randomtr` and `uniform`. A master is said to
+  do better than random boxes in a dimension if it is significantly better than both on
+  at least 7 functions of 12 and significantly worse than either on none.
+- Question 2, which master to keep: `rbfopt`, `nomad` and `gpfull` against each other;
+  runs reaching the optimum, mean ranks, and functions significantly better and worse.
+  If no function separates two masters, they are reported as equivalent on this set.
+- The surrogate master was tuned on several of these functions with other seeds; the
+  other masters have their default settings. The outcome is reported whatever it is.
