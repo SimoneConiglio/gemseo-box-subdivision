@@ -229,6 +229,7 @@ and optima of 240, in 10 then 20 variables: `gpfull` 2.23, 189 and 2.11, 152;
 - `rbfopt`, on the same boxes and with its default settings, against BOwLS: 7/3 and 8/3 in
   10 variables, 8/3 and 8/3 in 20. The three are `griewank` and both Styblinski-Tang.
 - Limits. BOwLS is our implementation. The variant `own` also differs from `gpfull` by its
-  local search, so the comparison is not a pure ablation of the boxes. Several functions
-  have regularly spaced minima (one per unit for the Rastrigin family, for intervals of
-  about one unit), which may favour ten intervals per variable; this was not measured.
+  local search, so the comparison is not a pure ablation of the boxes. On
+  `rastrigin` (minima near the integers, domain [-4.1, 5.9]), ten intervals have a width
+  of exactly 1, the spacing of the minima: every box holds one minimum. `rastrigin_shifted`
+  has the same width. This may favour the boxes; other numbers of intervals were not run.
