@@ -13,4 +13,6 @@ git -C Casmopolitan checkout -q 0c9dd7964b88b3829c20d9d6b7777fd0083d6228
 sed -i 's/^from collections import Callable/from collections.abc import Callable/; s/^from test_funcs import \*//' Casmopolitan/bo/localbo_utils.py
 env/bin/pip install -q -r $R/benchmarks/shards/masters/requirements.txt
 env/bin/pip install -q --no-deps $R
+# SMT apart, for it asks for another SciPy; Numba is its own optional accelerator.
+[ -d smt ] || env/bin/pip install -q --no-deps --target smt smt==2.15.1 jenn==2.1.1 pydoe==1.8.0 numba==0.68.1 llvmlite==0.50.0
 env/bin/python -c "import gemseo_box_subdivision, PyNomad, rbfopt, smac, cmaes, gpytorch; print('ready')"

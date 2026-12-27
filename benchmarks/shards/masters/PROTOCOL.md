@@ -93,3 +93,25 @@ change return the same values, and the eight runs were launched again.
   seeds. On the other three (`ackley`, `griewank`, `rastrigin`, whose optimum is at the
   centre of the domain), optima of `gpfull` and `rbfopt`: 60 and 51 of 60 in 10
   variables, 56 and 43 in 20. On the two shifted functions: 35 and 40 of 40, 22 and 22.
+
+# Trial of SMT, written before its runs
+
+Purpose: compare the surrogate master with the Gaussian processes of mixed variables
+of Saves et al., as released in SMT 2.15.1. Same trial as above: 10 variables, the four
+functions, seeds 10001 to 10005, the same boxes and budget, so that the 240 runs above
+serve for the comparison. No statistical claim: 20 runs per solver.
+
+- Three models, with the default settings of SMT and trained again after every box:
+  `smtint` (Kriging, ordered integers), `smtgower` (unordered intervals, Gower
+  distance), `smtehh` (unordered intervals, exponential homoscedastic hypersphere
+  kernel reduced by partial least squares, 2 components, the smallest number allowed).
+- Two searches of the box of largest expected improvement. SMT rounds the variables, so
+  the improvement is a step function, on which its own search (SLSQP, finite
+  differences) does not move from its 20 random points: `smtint0`, `smtgower0`,
+  `smtehh0`. The solvers without the final 0 use the same models with a local search
+  over the unsolved boxes (200 random boxes and the neighbours of the three best,
+  then improvement by single changes from the three best candidates).
+- 120 runs. Test seed of the code: 10099.
+- Questions: whether the order of the intervals helps (`smtint` against `smtgower` and
+  `smtehh`), and whether one variant comes close enough to `gpfull` and `rbfopt` to
+  enter the full comparison.

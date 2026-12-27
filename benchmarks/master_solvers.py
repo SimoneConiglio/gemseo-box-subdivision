@@ -27,7 +27,9 @@ starts without a new box, the next box is drawn at random (field ``fills``).
 
 Solvers: ``nomad``, ``rbfopt``, ``casmopolitan``, ``smac``, ``cmawm`` (CMA-ES with
 margin), ``uniform`` (a random unsolved box), ``gpseq`` (the surrogate master, one
-box at a time). In the loop of the package: ``gp`` (the surrogate master),
+box at a time), ``smtint``, ``smtgower``, ``smtehh`` (SMT with ordered integers, the
+Gower distance, or the exponential hypersphere kernel reduced by partial least
+squares; with a final ``0``, the search of SMT for the next box). In the loop of the package: ``gp`` (the surrogate master),
 ``randomtr`` (a random box of the trust region), ``oa`` (the outer approximation); ``gpfull`` and
 ``oafull`` ignore the tolerances of GEMSEO and the stall that end it early.
 
@@ -250,7 +252,79 @@ def cmawm(boxes, seed, attempt):
         solver.tell(batch)
 
 
+def smt(boxes, seed, attempt, kernel, own):
+    """The efficient global optimization of SMT, with its kernels of mixed variables.
+
+    ``own`` keeps the search of SMT for the expected improvement: SLSQP from 20
+    random points. As SMT rounds the variables, the improvement is a step function
+    there, and the best of the 20 points is returned. Otherwise the improvement of
+    the same model is maximized by a local search over the unsolved boxes.
+    """
+    os.environ["USE_NUMBA_JIT"] = "1"
+    os.environ["NUMBA_NUM_THREADS"] = "1"
+    sys.path.append(os.environ["SMT"])
+    from smt.applications import EGO
+    from smt.design_space import CategoricalVariable
+    from smt.design_space import DesignSpace
+    from smt.design_space import IntegerVariable
+    from smt.surrogate_models import KPLS
+    from smt.surrogate_models import KRG
+    from smt.surrogate_models import MixIntKernelType
+
+    n, m = boxes.n, boxes.m
+    rng = np.random.default_rng([seed, attempt])
+    while True:
+        Z, f = boxes.Z, boxes.f
+        number = int(rng.integers(2**31))
+        common = dict(print_global=False, seed=number)
+        if kernel == "int":
+            space = DesignSpace([IntegerVariable(0, m - 1) for _ in range(n)], seed=number)
+            model = KRG(design_space=space, **common)
+        else:
+            space = DesignSpace([CategoricalVariable([str(i) for i in range(m)]) for _ in range(n)], seed=number)
+            if kernel == "gower":
+                model = KRG(design_space=space, categorical_kernel=MixIntKernelType.GOWER, **common)
+            else:
+                model = KPLS(design_space=space, categorical_kernel=MixIntKernelType.EXP_HOMO_HSPHERE, cat_kernel_comps=[2] * n, n_comp=2, **common)
+        ego = EGO(surrogate=model, xdoe=Z.astype(float), ydoe=f[:, None], n_iter=1, seed=number)
+        X, Y = ego._setup_optimizer(None)
+        if own:
+            z, success = ego._find_best_point(X, Y)
+            boxes(z[0] if success else boxes.unsolved())
+            continue
+        ego._train_gpr(X, Y)
+
+        def improvement(C):
+            """Sort by the expected improvement, then by the mean where it vanishes."""
+            C = np.array([c for c in np.unique(C, axis=0) if c.astype(np.int64).tobytes() not in boxes.values])
+            if not len(C):
+                return C, np.empty((0, 2))
+            C = C.astype(float)
+            v = np.column_stack((np.ravel(ego.EI(C)), -np.ravel(ego.gpr.predict_values(C))))
+            order = np.lexsort((-v[:, 1], -v[:, 0]))
+            return C[order], v[order]
+
+        first = Z[np.argsort(f, kind="stable")[:3]]
+        C, v = improvement(np.vstack([rng.integers(0, m, (200, n))] + [sm.neighbours(z, m, 1) for z in first]))
+        found = []
+        for z, value in zip(C[:3], v[:3]):
+            for _ in range(20):
+                D, w = improvement(sm.neighbours(z.astype(np.int64), m, 1))
+                if not len(D) or tuple(w[0]) <= tuple(value):
+                    break
+                z, value = D[0], w[0]
+            found.append((tuple(value), tuple(z)))
+        boxes(np.array(max(found)[1]))
+
+
+def _smt(kernel, own):
+    return lambda boxes, seed, attempt: smt(boxes, seed, attempt, kernel, own)
+
+
 SOLVERS = {f.__name__: f for f in (uniform, gpseq, nomad, rbfopt, casmopolitan, smac, cmawm)}
+for kernel in ("int", "gower", "ehh"):
+    SOLVERS["smt" + kernel] = _smt(kernel, False)
+    SOLVERS["smt" + kernel + "0"] = _smt(kernel, True)
 PACKAGE = ("gp", "gpfull", "randomtr", "oa", "oafull")
 
 
