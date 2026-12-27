@@ -175,3 +175,30 @@ runs reaching the optimum, of 240; in brackets, of 60 on the functions not used 
 - Limits: SMT with default settings and our local search over the boxes, not its own; nine of
   the functions were used to tune `gpfull`; median time per run 261 and 142 s in 10
   variables, 772 and 394 s in 20, against 33 and 30 s for `gpfull`, on shared machines.
+
+# Bayesian optimization with local search (BOwLS), written before its runs
+
+Purpose: whether the boxes bring something over the closest method of the literature,
+Gao, Yu and Li (2020), which learns the value of a local search as a function of its
+starting point, without boxes. Script: `benchmarks/bowls.py`, written from the article,
+which gives neither code, nor kernel, nor acquisition function.
+
+- Trial: 10 variables, the four functions and seeds 10001 to 10005 of the trial above, so
+  that its runs serve again. Three models (`iso`, `ard`, `own`) by four searches (`5`, `10`,
+  `conv`, `slsqp`), 240 runs. Same budget of 2500 equivalent evaluations, same final local
+  optimization; first starts at the centres of the 20 covering boxes.
+- Selection: the variant of best mean rank among the twelve, and, if it is not one of them,
+  the best variant with the search of the article, to convergence. No other setting is
+  changed after the trial.
+- Full comparison: the selected variants, 12 functions, 10 and 20 variables, seeds 11001 to
+  11020, against the recorded runs. Same tests and criteria as above.
+- Question 1: the criterion against random boxes, as for the masters.
+- Question 2: `gpfull` against each variant, functions significantly better and worse, runs
+  reaching the optimum, mean ranks. The boxes are said to bring something in a dimension if
+  `gpfull` is significantly better on at least 7 functions of 12 and worse on none; to be
+  equivalent if no function separates the two; otherwise the counts are given.
+- `bowls-own` has the covariance and the acquisition function of `gpfull`: against it, the
+  difference is that of the boxes (discrete choice and bounded search). If it is not
+  selected, its best variant is added for this reason.
+- `gpfull` was tuned on nine of the functions with other seeds, BOwLS only through this
+  trial: the counts are also given on the three others. Reported whatever the outcome.
