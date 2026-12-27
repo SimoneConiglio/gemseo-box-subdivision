@@ -88,6 +88,9 @@ def read_solved_boxes(problem, objective_name: str = "") -> list[SolvedBox]:  # 
 
     Returns:
         The solved boxes, in the order the master visited them.
+
+    Raises:
+        ValueError: When boxes were solved without computing any sensitivity.
     """
     name = objective_name or problem.objective.name
     solved = []
@@ -102,6 +105,13 @@ def read_solved_boxes(problem, objective_name: str = "") -> list[SolvedBox]:  # 
                     asarray(sensitivity).ravel(),
                 )
             )
+
+    if not solved and any(name in values for values in problem.database.values()):
+        msg = (
+            "The sensitivities of the boxes were not computed; with the surrogate "
+            "master, set compute_sensitivities=True."
+        )
+        raise ValueError(msg)
 
     return solved
 

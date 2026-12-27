@@ -10,9 +10,9 @@
 # Usage in GEMSEO scenarios
 
 Both formulations produce an ordinary GEMSEO scenario with the `Benders`
-formulation, solved by default by the `BiLevelMasterOuterApproximation` algorithm
-with SLSQP for the sub-problems. Both algorithms can be changed through the
-settings, see [Algorithms of the two levels](#algorithms-of-the-two-levels).
+formulation. By default, the boxes are selected by a surrogate of their values,
+see [Selection of the master](#selection-of-the-master), and the sub-problems are
+solved by SLSQP.
 
 ## Scenario
 
@@ -41,7 +41,76 @@ expresses the trust region in number of changed components.
 The result is an ordinary GEMSEO scenario; `scenario.subdivision` is the
 subdivision it built.
 
-## Main settings
+## Selection of the master
+
+The settings given to the scenario select its master:
+
+| settings | master | to be chosen |
+|----------|--------|--------------|
+| `SurrogateBoxSubdivisionSettings` | surrogate of the values of the boxes, the default | nothing |
+| `SweptBoxSubdivisionSettings` | outer approximation, swept convexity | nothing |
+| `BoxSubdivisionSettings` | outer approximation, or another GEMSEO algorithm | the convexity margin |
+
+*Selection of the master.*
+
+```python
+from gemseo_box_subdivision import SurrogateBoxSubdivisionSettings
+
+scenario = BoxSubdivisionScenario(
+    [objective_discipline],
+    "f",
+    design_space,
+    n_subdivisions=10,
+    settings=SurrogateBoxSubdivisionSettings(max_iter=35),
+)
+scenario.execute()
+```
+
+The surrogate is a Gaussian process over the interval indices of the boxes,
+fitted to the values of the boxes solved. Each iteration solves the boxes
+minimizing its lower confidence bound for several weights of the standard
+deviation, from zero to `max_confidence_weight`. This minimization is performed
+by outer approximation, with a mixed-integer linear program. The initial boxes
+cover all intervals of each variable, and no random number is used.
+
+The outer approximation is used instead, with the default
+`BoxSubdivisionSettings`, where the surrogate does not apply: with several
+`levels`, with `weights`, and with a constraint declared with `main_level=True`,
+since the surrogate does not handle boxes without feasible design. Asking for the
+surrogate explicitly in these cases is refused, except with `weights`, which it
+ignores.
+
+| setting | default | description |
+|---------|---------|-------------|
+| `max_iter` | $35$ | iterations of the master, about 150 boxes with the other defaults |
+| `sub_problem_max_iter` | $10$ | iterations of each sub-problem |
+| `n_parallel_points` | $4$ | boxes selected per iteration |
+| `n_initial_covers` | $2$ | covers of the intervals by the initial boxes, each of as many boxes as there are intervals per variable |
+| `max_confidence_weight` | $3.0$ | largest weight of the standard deviation |
+| `stall_before_stop` | $10^6$ | iterations without improvement before the run stops; the default never stops it |
+| `compute_sensitivities` | `False` | whether to compute the sensitivity of the value of each box, which the hierarchical subdivision needs |
+
+*Settings of `SurrogateBoxSubdivisionSettings`.*
+
+### Final local optimization
+
+The sub-problems are solved loosely, since their values only have to be compared.
+The best design is therefore improved by a local optimization over the whole
+design space, which `get_best_design` starts:
+
+```python
+from gemseo import create_scenario
+
+design_space.set_current_value(scenario.get_best_design())
+final_scenario = create_scenario(
+    [objective_discipline], "f", design_space, formulation_name="DisciplinaryOpt"
+)
+final_scenario.execute(algo_name="L-BFGS-B", max_iter=100)
+```
+
+The constraints of the problem, if any, are to be added to this scenario too.
+
+## Main settings of the outer approximation
 
 Two settings have no default value that transfers between problems. The other
 settings are listed in [Settings and defaults](#settings-and-defaults).
@@ -389,6 +458,7 @@ from gemseo.algos.design_space import DesignSpace
 
 from gemseo_box_subdivision import (
     BoxSubdivisionScenario,
+    SweptBoxSubdivisionSettings,
     read_solved_boxes,
     refine_deep,
 )
@@ -405,7 +475,11 @@ def solve(lower_bound, upper_bound, n_subdivisions):
         "x", lower_bound=lower_bound, upper_bound=upper_bound, size=lower_bound.size
     )
     scenario = BoxSubdivisionScenario(
-        [objective_discipline], "f", space, n_subdivisions=n_subdivisions
+        [objective_discipline],
+        "f",
+        space,
+        n_subdivisions=n_subdivisions,
+        settings=SweptBoxSubdivisionSettings(),
     )
     scenario.execute()
     return scenario.subdivision, read_solved_boxes(

@@ -53,9 +53,13 @@ translates them. It enforces four invariants:
 - both names are checked against the settings declared by the algorithm when the
   settings are built, not during the run.
 
+{py:class}`~gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings`
+selects the surrogate master, which keeps the loop of the outer-approximation
+master and replaces its initial design and its mixed-integer problem for the
+duration of the run.
 {py:class}`~gemseo_box_subdivision.settings.BoxSubdivisionSettings` and
 {py:class}`~gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings` are the
-two available settings classes, sharing
+two settings classes of the outer approximation. The three share
 {py:class}`~gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings` for the
 settings of the run. The swept settings designate no master, since the sweep is
 implemented in it, and contain no convexity value; the ladder has one rung per
