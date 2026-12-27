@@ -210,3 +210,25 @@ which gives neither code, nor kernel, nor acquisition function.
 the others 6.30 and above. `bowls-own-conv` is selected by the rule. `bowls-iso-conv` is
 added, before the runs of the full comparison: its rank is the same, and it is the
 plainest reading of the article (usual kernel, expected improvement, one start at a time).
+
+## Outcome of the comparison with BOwLS (`bowls-full-report.txt`, `report_full.py bowls`)
+
+960 runs, none missing, against the 2880 recorded runs. Mean rank among the eight methods
+and optima of 240, in 10 then 20 variables: `gpfull` 2.23, 189 and 2.11, 152;
+`bowls-own-conv` 4.44, 77 and 3.95, 57; `bowls-iso-conv` 4.82, 65 and 4.43, 40.
+
+- Question 1. BOwLS does not meet the criterion: better than both random masters on 2 to 4
+  functions, worse than `randomtr` on 4 to 6. It is better than `uniform` on 12 and 11
+  functions, worse on none.
+- Question 2, functions significantly better/worse of `gpfull`: 8/0 and 8/0 in 10
+  variables, where the criterion is met against both variants; 7/1 and 9/1 in 20, where it
+  is not, because of `styblinski_tang_rotated`.
+- On the three functions not used for tuning: better on `ackley` and `rastrigin`, no
+  difference on `griewank`, in both dimensions and against both variants. Optima of 60:
+  60 and 56 for `gpfull`, 19 to 21 for BOwLS.
+- `rbfopt`, on the same boxes and with its default settings, against BOwLS: 7/3 and 8/3 in
+  10 variables, 8/3 and 8/3 in 20. The three are `griewank` and both Styblinski-Tang.
+- Limits. BOwLS is our implementation. The variant `own` also differs from `gpfull` by its
+  local search, so the comparison is not a pure ablation of the boxes. Several functions
+  have regularly spaced minima (one per unit for the Rastrigin family, for intervals of
+  about one unit), which may favour ten intervals per variable; this was not measured.

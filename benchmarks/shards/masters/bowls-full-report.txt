@@ -1,0 +1,128 @@
+
+===== 10 variables: 1920 rows, 1920 distinct runs, 20 seeds, lowest gap -1e-11
+master      rank  optima  boxes  time  <2300
+rbfopt      2.99 150/240    148    11      0
+nomad       4.76  66/240    150    20      0
+gpfull      2.23 189/240    nan    33      0
+bowls-own-conv  4.44  77/240     58     2      0
+bowls-iso-conv  4.82  65/240     54     1      0
+oafull      5.11  44/240    nan    59      5
+randomtr    4.27  60/240    nan     2     16
+uniform     7.38   8/240    150     2      0
+optima on the functions not used for tuning {'rbfopt': 51, 'nomad': 6, 'gpfull': 60, 'bowls-own-conv': 21, 'bowls-iso-conv': 19, 'oafull': 16, 'randomtr': 3, 'uniform': 0}
+
+optima / median gap                 rbfopt           nomad          gpfull  bowls-own-conv  bowls-iso-conv          oafull        randomtr         uniform
+rastrigin                    20          0    3       1.99   20          0    0       10.4    0       12.9    0       9.95    1       2.98    0       32.8
+ackley                       20   3.09e-12    3       4.76   20   3.09e-12    1       7.49    0       12.5   14   1.11e-08    2       4.03    0       17.5
+griewank                     11          0    0      0.406   20          0   20          0   19          0    2      0.143    0      0.256    0      0.721
+styblinski_tang               1       28.3    1       42.4   20          0   18   5.68e-14   15   5.68e-14   12   5.68e-14   19   5.68e-14    1       28.3
+levy                         20   2.83e-19   18    2.6e-18   20   2.83e-19   18   4.17e-20   18   4.17e-20    9      0.905   17   3.33e-21    6       1.89
+schwefel                     10       59.2    0        474   20  -9.32e-12    3        444    0        647    0        474   15  -9.32e-12    0        953
+lunacek                      20          0   18          0   19          0    3       11.2    0       11.4    1       6.96    1       2.98    0       30.3
+michalewicz                   0       1.98    0       1.95    0      0.955    0       2.81    0       2.81    0       1.24    0       1.16    0        3.9
+rastrigin_rotated             0       6.47    0       22.4    0       5.97    0       11.9    0       12.9    0       16.9    0       17.9    0       38.3
+styblinski_tang_rotated       8       14.1    3       31.7   15   5.68e-14   12   5.68e-14   13   5.68e-14    5       28.3    1       35.3    1       31.2
+rastrigin_shifted            20          0   20          0   20          0    0       8.46    0       7.96    0       21.4    3       1.99    0       30.8
+ackley_shifted               20   2.47e-10    0       10.7   15   2.47e-10    2       9.37    0       10.1    1       12.7    1       13.4    0       17.7
+
+significantly better / worse, functions of 12
+rbfopt    vs nomad      7 /  0   + rastrigin, ackley, griewank, schwefel, rastrigin_rotated, styblinski_tang_rotated, ackley_shifted   - 
+rbfopt    vs gpfull     0 /  3   +    - styblinski_tang, schwefel, michalewicz
+rbfopt    vs bowls-own-conv  7 /  3   + rastrigin, ackley, schwefel, lunacek, rastrigin_rotated, rastrigin_shifted, ackley_shifted   - griewank, styblinski_tang, styblinski_tang_rotated
+rbfopt    vs bowls-iso-conv  8 /  3   + rastrigin, ackley, schwefel, lunacek, michalewicz, rastrigin_rotated, rastrigin_shifted, ackley_shifted   - griewank, styblinski_tang, styblinski_tang_rotated
+rbfopt    vs oafull     8 /  1   + rastrigin, griewank, levy, schwefel, lunacek, rastrigin_rotated, rastrigin_shifted, ackley_shifted   - styblinski_tang
+rbfopt    vs randomtr   8 /  2   + rastrigin, ackley, griewank, lunacek, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted   - styblinski_tang, michalewicz
+rbfopt    vs uniform   11 /  0   + rastrigin, ackley, griewank, levy, schwefel, lunacek, michalewicz, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted   - 
+nomad     vs gpfull     0 /  9   +    - rastrigin, ackley, griewank, styblinski_tang, schwefel, michalewicz, rastrigin_rotated, styblinski_tang_rotated, ackley_shifted
+nomad     vs bowls-own-conv  3 /  4   + rastrigin, lunacek, rastrigin_shifted   - griewank, styblinski_tang, rastrigin_rotated, styblinski_tang_rotated
+nomad     vs bowls-iso-conv  5 /  4   + rastrigin, ackley, lunacek, michalewicz, rastrigin_shifted   - griewank, styblinski_tang, rastrigin_rotated, styblinski_tang_rotated
+nomad     vs oafull     3 /  3   + rastrigin, lunacek, rastrigin_shifted   - griewank, styblinski_tang, michalewicz
+nomad     vs randomtr   2 /  4   + lunacek, rastrigin_shifted   - griewank, styblinski_tang, schwefel, michalewicz
+nomad     vs uniform    9 /  0   + rastrigin, ackley, levy, schwefel, lunacek, michalewicz, rastrigin_rotated, rastrigin_shifted, ackley_shifted   - 
+gpfull    vs bowls-own-conv  8 /  0   + rastrigin, ackley, schwefel, lunacek, michalewicz, rastrigin_rotated, rastrigin_shifted, ackley_shifted   - 
+gpfull    vs bowls-iso-conv  8 /  0   + rastrigin, ackley, schwefel, lunacek, michalewicz, rastrigin_rotated, rastrigin_shifted, ackley_shifted   - 
+gpfull    vs oafull    12 /  0   + rastrigin, ackley, griewank, styblinski_tang, levy, schwefel, lunacek, michalewicz, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted   - 
+gpfull    vs randomtr   8 /  0   + rastrigin, ackley, griewank, lunacek, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted   - 
+gpfull    vs uniform   12 /  0   + rastrigin, ackley, griewank, styblinski_tang, levy, schwefel, lunacek, michalewicz, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted   - 
+bowls-own-conv vs bowls-iso-conv  0 /  0   +    - 
+bowls-own-conv vs oafull     4 /  2   + griewank, levy, styblinski_tang_rotated, rastrigin_shifted   - ackley, michalewicz
+bowls-own-conv vs randomtr   3 /  5   + griewank, styblinski_tang_rotated, ackley_shifted   - rastrigin, schwefel, lunacek, michalewicz, rastrigin_shifted
+bowls-own-conv vs uniform   12 /  0   + rastrigin, ackley, griewank, styblinski_tang, levy, schwefel, lunacek, michalewicz, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted   - 
+bowls-iso-conv vs oafull     4 /  2   + griewank, levy, styblinski_tang_rotated, rastrigin_shifted   - ackley, michalewicz
+bowls-iso-conv vs randomtr   2 /  6   + griewank, styblinski_tang_rotated   - rastrigin, ackley, schwefel, lunacek, michalewicz, rastrigin_shifted
+bowls-iso-conv vs uniform   12 /  0   + rastrigin, ackley, griewank, styblinski_tang, levy, schwefel, lunacek, michalewicz, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted   - 
+oafull    vs randomtr   0 /  4   +    - rastrigin, schwefel, lunacek, rastrigin_shifted
+oafull    vs uniform   11 /  0   + rastrigin, ackley, griewank, styblinski_tang, levy, schwefel, lunacek, michalewicz, rastrigin_rotated, rastrigin_shifted, ackley_shifted   - 
+randomtr  vs uniform   11 /  0   + rastrigin, ackley, griewank, styblinski_tang, levy, schwefel, lunacek, michalewicz, rastrigin_rotated, rastrigin_shifted, ackley_shifted   - 
+
+question 1
+rbfopt     better than both on 8, worse than randomtr/uniform on [2, 0]: no
+nomad      better than both on 2, worse than randomtr/uniform on [4, 0]: no
+gpfull     better than both on 8, worse than randomtr/uniform on [0, 0]: YES
+bowls-own-conv better than both on 3, worse than randomtr/uniform on [5, 0]: no
+bowls-iso-conv better than both on 2, worse than randomtr/uniform on [6, 0]: no
+oafull     better than both on 0, worse than randomtr/uniform on [4, 0]: no
+
+===== 20 variables: 1920 rows, 1920 distinct runs, 20 seeds, lowest gap -1.9e-11
+master      rank  optima  boxes  time  <2300
+rbfopt      2.71 107/240    143    26      0
+nomad       5.50  15/240    143    23      0
+gpfull      2.11 152/240    nan    30      0
+bowls-own-conv  3.95  57/240     53     3      0
+bowls-iso-conv  4.43  40/240     50     1      0
+oafull      6.06   6/240    nan    74      0
+randomtr    4.10  19/240    nan     2      4
+uniform     7.15  11/240    143     2      0
+optima on the functions not used for tuning {'rbfopt': 43, 'nomad': 4, 'gpfull': 56, 'bowls-own-conv': 20, 'bowls-iso-conv': 20, 'oafull': 0, 'randomtr': 0, 'uniform': 5}
+
+optima / median gap                 rbfopt           nomad          gpfull  bowls-own-conv  bowls-iso-conv          oafull        randomtr         uniform
+ackley                       15   2.52e-12    0       16.2   17   2.52e-12    0       15.2    0       16.7    0       17.5    0       12.1    0       18.5
+rastrigin                    20          0    0       35.8   20          0    0       29.4    0       31.8    0       44.8    0       21.4    0       75.1
+styblinski_tang               0       70.7    0        113   13   1.14e-13   13   1.14e-13    1       42.4    0       42.4    6       14.1    0        106
+griewank                      8     0.0307    4     0.0624   19          0   20   1.67e-16   20   5.55e-17    0      0.277    0      0.258    5     0.0308
+levy                         20    1.8e-20   10      0.453   20   2.08e-21   17   2.14e-19   17   2.14e-19    4      0.974   12    1.2e-16    6      0.974
+schwefel                      0        355    0   1.17e+03   17  -1.86e-11    0   1.16e+03    0   1.25e+03    0   1.53e+03    0        529    0   2.56e+03
+michalewicz                   0       6.52    0       6.95    0          3    0       9.07    0       9.07    0       8.71    0       4.65    0       10.1
+lunacek                      20   3.55e-29    0       21.4   20   3.55e-29    0       25.1    0       25.4    0       40.8    0       16.4    0         99
+rastrigin_rotated             0       22.9    0        104    0       27.9    0       47.8    0       51.2    0       79.6    0       76.1    0        109
+styblinski_tang_rotated       2       56.9    1       68.1    4         46    7       14.1    2       24.5    2       58.1    1       70.7    0       83.6
+rastrigin_shifted            20          0    0       32.3   20          0    0       25.4    0       22.4    0       71.6    0       15.4    0       94.5
+ackley_shifted                2       4.48    0       17.9    2         12    0       14.8    0       16.3    0       17.7    0       14.7    0       18.8
+
+significantly better / worse, functions of 12
+rbfopt    vs nomad      9 /  0   + ackley, rastrigin, styblinski_tang, levy, schwefel, lunacek, rastrigin_rotated, rastrigin_shifted, ackley_shifted   - 
+rbfopt    vs gpfull     1 /  4   + ackley_shifted   - styblinski_tang, griewank, schwefel, michalewicz
+rbfopt    vs bowls-own-conv  8 /  3   + ackley, rastrigin, schwefel, michalewicz, lunacek, rastrigin_rotated, rastrigin_shifted, ackley_shifted   - styblinski_tang, griewank, styblinski_tang_rotated
+rbfopt    vs bowls-iso-conv  8 /  3   + ackley, rastrigin, schwefel, michalewicz, lunacek, rastrigin_rotated, rastrigin_shifted, ackley_shifted   - styblinski_tang, griewank, styblinski_tang_rotated
+rbfopt    vs oafull    10 /  1   + ackley, rastrigin, griewank, levy, schwefel, michalewicz, lunacek, rastrigin_rotated, rastrigin_shifted, ackley_shifted   - styblinski_tang
+rbfopt    vs randomtr   8 /  2   + ackley, rastrigin, griewank, levy, lunacek, rastrigin_rotated, rastrigin_shifted, ackley_shifted   - styblinski_tang, michalewicz
+rbfopt    vs uniform   11 /  0   + ackley, rastrigin, styblinski_tang, levy, schwefel, michalewicz, lunacek, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted   - 
+nomad     vs gpfull     0 / 11   +    - ackley, rastrigin, styblinski_tang, griewank, levy, schwefel, michalewicz, lunacek, rastrigin_rotated, rastrigin_shifted, ackley_shifted
+nomad     vs bowls-own-conv  1 /  6   + michalewicz   - styblinski_tang, griewank, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted
+nomad     vs bowls-iso-conv  1 /  6   + michalewicz   - styblinski_tang, griewank, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted
+nomad     vs oafull     6 /  2   + ackley, levy, schwefel, michalewicz, lunacek, rastrigin_shifted   - styblinski_tang, rastrigin_rotated
+nomad     vs randomtr   0 /  7   +    - ackley, rastrigin, styblinski_tang, schwefel, michalewicz, rastrigin_shifted, ackley_shifted
+nomad     vs uniform    7 /  0   + ackley, rastrigin, schwefel, michalewicz, lunacek, rastrigin_shifted, ackley_shifted   - 
+gpfull    vs bowls-own-conv  7 /  1   + ackley, rastrigin, schwefel, michalewicz, lunacek, rastrigin_rotated, rastrigin_shifted   - styblinski_tang_rotated
+gpfull    vs bowls-iso-conv  9 /  1   + ackley, rastrigin, styblinski_tang, schwefel, michalewicz, lunacek, rastrigin_rotated, rastrigin_shifted, ackley_shifted   - styblinski_tang_rotated
+gpfull    vs oafull    11 /  0   + ackley, rastrigin, styblinski_tang, griewank, levy, schwefel, michalewicz, lunacek, rastrigin_rotated, rastrigin_shifted, ackley_shifted   - 
+gpfull    vs randomtr  10 /  0   + ackley, rastrigin, griewank, levy, schwefel, michalewicz, lunacek, rastrigin_rotated, rastrigin_shifted, ackley_shifted   - 
+gpfull    vs uniform   12 /  0   + ackley, rastrigin, styblinski_tang, griewank, levy, schwefel, michalewicz, lunacek, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted   - 
+bowls-own-conv vs bowls-iso-conv  2 /  1   + ackley, styblinski_tang   - rastrigin_shifted
+bowls-own-conv vs oafull    10 /  0   + ackley, rastrigin, styblinski_tang, griewank, levy, lunacek, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted   - 
+bowls-own-conv vs randomtr   4 /  4   + styblinski_tang, griewank, rastrigin_rotated, styblinski_tang_rotated   - schwefel, michalewicz, lunacek, rastrigin_shifted
+bowls-own-conv vs uniform   11 /  0   + ackley, rastrigin, styblinski_tang, griewank, levy, schwefel, lunacek, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted   - 
+bowls-iso-conv vs oafull     8 /  0   + rastrigin, griewank, levy, lunacek, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted   - 
+bowls-iso-conv vs randomtr   3 /  5   + griewank, rastrigin_rotated, styblinski_tang_rotated   - ackley, schwefel, michalewicz, lunacek, rastrigin_shifted
+bowls-iso-conv vs uniform   11 /  0   + ackley, rastrigin, styblinski_tang, griewank, levy, schwefel, lunacek, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted   - 
+oafull    vs randomtr   0 /  8   +    - ackley, rastrigin, levy, schwefel, michalewicz, lunacek, rastrigin_shifted, ackley_shifted
+oafull    vs uniform    9 /  1   + ackley, rastrigin, styblinski_tang, schwefel, lunacek, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted   - griewank
+randomtr  vs uniform   10 /  1   + ackley, rastrigin, styblinski_tang, levy, schwefel, michalewicz, lunacek, rastrigin_rotated, rastrigin_shifted, ackley_shifted   - griewank
+
+question 1
+rbfopt     better than both on 7, worse than randomtr/uniform on [2, 0]: no
+nomad      better than both on 0, worse than randomtr/uniform on [7, 0]: no
+gpfull     better than both on 10, worse than randomtr/uniform on [0, 0]: YES
+bowls-own-conv better than both on 4, worse than randomtr/uniform on [4, 0]: no
+bowls-iso-conv better than both on 3, worse than randomtr/uniform on [5, 0]: no
+oafull     better than both on 0, worse than randomtr/uniform on [8, 1]: no

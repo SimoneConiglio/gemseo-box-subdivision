@@ -1,6 +1,7 @@
 """Print the full comparison of the masters, following PROTOCOL.md.
 
-With the argument ``smt``, the two masters of SMT are added.
+With the argument ``smt``, the two masters of SMT are added; with ``bowls``, the two
+variants of Bayesian optimization with local search.
 """
 # ruff: noqa
 import collections, glob, itertools, json, sys
@@ -12,6 +13,8 @@ from benchmarks.problems import PROBLEMS
 MASTERS = ["rbfopt", "nomad", "gpfull", "oafull", "randomtr", "uniform"]
 if "smt" in sys.argv[1:]:
     MASTERS[3:3] = ["smtint", "smtehh"]
+if "bowls" in sys.argv[1:]:
+    MASTERS[3:3] = ["bowls-own-conv", "bowls-iso-conv"]
 TIE = 1e-6
 UNTUNED = ("ackley", "griewank", "rastrigin")
 
