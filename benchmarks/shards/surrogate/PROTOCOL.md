@@ -121,3 +121,10 @@ configuration with two intervals 32, DIRMIN 20). Significantly worse on Griewank
 variables than DIRMIN, CMA-ES, MLSL and the multistart, and on Ackley in 20 than
 CMA-ES and TuRBO. The control value of GEKPLS was not reproduced (9.018 for 10.459,
 Ackley, 10 variables, seed 101); that of TuRBO was.
+
+Outcome on the cantilever (`cantilever/`), compliance after and before the final
+MMA: surrogate, 450 iterations per box, 81.43 and 82.01; surrogate, 1800 iterations,
+82.13 and 82.31; random boxes, 82.36 and 82.49 (seed 1), 81.97 and 82.32 (seed 2).
+Published: `box_low` 82.07, multistart 82.38, tunneling 82.92, MMA 84.03. One run
+each: no statistical claim. The runs were interrupted by a restart of the machine
+and resumed from their caches.
