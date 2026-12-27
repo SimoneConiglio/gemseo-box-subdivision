@@ -115,3 +115,21 @@ serve for the comparison. No statistical claim: 20 runs per solver.
 - Questions: whether the order of the intervals helps (`smtint` against `smtgower` and
   `smtehh`), and whether one variant comes close enough to `gpfull` and `rbfopt` to
   enter the full comparison.
+
+## Outcome of the trial of SMT (`trial-smt-report.txt`, written by `report_trial.py`)
+
+120 runs, none failed. Mean rank among the 18 solvers and runs reaching the optimum, of
+20: `rbfopt` 4.83, 13; `gpfull` 5.10, 13; `smtehh` 7.03, 6; `smtint` 8.00, 10;
+`smtgower` 8.03, 8; `randomtr` 11.25, 1; `smtint0` 13.95, 1; `smtgower0` 14.12, 0;
+`smtehh0` 14.35, 2; `uniform` 15.57, 0.
+
+- Order of the intervals: no visible effect. Runs better/worse of `smtint`: 6/7 against
+  `smtgower`, 8/7 against `smtehh`. The orderings differ by function: more optima for
+  the ordered integers on `ackley_shifted` (3, 1 and 0 of 5), a lower median gap for
+  the unordered hypersphere kernel on `griewank_shifted`.
+- Search of the next box: the same models are better with the local search over the
+  boxes than with the search of SMT in 16/3, 18/2 and 18/2 runs.
+- Against `gpfull`, runs better/worse: `smtint` 1/9, `smtgower` 2/10, `smtehh` 3/10;
+  against `rbfopt`: 2/10, 3/10, 3/10; against `randomtr`: 12/6, 13/5, 15/4.
+- The surrogate master was tuned on these four functions with other seeds, and SMT has
+  its default settings (squared exponential kernel, no noise). No statistical claim.

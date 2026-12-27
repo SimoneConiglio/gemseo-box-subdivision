@@ -30,3 +30,9 @@ for m in sorted(modes, key=lambda m: np.mean(ranks[m] or [99])):
         line += f"{sum(map(ok, Q)):>10}/{len(Q)} {np.median([G[k] for k in Q]) if Q else np.nan:11.3g}"
     print(line)
 print("early ends", {m: sum(R[k]["cost"] < 2300 for k in R if k[0] == m) for m in modes})
+print("\npairs, runs better/worse of 20, then of 5 per function", problems)
+for a, b in [("smtint", "smtgower"), ("smtint", "smtehh"), ("smtgower", "smtehh"), ("smtint", "smtint0"), ("smtgower", "smtgower0"), ("smtehh", "smtehh0")] + [(m, r) for m in ("smtint", "smtgower", "smtehh") for r in ("gpfull", "gpseq", "rbfopt", "nomad", "randomtr")]:
+    if a not in modes or b not in modes: continue
+    d = {c: max(G[(a, *c)], 0) - max(G[(b, *c)], 0) for c in full}
+    n = lambda C: f"{sum(d[c] < -1e-6 for c in C)}/{sum(d[c] > 1e-6 for c in C)}"
+    print(f"{a:10} {b:10} {n(full):>6}   " + "  ".join(n([c for c in full if c[0] == p]) for p in problems))
