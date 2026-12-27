@@ -7,6 +7,7 @@ gpfull      1.88 189/240    nan    33      0
 oafull      3.93  44/240    nan    59      5
 randomtr    3.47  60/240    nan     2     16
 uniform     5.50   8/240    150     2      0
+optima on the functions not used for tuning {'rbfopt': 51, 'nomad': 6, 'gpfull': 60, 'oafull': 16, 'randomtr': 3, 'uniform': 0}
 
 optima / median gap                 rbfopt           nomad          gpfull          oafull        randomtr         uniform
 rastrigin                    20          0    3       1.99   20          0    0       9.95    1       2.98    0       32.8
@@ -53,6 +54,7 @@ gpfull      1.71 152/240    nan    30      0
 oafull      4.47   6/240    nan    74      0
 randomtr    3.23  19/240    nan     2      4
 uniform     5.28  11/240    143     2      0
+optima on the functions not used for tuning {'rbfopt': 43, 'nomad': 4, 'gpfull': 56, 'oafull': 0, 'randomtr': 0, 'uniform': 5}
 
 optima / median gap                 rbfopt           nomad          gpfull          oafull        randomtr         uniform
 rastrigin                    20          0    0       35.8   20          0    0       44.8    0       21.4    0       75.1

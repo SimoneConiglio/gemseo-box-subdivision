@@ -1,4 +1,7 @@
-"""Print the full comparison of the masters, following PROTOCOL.md."""
+"""Print the full comparison of the masters, following PROTOCOL.md.
+
+With the argument ``smt``, the two masters of SMT are added.
+"""
 # ruff: noqa
 import collections, glob, itertools, json, sys
 import numpy as np
@@ -7,7 +10,10 @@ sys.path[:0] = ["src", "."]
 from benchmarks.problems import PROBLEMS
 
 MASTERS = ["rbfopt", "nomad", "gpfull", "oafull", "randomtr", "uniform"]
+if "smt" in sys.argv[1:]:
+    MASTERS[3:3] = ["smtint", "smtehh"]
 TIE = 1e-6
+UNTUNED = ("ackley", "griewank", "rastrigin")
 
 def optimum(p, d):
     q = PROBLEMS[p]
@@ -28,7 +34,8 @@ def compare(G, a, b, problems, seeds):
     return {f: (int(s[i]) if adj[i] < 0.05 else 0) for i, f in enumerate(problems)}
 
 for d in (10, 20):
-    rows = [json.loads(l) for f in sorted(glob.glob(f"benchmarks/shards/masters/full-{d}-*.jsonl")) for l in open(f)]
+    rows = [json.loads(l) for f in sorted(glob.glob(f"benchmarks/shards/masters/*full-{d}-*.jsonl")) for l in open(f)]
+    rows = [r for r in rows if r["mode"] in MASTERS]
     R = {(r["mode"], r["problem"], r["seed"]): r for r in rows if "best" in r}
     problems = list(dict.fromkeys(r["problem"] for r in rows)); seeds = sorted({k[2] for k in R})
     F = {p: optimum(p, d) for p in problems}
@@ -44,6 +51,7 @@ for d in (10, 20):
     for m in MASTERS:
         K = [k for k in R if k[0] == m]
         print(f"{m:10}{np.mean(ranks[m]):6.2f}{sum(ok[k] for k in K):4}/{len(K)}{np.nanmedian([R[k].get('boxes', np.nan) for k in K]):7.0f}{np.median([R[k]['t'] for k in K]):6.0f}{sum(R[k]['cost'] < 2300 for k in K):7}")
+    print("optima on the functions not used for tuning", {m: sum(ok[k] for k in R if k[0] == m and k[1] in UNTUNED) for m in MASTERS})
     print(f"\n{'optima / median gap':26}" + "".join(f"{m:>16}" for m in MASTERS))
     for f in problems:
         print(f"{f:26}" + "".join(f"{sum(ok[m, f, s] for s in seeds if (m, f, s) in G):>5} {np.median([G[m, f, s] for s in seeds if (m, f, s) in G]):10.3g}" for m in MASTERS))
@@ -54,7 +62,7 @@ for d in (10, 20):
         B = [f for f in problems if c[f] < 0]; W = [f for f in problems if c[f] > 0]
         print(f"{a:9} vs {b:9}{len(B):3} /{len(W):3}   + {', '.join(B)}   - {', '.join(W)}")
     print("\nquestion 1")
-    for m in MASTERS[:4]:
+    for m in MASTERS[:-2]:
         n = [sum(v < 0 for v in C[m, b].values()) for b in ("randomtr", "uniform")]
         w = [sum(v > 0 for v in C[m, b].values()) for b in ("randomtr", "uniform")]
         both = sum(C[m, "randomtr"][f] < 0 and C[m, "uniform"][f] < 0 for f in problems)
