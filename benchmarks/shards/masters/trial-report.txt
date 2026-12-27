@@ -1,0 +1,15 @@
+runs 240 cells with every solver 20
+solver         runs  rank  optimum  boxes   time            ackley_shifted        griewank_shifted       rastrigin_shifted    styblinski_tang_rota
+rbfopt           20  3.60       13    159     15           5/5    2.47e-10         1/5       0.187         5/5           0         2/5        14.1
+gpfull           20  3.95       13    nan     32           5/5    2.47e-10         0/5       0.187         5/5           0         3/5    5.68e-14
+gpseq            20  4.00       13    150     36           3/5    2.47e-10         0/5       0.194         5/5           0         5/5    5.68e-14
+gp               20  4.05       12    nan     16           4/5    2.29e-12         0/5       0.187         5/5           0         3/5    5.68e-14
+nomad            20  5.00       10    154     20           0/5        11.5         1/5       0.189         4/5           0         5/5    5.68e-14
+casmopolitan     20  5.78        8    152    987           1/5        3.89         0/5       0.241         4/5           0         3/5    5.68e-14
+cmawm            20  6.80        3    158      2           0/5        13.8         0/5       0.172         0/5        11.9         3/5    5.68e-14
+oafull           20  8.20        1    nan     72           0/5        13.5         0/5       0.332         0/5        14.9         1/5        14.1
+oa               20  8.47        1    nan     58           0/5        13.5         0/5       0.332         0/5        14.9         1/5        14.1
+randomtr         20  8.50        1    nan      2           0/5        13.6         0/5        0.35         1/5        1.99         0/5        42.4
+smac             20  8.88        1    160     94           0/5        14.5         0/5       0.305         0/5        20.9         1/5        14.1
+uniform          20 10.78        0    162      2           0/5        17.3         0/5        1.22         0/5        29.8         0/5        42.4
+early ends {'casmopolitan': 0, 'cmawm': 0, 'gp': 10, 'gpfull': 0, 'gpseq': 0, 'nomad': 0, 'oa': 4, 'oafull': 0, 'randomtr': 0, 'rbfopt': 0, 'smac': 0, 'uniform': 0}

@@ -28,7 +28,8 @@ starts without a new box, the next box is drawn at random (field ``fills``).
 Solvers: ``nomad``, ``rbfopt``, ``casmopolitan``, ``smac``, ``cmawm`` (CMA-ES with
 margin), ``uniform`` (a random unsolved box), ``gpseq`` (the surrogate master, one
 box at a time). In the loop of the package: ``gp`` (the surrogate master),
-``randomtr`` (a random box of the trust region), ``oa`` (the outer approximation).
+``randomtr`` (a random box of the trust region), ``oa`` (the outer approximation); ``gpfull`` and
+``oafull`` ignore the tolerances of GEMSEO and the stall that end it early.
 
 Usage:
     python -m benchmarks.master_solvers <solver> <problem> <dimension> <seed>
@@ -50,10 +51,6 @@ from benchmarks import surrogate_master as sm
 core = sm.core
 SUB_ITER, RESERVE, COVERS, M, BUDGET = 10, 10, 2, 10, 2500
 INFO = {}
-
-
-class Finished(Exception):
-    """The budget is spent."""
 
 
 class Repeated(Exception):
@@ -247,7 +244,34 @@ def cmawm(boxes, seed, attempt):
 
 
 SOLVERS = {f.__name__: f for f in (uniform, gpseq, nomad, rbfopt, casmopolitan, smac, cmawm)}
-PACKAGE = {"gp": "gp", "randomtr": "random_box", "oa": None}
+PACKAGE = ("gp", "gpfull", "randomtr", "oa", "oafull")
+
+
+def ignore_tolerances():
+    """Keep the tolerances of GEMSEO from ending the loop over the boxes.
+
+    The driver of the master stops when the values of the last three boxes, or
+    their one-hot vectors, are close, and the master after 20 iterations without
+    progress, whatever the budget left. The tolerances of
+    the sub-problems are unchanged.
+    """
+    from gemseo.algos.stop_criteria import BaseToleranceTester
+
+    check, optimize = BaseToleranceTester.check, core.OuterApproximationOptimizer.optimize
+    outer = []
+
+    def new_check(self, problem, raise_exception=False, **kwargs):
+        if any(problem is p for p in outer):
+            return False
+        return check(self, problem, raise_exception, **kwargs)
+
+    def new_optimize(self, **settings):
+        outer.append(self.problem)
+        settings["upper_bound_stall"] = 10**9
+        return optimize(self, **settings)
+
+    BaseToleranceTester.check = new_check
+    core.OuterApproximationOptimizer.optimize = new_optimize
 
 
 def install(solver, seed):
@@ -288,8 +312,9 @@ def install(solver, seed):
                 if stuck >= 5:
                     fills, stuck = fills + 1, 0
                     boxes(boxes.unsolved())
-        except BudgetExceededError:
-            pass
+        except (BudgetExceededError, KeyError) as error:
+            # A budget spent in a gradient ends as a KeyError of the adapter.
+            INFO["end"] = type(error).__name__
         except Exception:
             traceback.print_exc()
             sys.stderr.flush()
@@ -310,8 +335,10 @@ def main(solver, prob, dim, seed):
     run = lambda: sm.run_polished(solver, PROBLEMS[prob], dim, seed, BUDGET, SUB_ITER, RESERVE)
     if solver in PACKAGE:
         sm.install_design(COVERS)
-        if solver == "gp":
+        if solver in ("gp", "gpfull"):
             sm.install("gp", "cut", 3.0)
+        if solver.endswith("full"):
+            ignore_tolerances()
         if solver == "randomtr":
             with variants._master_replaced("random_box", seed):
                 best, cost, before = run()
@@ -319,6 +346,7 @@ def main(solver, prob, dim, seed):
             best, cost, before = run()
     else:
         install(solver, seed)
+        ignore_tolerances()
         best, cost, before = run()
     print("\nRESULT " + json.dumps({"mode": solver, "problem": prob, "dim": dim, "seed": seed, "best": float(best), "cost": int(cost), "t": round(time.time() - t, 1), "before_polish": float(before), **INFO}), flush=True)
     os._exit(0)

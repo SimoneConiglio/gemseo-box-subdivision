@@ -21,3 +21,24 @@
 
 Checks before the runs: the values of the 20 covering boxes are identical in the
 loop of the package and in the driver; `gp` reproduces a recorded run exactly.
+
+Added during the trial, after 167 runs and before any comparison of the solvers.
+
+- 11 runs failed: the tolerances of GEMSEO on the loop over the boxes, and a budget
+  spent inside a gradient, were not handled by the driver. Both are corrected, and
+  only the runs without a result are launched again.
+- The same tolerances, and the stop after 20 iterations without progress, end the
+  loop of the package before its budget: `gp` stops below 2300 evaluations in 10
+  runs of 20, most often once the optimum is found. The variants `gpfull` and
+  `oafull` ignore both, so as to spend the budget as the solvers do.
+
+## Outcome of the trial (`trial-report.txt`, written by `report_trial.py`)
+
+240 runs, 20 per solver. Mean rank and runs reaching the optimum: RBFOpt 3.60, 13;
+`gpfull` 3.95, 13; `gpseq` 4.00, 13; `gp` 4.05, 12; NOMAD 5.00, 10; CASMOPOLITAN 5.78,
+8; CMA-ES with margin 6.80, 3; `oafull` 8.20, 1; `oa` 8.47, 1; `randomtr` 8.50, 1; SMAC
+8.88, 1; `uniform` 10.78, 0. Median time of CASMOPOLITAN: 16 minutes per run, against
+15 to 36 s for RBFOpt, NOMAD and the surrogate master. The surrogate master was tuned
+on some of these functions with other seeds; the solvers have their default settings.
+Seed 10002 of CASMOPOLITAN on `rastrigin_shifted` failed in its session, before the
+correction of the driver, and was run again.
