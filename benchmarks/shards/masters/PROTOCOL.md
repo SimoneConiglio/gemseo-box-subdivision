@@ -133,3 +133,19 @@ serve for the comparison. No statistical claim: 20 runs per solver.
   against `rbfopt`: 2/10, 3/10, 3/10; against `randomtr`: 12/6, 13/5, 15/4.
 - The surrogate master was tuned on these four functions with other seeds, and SMT has
   its default settings (squared exponential kernel, no noise). No statistical claim.
+
+# Full comparison with SMT, written before its runs
+
+- `smtint` and `smtehh`, unchanged since the trial: the default settings of SMT, trained
+  after every box, and the local search over the boxes for the expected improvement.
+  Chosen after the trial: the most optima, and the best mean rank, of its three models.
+- Same 12 functions, 10 and 20 variables, seeds 11001 to 11020, boxes and budget as the
+  full comparison above, whose 2880 runs serve again. 960 runs. Test seed: 10099.
+- Same tests: two-sided Wilcoxon signed rank per function, Holm correction over the 12
+  functions of a dimension and a pair of masters, differences below 1e-6 being ties.
+- Questions: whether each does better than random boxes (criterion of question 1 above);
+  functions significantly better and worse, runs reaching the optimum and mean ranks
+  against `gpfull` and `rbfopt`; `smtint` against `smtehh` for the order of the
+  intervals. If no function separates two masters, they are reported as equivalent.
+- The surrogate master was tuned on nine of these functions with other seeds, SMT was
+  not: the counts are also given on the three others. Reported whatever the outcome.
