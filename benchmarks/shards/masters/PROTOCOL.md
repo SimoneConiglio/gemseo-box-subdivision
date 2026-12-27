@@ -202,3 +202,11 @@ which gives neither code, nor kernel, nor acquisition function.
   selected, its best variant is added for this reason.
 - `gpfull` was tuned on nine of the functions with other seeds, BOwLS only through this
   trial: the counts are also given on the three others. Reported whatever the outcome.
+
+## Outcome of the trial of BOwLS (`trial-bowls-report.txt`), and the variants kept
+
+240 runs, none failed. Mean rank among the twelve and optima of 20: `own-conv` 4.65, 5;
+`iso-conv` 4.67, 6; `own-10` 5.00, 6; `iso-10` 5.33, 7; `ard-10` 5.55, 7; `own-5` 5.75, 7;
+the others 6.30 and above. `bowls-own-conv` is selected by the rule. `bowls-iso-conv` is
+added, before the runs of the full comparison: its rank is the same, and it is the
+plainest reading of the article (usual kernel, expected improvement, one start at a time).
