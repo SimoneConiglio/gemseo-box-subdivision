@@ -149,3 +149,29 @@ serve for the comparison. No statistical claim: 20 runs per solver.
   intervals. If no function separates two masters, they are reported as equivalent.
 - The surrogate master was tuned on nine of these functions with other seeds, SMT was
   not: the counts are also given on the three others. Reported whatever the outcome.
+
+## Outcome
+
+960 runs, none failed (`smt-full-report.txt`). Mean rank among the eight masters and
+runs reaching the optimum, of 240; in brackets, of 60 on the functions not used for tuning:
+
+| master | 10 variables | 20 variables |
+|---|---|---|
+| `gpfull` | 2.54, 189 (60) | 2.24, 152 (56) |
+| `rbfopt` | 3.33, 150 (51) | 2.88, 107 (43) |
+| `smtint` | 3.36, 146 (40) | 3.44, 104 (23) |
+| `smtehh` | 3.94, 110 (20) | 3.59, 53 (0) |
+| `randomtr` | 4.85, 60 (3) | 4.73, 19 (0) |
+
+- Better than random boxes: neither model meets the criterion (at least seven functions,
+  worse on none). `smtint`: better on 6 and 6, worse than `randomtr` on 1 and 2.
+  `smtehh`: better on 2 and 7, worse on 0 and 1 (Griewank, against `uniform`).
+- Functions significantly better / worse, 10 then 20 variables: `smtint` against
+  `gpfull` 0/3, 0/4, against `rbfopt` 1/2, 1/4; `smtehh` against `gpfull` 0/5, 0/7,
+  against `rbfopt` 3/5, 3/7.
+- Order of the intervals: `smtint` against `smtehh` 2/1 and 3/2, so that neither
+  dominates, although `smtint` reaches the optimum more often. The two models also differ
+  by their number of hyperparameters, so that this does not isolate the order.
+- Limits: SMT with default settings and our local search over the boxes, not its own; nine of
+  the functions were used to tune `gpfull`; median time per run 261 and 142 s in 10
+  variables, 772 and 394 s in 20, against 33 and 30 s for `gpfull`, on shared machines.
