@@ -26,7 +26,13 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 2.0.0 (2026-12-28)
+
+The boxes are selected by default by a surrogate of their values instead of the
+outer approximation, which was not better than a random choice of the boxes
+within the trust region on any of twelve functions in ten and twenty dimensions.
+A scenario given no settings therefore does not return the results of version
+1.1.0; `settings=BoxSubdivisionSettings()` selects the previous default.
 
 ### Added
 
@@ -35,6 +41,11 @@ and this project adheres to
   a convexity margin nor a trust region, and uses no random number.
 - `BoxSubdivisionScenario.get_best_design`, the best design in the variables of
   the original problem, to start a final local optimization.
+- The comparison of the masters with solvers of the literature, of the numbers of
+  intervals and of the corrections of the cuts: protocols, runs and reports in
+  `benchmarks/shards/masters`, `benchmarks/shards/surrogate` and
+  `benchmarks/shards/shifted`, and `benchmarks/shards/masters/paper_tables.py`,
+  which writes the tables of the paper.
 - `docs/video_short.py`, a square video of the method in under three minutes,
   with captions, for social networks.
 
@@ -44,6 +55,8 @@ and this project adheres to
   outer approximation is used with `BoxSubdivisionSettings` or
   `SweptBoxSubdivisionSettings`, and by default with several levels, with weights
   or with a constraint declared with `main_level=True`.
+- The documentation presents the surrogate as the default master, with its
+  results, and those of the outer approximation separately.
 - `read_solved_boxes` raises an error where the sensitivities of the boxes were
   not computed, instead of returning no box.
 

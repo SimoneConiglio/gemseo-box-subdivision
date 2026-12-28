@@ -3,7 +3,7 @@ name = "gemseo-box-subdivision"
 authors = [
     {name = "Simone Coniglio", email = "simone.coniglio91@gmail.com"}
 ]
-description = "Box-subdivision outer approximation, a GEMSEO plugin for multimodal problems"
+description = "Box subdivision, a GEMSEO plugin for multimodal problems"
 readme = "README.md"
 license = "LGPL-3.0"
 license-files = ["LICENSE.txt"]

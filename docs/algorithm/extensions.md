@@ -123,6 +123,12 @@ not significant, and the cost is governed by the number of binaries.
 
 ## Multi-resolution encoding
 
+:::{warning}
+The runs with several levels reported below were made before version 2.0.0,
+which corrects their first box: they started from the box at the centre of the
+design space instead of that of the starting point. They were not computed again.
+:::
+
 The multi-resolution encoding, with one categorical variable per level and the
 box index given by its base-$m$ digits, reduces the number of binaries required
 for a given resolution. Table D.2 gives the median distance to the optimum and,

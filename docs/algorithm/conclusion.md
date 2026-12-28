@@ -9,16 +9,37 @@
 
 # Conclusion
 
-The box-subdivision outer approximation separates the exploration of the design
-space from local optimization. A Cartesian subdivision turns the choice of a
-region into a categorical variable; a mixed-integer master selects a box from
-the cuts of the boxes already solved, and a local solver solves the problem
-within the selected box.
+Box subdivision separates the exploration of the design space from local
+optimization. A Cartesian subdivision turns the choice of a region into a
+categorical variable; a mixed-integer master selects a box from the results of
+the boxes already solved, and a local solver solves the problem within the
+selected box.
 
 ## Summary of the results
 
-The [results of the paper](benchmark.md#results-of-the-paper) answer three
-questions.
+**Which master selects the best boxes?** With ten intervals per variable and
+twelve functions, the surrogate of the values of the boxes reaches the global
+minimum in $189$ runs of $240$ in ten dimensions and $152$ in twenty, against $60$
+and $19$ for a random box of the trust region, and is significantly worse than
+this random choice on no function. The outer approximation is better than it on
+none, whichever correction of its cuts is used. This is why the surrogate is the
+default master. See the [comparison of the masters](benchmark.md#comparison-of-the-masters).
+
+**On which problems is the global minimum reached more often?** With the
+surrogate, on functions with many regularly distributed minima. Established
+methods are preferable when a global trend can be followed or when many local
+searches suffice. The results depend strongly on the number of intervals, for
+which no rule is available.
+
+**What is gained on the short cantilever?** The surrogate obtains the lowest
+compliance, $81.43$, but random boxes give $81.97$ and $82.36$: with a single run
+per setting, no advantage can be claimed.
+
+## Results of the outer approximation
+
+The
+[results of the outer approximation](benchmark.md#results-of-the-outer-approximation)
+answer three questions.
 
 **Does the master problem select better boxes?** It contributes when the boxes
 are many with respect to the sub-problems allowed by the budget. In two
@@ -158,7 +179,16 @@ The following points are not established:
 
 ## Further work
 
-Five directions follow from the results.
+Seven directions follow from the results.
+
+**Boxes without feasible design.** The surrogate assumes a value for every box. A
+model of the constraint violation in the master would extend it to problems in
+which some boxes contain no feasible design.
+
+**Use of the sensitivities, and larger dimensions.** The surrogate does not use
+the post-optimal sensitivities, which could be added to its data at the price of
+a larger covariance matrix. Less frequent updates of its hyperparameters and
+incremental predictions would reduce its cost.
 
 **Subdivision guided by the constraints.** Counting basins along axial scans
 proposes the density and indicates which variables to subdivide, but it is based
@@ -175,14 +205,14 @@ miss it; and a singular optimum lies in a degenerate part of the feasible set of
 zero volume, which no sampling of feasibility reaches.
 
 **Convexity without calibration.** The margin and the constant are absolute
-quantities in the units of the objective. The sweep removes them, and reaches the
-optimum from as many starting points as the calibrated margin, within two, on
-the unscaled functions of the paper. Three points remain: the headroom of the
-unbounded form was chosen on the
-two problems of annex C and requires validation on other problems; the pure
-convexification has not been swept, only the adaptive repair; and the sweep is
-driven from this package because the released master does not implement it, a
-workaround to be removed when `MASTER_SWEEPS_CONVEXITY` indicates that it does.
+quantities in the units of the objective. The sweep removes them, and reaches
+the optimum from as many starting points as the calibrated margin, within two,
+on the unscaled functions. Three points remain: the headroom of the unbounded
+form was chosen on the two problems of annex C and requires validation on other
+problems; the pure convexification has not been swept, only the adaptive repair;
+and the sweep is driven from this package because the released master does not
+implement it, a workaround to be removed when `MASTER_SWEEPS_CONVEXITY`
+indicates that it does.
 
 **A master that keeps its cuts when the boxes change.** The hierarchies restart a
 master at each node, which explains their poor performance. A master over a

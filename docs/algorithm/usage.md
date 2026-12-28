@@ -262,10 +262,11 @@ built.
 
 ## Settings and defaults
 
-There are two settings classes, given to the scenario through `settings=`. The
-general class designates the master and the sub-problem solver and requires a
-calibrated convexity; the swept class configures the master that implements the
-sweep.
+The settings of the surrogate are listed in [Selection of the
+master](#selection-of-the-master). The outer approximation has two settings
+classes, given to the scenario through `settings=`. The general class designates
+the master and the sub-problem solver and requires a calibrated convexity; the
+swept class configures the master that implements the sweep.
 
 Fourteen settings are common to both classes:
 

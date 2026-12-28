@@ -23,7 +23,6 @@ optimization algorithms.
 | material | link |
 |----------|------|
 | Manuscript (PDF) | [main.pdf](https://github.com/SimoneConiglio/gemseo-box-subdivision-paper/blob/main/main.pdf) |
-| Online Resource 1 (PDF) | [supplement.pdf](https://github.com/SimoneConiglio/gemseo-box-subdivision-paper/blob/main/supplement.pdf) |
 | Slides of the talk (HTML) | [index.html](https://simoneconiglio.github.io/gemseo-box-subdivision-talk/presentation/index.html) |
 | The method on one slide (PowerPoint) | [one-pager.pptx](https://github.com/SimoneConiglio/gemseo-box-subdivision-talk/raw/main/presentation/one-pager.pptx) |
 | Narrated video (MP4, 27 min) | [box_subdivision.mp4](https://simoneconiglio.github.io/gemseo-box-subdivision-talk/video/box_subdivision.mp4) |
@@ -45,10 +44,10 @@ are installed as dependencies.
 
 | page | contents |
 |------|----------|
-| [Methodology](https://simoneconiglio.github.io/gemseo-box-subdivision/algorithm/methodology.html) | bi-level problem, cuts, trust region, extensions |
+| [Methodology](https://simoneconiglio.github.io/gemseo-box-subdivision/algorithm/methodology.html) | bi-level problem, surrogate, cuts, trust region, extensions |
 | [Implementation](https://simoneconiglio.github.io/gemseo-box-subdivision/algorithm/implementation.html) | architecture, components and their verification |
 | [Usage](https://simoneconiglio.github.io/gemseo-box-subdivision/algorithm/usage.html) | configuration of each construction and application to a new problem |
-| [Results](https://simoneconiglio.github.io/gemseo-box-subdivision/algorithm/benchmark.html) | comparison with the enumeration of the boxes and with baselines, application to topology optimization |
+| [Results](https://simoneconiglio.github.io/gemseo-box-subdivision/algorithm/benchmark.html) | comparison of the masters and with global optimization methods, application to topology optimization |
 | [Conclusion](https://simoneconiglio.github.io/gemseo-box-subdivision/algorithm/conclusion.html) | summary, limitations and further work |
 
 ## Method
@@ -81,29 +80,26 @@ master, selects the formulation and sets the trust region.
 
 ## Results
 
-The results below are those of the outer approximation.
+Masters compared on twelve analytic functions, with the same boxes, ten intervals
+per variable, $2500$ evaluations and twenty seeds, i.e. $240$ runs per dimension:
 
-On the Rastrigin function in two dimensions with $100$ boxes, the method reaches
-the optimum after solving 20 to 36 boxes, at about one third of the cost of
-solving all of them. In five dimensions, with ten subdivisions per variable, it
-reaches the optimum from all three starting points of the density study, and
-from eleven of twenty in the paired comparison with the baselines, none of which
-reaches it from any.
+| master | optima, 10 variables | optima, 20 variables |
+|--------|----------------------|----------------------|
+| surrogate, the default | 189 | 152 |
+| RBFOpt | 150 | 107 |
+| random box of the trust region | 60 | 19 |
+| outer approximation | 44 | 6 |
 
-The subdivision must separate the basins of the landscape. The master grows with
-the number of one-hot binaries and not with the number of boxes, so that five
-variables with ten subdivisions each give one hundred thousand boxes and fifty
-binaries. The number of binaries the budget can identify limits the density from
-above, the spacing of the basins from below, and refining beyond the basins
-degrades the results.
+Against global optimization methods on ten functions, the surrogate reaches the
+global minimum in $154$ and $131$ runs of $200$, against at most $80$ and $81$ for
+DIRMIN, the best of them. The advantage is smaller when the bounds are shifted,
+and some methods are then better on one function per dimension.
 
-When the subdivision does not separate the basins, other methods perform better.
-At small budgets, Bayesian optimization gives better results on the hardest
-multimodal problems, at about a hundred times the computation time of the method.
-On the short cantilever of the GGP package, a constrained problem with $108$
-variables and adjoint gradients, the method reaches a compliance of $82.1$,
-against $84.0$ for MMA from the reference initial design and $83.0$ for a
-multistart of MMA with the same number of local solutions. See the [results].
+The results depend strongly on the number of intervals, and ten are favourable to
+these functions. On the short cantilever of the GGP package, a problem with $108$
+variables, the surrogate obtains the lowest compliance, $81.4$, but two runs with
+random boxes give $82.0$ and $82.4$: no advantage can be claimed. See the
+[results].
 
 [results]: https://simoneconiglio.github.io/gemseo-box-subdivision/algorithm/benchmark.html
 

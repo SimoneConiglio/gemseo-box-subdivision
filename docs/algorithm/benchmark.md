@@ -9,17 +9,19 @@
 
 # Results
 
-This chapter reports the numerical experiments. The [results of the
-paper](#results-of-the-paper) come first: they are obtained with the current
-version of the method, whose adaptive repair corrects the cuts passing above a
+This chapter reports the numerical experiments. The [comparison of the
+masters](#comparison-of-the-masters) comes first and supports the default of the
+package, the surrogate of the values of the boxes. The [results of the outer
+approximation](#results-of-the-outer-approximation) follow: they are obtained
+with version 1.0.0, whose adaptive repair corrects the cuts passing above a
 visited box (`adaptive_correction`) and whose trust region shrinks after six
-iterations without improvement, the run stopping after twenty. The
-[earlier studies](#earlier-studies) that follow were made with version 0.4.0, on
-four problems in two and five dimensions; they are kept for the observations
-they support, and their figures are superseded by those of the paper. The test
-problems are described in [annex A](problems.md), the baselines in
-[annex B](baselines.md), and the tuning of the settings in [annex C](tuning.md).
-The runs are reproduced as described in `REPLICATION.md`.
+iterations without improvement, the run stopping after twenty. The [earlier
+studies](#earlier-studies) that follow were made with version 0.4.0, on four
+problems in two and five dimensions; they are kept for the observations they
+support, and their figures are superseded by the previous ones. The test
+problems are described in [annex A](problems.md), the baselines in [annex
+B](baselines.md), and the tuning of the settings in [annex C](tuning.md). The
+runs are reproduced as described in `REPLICATION.md`.
 
 :::{important}
 All runs are given a fixed budget of equivalent evaluations. A run whose cost
@@ -31,7 +33,134 @@ budget correspond to runs that terminated on their own criterion. Results that
 rest on truncated runs are marked as such.
 :::
 
-## Results of the paper
+## Comparison of the masters
+
+The formulation does not prescribe how the boxes are selected. Several masters
+are compared for the same boxes and the same budget of $2500$ equivalent
+evaluations: ten intervals per variable, $20$ first boxes covering every interval
+twice, at most ten iterations of SLSQP per box, and a final local optimization of
+$10n$ evaluations. Twelve functions are used, the ten functions of the next
+section and the Rastrigin and Ackley functions with shifted bounds, with twenty
+seeds that were not used to select any setting. The protocols, written before the
+runs, and the raw results are in `benchmarks/shards/masters/` and
+`benchmarks/shards/surrogate/`.
+
+### Selection of the boxes
+
+| master | rank, $n = 10$ | optima, $n = 10$ | trust region, $n = 10$ | uniform, $n = 10$ | time, $n = 10$ | rank, $n = 20$ | optima, $n = 20$ | trust region, $n = 20$ | uniform, $n = 20$ | time, $n = 20$ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| surrogate | 2.54 | 189 | 8/0 | 12/0 | 33 | 2.24 | 152 | 10/0 | 12/0 | 30 |
+| RBFOpt | 3.33 | 150 | 8/2 | 11/0 | 11 | 2.88 | 107 | 8/2 | 11/0 | 26 |
+| SMT, ordered intervals | 3.36 | 146 | 6/1 | 12/0 | 261 | 3.44 | 104 | 7/2 | 10/0 | 772 |
+| SMT, unordered intervals | 3.94 | 110 | 2/0 | 11/0 | 142 | 3.59 | 53 | 7/0 | 11/1 | 394 |
+| random, trust region | 4.85 | 60 | — | 11/0 | 2 | 4.73 | 19 | — | 10/1 | 2 |
+| NOMAD | 5.24 | 66 | 2/4 | 9/0 | 20 | 5.85 | 15 | 0/7 | 7/0 | 23 |
+| outer approximation | 5.38 | 44 | 0/4 | 11/0 | 59 | 6.25 | 6 | 0/8 | 9/1 | 74 |
+| random | 7.36 | 8 | 0/11 | — | 2 | 7.03 | 11 | 1/10 | — | 2 |
+
+*Table M1. Masters for the same formulation, budget and first boxes: mean rank,
+number of runs of $240$ reaching the optimum, number of functions of twelve on
+which the master is significantly better/worse than a random box of the trust
+region and than a random box of the whole subdivision, and median time of a run
+in seconds, on shared machines. Wilcoxon signed-rank tests with the Holm
+correction, at 5%.*
+
+The surrogate is the only master better than a random box of the trust region on
+most functions without being worse on any, in both dimensions. RBFOpt, with its
+default settings, is the closest. The outer approximation is better than this
+random choice on no function, although it is better than a random box of the whole
+subdivision on most.
+
+| master | rank, $n = 10$ | optima, $n = 10$ | early, $n = 10$ | trust region, $n = 10$ | Hamming, $n = 10$ | rank, $n = 20$ | optima, $n = 20$ | early, $n = 20$ | trust region, $n = 20$ | Hamming, $n = 20$ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| surrogate | 1.70 | 189 | 0 | 8/0 | 12/0 | 1.36 | 152 | 0 | 10/0 | 11/0 |
+| OA, least squares | 3.12 | 60 | 123 | 0/0 | 5/0 | 3.02 | 21 | 5 | 0/3 | 6/0 |
+| random, trust region | 3.15 | 60 | 16 | — | 4/0 | 2.66 | 19 | 4 | — | 8/0 |
+| OA, selective equalities | 3.28 | 65 | 8 | 0/1 | 2/0 | 3.82 | 12 | 2 | 0/8 | 2/0 |
+| OA, Hamming | 3.75 | 44 | 5 | 0/4 | — | 4.13 | 6 | 0 | 0/8 | — |
+
+*Table M2. Corrections of the cuts of the outer approximation (OA): as Table M1,
+with the number of runs ending before $2300$ evaluations (early) and the
+comparison with the outer approximation with the Hamming correction, the default
+`adaptive_correction`.*
+
+The two other corrections, of which only the selective one is available in the
+package (`adaptive_correction="selection"`), select better boxes than the default
+one, but neither is better than the random choice on any function.
+
+### Number of intervals
+
+| master | 7, $n = 10$ | 10, $n = 10$ | 13, $n = 10$ | 7, $n = 20$ | 10, $n = 20$ | 13, $n = 20$ |
+|---|---|---|---|---|---|---|
+| surrogate | 152 | 189 | 126 | 110 | 152 | 75 |
+| RBFOpt | 140 | 150 | 77 | 78 | 107 | 20 |
+| random, trust region | 97 | 60 | 46 | 34 | 19 | 27 |
+| outer approximation | 83 | 44 | 33 | 27 | 6 | 17 |
+
+*Table M3. Number of runs of $240$ reaching the optimum with 7, 10 and 13
+intervals per variable.*
+
+Ten intervals are favourable to these functions: the surrogate reaches the
+optimum less often with seven and with thirteen. It keeps the best mean rank in
+the six cases. No rule is available to select the number of intervals.
+
+### Comparison with global optimization methods
+
+| method | original, $n = 10$ | original, $n = 20$ | shifted, $n = 10$ | shifted, $n = 20$ |
+|---|---|---|---|---|
+| box subdivision, surrogate | 154 · — | 131 · — | 61 · — | 41 · — |
+| box subdivision, OA, two intervals | 71 · 5/0 | 19 · 7/0 | 20 · 2/0 | 32 · 2/0 |
+| DIRMIN | 80 · 6/0 | 80 · 5/0 | 40 · 1/1 | 20 · 2/0 |
+| DIRMIN, no centre | 65 · 6/0 | 81 · 5/0 | 40 · 1/1 | 20 · 2/0 |
+| CMA-ES | 57 · 7/0 | 28 · 6/0 | 29 · 2/1 | 5 · 2/1 |
+| IPOP-CMA-ES | 57 · 7/0 | 27 · 7/0 | 29 · 2/1 | 3 · 2/1 |
+| multistart, 50 starts | 49 · 7/0 | 41 · 7/0 | 17 · 3/1 | 20 · 3/0 |
+| multistart, 10 starts | 41 · 7/0 | 39 · 7/0 | 8 · 3/0 | 20 · 3/0 |
+| MLSL | 41 · 7/0 | 41 · 7/0 | 29 · 3/1 | 20 · 3/0 |
+| tunneling | 18 · 9/0 | 31 · 6/0 | 2 · 2/0 | 8 · 2/0 |
+| TuRBO-1 | 0 · 9/0 | 0 · 8/0 | 0 · 3/0 | 0 · 3/1 |
+| DIRECT | 0 · 10/0 | 0 · 10/0 | 0 · 3/0 | 0 · 2/0 |
+| DIRECT, unbiased | 0 · 10/0 | 0 · 10/0 | 0 · 3/0 | 0 · 3/0 |
+| GEKPLS-EGO | 0 · 10/0 | — | 0 · 4/0 | — |
+| single local run | 8 · 10/0 | 28 · 7/0 | 1 · 3/0 | 8 · 3/0 |
+
+*Table M4. Number of runs reaching the optimum, of $200$ for the ten functions
+with their original bounds and of $80$ for four of them with shifted bounds, and
+number of functions on which the surrogate is significantly better/worse than the
+method, the Holm correction being applied over all methods and functions of a
+dimension. The outer approximation (OA) has two intervals per variable, the
+surrogate ten. —: not run.*
+
+The surrogate reaches the global minimum more often than the other methods on
+functions with many regularly distributed minima, such as the Rastrigin and
+Schwefel functions. Established methods are better on the Griewank function with
+shifted bounds in ten dimensions and on the Ackley function with shifted bounds
+in twenty. No method solves the rotated Rastrigin and the Michalewicz functions.
+
+### Short cantilever with the surrogate
+
+On the [short cantilever](#application-to-the-short-cantilever), with the same
+budget, the surrogate obtains $C = 81.43$, and $82.13$ with $1800$ iterations
+per box instead of $450$. Random boxes give $82.36$ and $81.97$ with two seeds.
+With a single run per setting, no advantage of a master can be claimed.
+
+### Limits
+
+- The settings of the surrogate were selected on nine of the twelve functions,
+  with other seeds; the other solvers have their default settings.
+- Its hyperparameters are shared by all the variables, which suits functions
+  symmetric in their variables.
+- The surrogate assumes that every box contains a feasible design.
+- Its cost grows with the cube of the number of boxes. In $100$ dimensions, on two
+  functions with one seed, $5000$ evaluations take $18$ minutes and $10\,000$
+  between $74$ and $88$, almost entirely in the master; the outer approximation
+  takes about twice as long. The quality of the selection was not assessed in this
+  dimension.
+
+## Results of the outer approximation
+
+In this section, the method is the box subdivision with the outer approximation as
+the master.
 
 The method is assessed on ten analytic functions with a known global minimum
 and an analytic gradient. Four of them, the Rastrigin, Ackley, Styblinski-Tang
@@ -388,7 +517,7 @@ The studies below were made with version 0.4.0 of the package, before the
 correction of the cuts of the adaptive repair and the stalls of six and twenty
 iterations, on the four first problems in two and five dimensions with
 $500$ evaluations per variable, and for the cantilever with an earlier campaign.
-Their figures differ from those of the [results of the paper](#results-of-the-paper),
+Their figures differ from those of the [results of the outer approximation](#results-of-the-outer-approximation),
 which supersede them.
 :::
 
@@ -634,7 +763,8 @@ variables and $42\%$ after $250$ in five, and the flattest profile afterwards,
 ending at $85\%$ and $44\%$. With the convexity swept it misses the optimum of
 Styblinski-Tang in five variables from all starting points, whereas the
 calibrated encoding of [annex D](extensions.md#multi-resolution-encoding)
-reaches it from two of twenty.
+reaches it from two of twenty. These runs were made before the correction of the
+first box of this encoding in version 2.0.0, and were not computed again.
 
 ### Density of the subdivision
 
