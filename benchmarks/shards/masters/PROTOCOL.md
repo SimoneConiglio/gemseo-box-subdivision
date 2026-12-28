@@ -333,3 +333,15 @@ run on seeds 11011 to 11020 in 10 variables and on the 20 seeds in 20 variables
 better than `randomtr` on at least 7 functions and worse on none; the Hamming correction is
 said to have degraded the selection of the boxes if a version is better than `oafull` on
 more functions than worse in both dimensions.
+
+## Outcome of the timing in 100 variables (`timing/`)
+
+One run per case, one core, stopped after 3 h. Minutes to reach 2500, 5000, 10000
+evaluations: `gpfull` on `rastrigin` 5.5, 17.8, 87.7; on `ackley` 6.3, 18.1, 73.6; `oafull`
+11.0, 37.1, 176.6 and 11.3, 38.6, 167.6. No run reached 50000: the surrogate stopped at
+13366 and 14394, the outer approximation at 10104 and 10298. By the rule of 3 h, 10000
+evaluations are affordable and 50000 are not. More than 98 % of the time is in the master;
+the fit of the Gaussian process is 13 to 15 % of the total at 2500 evaluations and 43 to 46 %
+at 10000. Gaps reached: `gpfull` 0 on `rastrigin` (before 5000 evaluations) and 7.7 on
+`ackley` (no progress after 7500); `oafull` 270 and 19.7. One seed each: these gaps
+illustrate, they do not compare.
