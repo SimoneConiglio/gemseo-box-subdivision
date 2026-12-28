@@ -53,10 +53,11 @@ are installed as dependencies.
 
 ## Method
 
-The package implements box subdivision, a bi-level method for multimodal nonlinear problems. The design space is divided into a
-Cartesian grid of boxes, which turns the choice of a region into a categorical
-variable: a mixed-integer master selects a box from the results of the boxes
-already solved, and a local solver solves the problem within it.
+The package implements box subdivision, a bi-level method for multimodal
+nonlinear problems. The design space is divided into a Cartesian grid of boxes,
+which turns the choice of a region into a categorical variable: a mixed-integer
+master selects a box from the results of the boxes already solved, and a local
+solver solves the problem within it.
 
 ```python
 from gemseo_box_subdivision import BoxSubdivisionScenario
