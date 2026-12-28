@@ -21,6 +21,7 @@ from typing import ClassVar
 import pytest
 from gemseo.algos.design_space import DesignSpace
 from gemseo.core.discipline import Discipline
+from gemseo.disciplines.analytic import AnalyticDiscipline
 from gemseo.settings.opt import NLOPT_COBYLA_Settings
 from gemseo.settings.opt import SLSQP_Settings
 from gemseo_bilevel_outer_approximation.algos.opt.bilevel_master_outer_approximation.bilevel_master_outer_approximation_settings import (  # noqa: E501
@@ -146,6 +147,62 @@ def test_levels_build_a_multi_resolution_subdivision() -> None:
     # One categorical variable per level per subdivided variable.
     assert "x_level_1_box" in scenario.formulation.design_space
     assert "x_level_2_box" in scenario.formulation.design_space
+
+
+def _selected_box(scenario) -> tuple[ndarray, ndarray]:
+    """Return the bounds of the box a multi-resolution scenario starts from."""
+    value = scenario.formulation.design_space.get_current_value(as_dict=True)
+    subdivision = scenario.subdivision
+    return subdivision.compute_bounds(
+        "x",
+        [
+            value[subdivision.get_one_hot_name("x", level)]
+            for level in range(1, subdivision.levels + 1)
+        ],
+    )
+
+
+@pytest.mark.parametrize("start", [(-3.0, 4.5), (2.2, -5.0)])
+def test_the_levels_start_from_the_box_of_the_initial_design(start) -> None:
+    """The first box must hold the initial design, not the center of the space."""
+    space = DesignSpace()
+    space.add_variable("x", size=2, lower_bound=-5.12, upper_bound=5.12, value=start)
+    scenario = create_box_subdivision_scenario(
+        [Rastrigin()], "f", space, n_subdivisions=2, levels=3
+    )
+    lower_bound, upper_bound = _selected_box(scenario)
+    assert (lower_bound <= start).all()
+    assert (start <= upper_bound).all()
+
+
+@pytest.mark.parametrize("levels", [1, 2])
+def test_a_variable_that_is_not_subdivided_is_optimized(levels) -> None:
+    """The sub-problems must optimize the variables that are not subdivided."""
+    space = DesignSpace()
+    space.add_variable("x", lower_bound=-2.0, upper_bound=2.0, value=1.5)
+    space.add_variable("y", lower_bound=-2.0, upper_bound=2.0, value=1.5)
+    scenario = create_box_subdivision_scenario(
+        [AnalyticDiscipline({"f": "(x - 0.3)**2 + (y + 0.7)**2"})],
+        "f",
+        space,
+        n_subdivisions={"x": 2},
+        levels=levels,
+        settings=BoxSubdivisionSettings(max_iter=10),
+    )
+    scenario.execute()
+    assert_allclose(scenario.optimization_result.f_opt, 0.0, atol=1e-6)
+
+
+def test_the_levels_start_from_the_center_without_an_initial_design() -> None:
+    """Without an initial design, the first box must hold the center."""
+    space = DesignSpace()
+    space.add_variable("x", size=2, lower_bound=-1.0, upper_bound=5.0)
+    scenario = create_box_subdivision_scenario(
+        [Rastrigin()], "f", space, n_subdivisions=2, levels=3
+    )
+    lower_bound, upper_bound = _selected_box(scenario)
+    assert (lower_bound <= 2.0).all()
+    assert (upper_bound >= 2.0).all()
 
 
 def test_an_unknown_formulation_is_refused() -> None:

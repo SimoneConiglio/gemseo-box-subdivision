@@ -35,6 +35,14 @@ and this project adheres to
 
 ### Fixed
 
+- With several levels, `BoxSubdivisionScenario` starts from the box of the
+  initial design, as with the flat encoding. It started from the box at the
+  center of the design space whatever the initial design, so that the runs of
+  the variant `multi_resolution` of the benchmarks did not start from the point
+  of their seed; their results are to be computed again.
+- With several levels, the variables that are not subdivided are kept in the
+  design space of the sub-problems, as with the flat encoding. They were
+  dropped, and so left at the default values of the disciplines.
 - The narrated video: each figure appears as the sentence on it starts, the
   points of the Gaussian process stay where they are between iterations, the
   markers of the bounds of the outer approximation stay on their boxes and the

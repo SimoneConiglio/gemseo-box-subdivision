@@ -23,6 +23,7 @@ index in base :math:`m`.
 
 from __future__ import annotations
 
+from copy import deepcopy
 from typing import TYPE_CHECKING
 
 from gemseo_bilevel_outer_approximation.algos.design_space.catalogue_design_space import (  # noqa: E501
@@ -294,15 +295,25 @@ class MultiResolution:
         digits a candidate changes.
 
         Args:
-            design_space: Unused, the bounds being held by this object.
+            design_space: The design space of the original problem, whose
+                variables that are not subdivided are kept as they are. If
+                ``None``, the design space holds the subdivided variables only.
             value: The design value the levels should start from, by variable
                 name. If ``None``, start from the center of the design space.
 
         Returns:
             The design space.
         """
-        del design_space
         space = CatalogueDesignSpace()
+        if design_space is not None:
+            kept_names = [
+                name
+                for name in design_space.variable_names
+                if name not in self.variable_names
+            ]
+            if kept_names:
+                space.extend(deepcopy(design_space).filter(kept_names))
+
         for name in self.variable_names:
             size = self.sizes[name]
             start = (
