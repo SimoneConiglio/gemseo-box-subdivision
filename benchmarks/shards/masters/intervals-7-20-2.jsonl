@@ -81,3 +81,4 @@
 {"mode": "rbfopt", "problem": "rastrigin_rotated", "dim": 20, "seed": 11006, "best": 23.87898206006733, "cost": 2326, "t": 11.5, "before_polish": 62.10336896654863, "intervals": 7, "end": "BudgetExceededError", "boxes": 148, "calls": 163, "restarts": 0, "fills": 0, "best_box": 143, "best_cover": 154.75740476499934, "first": 203.59175669682304, "master_s": 9.8}
 {"mode": "gpfull", "problem": "styblinski_tang_rotated", "dim": 20, "seed": 11006, "best": -738.7942857715873, "cost": 2378, "t": 19.3, "before_polish": -666.6167019944845, "intervals": 7}
 {"mode": "oafull", "problem": "michalewicz", "dim": 20, "seed": 11006, "best": -9.785478027651742, "cost": 2500, "t": 79.5, "before_polish": -5.629984130478328, "intervals": 7}
+{"mode": "randomtr", "problem": "styblinski_tang_rotated", "dim": 20, "seed": 11006, "best": -735.387379186314, "cost": 2332, "t": 2.1, "before_polish": -698.6071216557768, "intervals": 7}
