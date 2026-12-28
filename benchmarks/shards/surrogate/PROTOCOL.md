@@ -192,3 +192,24 @@ other methods are recorded.
   (10 000 samples), for each number of intervals. GEKPLS-EGO, whose budget is 200
   evaluations, is not compared. A run which failed has a zero area.
 - The outcome is reported whatever it is, for the three numbers of intervals.
+
+Outcome (`profiles-report.txt`, written by `report_profiles.py`).
+
+- The runs are not strictly deterministic, contrary to what is written above: 24
+  final values of 1680 differ from those published, and the optimum is reached in
+  two more runs (7 intervals, 20 variables, rotated Styblinski-Tang; 13 intervals,
+  20 variables, shifted Rastrigin). The no-good constraints of the programs were
+  written in the order of a Python set, which changes from one process to the
+  other and with it the box chosen among equivalent ones. With a fixed
+  `PYTHONHASHSEED`, three repetitions of four runs give identical histories; it is
+  now fixed by `run_all`. The package sorts these boxes. The published numbers of
+  runs are kept, and the profiles are those of the new runs.
+- Area, original bounds: 10 variables, 0.58, 0.65 and 0.54 with 7, 10 and 13
+  intervals, DIRMIN 0.67, next established method 0.60; 20 variables, 0.55, 0.55
+  and 0.45, DIRMIN 0.67. Shifted bounds: 0.60, 0.56, 0.50 against 0.65, and 0.58,
+  0.47, 0.41 against 0.50. DIRMIN has a significantly larger area in all cases but
+  one, 7 intervals in 20 variables with shifted bounds.
+- With the targets which depend on no method, the area is larger than that of
+  DIRMIN with ten intervals in 10 variables (0.57 against 0.53) and with 7 and ten
+  intervals with shifted bounds in both dimensions; DIRMIN remains ahead in 20
+  variables with the original bounds.

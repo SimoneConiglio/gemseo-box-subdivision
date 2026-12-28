@@ -561,6 +561,8 @@ def run_all(out, modes, dim, problems, seeds):
         "OMP_NUM_THREADS": "1",
         "OPENBLAS_NUM_THREADS": "1",
         "PYTHONPATH": "src:.",
+        # The order of a set of boxes, that of the constraints of the programs.
+        "PYTHONHASHSEED": "0",
     }
 
     def launch(t):

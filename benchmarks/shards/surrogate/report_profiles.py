@@ -176,14 +176,18 @@ for ladder in ("pooled", "fixed"):
         for d in (10, 20):
             runs = load(d, problems, "shifted" if shifted else "problems")
             targets = {
-                p: pooled_targets(runs, p, d) if ladder == "pooled" else fixed_targets(p, d)
+                p: pooled_targets(runs, p, d)
+                if ladder == "pooled"
+                else fixed_targets(p, d)
                 for p in problems
             }
             r = ratios(runs, targets, (*OURS, *OTHERS), problems)
             profiles[ladder, shifted, d] = {m: v.mean(axis=0) for m, v in r.items()}
             areas = {m: v.mean(axis=1) for m, v in r.items()}
             samples = np.random.default_rng(0).integers(0, 20, (10_000, 20))
-            print(f"==== {ladder} targets, {d} variables{', shifted' if shifted else ''}")
+            print(
+                f"==== {ladder} targets, {d} variables{', shifted' if shifted else ''}"
+            )
             for m, name in {**OURS, **OTHERS}.items():
                 curve = profiles[ladder, shifted, d][m]
                 line = f"{name:27s} {areas[m].mean():.2f}  after 250, 500, 1000, 2500: "
@@ -191,7 +195,9 @@ for ladder in ("pooled", "fixed"):
                 for o in OURS:
                     if m not in OURS:
                         diff = areas[o] - areas[m]
-                        low, high = np.percentile(diff[samples].mean(axis=1), (2.5, 97.5))
+                        low, high = np.percentile(
+                            diff[samples].mean(axis=1), (2.5, 97.5)
+                        )
                         sign = "+" if low > 0 else "-" if high < 0 else "0"
                         tables[ladder, shifted, d, m, o] = sign
                         line += f" | {o}: {diff.mean():+.2f} [{low:+.2f}, {high:+.2f}] {sign}"
@@ -213,7 +219,9 @@ if len(sys.argv) > 1:
                 if m in OURS:
                     cells.append("")
                 else:
-                    signs = [tables["pooled", shifted, d, m, o] for o in ("7", "10", "13")]
+                    signs = [
+                        tables["pooled", shifted, d, m, o] for o in ("7", "10", "13")
+                    ]
                     cells.append("$" + "/".join(signs) + "$")
         rows.append(f"{name} & " + " & ".join(cells) + " \\\\")
     (paper / "tables" / "areas.tex").write_text("\n".join(rows) + "\n")
@@ -237,16 +245,17 @@ if len(sys.argv) > 1:
                     line,
                     color=color,
                     label={**OURS, **OTHERS}[m].replace("int.", "intervals"),
-                    rasterized=False,
                 )
             axis.set_title(f"{'shifted' if shifted else 'original'} bounds, $n = {d}$")
             axis.set_xlim(0, BUDGET)
             axis.set_ylim(0, 1)
             axis.grid(color="0.9", linewidth=0.5)
             axis.spines[["top", "right"]].set_visible(False)
-    figure.supxlabel("equivalent evaluations", fontsize=9)
+    figure.supxlabel("equivalent evaluations", fontsize=9, y=0.135)
     figure.supylabel("fraction of the targets reached", fontsize=9)
     handles, labels = axes[0, 0].get_legend_handles_labels()
-    figure.legend(handles[::-1], labels[::-1], loc="lower center", ncol=3, bbox_to_anchor=(0.5, 0))
-    figure.tight_layout(rect=(0, 0.13, 1, 1))
+    figure.legend(
+        handles[::-1], labels[::-1], loc="lower center", ncol=3, bbox_to_anchor=(0.5, 0)
+    )
+    figure.tight_layout(rect=(0, 0.15, 1, 1))
     save(figure, paper / "figures" / "data_profiles_surrogate.pdf")
