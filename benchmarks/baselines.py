@@ -608,6 +608,41 @@ def run_direct_global(
     return _result("direct_global", problem, dimension, seed, counter, adjoint)
 
 
+def run_direct_full(
+    problem: Problem, dimension: int, seed: int, budget: int, adjoint: bool
+) -> Result:
+    """Run DIRECT with its local bias but without its stopping tolerances.
+
+    The tolerances of SciPy stop :func:`run_direct` long before its budget.
+
+    Args:
+        problem: The problem.
+        dimension: The number of design variables.
+        seed: Recorded for the report; DIRECT does not use it.
+        budget: The budget in objective evaluations.
+        adjoint: Unused, DIRECT using no gradient.
+
+    Returns:
+        The outcome of the run.
+    """
+    from scipy.optimize import direct
+
+    counter = Counter(problem)
+    bounds = [(problem.lower_bound, problem.upper_bound)] * dimension
+    with suppress(BudgetExceededError):
+        direct(
+            counter.objective,
+            bounds,
+            maxfun=budget,
+            maxiter=budget,
+            vol_tol=0.0,
+            len_tol=0.0,
+        )
+    counter.truncate(budget)
+
+    return _result("direct_full", problem, dimension, seed, counter, adjoint)
+
+
 def run_ipop_cmaes(
     problem: Problem, dimension: int, seed: int, budget: int, adjoint: bool
 ) -> Result:
@@ -933,6 +968,7 @@ RUNNERS = {
     "egobox": run_egobox,
     "tunneling": run_tunneling,
     "direct_global": run_direct_global,
+    "direct_full": run_direct_full,
     "ipop_cmaes": run_ipop_cmaes,
     "multistart_10": run_multistart_10,
     "mlsl": run_mlsl,

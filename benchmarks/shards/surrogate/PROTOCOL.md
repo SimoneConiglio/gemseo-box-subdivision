@@ -138,3 +138,21 @@ iterations, 82.13 and 82.31; random boxes, 82.36 and 82.49 (seed 1), 81.97 and
 82.32 (seed 2). Published: `box_low` 82.07, multistart 82.38, tunneling 82.92,
 MMA 84.03. One run each: no statistical claim. The runs were interrupted by a
 restart of the machine and resumed from their caches.
+
+## Number of intervals against the methods of the paper
+
+Written before the runs. The comparison with the established methods was made with
+ten intervals per variable only, whereas the runs with 7 and 13 intervals of
+`../masters/intervals-report.txt`, on other seeds, show that this number favours
+the method.
+
+- Runs: `gp_cut_3_2_10_10` with 7 and 13 intervals (`run-density.sh`), 10 and 20
+  variables, the ten functions of the comparison and the four functions with
+  shifted bounds, on the 20 seeds of the paper. Nothing else changes; two covers
+  give 14 and 26 first boxes. The runs of the other methods are those already
+  recorded.
+- Tests: those of the comparison with ten intervals, for each number of intervals.
+- The outcome is reported whatever it is, for the three numbers of intervals,
+  including in the abstract.
+- DIRECT with local bias is run again with its volume and length tolerances set to
+  zero (`direct_full`), since those of SciPy stop it long before its budget.
