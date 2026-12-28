@@ -83,6 +83,20 @@ for b, n in (("bowls-own-conv", "BOwLS, covariance of the surrogate"), ("bowls-i
     lines.append(n + " & " + " & ".join("{}/{}".format(*count(I[m, d], "gpfull", B[d] if b[0] == "b" else I[m, d], [b], P12)[b]) for d in (10, 20) for m in (7, 10, 13)) + r" \\")
 write("intervals-tests.tex", lines)
 
+# Q1: corrections of the outer approximation
+C = {"gpfull": "surrogate", "oalsqfull": "OA, least squares", "randomtr": "random, trust region", "oaselfull": "OA, selective equalities", "oafull": "OA, Hamming"}
+rows = {m: [] for m in C}
+for d in (10, 20):
+    G, _ = load(f"masters/full-{d}-*.jsonl", f"masters/corrections-{d}-*.jsonl")
+    R = np.mean([rankdata(np.round([max(G[(m, *k[1:])], 0) for m in C], 6)) for k in G if k[0] == "gpfull"], 0)
+    early = {}
+    for f in glob.glob(S + f"masters/full-{d}-*.jsonl") + glob.glob(S + f"masters/corrections-{d}-*.jsonl"):
+        for r in map(json.loads, open(f)): early[r["mode"]] = early.get(r["mode"], 0) + (r["cost"] < 2300)
+    for m, r in zip(C, R):
+        w = lambda b: "---" if m == b else "{}/{}".format(*count(G, m, G, [b], P12)[b])
+        rows[m] += [f"{r:.2f}", str(sum(reached(G, m, d, P12))), str(early[m]), w("randomtr"), w("oafull")]
+write("corrections.tex", [f"{n} & " + " & ".join(rows[m]) + r" \\" for m, n in C.items()])
+
 # Q3: global methods, one Holm family per dimension over the methods and the functions
 NEW = "gp_cut_3_2_10_10"
 METHODS = {"swept": "boxes, OA, two intervals", "dirmin": "DIRMIN", "dirmin_paired": "DIRMIN, no centre", "cmaes": "CMA-ES", "ipop_cmaes": "IPOP-CMA-ES", "multistart": "multistart, 50 starts", "multistart_10": "multistart, 10 starts", "mlsl": "MLSL", "tunneling": "tunneling", "turbo": "TuRBO-1", "direct": "DIRECT", "direct_global": "DIRECT, unbiased", "gekpls": "GEKPLS-EGO", "local": "single local run"}
