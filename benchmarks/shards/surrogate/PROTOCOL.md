@@ -156,3 +156,13 @@ the method.
   including in the abstract.
 - DIRECT with local bias is run again with its volume and length tolerances set to
   zero (`direct_full`), since those of SciPy stop it long before its budget.
+
+Outcome (`density-report.txt`, written by `report_density.py`), runs reaching the
+optimum. Ten functions, of 200: 10 variables, 111, 154 and 110 with 7, 10 and 13
+intervals, DIRMIN 80; 20 variables, 87, 131 and 74, DIRMIN 81. Shifted bounds, of
+80: 10 variables, 55, 61 and 39, DIRMIN 40; 20 variables, 64, 41 and 16, best
+established method 20. With ten intervals no method is significantly better on any
+of the ten functions; with 7 and 13 several are, on one or two. In 20 variables the
+advantage on the ten functions is clear with ten intervals only. Without its
+tolerances DIRECT reaches the optimum of Styblinski-Tang in 10 variables, and is
+better than ten intervals on the shifted Ackley function in 20.
