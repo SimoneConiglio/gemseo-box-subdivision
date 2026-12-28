@@ -22,6 +22,7 @@ budget go to MMA over the whole design space from the best feasible design.
 Usage, from the GGP repository:
     python surrogate_study.py <surrogate|random> --cap <iterations of a box>
         --reserve <designs of the final MMA> [--seed <seed of random>]
+        [--design-seed <seed of the covering boxes>]
         --cache <file> --out <directory>
 """
 
@@ -40,6 +41,22 @@ import ggp_study as study
 from benchmarks import surrogate_master, variants
 
 sc2d = study.sc2d
+
+
+def random_covering_boxes(start, m, covers, seed):
+    """Return the starting box and random boxes covering every interval.
+
+    As ``surrogate_master.covering_boxes``, but the order of the intervals of each
+    variable in each cover is a random permutation.
+    """
+    generator = np.random.default_rng(seed)
+    boxes = []
+    for cover in range(covers):
+        rank = np.argsort(generator.random((m, len(start))), axis=0)
+        boxes.append((start + rank - (0 if cover else rank[0])) % m)
+    boxes = np.concatenate(boxes)
+    _, first = np.unique(boxes, axis=0, return_index=True)
+    return boxes[np.sort(first)]
 
 
 def polish(spec, x0, cap):
@@ -72,6 +89,7 @@ def main():
     parser.add_argument("--cap", type=int, required=True)
     parser.add_argument("--reserve", type=int, default=1080)
     parser.add_argument("--seed", type=int, default=1)
+    parser.add_argument("--design-seed", type=int)
     parser.add_argument("--budget", type=int, default=study.BUDGET)
     parser.add_argument("--cache", type=Path)
     parser.add_argument("--out", type=Path, required=True)
@@ -79,6 +97,8 @@ def main():
     name = f"{args.master}_{args.cap}" + (
         f"_{args.seed}" if args.master == "random" else ""
     )
+    if args.design_seed is not None:
+        name = f"{args.master}_{args.cap}_design_{args.design_seed}"
 
     study.MAX_ITER = args.cap
     sc2d.select_preset(study.PRESET) if hasattr(
@@ -89,6 +109,10 @@ def main():
     spec = sc2d.load_spec()
 
     # Two covers, as on the analytic problems.
+    if args.design_seed is not None:
+        surrogate_master.covering_boxes = lambda start, m, covers: (
+            random_covering_boxes(start, m, covers, args.design_seed)
+        )
     surrogate_master.install_design(2)
     master = nullcontext()
     if args.master == "surrogate":
@@ -139,6 +163,7 @@ def main():
         budget=args.budget,
         reserve=args.reserve,
         seed=args.seed,
+        design_seed=args.design_seed,
         before_polish=before,
         designs_before_polish=n_before,
         master_s=seconds[0],

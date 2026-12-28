@@ -138,3 +138,27 @@ iterations, 82.13 and 82.31; random boxes, 82.36 and 82.49 (seed 1), 81.97 and
 82.32 (seed 2). Published: `box_low` 82.07, multistart 82.38, tunneling 82.92,
 MMA 84.03. One run each: no statistical claim. The runs were interrupted by a
 restart of the machine and resumed from their caches.
+
+## Repetitions on the short cantilever
+
+Written before the runs. The method is frozen: the settings of the run
+`surrogate_450`, i.e. 450 iterations per box, a budget of 56000 designs and 1080
+of them for the final MMA.
+
+- The runs above start from the same 20 boxes, which contain no random number.
+  Here, the order of the intervals of each variable in the two covers is drawn at
+  random (`--design-seed`); the first box remains that of the initial design.
+- Surrogate and random boxes of the trust region, five runs each, design seeds
+  101 to 105, never used. The two runs of a seed start from the same 20 boxes, and
+  the random choices use the same seed.
+- Measure: the best feasible compliance at the end of the budget. The minimum, the
+  median and the maximum of the five runs are reported, and all the values.
+- Test: two-sided exact Mann-Whitney test between the two groups at the level of
+  5%. The pairs are not used by the test: with five pairs, a signed-rank test
+  cannot reach this level.
+- The surrogate is said to be better than random boxes on this problem if this
+  test is significant in its favour. The outcome is reported whatever it is, and
+  the runs above are not added to the groups.
+- Script: `run-cantilever-repeats.sh`, in the packages of the runs above
+  (`cantilever-conda.txt`, `cantilever-pip.txt`). The two runs of a seed are made
+  at the same time on the same machine, one thread each.

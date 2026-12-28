@@ -1,0 +1,15 @@
+absl-py==2.5.1
+click==8.5.1
+docstring-inheritance==2.2.2
+gemseo-bilevel-outer-approximation==0.1.1
+gemseo-mma==4.0.0
+ImageIO==2.38.0
+immutabledict==4.3.1
+lazy-loader==0.6
+ortools==9.15.6755
+protobuf==6.33.6
+pyamg==5.4.1
+PyYAML==6.0.5
+scikit-image==0.25.2
+spgl1==0.0.3
+tifffile==2025.5.10
