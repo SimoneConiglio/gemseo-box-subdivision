@@ -38,7 +38,7 @@ run() {
         densities --out "$OUT/densities.json")
       mkdir -p paper/figures
       python benchmarks/cantilever/cantilever_figure.py plot \
-        --densities "$OUT/densities.json" --out paper/figures/cantilever_ggp.png
+        --densities "$OUT/densities.json" --out paper/figures/cantilever_ggp.pdf
       if [ -f "$OUT/box_low.cache.bin" ]; then
         python benchmarks/cantilever/parallel_time.py extract --logs "$LOGS"
       fi

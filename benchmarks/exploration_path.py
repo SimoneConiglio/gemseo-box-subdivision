@@ -28,6 +28,10 @@ itself, so that the figure shows what the master problem solved:
 
     python benchmarks/exploration_path.py --seed 11 \
         --out paper/figures/exploration.pdf
+
+With ``--master surrogate``, the boxes are selected by the surrogate of their
+values, with the settings of the comparison of the masters, and the lower
+confidence bound minimized by each probe replaces the outer approximation.
 """
 
 from __future__ import annotations
@@ -165,6 +169,57 @@ def record(seed: int) -> list[dict[str, Any]]:
     return list(starmap(_master, built))
 
 
+def record_surrogate(seed: int) -> list[dict[str, Any]]:
+    """Run the method with the surrogate master and return its master problems.
+
+    Args:
+        seed: The seed of the starting point.
+
+    Returns:
+        The master problems, in the order they were solved.
+    """
+    from benchmarks import surrogate_master  # noqa: PLC0415
+    from benchmarks.problems import PROBLEMS  # noqa: PLC0415
+
+    boxes = np.array(list(np.ndindex(N_SUBDIVISIONS, N_SUBDIVISIONS)))
+    masters, values = [], {}
+    minimize, fit = surrogate_master.cuts_master, surrogate_master.Surrogate.fit
+
+    def record_fit(self, solved, values_, optimize) -> None:  # noqa: ANN001
+        # The first fit of a probe is that to the boxes solved, without those
+        # selected by the previous probes, which take their prediction.
+        values.setdefault("solved", (np.array(solved), np.array(values_)))
+        fit(self, solved, values_, optimize)
+
+    def record_minimize(surrogate, weight, excluded, start):  # noqa: ANN001, ANN202
+        selected, *others = minimize(surrogate, weight, excluded, start)
+        solved, results = values.pop("solved")
+        shape = (N_SUBDIVISIONS, N_SUBDIVISIONS)
+        masters.append({
+            "kappa": float(weight),
+            "prediction": surrogate.predict(boxes, weight).reshape(shape).tolist(),
+            "admitted": np.reshape(
+                [box.tobytes() not in excluded for box in boxes], shape
+            ).tolist(),
+            "selected": [int(i) for i in selected],
+            "solved": [
+                [*map(int, box), float(f)]
+                for box, f in zip(solved, results, strict=True)
+            ],
+        })
+        return selected, *others
+
+    surrogate_master.cuts_master = record_minimize
+    surrogate_master.Surrogate.fit = record_fit
+    surrogate_master.install_design(2)
+    surrogate_master.install("gp", "cut", 3.0)
+    logging.disable(logging.CRITICAL)
+    surrogate_master.run_polished(
+        "surrogate", PROBLEMS["rastrigin"], DIMENSION, seed, BUDGET, 10, 10
+    )
+    return masters
+
+
 def draw(masters: list[dict[str, Any]], path: Path) -> None:
     """Draw the initial boxes, the probes of the second round and the run.
 
@@ -172,6 +227,7 @@ def draw(masters: list[dict[str, Any]], path: Path) -> None:
         masters: The master problems, in the order they were solved.
         path: The file of the figure.
     """
+    from benchmarks import figure_style as style  # noqa: PLC0415, I001
     import matplotlib.pyplot as plt  # noqa: PLC0415
     from matplotlib.patches import Rectangle  # noqa: PLC0415
 
@@ -186,7 +242,8 @@ def draw(masters: list[dict[str, Any]], path: Path) -> None:
     for master in masters:
         if len(master["solved"]) != len(initial):
             continue
-        if probes and probes[-1][-1]["radius"] == master["radius"]:
+        same = probes and "radius" in master
+        if same and probes[-1][-1]["radius"] == master["radius"]:
             probes[-1].append(master)
         else:
             probes.append([master])
@@ -203,9 +260,8 @@ def draw(masters: list[dict[str, Any]], path: Path) -> None:
         axis.set_ylim(LOW, LOW + N_SUBDIVISIONS * width)
         axis.set_xticks(range(-4, 6, 2))
         axis.set_yticks(range(-4, 6, 2))
-        axis.tick_params(labelsize=7.5)
         axis.set_aspect("equal")
-        axis.set_title(title, fontsize=9)
+        axis.set_title(title)
         for k in range(N_SUBDIVISIONS + 1):
             axis.axhline(LOW + k * width, color="0.88", linewidth=0.3)
             axis.axvline(LOW + k * width, color="0.88", linewidth=0.3)
@@ -219,9 +275,8 @@ def draw(masters: list[dict[str, Any]], path: Path) -> None:
         if color == "black":
             box(axis, i, j, fill=False, edgecolor="white", linewidth=0.6, zorder=5)
 
-    cmap = plt.get_cmap("viridis")
-    pmap = plt.get_cmap("magma")
-    figure, axes = plt.subplots(2, 3, figsize=(7.6, 5.4), constrained_layout=True)
+    cmap = pmap = style.SEQUENTIAL
+    figure, axes = plt.subplots(2, 3, figsize=(style.WIDTH, 4.3), layout="constrained")
     axes = axes.ravel()
 
     # Initial design of experiments, coloured by the value of each box.
@@ -232,9 +287,7 @@ def draw(masters: list[dict[str, Any]], path: Path) -> None:
     for i, j, value in initial:
         box(axes[0], i, j, facecolor=cmap(norm(value)), edgecolor="none", zorder=3)
     outline(axes[0], incumbent[0], incumbent[1], "black")
-    figure.colorbar(
-        plt.cm.ScalarMappable(norm=norm, cmap=cmap), ax=axes[0], shrink=0.7
-    ).ax.tick_params(labelsize=7.5)
+    figure.colorbar(plt.cm.ScalarMappable(norm=norm, cmap=cmap), ax=axes[0], shrink=0.7)
 
     # Probes of the second round: prediction in the trust region, box selected.
     for k, solves in enumerate(probes[:4], start=1):
@@ -246,7 +299,9 @@ def draw(masters: list[dict[str, Any]], path: Path) -> None:
         pnorm = plt.Normalize(shown.min(), shown.max())
         frame(
             axis,
-            f"probe {k}: $\\Delta = {master['radius']:.2g}$, $\\delta = "
+            f"probe {k}: $\\kappa = {master['kappa']:.0f}$"
+            if "kappa" in master
+            else f"probe {k}: $\\Delta = {master['radius']:.2g}$, $\\delta = "
             + " \\to ".join(f"{solve['delta']:.3g}" for solve in solves)
             + "$",
         )
@@ -273,16 +328,14 @@ def draw(masters: list[dict[str, Any]], path: Path) -> None:
             )
         outline(axis, incumbent[0], incumbent[1], "black")
         if master["selected"] is not None:
-            outline(axis, *master["selected"], "deepskyblue", 2.0)
-        bar = figure.colorbar(
+            outline(axis, *master["selected"], style.RED, 2.0)
+        figure.colorbar(
             plt.cm.ScalarMappable(norm=pnorm, cmap=pmap), ax=axis, shrink=0.7
         )
-        bar.ax.tick_params(labelsize=7.5)
-        bar.set_label("prediction", fontsize=8)
 
     # Whole run: boxes solved, coloured by value, numbered by round.
     axis = axes[5]
-    frame(axis, "boxes solved during the run, value $v$")
+    frame(axis, "boxes solved, value $v$")
     sizes = sorted({len(m["solved"]) for m in masters} | {len(final)})
     for index, (i, j, value) in enumerate(final):
         box(axis, i, j, facecolor=cmap(norm(value)), edgecolor="none", zorder=3)
@@ -295,29 +348,33 @@ def draw(masters: list[dict[str, Any]], path: Path) -> None:
             va="center",
             fontsize=6.5,
             zorder=6,
-            color="black" if norm(value) > 0.6 else "white",
+            color="black" if norm(value) > 0.55 else "white",
         )
     best = min(final, key=operator.itemgetter(2))
     outline(axis, best[0], best[1], "black")
-    axis.plot(0.0, 0.0, "*", color="orange", markersize=8, zorder=7)
-    figure.colorbar(
-        plt.cm.ScalarMappable(norm=norm, cmap=cmap), ax=axis, shrink=0.7
-    ).ax.tick_params(labelsize=7.5)
+    axis.plot(
+        0.0, 0.0, "*", color=style.RED, markeredgecolor="white", markersize=8, zorder=7
+    )
+    figure.colorbar(plt.cm.ScalarMappable(norm=norm, cmap=cmap), ax=axis, shrink=0.7)
 
-    path.parent.mkdir(parents=True, exist_ok=True)
-    figure.savefig(path)
+    style.save(figure, path)
 
 
 def main() -> None:
     """Parse the command line, run and draw."""
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--master", choices=("cuts", "surrogate"), default="cuts")
     parser.add_argument("--seed", type=int, default=11)
     parser.add_argument("--out", type=Path, default=Path("exploration.pdf"))
-    parser.add_argument("--json", type=Path)
+    parser.add_argument("--json", type=Path, help="read if it exists, or written")
     args = parser.parse_args()
-    masters = record(args.seed)
-    if args.json:
-        args.json.write_text(json.dumps(masters))
+    if args.json and args.json.exists():
+        masters = json.loads(args.json.read_text())
+    else:
+        run = record_surrogate if args.master == "surrogate" else record
+        masters = run(args.seed)
+        if args.json:
+            args.json.write_text(json.dumps(masters))
     draw(masters, args.out)
 
 

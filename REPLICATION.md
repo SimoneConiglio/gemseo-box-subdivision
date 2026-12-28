@@ -40,6 +40,9 @@ regenerated in a few minutes from them:
 | Summaries of the analytic studies | `docs/_static/*.json` |
 | Runs in 10, 20 and 100 variables | `benchmarks/shards/scaled-*.jsonl` |
 | Cantilever runs, one file per method | `benchmarks/shards/ggp-cantilever-mna/` |
+| Masters compared: protocol, runs, reports | `benchmarks/shards/masters/` |
+| Surrogate master: global methods, cantilever | `benchmarks/shards/surrogate/` |
+| Shifted bounds, 10 and 20 variables | `benchmarks/shards/shifted/` |
 
 ```bash
 reproduce/install-analytic.sh          # once
@@ -58,9 +61,23 @@ conda activate ggp-paper
 reproduce/cantilever.sh ../generalized_geometry_projection figures
 ```
 
-writes `paper/figures/cantilever_ggp.png`, `cantilever_parallel.png` and
+writes `paper/figures/cantilever_ggp.pdf`, `cantilever_parallel.png` and
 `cantilever_parallel_history.png`, and prints the times to the targets quoted
 in the section on the local solves run at once.
+
+The data drawn in the figures of the exploration and of the cantilever designs are
+in `benchmarks/shards/figures/`, so that both are drawn without a run or the GGP
+environment. `benchmarks/figure_style.py` is the style shared by the figures; it
+needs `pdflatex` with the `lmodern` package.
+
+```bash
+python benchmarks/shards/masters/paper_tables.py paper/tables
+```
+
+writes the tables of the comparisons of the masters, of the numbers of intervals
+and of the global optimization methods from the recorded runs. The protocols,
+`benchmarks/shards/{masters,surrogate}/PROTOCOL.md`, give the criteria written
+before the runs, their outcomes and the commands.
 
 ## 2. Environments
 

@@ -1,0 +1,29 @@
+Machine of the timing runs (cloud container, KVM virtual machine)
+
+nproc: 4
+CPU(s):                                  4
+Model name:                              Intel(R) Xeon(R) Processor @ 2.10GHz
+Thread(s) per core:                      1
+Core(s) per socket:                      4
+Socket(s):                               1
+Hypervisor vendor:                       KVM
+L1d cache:                               192 KiB (4 instances)
+L2 cache:                                8 MiB (4 instances)
+L3 cache:                                260 MiB (1 instance)
+
+free -g (recorded before the runs):
+               total        used        free      shared  buff/cache   available
+Mem:              15           0          15           0           0          15
+Swap:              0           0           0
+
+Commit timed: d376737. Four runs started together on 2026-12-28 at 06:30:26 UTC, one per core,
+OMP_NUM_THREADS = OPENBLAS_NUM_THREADS = MKL_NUM_THREADS = 1, timeout 10800 s.
+
+How each run ended
+All four: time limit (timeout 10800). No process was left at 09:30:30 UTC, no log holds a
+Traceback or an Error, and no file holds the closing "end" line. The exit status itself was
+not captured (the runs were detached with nohup setsid), so the time limit is inferred from this.
+  gpfull-rastrigin: time limit, last line at t = 10744.0 s
+  gpfull-ackley:    time limit, last line at t = 10740.0 s
+  oafull-rastrigin: time limit, last line at t = 10792.2 s
+  oafull-ackley:    time limit, last line at t = 10769.1 s

@@ -1,0 +1,192 @@
+{"mode": "random", "problem": "rastrigin", "dim": 20, "seed": 8009, "best": 54.617555064450414, "cost": 2500, "t": 1.9}
+{"mode": "gp_all_3_2", "problem": "rastrigin", "dim": 20, "seed": 8009, "best": 1.9899181143876206, "cost": 2500, "t": 4.8}
+{"mode": "gp_cut_3_2", "problem": "rastrigin", "dim": 20, "seed": 8009, "best": 0.9949590570932969, "cost": 2500, "t": 6.9, "oa": {"solves": 32, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "two", "problem": "rastrigin", "dim": 20, "seed": 8009, "best": 58.86841113146846, "cost": 1741, "t": 7.3}
+{"mode": "random", "problem": "ackley", "dim": 20, "seed": 8009, "best": 17.807156911035314, "cost": 2500, "t": 1.8}
+{"mode": "random", "problem": "styblinski_tang", "dim": 20, "seed": 8009, "best": -714.732150348282, "cost": 2500, "t": 2.7}
+{"mode": "two", "problem": "ackley", "dim": 20, "seed": 8009, "best": 18.61850868552415, "cost": 2500, "t": 5.5}
+{"mode": "gp_all_3_2", "problem": "ackley", "dim": 20, "seed": 8009, "best": 12.921819690164087, "cost": 2500, "t": 4.1}
+{"mode": "gp_cut_3_2", "problem": "ackley", "dim": 20, "seed": 8009, "best": 11.713098035569631, "cost": 2500, "t": 6.8, "oa": {"solves": 32, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "two", "problem": "styblinski_tang", "dim": 20, "seed": 8009, "best": -769.1865950268572, "cost": 2500, "t": 5.2}
+{"mode": "random", "problem": "griewank", "dim": 20, "seed": 8009, "best": 1.5748792961021696, "cost": 2500, "t": 2.2}
+{"mode": "two", "problem": "griewank", "dim": 20, "seed": 8009, "best": 0.5346436550356432, "cost": 2500, "t": 4.2}
+{"mode": "gp_all_3_2", "problem": "styblinski_tang", "dim": 20, "seed": 8009, "best": -783.3213727414854, "cost": 1838, "t": 14.0}
+{"mode": "gp_all_3_2", "problem": "griewank", "dim": 20, "seed": 8009, "best": 0.12236069842272512, "cost": 2500, "t": 5.7}
+{"mode": "random", "problem": "schwefel", "dim": 20, "seed": 8009, "best": 2808.3425440386036, "cost": 2500, "t": 1.9}
+{"mode": "gp_cut_3_2", "problem": "griewank", "dim": 20, "seed": 8009, "best": 0.18694185884432057, "cost": 2500, "t": 8.5, "oa": {"solves": 44, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "two", "problem": "schwefel", "dim": 20, "seed": 8009, "best": 2944.865718529064, "cost": 1553, "t": 9.2}
+{"mode": "gp_all_3_2", "problem": "schwefel", "dim": 20, "seed": 8009, "best": 995.0028504863285, "cost": 2500, "t": 4.0}
+{"mode": "gp_cut_3_2", "problem": "schwefel", "dim": 20, "seed": 8009, "best": 949.4732437322864, "cost": 2500, "t": 5.4, "oa": {"solves": 28, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "random", "problem": "levy", "dim": 20, "seed": 8009, "best": 16.674209471500767, "cost": 2500, "t": 2.2}
+{"mode": "two", "problem": "levy", "dim": 20, "seed": 8009, "best": 0.07130309927623281, "cost": 2500, "t": 3.7}
+{"mode": "gp_cut_3_2", "problem": "styblinski_tang", "dim": 20, "seed": 8009, "best": -783.3213727414854, "cost": 2488, "t": 39.9, "oa": {"solves": 148, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "random", "problem": "lunacek", "dim": 20, "seed": 8009, "best": 85.56565094668129, "cost": 2500, "t": 2.3}
+{"mode": "gp_all_3_2", "problem": "levy", "dim": 20, "seed": 8009, "best": 6.358152317413085, "cost": 2500, "t": 5.1}
+{"mode": "gp_cut_3_2", "problem": "levy", "dim": 20, "seed": 8009, "best": 9.870458056986502, "cost": 2500, "t": 8.4, "oa": {"solves": 32, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "gp_all_3_2", "problem": "lunacek", "dim": 20, "seed": 8009, "best": 4.670969781336902e-12, "cost": 2476, "t": 5.0}
+{"mode": "random", "problem": "michalewicz", "dim": 20, "seed": 8009, "best": -9.94093984319954, "cost": 2500, "t": 2.3}
+{"mode": "gp_cut_3_2", "problem": "lunacek", "dim": 20, "seed": 8009, "best": 4.670969781336902e-12, "cost": 2500, "t": 7.9, "oa": {"solves": 44, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "two", "problem": "lunacek", "dim": 20, "seed": 8009, "best": 9.48040867715149e-23, "cost": 2471, "t": 10.5}
+{"mode": "gp_all_3_2", "problem": "michalewicz", "dim": 20, "seed": 8009, "best": -9.27813411798673, "cost": 2500, "t": 3.2}
+{"mode": "random", "problem": "rastrigin_rotated", "dim": 20, "seed": 8009, "best": 95.62792779824332, "cost": 2500, "t": 2.0}
+{"mode": "two", "problem": "michalewicz", "dim": 20, "seed": 8009, "best": -6.184658595593502, "cost": 2500, "t": 8.5}
+{"mode": "gp_cut_3_2", "problem": "michalewicz", "dim": 20, "seed": 8009, "best": -10.224006098307951, "cost": 2500, "t": 6.2, "oa": {"solves": 28, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "gp_all_3_2", "problem": "rastrigin_rotated", "dim": 20, "seed": 8009, "best": 40.929228881933255, "cost": 2500, "t": 3.6}
+{"mode": "two", "problem": "rastrigin_rotated", "dim": 20, "seed": 8009, "best": 38.67629278096712, "cost": 2500, "t": 4.6}
+{"mode": "random", "problem": "styblinski_tang_rotated", "dim": 20, "seed": 8009, "best": -192.66019456088958, "cost": 2500, "t": 2.4}
+{"mode": "gp_cut_3_2", "problem": "rastrigin_rotated", "dim": 20, "seed": 8009, "best": 38.76524066268078, "cost": 2500, "t": 4.9, "oa": {"solves": 24, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "two", "problem": "styblinski_tang_rotated", "dim": 20, "seed": 8009, "best": -736.8654572103402, "cost": 2500, "t": 3.5}
+{"mode": "random", "problem": "rastrigin_shifted", "dim": 20, "seed": 8009, "best": 63.67707069973443, "cost": 2500, "t": 1.9}
+{"mode": "two", "problem": "rastrigin_shifted", "dim": 20, "seed": 8009, "best": 23.87898714335256, "cost": 1316, "t": 4.8}
+{"mode": "gp_all_3_2", "problem": "styblinski_tang_rotated", "dim": 20, "seed": 8009, "best": -615.5187011931162, "cost": 2500, "t": 12.5}
+{"mode": "gp_all_3_2", "problem": "rastrigin_shifted", "dim": 20, "seed": 8009, "best": 4.661160346586257e-12, "cost": 2414, "t": 5.9}
+{"mode": "random", "problem": "ackley_shifted", "dim": 20, "seed": 8009, "best": 18.073777878408087, "cost": 2500, "t": 2.2}
+{"mode": "gp_cut_3_2", "problem": "rastrigin_shifted", "dim": 20, "seed": 8009, "best": 4.661160346586257e-12, "cost": 1885, "t": 5.7, "oa": {"solves": 28, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "gp_cut_3_2", "problem": "styblinski_tang_rotated", "dim": 20, "seed": 8009, "best": -626.7304106299409, "cost": 2500, "t": 17.9, "oa": {"solves": 80, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "gp_all_3_2", "problem": "ackley_shifted", "dim": 20, "seed": 8009, "best": 11.408834455561035, "cost": 2500, "t": 4.0}
+{"mode": "random", "problem": "rastrigin", "dim": 20, "seed": 8010, "best": 57.60241203887108, "cost": 2500, "t": 1.8}
+{"mode": "two", "problem": "ackley_shifted", "dim": 20, "seed": 8009, "best": 15.959024034254664, "cost": 2500, "t": 9.9}
+{"mode": "gp_cut_3_2", "problem": "ackley_shifted", "dim": 20, "seed": 8009, "best": 16.031257493551145, "cost": 2500, "t": 6.3, "oa": {"solves": 32, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "gp_all_3_2", "problem": "rastrigin", "dim": 20, "seed": 8010, "best": 0.0, "cost": 2500, "t": 3.8}
+{"mode": "random", "problem": "ackley", "dim": 20, "seed": 8010, "best": 17.78402836552463, "cost": 2500, "t": 2.2}
+{"mode": "two", "problem": "rastrigin", "dim": 20, "seed": 8010, "best": 28.85379754224823, "cost": 1711, "t": 7.2}
+{"mode": "gp_cut_3_2", "problem": "rastrigin", "dim": 20, "seed": 8010, "best": 0.9949590570932969, "cost": 2500, "t": 5.6, "oa": {"solves": 28, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "gp_all_3_2", "problem": "ackley", "dim": 20, "seed": 8010, "best": 13.237255930132912, "cost": 2500, "t": 4.1}
+{"mode": "two", "problem": "ackley", "dim": 20, "seed": 8010, "best": 18.713079620117934, "cost": 2500, "t": 5.5}
+{"mode": "random", "problem": "styblinski_tang", "dim": 20, "seed": 8010, "best": -783.3213727414854, "cost": 2500, "t": 3.2}
+{"mode": "gp_cut_3_2", "problem": "ackley", "dim": 20, "seed": 8010, "best": 16.011684951135436, "cost": 2500, "t": 7.2, "oa": {"solves": 32, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "two", "problem": "styblinski_tang", "dim": 20, "seed": 8010, "best": -783.323314075428, "cost": 2500, "t": 5.0}
+{"mode": "random", "problem": "griewank", "dim": 20, "seed": 8010, "best": 1.3960248487470361, "cost": 2500, "t": 2.2}
+{"mode": "two", "problem": "griewank", "dim": 20, "seed": 8010, "best": 0.5202035360432679, "cost": 2500, "t": 4.5}
+{"mode": "gp_all_3_2", "problem": "griewank", "dim": 20, "seed": 8010, "best": 0.37862065324712657, "cost": 2500, "t": 4.2}
+{"mode": "random", "problem": "schwefel", "dim": 20, "seed": 8010, "best": 1894.1087398633017, "cost": 2500, "t": 1.8}
+{"mode": "gp_cut_3_2", "problem": "styblinski_tang", "dim": 20, "seed": 8010, "best": -769.1848693967694, "cost": 2500, "t": 24.3, "oa": {"solves": 116, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "gp_cut_3_2", "problem": "griewank", "dim": 20, "seed": 8010, "best": 0.13656525131951736, "cost": 2500, "t": 8.9, "oa": {"solves": 40, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "gp_all_3_2", "problem": "styblinski_tang", "dim": 20, "seed": 8010, "best": -783.3213727414856, "cost": 2500, "t": 26.3}
+{"mode": "two", "problem": "schwefel", "dim": 20, "seed": 8010, "best": 2944.865750002851, "cost": 1798, "t": 7.5}
+{"mode": "gp_all_3_2", "problem": "schwefel", "dim": 20, "seed": 8010, "best": 240.31783066587104, "cost": 2500, "t": 3.4}
+{"mode": "random", "problem": "levy", "dim": 20, "seed": 8010, "best": 6.925196215891821, "cost": 2500, "t": 1.9}
+{"mode": "gp_cut_3_2", "problem": "schwefel", "dim": 20, "seed": 8010, "best": 123.32606191805826, "cost": 2500, "t": 6.5, "oa": {"solves": 32, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "two", "problem": "levy", "dim": 20, "seed": 8010, "best": 0.07130309927623281, "cost": 2500, "t": 3.7}
+{"mode": "gp_all_3_2", "problem": "levy", "dim": 20, "seed": 8010, "best": 14.056584424553266, "cost": 2500, "t": 3.9}
+{"mode": "gp_cut_3_2", "problem": "levy", "dim": 20, "seed": 8010, "best": 17.39425262118883, "cost": 2500, "t": 7.5, "oa": {"solves": 36, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "random", "problem": "lunacek", "dim": 20, "seed": 8010, "best": 29.84872128945304, "cost": 2500, "t": 2.2}
+{"mode": "two", "problem": "lunacek", "dim": 20, "seed": 8010, "best": 49.74775061260237, "cost": 2500, "t": 5.1}
+{"mode": "random", "problem": "michalewicz", "dim": 20, "seed": 8010, "best": -11.514158493122554, "cost": 2500, "t": 1.9}
+{"mode": "gp_all_3_2", "problem": "lunacek", "dim": 20, "seed": 8010, "best": 4.670969781336902e-12, "cost": 2500, "t": 5.9}
+{"mode": "gp_cut_3_2", "problem": "lunacek", "dim": 20, "seed": 8010, "best": 4.670969781336902e-12, "cost": 2500, "t": 8.2, "oa": {"solves": 48, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "gp_all_3_2", "problem": "michalewicz", "dim": 20, "seed": 8010, "best": -11.328525182554733, "cost": 2500, "t": 3.3}
+{"mode": "two", "problem": "michalewicz", "dim": 20, "seed": 8010, "best": -6.422061274233392, "cost": 2500, "t": 5.6}
+{"mode": "gp_cut_3_2", "problem": "michalewicz", "dim": 20, "seed": 8010, "best": -11.86504971684178, "cost": 2500, "t": 5.9, "oa": {"solves": 28, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "random", "problem": "rastrigin_rotated", "dim": 20, "seed": 8010, "best": 110.0267981159552, "cost": 2500, "t": 1.9}
+{"mode": "two", "problem": "rastrigin_rotated", "dim": 20, "seed": 8010, "best": 67.79758917397203, "cost": 2500, "t": 3.8}
+{"mode": "gp_all_3_2", "problem": "rastrigin_rotated", "dim": 20, "seed": 8010, "best": 17.896760314800076, "cost": 2500, "t": 3.6}
+{"mode": "random", "problem": "styblinski_tang_rotated", "dim": 20, "seed": 8010, "best": -502.98197070726445, "cost": 2500, "t": 2.4}
+{"mode": "gp_cut_3_2", "problem": "rastrigin_rotated", "dim": 20, "seed": 8010, "best": 32.52577609162526, "cost": 2500, "t": 5.4, "oa": {"solves": 24, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "two", "problem": "styblinski_tang_rotated", "dim": 20, "seed": 8010, "best": -730.1783506236125, "cost": 2500, "t": 3.4}
+{"mode": "random", "problem": "rastrigin_shifted", "dim": 20, "seed": 8010, "best": 59.697300866733286, "cost": 2500, "t": 1.9}
+{"mode": "gp_all_3_2", "problem": "rastrigin_shifted", "dim": 20, "seed": 8010, "best": 4.661160346586257e-12, "cost": 2000, "t": 3.6}
+{"mode": "gp_all_3_2", "problem": "styblinski_tang_rotated", "dim": 20, "seed": 8010, "best": -608.0363392269728, "cost": 2500, "t": 13.7}
+{"mode": "two", "problem": "rastrigin_shifted", "dim": 20, "seed": 8010, "best": 23.879028421703993, "cost": 1286, "t": 6.9}
+{"mode": "two", "problem": "ackley_shifted", "dim": 20, "seed": 8010, "best": 18.748072513943196, "cost": 335, "t": 0.5}
+{"mode": "random", "problem": "ackley_shifted", "dim": 20, "seed": 8010, "best": 18.2749764169346, "cost": 2500, "t": 1.9}
+{"mode": "gp_cut_3_2", "problem": "styblinski_tang_rotated", "dim": 20, "seed": 8010, "best": -630.7080469384648, "cost": 2500, "t": 16.4, "oa": {"solves": 80, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "gp_cut_3_2", "problem": "rastrigin_shifted", "dim": 20, "seed": 8010, "best": 4.661160346586257e-12, "cost": 2073, "t": 5.8, "oa": {"solves": 32, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "random", "problem": "rastrigin", "dim": 20, "seed": 8011, "best": 65.99239404576622, "cost": 2500, "t": 1.8}
+{"mode": "gp_all_3_2", "problem": "ackley_shifted", "dim": 20, "seed": 8010, "best": 16.03370981122646, "cost": 2500, "t": 3.8}
+{"mode": "gp_cut_3_2", "problem": "ackley_shifted", "dim": 20, "seed": 8010, "best": 16.984765903683495, "cost": 2500, "t": 6.0, "oa": {"solves": 32, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "gp_all_3_2", "problem": "rastrigin", "dim": 20, "seed": 8011, "best": 0.0, "cost": 2500, "t": 3.3}
+{"mode": "two", "problem": "rastrigin", "dim": 20, "seed": 8011, "best": 12.934467742212803, "cost": 1955, "t": 6.4}
+{"mode": "random", "problem": "ackley", "dim": 20, "seed": 8011, "best": 17.41587489489729, "cost": 2500, "t": 1.8}
+{"mode": "gp_cut_3_2", "problem": "rastrigin", "dim": 20, "seed": 8011, "best": 0.994959057167506, "cost": 2500, "t": 6.6, "oa": {"solves": 32, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "gp_all_3_2", "problem": "ackley", "dim": 20, "seed": 8011, "best": 17.22444330527724, "cost": 2500, "t": 3.6}
+{"mode": "two", "problem": "ackley", "dim": 20, "seed": 8011, "best": 18.514116917626552, "cost": 2500, "t": 4.2}
+{"mode": "random", "problem": "styblinski_tang", "dim": 20, "seed": 8011, "best": -738.8455884452569, "cost": 2500, "t": 2.6}
+{"mode": "gp_cut_3_2", "problem": "ackley", "dim": 20, "seed": 8011, "best": 14.97415594475886, "cost": 2500, "t": 6.2, "oa": {"solves": 32, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "random", "problem": "griewank", "dim": 20, "seed": 8011, "best": 1.36886026655389, "cost": 2500, "t": 2.5}
+{"mode": "two", "problem": "styblinski_tang", "dim": 20, "seed": 8011, "best": -783.323314075428, "cost": 2500, "t": 7.9}
+{"mode": "gp_all_3_2", "problem": "griewank", "dim": 20, "seed": 8011, "best": 0.5626223172661251, "cost": 2500, "t": 4.3}
+{"mode": "two", "problem": "griewank", "dim": 20, "seed": 8011, "best": 0.48790761787643033, "cost": 2439, "t": 9.3}
+{"mode": "gp_all_3_2", "problem": "styblinski_tang", "dim": 20, "seed": 8011, "best": -783.3209413339426, "cost": 2500, "t": 22.7}
+{"mode": "random", "problem": "schwefel", "dim": 20, "seed": 8011, "best": 3055.610764330315, "cost": 2500, "t": 2.1}
+{"mode": "gp_cut_3_2", "problem": "griewank", "dim": 20, "seed": 8011, "best": 0.6623442398991624, "cost": 2500, "t": 8.7, "oa": {"solves": 40, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "gp_all_3_2", "problem": "schwefel", "dim": 20, "seed": 8011, "best": 607.4028846867905, "cost": 2500, "t": 3.2}
+{"mode": "two", "problem": "schwefel", "dim": 20, "seed": 8011, "best": 2368.7666924473033, "cost": 2500, "t": 5.5}
+{"mode": "gp_cut_3_2", "problem": "styblinski_tang", "dim": 20, "seed": 8011, "best": -769.184653692998, "cost": 2500, "t": 32.7, "oa": {"solves": 132, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "gp_cut_3_2", "problem": "schwefel", "dim": 20, "seed": 8011, "best": 404.752579889946, "cost": 2500, "t": 5.0, "oa": {"solves": 28, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "random", "problem": "levy", "dim": 20, "seed": 8011, "best": 14.686527014262563, "cost": 2500, "t": 2.0}
+{"mode": "two", "problem": "levy", "dim": 20, "seed": 8011, "best": 4.8989560117021655, "cost": 2108, "t": 6.0}
+{"mode": "gp_all_3_2", "problem": "levy", "dim": 20, "seed": 8011, "best": 11.234467440010905, "cost": 2500, "t": 4.1}
+{"mode": "random", "problem": "lunacek", "dim": 20, "seed": 8011, "best": 57.707301198277946, "cost": 2500, "t": 1.9}
+{"mode": "gp_cut_3_2", "problem": "levy", "dim": 20, "seed": 8011, "best": 10.957737708516447, "cost": 2500, "t": 7.5, "oa": {"solves": 36, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "two", "problem": "lunacek", "dim": 20, "seed": 8011, "best": 9.48040867715149e-23, "cost": 2500, "t": 5.4}
+{"mode": "gp_all_3_2", "problem": "lunacek", "dim": 20, "seed": 8011, "best": 4.670969781336902e-12, "cost": 2500, "t": 5.3}
+{"mode": "random", "problem": "michalewicz", "dim": 20, "seed": 8011, "best": -7.458419253413, "cost": 2500, "t": 2.0}
+{"mode": "gp_cut_3_2", "problem": "lunacek", "dim": 20, "seed": 8011, "best": 4.670969781336902e-12, "cost": 2500, "t": 9.7, "oa": {"solves": 48, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "gp_all_3_2", "problem": "michalewicz", "dim": 20, "seed": 8011, "best": -11.19996219516498, "cost": 2500, "t": 3.3}
+{"mode": "two", "problem": "michalewicz", "dim": 20, "seed": 8011, "best": -6.569125711853716, "cost": 2500, "t": 4.5}
+{"mode": "gp_cut_3_2", "problem": "michalewicz", "dim": 20, "seed": 8011, "best": -10.899710633106515, "cost": 2500, "t": 5.7, "oa": {"solves": 28, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "random", "problem": "rastrigin_rotated", "dim": 20, "seed": 8011, "best": 92.71413835727549, "cost": 2500, "t": 1.9}
+{"mode": "two", "problem": "rastrigin_rotated", "dim": 20, "seed": 8011, "best": 58.82838648850125, "cost": 2500, "t": 3.8}
+{"mode": "gp_all_3_2", "problem": "rastrigin_rotated", "dim": 20, "seed": 8011, "best": 19.32815551792214, "cost": 2500, "t": 3.5}
+{"mode": "random", "problem": "styblinski_tang_rotated", "dim": 20, "seed": 8011, "best": -631.3080204151676, "cost": 2500, "t": 2.3}
+{"mode": "gp_cut_3_2", "problem": "rastrigin_rotated", "dim": 20, "seed": 8011, "best": 23.4935440743576, "cost": 2500, "t": 5.3, "oa": {"solves": 24, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "two", "problem": "styblinski_tang_rotated", "dim": 20, "seed": 8011, "best": -724.8612557546544, "cost": 2500, "t": 3.5}
+{"mode": "random", "problem": "rastrigin_shifted", "dim": 20, "seed": 8011, "best": 74.62170207918376, "cost": 2500, "t": 1.7}
+{"mode": "two", "problem": "rastrigin_shifted", "dim": 20, "seed": 8011, "best": 23.879095298167783, "cost": 2500, "t": 5.8}
+{"mode": "gp_all_3_2", "problem": "rastrigin_shifted", "dim": 20, "seed": 8011, "best": 4.661160346586257e-12, "cost": 1887, "t": 3.5}
+{"mode": "gp_all_3_2", "problem": "styblinski_tang_rotated", "dim": 20, "seed": 8011, "best": -600.674340086598, "cost": 2500, "t": 12.7}
+{"mode": "gp_cut_3_2", "problem": "styblinski_tang_rotated", "dim": 20, "seed": 8011, "best": -691.2742986035145, "cost": 2500, "t": 14.9, "oa": {"solves": 72, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "random", "problem": "ackley_shifted", "dim": 20, "seed": 8011, "best": 17.281965281542124, "cost": 2500, "t": 2.1}
+{"mode": "gp_cut_3_2", "problem": "rastrigin_shifted", "dim": 20, "seed": 8011, "best": 4.661160346586257e-12, "cost": 1880, "t": 4.8, "oa": {"solves": 28, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "gp_all_3_2", "problem": "ackley_shifted", "dim": 20, "seed": 8011, "best": 14.138216696121379, "cost": 2500, "t": 3.5}
+{"mode": "random", "problem": "rastrigin", "dim": 20, "seed": 8012, "best": 65.65233129179504, "cost": 2500, "t": 1.9}
+{"mode": "two", "problem": "ackley_shifted", "dim": 20, "seed": 8011, "best": 16.98635931553259, "cost": 2500, "t": 10.3}
+{"mode": "gp_cut_3_2", "problem": "ackley_shifted", "dim": 20, "seed": 8011, "best": 18.520954842053793, "cost": 2500, "t": 6.8, "oa": {"solves": 32, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "two", "problem": "rastrigin", "dim": 20, "seed": 8012, "best": 12.934467742212803, "cost": 2500, "t": 4.2}
+{"mode": "gp_all_3_2", "problem": "rastrigin", "dim": 20, "seed": 8012, "best": 0.9949590570932969, "cost": 2500, "t": 3.5}
+{"mode": "random", "problem": "ackley", "dim": 20, "seed": 8012, "best": 18.345909974253384, "cost": 2500, "t": 1.9}
+{"mode": "gp_cut_3_2", "problem": "rastrigin", "dim": 20, "seed": 8012, "best": 11.338184768169043, "cost": 2500, "t": 5.8, "oa": {"solves": 28, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "gp_all_3_2", "problem": "ackley", "dim": 20, "seed": 8012, "best": 15.803502266350048, "cost": 2500, "t": 3.2}
+{"mode": "two", "problem": "ackley", "dim": 20, "seed": 8012, "best": 18.514116917626552, "cost": 2500, "t": 4.6}
+{"mode": "random", "problem": "styblinski_tang", "dim": 20, "seed": 8012, "best": -730.9443660520217, "cost": 2500, "t": 2.4}
+{"mode": "gp_cut_3_2", "problem": "ackley", "dim": 20, "seed": 8012, "best": 16.091985297534407, "cost": 2500, "t": 5.7, "oa": {"solves": 32, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "two", "problem": "styblinski_tang", "dim": 20, "seed": 8012, "best": -783.323314075428, "cost": 2500, "t": 4.7}
+{"mode": "random", "problem": "griewank", "dim": 20, "seed": 8012, "best": 1.8377666259713321, "cost": 2500, "t": 2.1}
+{"mode": "two", "problem": "griewank", "dim": 20, "seed": 8012, "best": 0.7413609877691094, "cost": 2500, "t": 4.5}
+{"mode": "gp_all_3_2", "problem": "griewank", "dim": 20, "seed": 8012, "best": 0.09951556455917643, "cost": 2500, "t": 4.3}
+{"mode": "gp_all_3_2", "problem": "styblinski_tang", "dim": 20, "seed": 8012, "best": -733.0288693967692, "cost": 2500, "t": 15.4}
+{"mode": "random", "problem": "schwefel", "dim": 20, "seed": 8012, "best": 1938.0552127599012, "cost": 2500, "t": 2.4}
+{"mode": "gp_cut_3_2", "problem": "griewank", "dim": 20, "seed": 8012, "best": 0.2240083586475239, "cost": 2500, "t": 8.1, "oa": {"solves": 40, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "gp_all_3_2", "problem": "schwefel", "dim": 20, "seed": 8012, "best": 580.7836032392061, "cost": 2500, "t": 3.8}
+{"mode": "two", "problem": "schwefel", "dim": 20, "seed": 8012, "best": 2944.8657499962183, "cost": 2157, "t": 10.5}
+{"mode": "random", "problem": "levy", "dim": 20, "seed": 8012, "best": 17.390355831754416, "cost": 2500, "t": 2.1}
+{"mode": "gp_cut_3_2", "problem": "schwefel", "dim": 20, "seed": 8012, "best": 277.9853649308143, "cost": 2500, "t": 7.6, "oa": {"solves": 32, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "gp_cut_3_2", "problem": "styblinski_tang", "dim": 20, "seed": 8012, "best": -769.1848693967693, "cost": 2500, "t": 36.6, "oa": {"solves": 140, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "two", "problem": "levy", "dim": 20, "seed": 8012, "best": 12.516012742786705, "cost": 1770, "t": 7.3}
+{"mode": "gp_all_3_2", "problem": "levy", "dim": 20, "seed": 8012, "best": 3.490263310455536, "cost": 2500, "t": 4.9}
+{"mode": "random", "problem": "lunacek", "dim": 20, "seed": 8012, "best": 58.70240255149158, "cost": 2500, "t": 2.1}
+{"mode": "gp_cut_3_2", "problem": "levy", "dim": 20, "seed": 8012, "best": 9.576877393070225, "cost": 2500, "t": 7.1, "oa": {"solves": 36, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "two", "problem": "lunacek", "dim": 20, "seed": 8012, "best": 80.59141117359894, "cost": 2157, "t": 7.2}
+{"mode": "gp_all_3_2", "problem": "lunacek", "dim": 20, "seed": 8012, "best": 4.670969781336902e-12, "cost": 2500, "t": 4.8}
+{"mode": "random", "problem": "michalewicz", "dim": 20, "seed": 8012, "best": -7.97737602891961, "cost": 2500, "t": 1.8}
+{"mode": "gp_all_3_2", "problem": "michalewicz", "dim": 20, "seed": 8012, "best": -12.371207005857942, "cost": 2500, "t": 3.6}
+{"mode": "gp_cut_3_2", "problem": "lunacek", "dim": 20, "seed": 8012, "best": 4.670969781336902e-12, "cost": 2500, "t": 9.1, "oa": {"solves": 48, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "two", "problem": "michalewicz", "dim": 20, "seed": 8012, "best": -6.1724591850220785, "cost": 2500, "t": 4.5}
+{"mode": "gp_cut_3_2", "problem": "michalewicz", "dim": 20, "seed": 8012, "best": -11.919340547552535, "cost": 2500, "t": 6.0, "oa": {"solves": 28, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "random", "problem": "rastrigin_rotated", "dim": 20, "seed": 8012, "best": 78.3926775651478, "cost": 2500, "t": 1.8}
+{"mode": "gp_all_3_2", "problem": "rastrigin_rotated", "dim": 20, "seed": 8012, "best": 46.921754237097105, "cost": 2500, "t": 3.7}
+{"mode": "random", "problem": "styblinski_tang_rotated", "dim": 20, "seed": 8012, "best": -579.4520068367774, "cost": 2500, "t": 2.2}
+{"mode": "two", "problem": "rastrigin_rotated", "dim": 20, "seed": 8012, "best": 134.18300832245166, "cost": 2340, "t": 7.9}
+{"mode": "gp_cut_3_2", "problem": "rastrigin_rotated", "dim": 20, "seed": 8012, "best": 47.75550403858449, "cost": 2500, "t": 5.1, "oa": {"solves": 24, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "two", "problem": "styblinski_tang_rotated", "dim": 20, "seed": 8012, "best": -709.8207415080999, "cost": 2500, "t": 4.0}
+{"mode": "random", "problem": "rastrigin_shifted", "dim": 20, "seed": 8012, "best": 62.21734139297419, "cost": 2500, "t": 2.0}
+{"mode": "gp_all_3_2", "problem": "rastrigin_shifted", "dim": 20, "seed": 8012, "best": 4.661160346586257e-12, "cost": 2050, "t": 4.4}
+{"mode": "gp_all_3_2", "problem": "styblinski_tang_rotated", "dim": 20, "seed": 8012, "best": -730.5310232583707, "cost": 2500, "t": 12.5}
+{"mode": "two", "problem": "rastrigin_shifted", "dim": 20, "seed": 8012, "best": 23.878987143325077, "cost": 1945, "t": 7.5}
+{"mode": "two", "problem": "ackley_shifted", "dim": 20, "seed": 8012, "best": 18.953267760747195, "cost": 439, "t": 0.8}
+{"mode": "random", "problem": "ackley_shifted", "dim": 20, "seed": 8012, "best": 18.409752044333548, "cost": 2500, "t": 2.1}
+{"mode": "gp_cut_3_2", "problem": "rastrigin_shifted", "dim": 20, "seed": 8012, "best": 4.661160346586257e-12, "cost": 2123, "t": 4.6, "oa": {"solves": 28, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "gp_cut_3_2", "problem": "styblinski_tang_rotated", "dim": 20, "seed": 8012, "best": -557.7563649509821, "cost": 2500, "t": 23.0, "oa": {"solves": 96, "milps_median": 5.0, "milps_max": 5.0}}
+{"mode": "gp_all_3_2", "problem": "ackley_shifted", "dim": 20, "seed": 8012, "best": 17.202497331229733, "cost": 2500, "t": 3.7}
+{"mode": "gp_cut_3_2", "problem": "ackley_shifted", "dim": 20, "seed": 8012, "best": 17.079700636940437, "cost": 2500, "t": 5.6, "oa": {"solves": 28, "milps_median": 5.0, "milps_max": 5.0}}

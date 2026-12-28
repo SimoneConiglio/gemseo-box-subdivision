@@ -74,7 +74,13 @@ step() {
       mkdir -p paper/figures paper/tables
       python -m benchmarks.paper_baselines
       python docs/figures.py --paper
-      python benchmarks/exploration_path.py --seed 11 --out paper/figures/exploration.pdf ;;
+      python benchmarks/exploration_path.py \
+        --json benchmarks/shards/figures/exploration-rastrigin.json \
+        --out paper/figures/exploration.pdf
+      python benchmarks/exploration_path.py --master surrogate \
+        --json benchmarks/shards/figures/exploration-surrogate-rastrigin.json \
+        --out paper/figures/exploration_surrogate.pdf
+      python -m benchmarks.subdivision_figure paper/figures/subdivision.pdf ;;
     all)
       for s in baselines variants tables review corrections round2 round4 small dimensions diagnostics figures; do step "$s"; done ;;
     *)

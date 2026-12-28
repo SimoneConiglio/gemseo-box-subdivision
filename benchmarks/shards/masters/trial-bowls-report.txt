@@ -1,0 +1,17 @@
+runs 240 cells with every solver 20
+solver         runs  rank  optimum  boxes   time            ackley_shifted        griewank_shifted       rastrigin_shifted    styblinski_tang_rota
+bowls-own-conv   20  4.65        5     58      2           0/5        3.03         5/5           0         0/5        3.98         0/5        14.1
+bowls-iso-conv   20  4.67        6     56      1           0/5        7.96         5/5           0         0/5        4.97         1/5        14.1
+bowls-own-10     20  5.00        6     72      3           0/5        3.03         5/5    1.11e-16         0/5        8.95         1/5        14.1
+bowls-iso-10     20  5.33        7     68      2           0/5        13.2         5/5           0         0/5        3.98         2/5        14.1
+bowls-ard-10     20  5.55        7     69      2           0/5        14.2         5/5           0         0/5        8.95         2/5        14.1
+bowls-own-5      20  5.75        7    110      9           2/5        1.65         5/5           0         0/5        8.95         0/5        14.1
+bowls-ard-conv   20  6.30        5     56      1           0/5        15.9         5/5           0         0/5        5.97         0/5        14.1
+bowls-ard-5      20  6.83        6    106      5           0/5        11.1         5/5           0         0/5        13.9         1/5        14.1
+bowls-iso-5      20  7.25        5    104      3           0/5        11.1         5/5           0         0/5        13.9         0/5        28.3
+bowls-ard-slsqp   20  8.60        5     56      1           0/5        15.4         3/5    1.11e-16         0/5        20.9         2/5        14.1
+bowls-iso-slsqp   20  8.90        3     53      1           0/5        15.4         3/5    4.44e-16         0/5        20.9         0/5        28.3
+bowls-own-slsqp   20  9.18        1     54      2           0/5        14.1         0/5      0.0666         0/5        11.9         1/5        14.1
+early ends {'bowls-ard-10': 0, 'bowls-ard-5': 0, 'bowls-ard-conv': 0, 'bowls-ard-slsqp': 0, 'bowls-iso-10': 0, 'bowls-iso-5': 0, 'bowls-iso-conv': 0, 'bowls-iso-slsqp': 0, 'bowls-own-10': 0, 'bowls-own-5': 0, 'bowls-own-conv': 0, 'bowls-own-slsqp': 0}
+
+pairs, runs better/worse of 20, then of 5 per function ['ackley_shifted', 'griewank_shifted', 'rastrigin_shifted', 'styblinski_tang_rotated']

@@ -1,0 +1,44 @@
+runs 360 cells with every solver 20
+solver         runs  rank  optimum  boxes   time            ackley_shifted        griewank_shifted       rastrigin_shifted    styblinski_tang_rota
+rbfopt           20  4.83       13    159     15           5/5    2.47e-10         1/5       0.187         5/5           0         2/5        14.1
+gpfull           20  5.10       13    nan     32           5/5    2.47e-10         0/5       0.187         5/5           0         3/5    5.68e-14
+gp               20  5.20       12    nan     16           4/5    2.29e-12         0/5       0.187         5/5           0         3/5    5.68e-14
+gpseq            20  5.22       13    150     36           3/5    2.47e-10         0/5       0.194         5/5           0         5/5    5.68e-14
+nomad            20  6.45       10    154     20           0/5        11.5         1/5       0.189         4/5           0         5/5    5.68e-14
+smtehh           20  7.03        6    154    164           0/5        10.7         0/5       0.148         5/5           0         1/5        14.1
+casmopolitan     20  7.42        8    152    987           1/5        3.89         0/5       0.241         4/5           0         3/5    5.68e-14
+smtint           20  8.00       10    154    318           3/5    2.47e-10         0/5       0.231         5/5           0         2/5        14.1
+smtgower         20  8.03        8    153    246           1/5        10.7         0/5       0.273         5/5           0         2/5        14.1
+cmawm            20  9.35        3    158      2           0/5        13.8         0/5       0.172         0/5        11.9         3/5    5.68e-14
+oafull           20 11.20        1    nan     72           0/5        13.5         0/5       0.332         0/5        14.9         1/5        14.1
+randomtr         20 11.25        1    nan      2           0/5        13.6         0/5        0.35         1/5        1.99         0/5        42.4
+oa               20 11.70        1    nan     58           0/5        13.5         0/5       0.332         0/5        14.9         1/5        14.1
+smac             20 12.22        1    160     94           0/5        14.5         0/5       0.305         0/5        20.9         1/5        14.1
+smtint0          20 13.95        1    164    504           0/5        17.6         0/5       0.669         0/5        26.9         1/5        14.1
+smtgower0        20 14.12        0    162    597           0/5        15.2         0/5       0.839         0/5        17.9         0/5        42.4
+smtehh0          20 14.35        2    162    518           0/5        17.8         0/5       0.898         0/5        16.9         2/5        28.3
+uniform          20 15.57        0    162      2           0/5        17.3         0/5        1.22         0/5        29.8         0/5        42.4
+early ends {'casmopolitan': 0, 'cmawm': 0, 'gp': 10, 'gpfull': 0, 'gpseq': 0, 'nomad': 0, 'oa': 4, 'oafull': 0, 'randomtr': 0, 'rbfopt': 0, 'smac': 0, 'smtehh': 0, 'smtehh0': 0, 'smtgower': 0, 'smtgower0': 0, 'smtint': 0, 'smtint0': 0, 'uniform': 0}
+
+pairs, runs better/worse of 20, then of 5 per function ['ackley_shifted', 'griewank_shifted', 'rastrigin_shifted', 'styblinski_tang_rotated']
+smtint     smtgower      6/7   3/1  1/4  0/0  2/2
+smtint     smtehh        8/7   4/1  1/4  0/0  3/2
+smtgower   smtehh        6/8   2/2  2/3  0/0  2/3
+smtint     smtint0      16/3   5/0  4/1  5/0  2/2
+smtgower   smtgower0    18/2   5/0  4/1  5/0  4/1
+smtehh     smtehh0      18/2   5/0  5/0  5/0  3/2
+smtint     gpfull        1/9   0/2  0/5  0/0  1/2
+smtint     gpseq         2/8   2/0  0/5  0/0  0/3
+smtint     rbfopt       2/10   0/2  0/5  0/0  2/3
+smtint     nomad         5/8   3/1  1/4  1/0  0/3
+smtint     randomtr     12/6   3/2  2/3  4/0  3/1
+smtgower   gpfull       2/10   0/4  1/4  0/0  1/2
+smtgower   gpseq         3/9   2/2  1/4  0/0  0/3
+smtgower   rbfopt       3/10   0/4  2/3  0/0  1/3
+smtgower   nomad         4/9   1/3  2/3  1/0  0/3
+smtgower   randomtr     13/5   2/2  3/2  4/0  4/1
+smtehh     gpfull       3/10   0/5  2/3  0/0  1/2
+smtehh     gpseq         5/9   2/3  3/2  0/0  0/4
+smtehh     rbfopt       3/10   0/5  2/3  0/0  1/2
+smtehh     nomad        5/10   2/3  2/3  1/0  0/4
+smtehh     randomtr     15/4   3/2  3/2  4/0  5/0

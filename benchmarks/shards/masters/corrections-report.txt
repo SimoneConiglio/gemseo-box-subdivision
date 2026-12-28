@@ -1,0 +1,66 @@
+
+===== 10 variables, 240 cells, 20 seeds
+oalsqfull  rank 3.12  optima  60  time  171  before 2300: 123
+oaselfull  rank 3.28  optima  65  time  113  before 2300: 8
+oafull     rank 3.75  optima  44  time   59  before 2300: 5
+randomtr   rank 3.15  optima  60  time    2  before 2300: 16
+gpfull     rank 1.70  optima 189  time   33  before 2300: 0
+
+optima / median gap           oalsqfull      oaselfull         oafull       randomtr         gpfull
+ackley                      3      4.03   17  3.09e-12   14  1.11e-08    2      4.03   20  3.09e-12
+rastrigin                   6      2.49    2      2.98    0      9.95    1      2.98   20         0
+styblinski_tang            18  5.68e-14   16         0   12  5.68e-14   19  5.68e-14   20         0
+griewank                    1     0.204    1     0.288    2     0.143    0     0.256   20         0
+schwefel                    5       118    0       495    0       474   15 -9.32e-12   20 -9.32e-12
+levy                       20  2.83e-19   16  2.83e-19    9     0.905   17  3.33e-21   20  2.83e-19
+lunacek                     3      1.99    5      6.47    1      6.96    1      2.98   19         0
+rastrigin_rotated           0      29.4    0      19.4    0      16.9    0      17.9    0      5.97
+michalewicz                 0      1.03    0     0.805    0      1.24    0      1.16    0     0.955
+rastrigin_shifted           2      1.99    6      3.98    0      21.4    3      1.99   20         0
+styblinski_tang_rotated     2      42.4    2      42.4    5      28.3    1      35.3   15  5.68e-14
+ackley_shifted              0      12.8    0      11.7    1      12.7    1      13.4   15  2.47e-10
+
+functions significantly better / worse
+oalsqfull  vs oaselfull  runs 100/ 80  functions 2/1   + rastrigin, schwefel   - ackley
+oalsqfull  vs oafull     runs 135/ 65  functions 5/0   + rastrigin, schwefel, levy, lunacek, rastrigin_shifted   -
+oalsqfull  vs randomtr   runs  92/ 90  functions 0/0   +    -
+oalsqfull  vs gpfull     runs  13/164  functions 0/9   +    - ackley, rastrigin, griewank, schwefel, lunacek, rastrigin_rotated, rastrigin_shifted, styblinski_tang_rotated, ackley_shifted
+oaselfull  vs oafull     runs 120/ 72  functions 2/0   + rastrigin, rastrigin_shifted   -
+oaselfull  vs randomtr   runs  87/107  functions 0/1   +    - schwefel
+oaselfull  vs gpfull     runs  16/157  functions 0/8   +    - rastrigin, griewank, schwefel, lunacek, rastrigin_rotated, rastrigin_shifted, styblinski_tang_rotated, ackley_shifted
+oafull     vs randomtr   runs  70/139  functions 0/4   +    - rastrigin, schwefel, lunacek, rastrigin_shifted
+oafull     vs gpfull     runs   9/183  functions 0/12   +    - ackley, rastrigin, styblinski_tang, griewank, schwefel, levy, lunacek, rastrigin_rotated, michalewicz, rastrigin_shifted, styblinski_tang_rotated, ackley_shifted
+randomtr   vs gpfull     runs   9/168  functions 0/8   +    - ackley, rastrigin, griewank, lunacek, rastrigin_rotated, rastrigin_shifted, styblinski_tang_rotated, ackley_shifted
+
+===== 20 variables, 240 cells, 20 seeds
+oalsqfull  rank 3.02  optima  21  time  219  before 2300: 5
+oaselfull  rank 3.82  optima  12  time  186  before 2300: 2
+oafull     rank 4.13  optima   6  time   74  before 2300: 0
+randomtr   rank 2.66  optima  19  time    2  before 2300: 4
+gpfull     rank 1.36  optima 152  time   30  before 2300: 0
+
+optima / median gap           oalsqfull      oaselfull         oafull       randomtr         gpfull
+rastrigin                   0      21.4    0      45.8    0      44.8    0      21.4   20         0
+styblinski_tang             1      35.3    0      56.5    0      42.4    6      14.1   13  1.14e-13
+griewank                    2     0.214    0     0.329    0     0.277    0     0.258   19         0
+schwefel                    0       978    0  1.58e+03    0  1.53e+03    0       529   17 -1.86e-11
+levy                       17  9.99e-18   11  2.04e-16    4     0.974   12   1.2e-16   20  2.08e-21
+ackley                      0      16.2    0        17    0      17.5    0      12.1   17  2.52e-12
+lunacek                     0      15.4    0      33.8    0      40.8    0      16.4   20  3.55e-29
+michalewicz                 0       5.3    0      6.34    0      8.71    0      4.65    0         3
+styblinski_tang_rotated     1      70.2    1      57.6    2      58.1    1      70.7    4        46
+rastrigin_rotated           0      76.6    0      75.1    0      79.6    0      76.1    0      27.9
+rastrigin_shifted           0      26.9    0      44.8    0      71.6    0      15.4   20         0
+ackley_shifted              0      17.4    0      17.2    0      17.7    0      14.7    2        12
+
+functions significantly better / worse
+oalsqfull  vs oaselfull  runs 168/ 54  functions 5/0   + rastrigin, schwefel, lunacek, michalewicz, rastrigin_shifted   -
+oalsqfull  vs oafull     runs 179/ 50  functions 6/0   + rastrigin, schwefel, ackley, lunacek, michalewicz, rastrigin_shifted   -
+oalsqfull  vs randomtr   runs  82/147  functions 0/3   +    - schwefel, ackley, rastrigin_shifted
+oalsqfull  vs gpfull     runs  15/205  functions 0/10   +    - rastrigin, styblinski_tang, griewank, schwefel, ackley, lunacek, michalewicz, rastrigin_rotated, rastrigin_shifted, ackley_shifted
+oaselfull  vs oafull     runs 140/ 87  functions 2/0   + michalewicz, rastrigin_shifted   -
+oaselfull  vs randomtr   runs  47/178  functions 0/8   +    - rastrigin, styblinski_tang, schwefel, ackley, lunacek, michalewicz, rastrigin_shifted, ackley_shifted
+oaselfull  vs gpfull     runs  12/215  functions 0/11   +    - rastrigin, styblinski_tang, griewank, schwefel, levy, ackley, lunacek, michalewicz, rastrigin_rotated, rastrigin_shifted, ackley_shifted
+oafull     vs randomtr   runs  38/193  functions 0/8   +    - rastrigin, schwefel, levy, ackley, lunacek, michalewicz, rastrigin_shifted, ackley_shifted
+oafull     vs gpfull     runs  13/219  functions 0/11   +    - rastrigin, styblinski_tang, griewank, schwefel, levy, ackley, lunacek, michalewicz, rastrigin_rotated, rastrigin_shifted, ackley_shifted
+randomtr   vs gpfull     runs  20/206  functions 0/10   +    - rastrigin, griewank, schwefel, levy, ackley, lunacek, michalewicz, rastrigin_rotated, rastrigin_shifted, ackley_shifted
