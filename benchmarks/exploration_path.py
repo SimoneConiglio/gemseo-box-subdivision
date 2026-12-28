@@ -28,6 +28,10 @@ itself, so that the figure shows what the master problem solved:
 
     python benchmarks/exploration_path.py --seed 11 \
         --out paper/figures/exploration.pdf
+
+With ``--master surrogate``, the boxes are selected by the surrogate of their
+values, with the settings of the comparison of the masters, and the lower
+confidence bound minimized by each probe replaces the outer approximation.
 """
 
 from __future__ import annotations
@@ -165,6 +169,57 @@ def record(seed: int) -> list[dict[str, Any]]:
     return list(starmap(_master, built))
 
 
+def record_surrogate(seed: int) -> list[dict[str, Any]]:
+    """Run the method with the surrogate master and return its master problems.
+
+    Args:
+        seed: The seed of the starting point.
+
+    Returns:
+        The master problems, in the order they were solved.
+    """
+    from benchmarks import surrogate_master  # noqa: PLC0415
+    from benchmarks.problems import PROBLEMS  # noqa: PLC0415
+
+    boxes = np.array(list(np.ndindex(N_SUBDIVISIONS, N_SUBDIVISIONS)))
+    masters, values = [], {}
+    minimize, fit = surrogate_master.cuts_master, surrogate_master.Surrogate.fit
+
+    def record_fit(self, solved, values_, optimize) -> None:  # noqa: ANN001
+        # The first fit of a probe is that to the boxes solved, without those
+        # selected by the previous probes, which take their prediction.
+        values.setdefault("solved", (np.array(solved), np.array(values_)))
+        fit(self, solved, values_, optimize)
+
+    def record_minimize(surrogate, weight, excluded, start):  # noqa: ANN001, ANN202
+        selected, *others = minimize(surrogate, weight, excluded, start)
+        solved, results = values.pop("solved")
+        shape = (N_SUBDIVISIONS, N_SUBDIVISIONS)
+        masters.append({
+            "kappa": float(weight),
+            "prediction": surrogate.predict(boxes, weight).reshape(shape).tolist(),
+            "admitted": np.reshape(
+                [box.tobytes() not in excluded for box in boxes], shape
+            ).tolist(),
+            "selected": [int(i) for i in selected],
+            "solved": [
+                [*map(int, box), float(f)]
+                for box, f in zip(solved, results, strict=True)
+            ],
+        })
+        return selected, *others
+
+    surrogate_master.cuts_master = record_minimize
+    surrogate_master.Surrogate.fit = record_fit
+    surrogate_master.install_design(2)
+    surrogate_master.install("gp", "cut", 3.0)
+    logging.disable(logging.CRITICAL)
+    surrogate_master.run_polished(
+        "surrogate", PROBLEMS["rastrigin"], DIMENSION, seed, BUDGET, 10, 10
+    )
+    return masters
+
+
 def draw(masters: list[dict[str, Any]], path: Path) -> None:
     """Draw the initial boxes, the probes of the second round and the run.
 
@@ -187,7 +242,8 @@ def draw(masters: list[dict[str, Any]], path: Path) -> None:
     for master in masters:
         if len(master["solved"]) != len(initial):
             continue
-        if probes and probes[-1][-1]["radius"] == master["radius"]:
+        same = probes and "radius" in master
+        if same and probes[-1][-1]["radius"] == master["radius"]:
             probes[-1].append(master)
         else:
             probes.append([master])
@@ -243,7 +299,9 @@ def draw(masters: list[dict[str, Any]], path: Path) -> None:
         pnorm = plt.Normalize(shown.min(), shown.max())
         frame(
             axis,
-            f"probe {k}: $\\Delta = {master['radius']:.2g}$, $\\delta = "
+            f"probe {k}: $\\kappa = {master['kappa']:.0f}$"
+            if "kappa" in master
+            else f"probe {k}: $\\Delta = {master['radius']:.2g}$, $\\delta = "
             + " \\to ".join(f"{solve['delta']:.3g}" for solve in solves)
             + "$",
         )
@@ -305,6 +363,7 @@ def draw(masters: list[dict[str, Any]], path: Path) -> None:
 def main() -> None:
     """Parse the command line, run and draw."""
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--master", choices=("cuts", "surrogate"), default="cuts")
     parser.add_argument("--seed", type=int, default=11)
     parser.add_argument("--out", type=Path, default=Path("exploration.pdf"))
     parser.add_argument("--json", type=Path, help="read if it exists, or written")
@@ -312,7 +371,8 @@ def main() -> None:
     if args.json and args.json.exists():
         masters = json.loads(args.json.read_text())
     else:
-        masters = record(args.seed)
+        run = record_surrogate if args.master == "surrogate" else record
+        masters = run(args.seed)
         if args.json:
             args.json.write_text(json.dumps(masters))
     draw(masters, args.out)
