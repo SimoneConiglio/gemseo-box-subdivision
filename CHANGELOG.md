@@ -30,8 +30,22 @@ and this project adheres to
 
 ### Added
 
+- `SurrogateBoxSubdivisionSettings`: the master minimizes a Gaussian process
+  fitted to the values of the boxes over their interval indices. It needs neither
+  a convexity margin nor a trust region, and uses no random number.
+- `BoxSubdivisionScenario.get_best_design`, the best design in the variables of
+  the original problem, to start a final local optimization.
 - `docs/video_short.py`, a square video of the method in under three minutes,
   with captions, for social networks.
+
+### Changed
+
+- The surrogate is the master of a `BoxSubdivisionScenario` given no settings. The
+  outer approximation is used with `BoxSubdivisionSettings` or
+  `SweptBoxSubdivisionSettings`, and by default with several levels, with weights
+  or with a constraint declared with `main_level=True`.
+- `read_solved_boxes` raises an error where the sensitivities of the boxes were
+  not computed, instead of returning no box.
 
 ### Fixed
 

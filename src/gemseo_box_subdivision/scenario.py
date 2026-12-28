@@ -28,6 +28,7 @@ and transfers between problems no better than a length does.
 
 from __future__ import annotations
 
+from logging import getLogger
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 from typing import Any
@@ -35,6 +36,10 @@ from typing import Any
 from gemseo.core.chains.chain import MDOChain
 from gemseo.scenarios.mdo_scenario import MDOScenario
 from gemseo.settings.formulations import DisciplinaryOpt_Settings
+from gemseo_bilevel_outer_approximation.disciplines.scenario_adapters.mdo_scenario_adapter_benders import (  # noqa: E501
+    MDOScenarioAdapterBenders,
+)
+from numpy import atleast_1d
 
 from gemseo_box_subdivision import _secant_fix
 from gemseo_box_subdivision._master_fixes import master_fixes
@@ -55,6 +60,7 @@ from gemseo_box_subdivision.disciplines.scenario_adapters.box_start import (
 )
 from gemseo_box_subdivision.settings import BaseBoxSubdivisionSettings
 from gemseo_box_subdivision.settings import BoxSubdivisionSettings
+from gemseo_box_subdivision.settings import SurrogateBoxSubdivisionSettings
 from gemseo_box_subdivision.subdivisions.box import BoxSubdivision
 from gemseo_box_subdivision.subdivisions.multi_resolution import MultiResolution
 
@@ -65,10 +71,9 @@ if TYPE_CHECKING:
 
     from gemseo.algos.design_space import DesignSpace
     from gemseo.core.discipline import Discipline
-    from gemseo_bilevel_outer_approximation.disciplines.scenario_adapters.mdo_scenario_adapter_benders import (  # noqa: E501
-        MDOScenarioAdapterBenders,
-    )
     from numpy import ndarray
+
+LOGGER = getLogger(__name__)
 
 FORMULATIONS: tuple[str, ...] = ("normalized", "constraint")
 """The two ways of confining a sub-problem to its box."""
@@ -164,14 +169,16 @@ class BoxSubdivisionScenario(MDOScenario):
                 weigh every subdivision alike, so that the distance is the
                 number of components a candidate changes. This is the metric the
                 measurements support; the alternative exists to be swept.
-            settings: The settings of the run, either
-                :class:`.BoxSubdivisionSettings`, which names the master and the
-                sub-problem solver and calibrates the convexity, or
-                :class:`.SweptBoxSubdivisionSettings`, which sweeps the convexity
-                instead of asking for a value and drives the master implementing
-                it. If ``None``, use the defaults of
-                :class:`.BoxSubdivisionSettings`, whose convexity margin only
-                suits an objective of the scale of the benchmark.
+            settings: The settings of the run, which select the master:
+                :class:`.SurrogateBoxSubdivisionSettings` for the surrogate of the
+                values of the boxes, :class:`.BoxSubdivisionSettings` for the
+                outer approximation with a given convexity, or
+                :class:`.SweptBoxSubdivisionSettings` for the outer approximation
+                with a swept convexity. If ``None``, use the defaults of
+                :class:`.SurrogateBoxSubdivisionSettings`, or those of
+                :class:`.BoxSubdivisionSettings` where the surrogate does not
+                apply: with several levels, with weights, or with a constraint
+                declared with ``main_level=True``.
             scenario_adapter_cls: The adapter running the sub-problem of a box,
                 which is where its **starting point** is decided. If ``None``,
                 start each sub-problem at the center of its box, which is the
@@ -185,9 +192,28 @@ class BoxSubdivisionScenario(MDOScenario):
         Raises:
             ValueError: When the formulation is unknown, or when the
                 multi-resolution encoding is asked for together with the
-                constraint formulation, which it does not support.
+                constraint formulation or the surrogate master, which it does
+                not support.
         """  # noqa: D205, D212
-        self.box_settings = settings or BoxSubdivisionSettings()
+        self.__has_default_settings = settings is None
+        if settings is None:
+            # The surrogate needs ordered intervals, and has no trust region for
+            # the weights to measure.
+            settings = (
+                BoxSubdivisionSettings()
+                if levels > 1 or weights
+                else SurrogateBoxSubdivisionSettings()
+            )
+        elif levels > 1 and isinstance(settings, SurrogateBoxSubdivisionSettings):
+            msg = (
+                "The surrogate master does not support the multi-resolution "
+                "encoding; use BoxSubdivisionSettings or "
+                "SweptBoxSubdivisionSettings."
+            )
+            raise ValueError(msg)
+
+        self.box_settings = settings
+        self.__original_design_space = design_space
         # The disciplines are collapsed into one chain, which would otherwise
         # ask an MDA for the derivatives of its couplings with respect to
         # themselves; inside a chain those couplings are internal.
@@ -346,6 +372,82 @@ class BoxSubdivisionScenario(MDOScenario):
             ),
         )
 
+    def __check_the_surrogate_applies(self) -> None:
+        """Leave a problem with infeasible boxes to the outer approximation.
+
+        Raises:
+            ValueError: When the surrogate master was asked for and a constraint
+                is declared at the main level.
+        """
+        problem = self.formulation.optimization_problem
+        if not isinstance(self.box_settings, SurrogateBoxSubdivisionSettings) or not (
+            len(problem.constraints)
+        ):
+            return
+
+        if not self.__has_default_settings:
+            msg = (
+                "The surrogate master does not support boxes without feasible "
+                "design, which 'main_level=True' declares; use "
+                "BoxSubdivisionSettings or SweptBoxSubdivisionSettings."
+            )
+            raise ValueError(msg)
+
+        LOGGER.info(
+            "A constraint is declared at the main level: the master is the outer "
+            "approximation, with the default BoxSubdivisionSettings."
+        )
+        self.box_settings = BoxSubdivisionSettings()
+        self.formulation.sub_problem_scenario_adapter.scenario.set_algorithm(
+            self.box_settings.create_sub_problem_settings_model()
+        )
+
+    def get_best_design(self) -> dict[str, ndarray]:
+        """Return the best design found, in the variables of the original problem.
+
+        It is the best result of the sub-problems, a starting point for a local
+        optimization over the whole design space.
+
+        Returns:
+            The value of each design variable.
+
+        Raises:
+            ValueError: When the scenario has not found any feasible design.
+        """
+        problem = self.formulation.optimization_problem
+        name = problem.objective.name
+        best = None
+        for one_hot, outputs in problem.database.items():
+            if (
+                name in outputs
+                and problem.constraints.is_point_feasible(outputs)
+                and (best is None or outputs[name] < best[1][name])
+            ):
+                best = one_hot, outputs
+
+        if best is None:
+            msg = "The scenario has not found any feasible design."
+            raise ValueError(msg)
+
+        one_hot, outputs = best
+        sub_problem = self.formulation.sub_problem_scenario_adapter.scenario
+        data = {
+            **problem.design_space.convert_array_to_dict(one_hot.unwrap()),
+            **sub_problem.formulation.design_space.convert_array_to_dict(
+                atleast_1d(outputs[MDOScenarioAdapterBenders.X_OPT_NAME])
+            ),
+        }
+        names = self.__original_design_space.variable_names
+        if any(variable_name not in data for variable_name in names):
+            mapping = (
+                MultiResolutionMapping
+                if isinstance(self.subdivision, MultiResolution)
+                else BoxMapping
+            )(self.subdivision)
+            data.update(mapping.execute(data))
+
+        return {variable_name: data[variable_name] for variable_name in names}
+
     def execute(self, algo_settings_model: Any = None, **algo_settings: Any) -> None:
         """Execute the scenario.
 
@@ -396,6 +498,7 @@ class BoxSubdivisionScenario(MDOScenario):
             )
             raise ValueError(msg)
 
+        self.__check_the_surrogate_applies()
         with (
             master_fixes(),
             _secant_fix.correction(self.box_settings.adaptive_correction),

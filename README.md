@@ -53,11 +53,11 @@ are installed as dependencies.
 
 ## Method
 
-The package implements the box-subdivision outer approximation, a bi-level
-method for multimodal nonlinear problems. The design space is divided into a
-Cartesian grid of boxes, which turns the choice of a region into a categorical
-variable: a mixed-integer master selects a box from the cuts of the boxes already
-solved, and a local solver solves the problem within it.
+The package implements box subdivision, a bi-level method for multimodal
+nonlinear problems. The design space is divided into a Cartesian grid of boxes,
+which turns the choice of a region into a categorical variable: a mixed-integer
+master selects a box from the results of the boxes already solved, and a local
+solver solves the problem within it.
 
 ```python
 from gemseo_box_subdivision import BoxSubdivisionScenario
@@ -68,11 +68,20 @@ scenario = BoxSubdivisionScenario(
 scenario.execute()
 ```
 
+By default, the master learns the values of the boxes with a Gaussian process
+over their interval indices, and solves next the boxes minimizing its lower
+confidence bound. The outer approximation remains available through
+`BoxSubdivisionSettings` and `SweptBoxSubdivisionSettings`, and is used where
+boxes may have no feasible design. See
+[Selection of the master](https://simoneconiglio.github.io/gemseo-box-subdivision/algorithm/usage.html#selection-of-the-master).
+
 The scenario performs the assembly: it chains the mapping before the objective,
 builds the design space from the same subdivision, names the variables of the
 master, selects the formulation and sets the trust region.
 
 ## Results
+
+The results below are those of the outer approximation.
 
 On the Rastrigin function in two dimensions with $100$ boxes, the method reaches
 the optimum after solving 20 to 36 boxes, at about one third of the cost of
@@ -98,7 +107,7 @@ multistart of MMA with the same number of local solutions. See the [results].
 
 [results]: https://simoneconiglio.github.io/gemseo-box-subdivision/algorithm/benchmark.html
 
-## Main settings
+## Main settings of the outer approximation
 
 Two settings have no default value that transfers between problems:
 

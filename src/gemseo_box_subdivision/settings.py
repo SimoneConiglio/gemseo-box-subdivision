@@ -110,6 +110,10 @@ objective whose gradient is unavailable or noisy, but nothing here measures one.
 """
 
 
+NO_TOLERANCE_WINDOW: int = 1_000_000_000
+"""A number of last points no run reaches, which disables the tolerances on them."""
+
+
 @dataclass(kw_only=True)
 class BaseBoxSubdivisionSettings(ABC):
     r"""What every box-subdivision run needs, whichever master drives it.
@@ -1039,6 +1043,171 @@ class SweptBoxSubdivisionSettings(BaseBoxSubdivisionSettings):
             settings["convexity_sweep_max"] = self.max_value
 
         return settings
+
+
+@dataclass(kw_only=True)
+class SurrogateBoxSubdivisionSettings(BaseBoxSubdivisionSettings):
+    r"""The settings of a run whose master learns the values of the boxes.
+
+    The master fits a Gaussian process to the values of the boxes solved, over
+    their interval indices, and solves next the boxes minimizing its lower
+    confidence bound; see :mod:`~gemseo_box_subdivision._surrogate_master`. No
+    quantity in the units of the objective has to be chosen, and neither the
+    slopes of the values nor a trust region is used, so that the settings of the
+    outer approximation do not apply and are refused.
+
+    A run stops after :attr:`.max_iter` iterations, or once every box is solved.
+    An iteration solves :attr:`.n_parallel_points` boxes, the first one solving
+    the initial boxes instead.
+
+    Boxes without feasible design are not supported: a constraint declared with
+    ``main_level=True`` requires the outer approximation, that is
+    :class:`.BoxSubdivisionSettings` or :class:`.SweptBoxSubdivisionSettings`.
+    So does the multi-resolution encoding, whose digits are not ordered.
+    """
+
+    max_iter: int = 35
+    """The number of iterations of the master.
+
+    With the default settings, this solves about 150 boxes, the number the
+    benchmark solves in ten and twenty variables.
+    """
+
+    sub_problem_max_iter: int = 10
+    """The number of iterations of each sub-problem.
+
+    The boxes only have to be compared, so that a few iterations are enough; the
+    best design is then improved by a local optimization over the whole design
+    space, see :meth:`.BoxSubdivisionScenario.get_best_design`.
+    """
+
+    stall_before_stop: int = 1_000_000
+    """The iterations without improvement after which the master stops.
+
+    The default never stops the run before :attr:`.max_iter`.
+    """
+
+    n_initial_covers: int = 2
+    """The number of covers of the intervals by the initial boxes.
+
+    With ten intervals per component, a cover is made of ten boxes visiting each
+    interval of each component once.
+    """
+
+    max_confidence_weight: float = 3.0
+    """The largest weight of the standard deviation in the confidence bound.
+
+    The weights of the probes of an iteration are spread from zero, for the first
+    one, to this value, for the last one.
+    """
+
+    compute_sensitivities: bool = False
+    """Whether to compute the sensitivity of the value of each box solved.
+
+    The surrogate does not use it, and it costs a gradient per box. It is needed
+    by :func:`.read_solved_boxes`, for the hierarchical subdivision.
+    """
+
+    _UNUSED: ClassVar[tuple[str, ...]] = (
+        "mechanism",
+        "adaptive_correction",
+        "stall_before_shrink",
+        "trust_region_radius",
+        "trust_region_metric",
+        "trust_region_anchor",
+        "trust_region_schedule",
+        "tolerance",
+    )
+    """The settings of the outer approximation, which this master does not use."""
+
+    def __post_init__(self) -> None:
+        """Check the settings.
+
+        Raises:
+            ValueError: When a setting of the outer approximation is set, when
+                the number of covers is not positive, or when the weight is
+                negative.
+        """
+        super().__post_init__()
+
+        defaults = {field.name: field.default for field in fields(self)}
+        if used := [n for n in self._UNUSED if getattr(self, n) != defaults[n]]:
+            msg = (
+                f"The surrogate master does not use {used}, which are settings of "
+                "the outer approximation; use BoxSubdivisionSettings or "
+                "SweptBoxSubdivisionSettings to set them."
+            )
+            raise ValueError(msg)
+
+        if self.n_initial_covers < 1:
+            msg = f"n_initial_covers must be positive; got {self.n_initial_covers}."
+            raise ValueError(msg)
+
+        if self.max_confidence_weight < 0.0:
+            msg = (
+                "max_confidence_weight must not be negative; "
+                f"got {self.max_confidence_weight}."
+            )
+            raise ValueError(msg)
+
+        _check_settings_names(
+            self.master_algo_name, self.to_master_settings(), "master problem"
+        )
+
+    @property
+    def master_algo_name(self) -> str:
+        """The name of the algorithm solving the master problem.
+
+        The surrogate replaces the choice of the boxes in the loop of the outer
+        approximation, so that this names the algorithm providing the loop.
+        """
+        return MASTER_ALGO_NAME
+
+    @property
+    def convexity_value(self) -> None:
+        """The value of the convexity setting: the master has none."""
+        return None
+
+    @contextmanager
+    def drive_the_master(self) -> Iterator[None]:
+        """Choose the boxes with the surrogate.
+
+        Yields:
+            Nothing.
+        """
+        from gemseo_box_subdivision._surrogate_master import surrogate_master  # noqa: PLC0415
+
+        with surrogate_master(self.n_initial_covers, self.max_confidence_weight):
+            yield
+
+    def master_settings_the_run_needs(self) -> dict[str, Any]:
+        """Return what the loop of the master needs whatever a caller overrides.
+
+        Returns:
+            The settings a caller configuring the master does not override.
+        """
+        return {
+            "gradient_free": not self.compute_sensitivities,
+            # Boxes of close values are no sign of convergence: this disables the
+            # tolerances of GEMSEO on the last points of the master.
+            "stop_crit_n_x": NO_TOLERANCE_WINDOW,
+        }
+
+    def to_master_settings(self, radius: int | None = None) -> dict[str, Any]:  # noqa: ARG002
+        """Return the settings of the master problem.
+
+        Args:
+            radius: Ignored, there is no trust region.
+
+        Returns:
+            The settings of the master problem.
+        """
+        return {
+            "max_iter": self.max_iter,
+            "number_of_parallel_points": self.n_parallel_points,
+            "upper_bound_stall": self.stall_before_stop,
+            **self.master_settings_the_run_needs(),
+        }
 
 
 def _check_the_master_can_solve_it(algo_name: str) -> None:

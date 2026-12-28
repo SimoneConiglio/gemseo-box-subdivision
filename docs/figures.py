@@ -1740,6 +1740,7 @@ def _trace_solve():
     from numpy import argmax
 
     from gemseo_box_subdivision import BoxSubdivisionScenario
+    from gemseo_box_subdivision import BoxSubdivisionSettings
     from gemseo_box_subdivision.disciplines.box_mapping import BoxMapping
 
     logging.disable(logging.CRITICAL)
@@ -1784,6 +1785,7 @@ def _trace_solve():
             "f",
             _design_space(problem, 2, _starting_point(problem, 2, SOLVE_SEED)),
             n_subdivisions=10,
+            settings=BoxSubdivisionSettings(),
         ).execute()
     finally:
         BoxMapping._run = original

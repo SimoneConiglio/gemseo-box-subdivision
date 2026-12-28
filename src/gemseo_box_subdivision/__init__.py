@@ -16,7 +16,7 @@
 
 The design space is cut into a Cartesian grid of boxes, which turns the choice of
 a region into a categorical variable: a mixed-integer master decides which box to
-look into from the cuts of the boxes already solved, and a local solver does the
+look into from the results of the boxes already solved, and a local solver does the
 rest inside it.
 
 One entry point covers every shape of run:
@@ -30,11 +30,11 @@ One entry point covers every shape of run:
     )
     scenario.execute()
 
-The settings that decide whether a run works are the density of the subdivision
-and the convexity margin, which is in the units of the objective. Everything else
-the entry point owns. The margin need not be chosen at all: see
-:mod:`~gemseo_box_subdivision.convexity_sweep`, which sweeps a ladder of values
-across the parallel probes the master already runs.
+The settings select the master. By default, it minimizes a surrogate of the values
+of the boxes, :class:`.SurrogateBoxSubdivisionSettings`, and only the density of
+the subdivision has to be chosen. :class:`.SweptBoxSubdivisionSettings` and
+:class:`.BoxSubdivisionSettings` select the outer approximation, the second one
+with a convexity margin in the units of the objective.
 """
 
 from __future__ import annotations
@@ -77,6 +77,7 @@ from gemseo_box_subdivision.scenario import BoxSubdivisionScenario
 from gemseo_box_subdivision.scenario import create_box_subdivision_scenario
 from gemseo_box_subdivision.settings import BaseBoxSubdivisionSettings
 from gemseo_box_subdivision.settings import BoxSubdivisionSettings
+from gemseo_box_subdivision.settings import SurrogateBoxSubdivisionSettings
 from gemseo_box_subdivision.settings import SweptBoxSubdivisionSettings
 from gemseo_box_subdivision.subdivisions.box import BoxSubdivision
 from gemseo_box_subdivision.subdivisions.multi_resolution import MultiResolution
@@ -97,6 +98,7 @@ __all__ = [
     "MultiResolution",
     "MultiResolutionMapping",
     "SolvedBox",
+    "SurrogateBoxSubdivisionSettings",
     "SweptBoxSubdivisionSettings",
     "check_constraint_names",
     "compute_cut_model",
