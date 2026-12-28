@@ -262,3 +262,13 @@ whose widths are not multiples of this spacing.
 
 Check before the runs: with 10 intervals, the driver returns the recorded values of
 `gpfull` and `rbfopt` (`rastrigin`, 10 variables, seed 11001). Test seed: 10099.
+
+# Computing time in 100 variables, written before its runs
+
+`benchmarks/time_masters.py`. One run of `gpfull` and one of `oafull`, same settings as
+above (ten intervals), on `rastrigin` and `ackley`, 100 variables, seed 101, 50000
+equivalent evaluations, the budget of the paper in this dimension, one core each, stopped
+after 3 hours. Every call to the master is recorded. Reported for both masters: time, share
+of the master and of the fit, boxes solved, when 2500, 10000 and 50000 evaluations are
+reached. A budget is said to be affordable if it is reached within the 3 hours. One run
+each: the values of the objective are given, without any claim on the quality.
