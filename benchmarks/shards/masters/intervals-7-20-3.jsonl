@@ -95,3 +95,4 @@
 {"mode": "rbfopt", "problem": "rastrigin_shifted", "dim": 20, "seed": 11010, "best": 0.0, "cost": 2308, "t": 77.5, "before_polish": 7.487053863997062e-06, "intervals": 7, "end": "BudgetExceededError", "boxes": 145, "calls": 160, "restarts": 0, "fills": 0, "best_box": 122, "best_cover": 170.85411448719466, "first": 170.85411448719466, "master_s": 75.9}
 {"mode": "gpfull", "problem": "rastrigin", "dim": 20, "seed": 11011, "best": 19.899181141865824, "cost": 2310, "t": 20.2, "before_polish": 19.899522660604845, "intervals": 7}
 {"mode": "randomtr", "problem": "rastrigin", "dim": 20, "seed": 11011, "best": 28.85379754224823, "cost": 2316, "t": 1.6, "before_polish": 30.1050833394728, "intervals": 7}
+{"mode": "gpfull", "problem": "ackley", "dim": 20, "seed": 11011, "best": 1.423536487972886, "cost": 2320, "t": 30.0, "before_polish": 2.8000563925044664, "intervals": 7}
