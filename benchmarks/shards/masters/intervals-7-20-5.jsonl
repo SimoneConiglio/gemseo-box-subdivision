@@ -50,3 +50,4 @@
 {"mode": "gpfull", "problem": "ackley", "dim": 20, "seed": 11018, "best": 1.423536487972886, "cost": 2320, "t": 31.1, "before_polish": 2.8554149001788294, "intervals": 7}
 {"mode": "oafull", "problem": "rastrigin", "dim": 20, "seed": 11018, "best": 70.64195689619416, "cost": 2318, "t": 50.8, "before_polish": 76.83079960624352, "intervals": 7}
 {"mode": "randomtr", "problem": "ackley", "dim": 20, "seed": 11018, "best": 10.33831990164203, "cost": 2330, "t": 2.3, "before_polish": 12.410957757672985, "intervals": 7}
+{"mode": "rbfopt", "problem": "ackley", "dim": 20, "seed": 11018, "best": 1.423536487972886, "cost": 2320, "t": 20.3, "before_polish": 2.8554149002924203, "intervals": 7, "end": "BudgetExceededError", "boxes": 156, "calls": 171, "restarts": 0, "fills": 0, "best_box": 137, "best_cover": 19.03280462323393, "first": 19.76144336831563, "master_s": 18.3}
