@@ -1,0 +1,3 @@
+{"mode": "randomtr", "problem": "rastrigin", "dim": 10, "seed": 11013, "best": 9.949590570932912, "cost": 2171, "t": 3.8, "before_polish": 9.949761539011405, "intervals": 7}
+{"mode": "rbfopt", "problem": "rastrigin", "dim": 10, "seed": 11013, "best": 9.949590570932926, "cost": 2406, "t": 18.2, "before_polish": 9.949590570932926, "intervals": 7, "end": "BudgetExceededError", "boxes": 153, "calls": 154, "restarts": 0, "fills": 0, "best_box": 144, "best_cover": 22.026639031409715, "first": 57.028174358422476, "master_s": 15.9}
+{"mode": "gpfull", "problem": "rastrigin", "dim": 10, "seed": 11013, "best": 9.949590570932912, "cost": 2410, "t": 28.7, "before_polish": 9.94976133030299, "intervals": 7}
