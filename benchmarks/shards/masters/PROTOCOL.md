@@ -345,3 +345,24 @@ the fit of the Gaussian process is 13 to 15 % of the total at 2500 evaluations a
 at 10000. Gaps reached: `gpfull` 0 on `rastrigin` (before 5000 evaluations) and 7.7 on
 `ackley` (no progress after 7500); `oafull` 270 and 19.7. One seed each: these gaps
 illustrate, they do not compare.
+
+## Outcome of the confirmation (`corrections-report.txt`)
+
+960 runs in all, 20 seeds, 10 and 20 variables, none failed. Mean rank among the five
+masters, optima of 240, runs ending before 2300 evaluations:
+
+| Master | 10 variables | 20 variables |
+|---|---|---|
+| `gpfull` | 1.70, 189, 0 | 1.36, 152, 0 |
+| `oalsqfull` | 3.12, 60, 123 | 3.02, 21, 5 |
+| `randomtr` | 3.15, 60, 16 | 2.66, 19, 4 |
+| `oaselfull` | 3.28, 65, 8 | 3.82, 12, 2 |
+| `oafull` | 3.75, 44, 5 | 4.13, 6, 0 |
+
+- Functions better/worse in 10 then 20 variables. Against `randomtr`: `oalsqfull` 0/0, 0/3;
+  `oaselfull` 0/1, 0/8; `oafull` 0/4, 0/8. No version meets the criterion, and none is better
+  than random boxes of the trust region on any function.
+- Against `oafull`: `oalsqfull` 5/0, 6/0; `oaselfull` 2/0, 2/0. By the criterion, the
+  Hamming correction degraded the selection of the boxes.
+- Against `gpfull`: `oalsqfull` 0/9, 0/10; `oaselfull` 0/8, 0/11.
+- Limits: ten intervals only; the slopes of the package, 10 iterations per box.
