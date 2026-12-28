@@ -51,7 +51,7 @@ import numpy as np
 from benchmarks import surrogate_master as sm
 
 core = sm.core
-SUB_ITER, RESERVE, COVERS, M, BUDGET = 10, 10, 2, 10, 2500
+SUB_ITER, RESERVE, COVERS, BUDGET = 10, 10, 2, 2500
 INFO = {}
 
 
@@ -365,6 +365,7 @@ def install(solver, seed):
         self.n_processes = 1
         sizes = [self.n_catalogues[v] for v in self.design_space.variable_names for _ in range(self.n_members[v])]
         n, m = len(sizes), sizes[0]
+        assert set(sizes) == {sm.INTERVALS}
         objective = self.problem.objective.name
 
         def evaluate(z):
@@ -429,7 +430,7 @@ def main(solver, prob, dim, seed):
         install(solver, seed)
         ignore_tolerances()
         best, cost, before = run()
-    print("\nRESULT " + json.dumps({"mode": solver, "problem": prob, "dim": dim, "seed": seed, "best": float(best), "cost": int(cost), "t": round(time.time() - t, 1), "before_polish": float(before), **INFO}), flush=True)
+    print("\nRESULT " + json.dumps({"mode": solver, "problem": prob, "dim": dim, "seed": seed, "best": float(best), "cost": int(cost), "t": round(time.time() - t, 1), "before_polish": float(before), **({} if sm.INTERVALS == 10 else {"intervals": sm.INTERVALS}), **INFO}), flush=True)
     os._exit(0)
 
 

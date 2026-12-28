@@ -36,6 +36,7 @@ Usage:
 """
 # ruff: noqa
 import json
+import os
 import sys
 import time
 
@@ -488,6 +489,9 @@ def oa_summary():
     return {"oa": out}
 
 
+INTERVALS = int(os.environ.get("INTERVALS", "10"))
+
+
 def run_polished(mode, problem, dim, seed, budget, sub_iter, reserve):
     """Run the method with loose sub-problems, then a local optimization.
 
@@ -511,7 +515,7 @@ def run_polished(mode, problem, dim, seed, budget, sub_iter, reserve):
 
     counter = Recorder(problem, dim, budget - reserve * dim, True)
     settings = {"sweep": {"sub_problem_max_iter": sub_iter}} if sub_iter else {}
-    result = variants.run_swept(mode, problem, dim, seed, budget, n_subdivisions=10, counter=counter, **settings)
+    result = variants.run_swept(mode, problem, dim, seed, budget, n_subdivisions=INTERVALS, counter=counter, **settings)
     before = counter.best
     if reserve:
         counter.budget = budget

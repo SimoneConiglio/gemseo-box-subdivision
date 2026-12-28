@@ -233,3 +233,32 @@ and optima of 240, in 10 then 20 variables: `gpfull` 2.23, 189 and 2.11, 152;
   `rastrigin` (minima near the integers, domain [-4.1, 5.9]), ten intervals have a width
   of exactly 1, the spacing of the minima: every box holds one minimum. `rastrigin_shifted`
   has the same width. This may favour the boxes; other numbers of intervals were not run.
+
+# Other numbers of intervals, written before its runs
+
+Purpose: ten intervals have the width of the spacing of the minima on `rastrigin` and
+`rastrigin_shifted`. Whether the conclusions hold with 7 and 13 intervals per variable,
+whose widths are not multiples of this spacing.
+
+- Masters: `gpfull`, `rbfopt`, `randomtr`, `oafull`, unchanged: no setting is adapted to the
+  number of intervals. 12 functions, 10 and 20 variables, seeds 11001 to 11020, same budget
+  and final local optimization: 3840 runs. The first boxes remain two covers, so 14 and
+  26 boxes; RBFOpt receives the next ones up to 21 in 20 variables with 7 intervals.
+- `uniform` is not run again: it was the weakest. BOwLS has no intervals (only its first
+  starts are the centres of the covering boxes): its recorded runs serve.
+- Tests as above, per number of intervals and dimension.
+- Question 1, the boxes against BOwLS: the conclusion is said to hold for a number of
+  intervals if, in both dimensions and against both variants, `gpfull` is significantly
+  better on at least 7 functions of 12 and worse on at most 1, which is the outcome with
+  10 intervals. Otherwise the paper must state on which numbers it holds.
+- Question 2, the masters: `gpfull` against `randomtr`, at least 7 better and none worse;
+  `gpfull` against `rbfopt`, counts; `oafull` against `randomtr`: the outer approximation
+  is said to do better than random boxes of the trust region if it is better on at least 7
+  functions and worse on none.
+- Question 3, the sensitivity: each master with 7 and 13 intervals against itself with 10,
+  functions significantly better and worse, and the values on `rastrigin`,
+  `rastrigin_shifted` and `lunacek` given apart.
+- Reported whatever the outcome. No number of intervals is selected afterwards per function.
+
+Check before the runs: with 10 intervals, the driver returns the recorded values of
+`gpfull` and `rbfopt` (`rastrigin`, 10 variables, seed 11001). Test seed: 10099.
