@@ -181,6 +181,12 @@ other methods are recorded.
   histories of all the methods compared, the last one being the optimum, or the
   best value found when no run reaches it. The ten functions with their original
   bounds and the four with shifted bounds are treated separately.
+- These targets are taken from the runs which reach the optimum, hence from the
+  runs of the surrogate master alone on the functions that it is the only one to
+  solve. A second set of targets, which depends on no method, is therefore used as
+  a check, added before any result was seen: 20 distances to the optimum in
+  geometric progression from the median distance of the twenty starting points to
+  the tolerance of the success criterion.
 - Measure: area under the profile over the 2500 evaluations. The areas are
   compared by a 95 % bootstrap interval of the difference, paired by seed
   (10 000 samples), for each number of intervals. GEKPLS-EGO, whose budget is 200
