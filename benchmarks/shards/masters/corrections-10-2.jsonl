@@ -78,3 +78,4 @@
 {"mode": "oaselfull", "problem": "styblinski_tang", "dim": 10, "seed": 11014, "best": -391.6616570377142, "cost": 2426, "t": 86.3, "before_polish": -391.6616570377142, "corrections": 130}
 {"mode": "oaselfull", "problem": "griewank", "dim": 10, "seed": 11014, "best": 0.22387560173281051, "cost": 2450, "t": 112.4, "before_polish": 0.9702123230660896, "corrections": 114}
 {"mode": "oaselfull", "problem": "schwefel", "dim": 10, "seed": 11014, "best": 236.87666922887638, "cost": 2408, "t": 88.8, "before_polish": 236.8767093026986, "corrections": 149}
+{"mode": "oalsqfull", "problem": "griewank", "dim": 10, "seed": 11014, "best": 0.12065035415425451, "cost": 2452, "t": 157.2, "before_polish": 0.929264684482813, "corrections": 159}
