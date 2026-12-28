@@ -117,3 +117,4 @@
 {"mode": "oalsqfull", "problem": "rastrigin_shifted", "dim": 20, "seed": 11020, "best": 53.72765288017007, "cost": 2314, "t": 265.5, "before_polish": 53.9521338796348, "corrections": 124}
 {"mode": "oaselfull", "problem": "rastrigin_shifted", "dim": 20, "seed": 11020, "best": 82.58122271748735, "cost": 2314, "t": 306.7, "before_polish": 82.93911523747607, "corrections": 124}
 {"mode": "oaselfull", "problem": "ackley_shifted", "dim": 20, "seed": 11020, "best": 13.96428953190847, "cost": 2326, "t": 348.4, "before_polish": 14.535496117030416, "corrections": 140}
+{"mode": "oalsqfull", "problem": "ackley_shifted", "dim": 20, "seed": 11020, "best": 17.31614825797059, "cost": 2322, "t": 1063.0, "before_polish": 17.539432052572064, "corrections": 279}
