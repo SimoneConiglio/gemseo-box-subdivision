@@ -272,3 +272,24 @@ after 3 hours. Every call to the master is recorded. Reported for both masters: 
 of the master and of the fit, boxes solved, when 2500, 10000 and 50000 evaluations are
 reached. A budget is said to be affordable if it is reached within the 3 hours. One run
 each: the values of the objective are given, without any claim on the quality.
+
+# Outer approximation with the slopes corrected along the differences, written before its runs
+
+`oafull` corrects the cuts by the Hamming term, which lowers a cut by the same amount for
+every variable changed, whatever the interval. Until 17 December the correction was a
+combination of the differences between the boxes solved, which bears on each interval. It
+was never compared with random boxes with ten intervals in 10 or 20 variables.
+
+- `oalsqfull`: the least squares of the master, unchanged. `oaselfull`: the same where it
+  satisfies every inequality, otherwise the equalities on a selection of the boxes
+  (`adaptive_correction = "selection"`). Everything else is that of `oafull`.
+- 12 functions, 10 variables, ten intervals, seeds 11001 to 11010: 240 runs, against the
+  recorded runs of `oafull`, `randomtr`, `gpfull` on the same seeds. Same tests.
+- A version is confirmed with the 20 seeds and in 20 variables if it is at least level with
+  `randomtr`: a mean rank, among the five masters, not above that of `randomtr`, or at
+  least as many functions significantly better than worse. Otherwise the conclusion on the
+  outer approximation holds for the three corrections.
+- Runs ending before 2300 evaluations are counted: a master without a new box to propose
+  stops, whatever the tolerances.
+- Test seed, before this text: 10099, `rastrigin`, 0.995 for `oalsqfull` (ended at 1701
+  evaluations) and 2.985 for `oaselfull`. `oafull` returns its recorded value (seed 11001).

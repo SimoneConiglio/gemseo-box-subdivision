@@ -31,7 +31,10 @@ box at a time), ``smtint``, ``smtgower``, ``smtehh`` (SMT with ordered integers,
 Gower distance, or the exponential hypersphere kernel reduced by partial least
 squares; with a final ``0``, the search of SMT for the next box). In the loop of the package: ``gp`` (the surrogate master),
 ``randomtr`` (a random box of the trust region), ``oa`` (the outer approximation); ``gpfull`` and
-``oafull`` ignore the tolerances of GEMSEO and the stall that end it early.
+``oafull`` ignore the tolerances of GEMSEO and the stall that end it early. ``oalsqfull``
+and ``oaselfull`` are ``oafull`` with the slopes corrected along the differences of the
+boxes, instead of the Hamming correction: by the least squares of the master, or by the
+equalities on a selection of the boxes (``adaptive_correction = "selection"``).
 
 Usage:
     python -m benchmarks.master_solvers <solver> <problem> <dimension> <seed>
@@ -325,7 +328,23 @@ SOLVERS = {f.__name__: f for f in (uniform, gpseq, nomad, rbfopt, casmopolitan, 
 for kernel in ("int", "gower", "ehh"):
     SOLVERS["smt" + kernel] = _smt(kernel, False)
     SOLVERS["smt" + kernel + "0"] = _smt(kernel, True)
-PACKAGE = ("gp", "gpfull", "randomtr", "oa", "oafull")
+PACKAGE = ("gp", "gpfull", "randomtr", "oa", "oafull", "oalsqfull", "oaselfull")
+
+
+def correct_along_differences(selection):
+    """Correct the slopes along the differences of the boxes, as before Hamming."""
+    from gemseo_box_subdivision import _secant_fix as fix
+
+    correction, corrected = fix.correction, fix.corrected_slopes
+    INFO["corrections"] = 0
+
+    def new_corrected(alpha, slopes, values, margin, master_slopes=None, mode="selection"):
+        assert mode == "selection" and master_slopes is not None
+        INFO["corrections"] += 1
+        return corrected(alpha, slopes, values, margin, master_slopes) if selection else master_slopes
+
+    fix.correction = lambda mode: correction("selection")
+    fix.corrected_slopes = new_corrected
 
 
 def ignore_tolerances():
@@ -419,6 +438,8 @@ def main(solver, prob, dim, seed):
         sm.install_design(COVERS)
         if solver in ("gp", "gpfull"):
             sm.install("gp", "cut", 3.0)
+        if solver in ("oalsqfull", "oaselfull"):
+            correct_along_differences(solver == "oaselfull")
         if solver.endswith("full"):
             ignore_tolerances()
         if solver == "randomtr":
