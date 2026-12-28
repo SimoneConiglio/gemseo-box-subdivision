@@ -39,7 +39,7 @@
   <link rel=preload as=script href="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../../_static/documentation_options.js?v=9628479d"></script>
+    <script src="../../_static/documentation_options.js?v=73367000"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -499,6 +499,9 @@
 
 <span class="sd">    Returns:</span>
 <span class="sd">        The solved boxes, in the order the master visited them.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        ValueError: When boxes were solved without computing any sensitivity.</span>
 <span class="sd">    """</span>
     <span class="n">name</span> <span class="o">=</span> <span class="n">objective_name</span> <span class="ow">or</span> <span class="n">problem</span><span class="o">.</span><span class="n">objective</span><span class="o">.</span><span class="n">name</span>
     <span class="n">solved</span> <span class="o">=</span> <span class="p">[]</span>
@@ -513,6 +516,13 @@
                     <span class="n">asarray</span><span class="p">(</span><span class="n">sensitivity</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span>
                 <span class="p">)</span>
             <span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">solved</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span><span class="n">name</span> <span class="ow">in</span> <span class="n">values</span> <span class="k">for</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">problem</span><span class="o">.</span><span class="n">database</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="s2">"The sensitivities of the boxes were not computed; with the surrogate "</span>
+            <span class="s2">"master, set compute_sensitivities=True."</span>
+        <span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="n">solved</span></div>
 

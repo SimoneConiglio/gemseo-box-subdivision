@@ -13,6 +13,7 @@
       MASTER_ALGO_NAME
       N_PARALLEL_POINTS
       SUB_PROBLEM_ALGO_NAME
+      NO_TOLERANCE_WINDOW
    
    .. rubric:: Functions
 
@@ -27,5 +28,6 @@
    
       BaseBoxSubdivisionSettings
       BoxSubdivisionSettings
+      SurrogateBoxSubdivisionSettings
       SweptBoxSubdivisionSettings
    

@@ -40,7 +40,7 @@
   <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../_static/documentation_options.js?v=9628479d"></script>
+    <script src="../_static/documentation_options.js?v=73367000"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -575,8 +575,11 @@ objective of the problem.</p></li>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>The solved boxes, in the order the master visited them.</p>
 </dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>list[<a class="reference internal" href="#gemseo_box_subdivision.hierarchy.SolvedBox" title="gemseo_box_subdivision.hierarchy.SolvedBox"><em>SolvedBox</em></a>]</p>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – When boxes were solved without computing any sensitivity.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>list[<a class="reference internal" href="#gemseo_box_subdivision.hierarchy.SolvedBox" title="gemseo_box_subdivision.hierarchy.SolvedBox"><em>SolvedBox</em></a>]</p>
 </dd>
 </dl>
 </dd></dl>

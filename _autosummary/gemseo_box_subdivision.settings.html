@@ -40,7 +40,7 @@
   <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../_static/documentation_options.js?v=9628479d"></script>
+    <script src="../_static/documentation_options.js?v=73367000"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -483,6 +483,9 @@ have is refused when the settings are built rather than when the run starts.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="#gemseo_box_subdivision.settings.SUB_PROBLEM_ALGO_NAME" title="gemseo_box_subdivision.settings.SUB_PROBLEM_ALGO_NAME"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SUB_PROBLEM_ALGO_NAME</span></code></a></p></td>
 <td><p>The default algorithm solving each sub-problem inside its box.</p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#gemseo_box_subdivision.settings.NO_TOLERANCE_WINDOW" title="gemseo_box_subdivision.settings.NO_TOLERANCE_WINDOW"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NO_TOLERANCE_WINDOW</span></code></a></p></td>
+<td><p>A number of last points no run reaches, which disables the tolerances on them.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -507,7 +510,10 @@ have is refused when the settings are built rather than when the run starts.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#gemseo_box_subdivision.settings.BoxSubdivisionSettings" title="gemseo_box_subdivision.settings.BoxSubdivisionSettings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BoxSubdivisionSettings</span></code></a>(*[, mechanism, ...])</p></td>
 <td><p>The settings of a box-subdivision run, with the master you name.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings" title="gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SweptBoxSubdivisionSettings</span></code></a>(*[, mechanism, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings" title="gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SurrogateBoxSubdivisionSettings</span></code></a>(*[, ...])</p></td>
+<td><p>The settings of a run whose master learns the values of the boxes.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings" title="gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SweptBoxSubdivisionSettings</span></code></a>(*[, mechanism, ...])</p></td>
 <td><p>The settings of a run that <strong>sweeps</strong> the convexity instead of choosing it.</p></td>
 </tr>
 </tbody>
@@ -560,6 +566,12 @@ counts are this one number rather than two that can disagree.</p>
 <p>A box is a continuous problem with bounds, and every result reported was measured
 with SLSQP over it. A derivative-free solver is a legitimate choice for an
 objective whose gradient is unavailable or noisy, but nothing here measures one.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="gemseo_box_subdivision.settings.NO_TOLERANCE_WINDOW">
+<span class="sig-prename descclassname"><span class="pre">gemseo_box_subdivision.settings.</span></span><span class="sig-name descname"><span class="pre">NO_TOLERANCE_WINDOW</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1000000000</span></span><a class="headerlink" href="#gemseo_box_subdivision.settings.NO_TOLERANCE_WINDOW" title="Link to this definition">#</a></dt>
+<dd><p>A number of last points no run reaches, which disables the tolerances on them.</p>
 </dd></dl>
 
 <dl class="py class">
@@ -1304,6 +1316,161 @@ distance counts something other than design variables.</p>
 
 </dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py" id="gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">gemseo_box_subdivision.settings.</span></span><span class="sig-name descname"><span class="pre">SurrogateBoxSubdivisionSettings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mechanism</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'adaptive'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">adaptive_correction</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'hamming'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stall_before_shrink</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">6</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stall_before_stop</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1000000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trust_region_radius</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trust_region_metric</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'hamming'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trust_region_anchor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'incumbent'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trust_region_schedule</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'fixed'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_parallel_points</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_iter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">35</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sub_problem_max_iter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tolerance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0001</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sub_problem_algo_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'SLSQP'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sub_problem_algo_settings</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_initial_covers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_confidence_weight</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">compute_sensitivities</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/gemseo_box_subdivision/settings.html#SurrogateBoxSubdivisionSettings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings" title="gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseBoxSubdivisionSettings</span></code></a></p>
+<p>The settings of a run whose master learns the values of the boxes.</p>
+<p>The master fits a Gaussian process to the values of the boxes solved, over
+their interval indices, and solves next the boxes minimizing its lower
+confidence bound; see <code class="xref py py-mod docutils literal notranslate"><span class="pre">_surrogate_master</span></code>. No
+quantity in the units of the objective has to be chosen, and neither the
+slopes of the values nor a trust region is used, so that the settings of the
+outer approximation do not apply and are refused.</p>
+<p>A run stops after <a class="reference internal" href="#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.max_iter" title="gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.max_iter"><code class="xref py py-attr docutils literal notranslate"><span class="pre">max_iter</span></code></a> iterations, or once every box is solved.
+An iteration solves <a class="reference internal" href="#gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings.n_parallel_points" title="gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings.n_parallel_points"><code class="xref py py-attr docutils literal notranslate"><span class="pre">n_parallel_points</span></code></a> boxes, the first one solving
+the initial boxes instead.</p>
+<p>Boxes without feasible design are not supported: a constraint declared with
+<code class="docutils literal notranslate"><span class="pre">main_level=True</span></code> requires the outer approximation, that is
+<a class="reference internal" href="#gemseo_box_subdivision.settings.BoxSubdivisionSettings" title="gemseo_box_subdivision.settings.BoxSubdivisionSettings"><code class="xref py py-class docutils literal notranslate"><span class="pre">BoxSubdivisionSettings</span></code></a> or <a class="reference internal" href="#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings" title="gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings"><code class="xref py py-class docutils literal notranslate"><span class="pre">SweptBoxSubdivisionSettings</span></code></a>.
+So does the multi-resolution encoding, whose digits are not ordered.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>mechanism</strong> (<em>str</em>)</p></li>
+<li><p><strong>adaptive_correction</strong> (<em>str</em>)</p></li>
+<li><p><strong>stall_before_shrink</strong> (<em>int</em>)</p></li>
+<li><p><strong>stall_before_stop</strong> (<em>int</em>)</p></li>
+<li><p><strong>trust_region_radius</strong> (<em>float</em>)</p></li>
+<li><p><strong>trust_region_metric</strong> (<em>str</em>)</p></li>
+<li><p><strong>trust_region_anchor</strong> (<em>str</em>)</p></li>
+<li><p><strong>trust_region_schedule</strong> (<em>str</em>)</p></li>
+<li><p><strong>n_parallel_points</strong> (<em>int</em>)</p></li>
+<li><p><strong>max_iter</strong> (<em>int</em>)</p></li>
+<li><p><strong>sub_problem_max_iter</strong> (<em>int</em>)</p></li>
+<li><p><strong>tolerance</strong> (<em>float</em>)</p></li>
+<li><p><strong>sub_problem_algo_name</strong> (<em>str</em>)</p></li>
+<li><p><strong>sub_problem_algo_settings</strong> (<em>Mapping</em><em>[</em><em>str</em><em>, </em><em>Any</em><em>]</em>)</p></li>
+<li><p><strong>n_initial_covers</strong> (<em>int</em>)</p></li>
+<li><p><strong>max_confidence_weight</strong> (<em>float</em>)</p></li>
+<li><p><strong>compute_sensitivities</strong> (<em>bool</em>)</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.max_iter">
+<span class="sig-name descname"><span class="pre">max_iter</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">35</span></span><a class="headerlink" href="#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.max_iter" title="Link to this definition">#</a></dt>
+<dd><p>The number of iterations of the master.</p>
+<p>With the default settings, this solves about 150 boxes, the number the
+benchmark solves in ten and twenty variables.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.sub_problem_max_iter">
+<span class="sig-name descname"><span class="pre">sub_problem_max_iter</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">10</span></span><a class="headerlink" href="#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.sub_problem_max_iter" title="Link to this definition">#</a></dt>
+<dd><p>The number of iterations of each sub-problem.</p>
+<p>The boxes only have to be compared, so that a few iterations are enough; the
+best design is then improved by a local optimization over the whole design
+space, see <a class="reference internal" href="gemseo_box_subdivision.scenario.html#gemseo_box_subdivision.scenario.BoxSubdivisionScenario.get_best_design" title="gemseo_box_subdivision.scenario.BoxSubdivisionScenario.get_best_design"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BoxSubdivisionScenario.get_best_design()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.stall_before_stop">
+<span class="sig-name descname"><span class="pre">stall_before_stop</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1000000</span></span><a class="headerlink" href="#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.stall_before_stop" title="Link to this definition">#</a></dt>
+<dd><p>The iterations without improvement after which the master stops.</p>
+<p>The default never stops the run before <a class="reference internal" href="#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.max_iter" title="gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.max_iter"><code class="xref py py-attr docutils literal notranslate"><span class="pre">max_iter</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.n_initial_covers">
+<span class="sig-name descname"><span class="pre">n_initial_covers</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></span><a class="headerlink" href="#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.n_initial_covers" title="Link to this definition">#</a></dt>
+<dd><p>The number of covers of the intervals by the initial boxes.</p>
+<p>With ten intervals per component, a cover is made of ten boxes visiting each
+interval of each component once.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.max_confidence_weight">
+<span class="sig-name descname"><span class="pre">max_confidence_weight</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3.0</span></span><a class="headerlink" href="#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.max_confidence_weight" title="Link to this definition">#</a></dt>
+<dd><p>The largest weight of the standard deviation in the confidence bound.</p>
+<p>The weights of the probes of an iteration are spread from zero, for the first
+one, to this value, for the last one.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.compute_sensitivities">
+<span class="sig-name descname"><span class="pre">compute_sensitivities</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></span><a class="headerlink" href="#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.compute_sensitivities" title="Link to this definition">#</a></dt>
+<dd><p>Whether to compute the sensitivity of the value of each box solved.</p>
+<p>The surrogate does not use it, and it costs a gradient per box. It is needed
+by <a class="reference internal" href="gemseo_box_subdivision.hierarchy.html#gemseo_box_subdivision.hierarchy.read_solved_boxes" title="gemseo_box_subdivision.hierarchy.read_solved_boxes"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_solved_boxes()</span></code></a>, for the hierarchical subdivision.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.master_algo_name">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">master_algo_name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.master_algo_name" title="Link to this definition">#</a></dt>
+<dd><p>The name of the algorithm solving the master problem.</p>
+<p>The surrogate replaces the choice of the boxes in the loop of the outer
+approximation, so that this names the algorithm providing the loop.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.convexity_value">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">convexity_value</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.convexity_value" title="Link to this definition">#</a></dt>
+<dd><p>the master has none.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The value of the convexity setting</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.drive_the_master">
+<span class="sig-name descname"><span class="pre">drive_the_master</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/gemseo_box_subdivision/settings.html#SurrogateBoxSubdivisionSettings.drive_the_master"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.drive_the_master" title="Link to this definition">#</a></dt>
+<dd><p>Choose the boxes with the surrogate.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Yields<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Nothing.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>Iterator[None]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.master_settings_the_run_needs">
+<span class="sig-name descname"><span class="pre">master_settings_the_run_needs</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/gemseo_box_subdivision/settings.html#SurrogateBoxSubdivisionSettings.master_settings_the_run_needs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.master_settings_the_run_needs" title="Link to this definition">#</a></dt>
+<dd><p>Return what the loop of the master needs whatever a caller overrides.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The settings a caller configuring the master does not override.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict[str, <em>Any</em>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.to_master_settings">
+<span class="sig-name descname"><span class="pre">to_master_settings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">radius</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/gemseo_box_subdivision/settings.html#SurrogateBoxSubdivisionSettings.to_master_settings"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.to_master_settings" title="Link to this definition">#</a></dt>
+<dd><p>Return the settings of the master problem.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>radius</strong> (<em>int</em><em> | </em><em>None</em>) – Ignored, there is no trust region.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The settings of the master problem.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict[str, <em>Any</em>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
 </section>
 
 
@@ -1358,6 +1525,7 @@ distance counts something other than design variables.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.MASTER_ALGO_NAME"><code class="docutils literal notranslate"><span class="pre">MASTER_ALGO_NAME</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.N_PARALLEL_POINTS"><code class="docutils literal notranslate"><span class="pre">N_PARALLEL_POINTS</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.SUB_PROBLEM_ALGO_NAME"><code class="docutils literal notranslate"><span class="pre">SUB_PROBLEM_ALGO_NAME</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.NO_TOLERANCE_WINDOW"><code class="docutils literal notranslate"><span class="pre">NO_TOLERANCE_WINDOW</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings"><code class="docutils literal notranslate"><span class="pre">BaseBoxSubdivisionSettings</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings.MECHANISMS"><code class="docutils literal notranslate"><span class="pre">BaseBoxSubdivisionSettings.MECHANISMS</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings.TRUST_REGION_METRICS"><code class="docutils literal notranslate"><span class="pre">BaseBoxSubdivisionSettings.TRUST_REGION_METRICS</span></code></a></li>
@@ -1415,6 +1583,20 @@ distance counts something other than design variables.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings.master_settings_the_run_needs"><code class="docutils literal notranslate"><span class="pre">SweptBoxSubdivisionSettings.master_settings_the_run_needs()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings.create_sweep"><code class="docutils literal notranslate"><span class="pre">SweptBoxSubdivisionSettings.create_sweep()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings.to_master_settings"><code class="docutils literal notranslate"><span class="pre">SweptBoxSubdivisionSettings.to_master_settings()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings"><code class="docutils literal notranslate"><span class="pre">SurrogateBoxSubdivisionSettings</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.max_iter"><code class="docutils literal notranslate"><span class="pre">SurrogateBoxSubdivisionSettings.max_iter</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.sub_problem_max_iter"><code class="docutils literal notranslate"><span class="pre">SurrogateBoxSubdivisionSettings.sub_problem_max_iter</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.stall_before_stop"><code class="docutils literal notranslate"><span class="pre">SurrogateBoxSubdivisionSettings.stall_before_stop</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.n_initial_covers"><code class="docutils literal notranslate"><span class="pre">SurrogateBoxSubdivisionSettings.n_initial_covers</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.max_confidence_weight"><code class="docutils literal notranslate"><span class="pre">SurrogateBoxSubdivisionSettings.max_confidence_weight</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.compute_sensitivities"><code class="docutils literal notranslate"><span class="pre">SurrogateBoxSubdivisionSettings.compute_sensitivities</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.master_algo_name"><code class="docutils literal notranslate"><span class="pre">SurrogateBoxSubdivisionSettings.master_algo_name</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.convexity_value"><code class="docutils literal notranslate"><span class="pre">SurrogateBoxSubdivisionSettings.convexity_value</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.drive_the_master"><code class="docutils literal notranslate"><span class="pre">SurrogateBoxSubdivisionSettings.drive_the_master()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.master_settings_the_run_needs"><code class="docutils literal notranslate"><span class="pre">SurrogateBoxSubdivisionSettings.master_settings_the_run_needs()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.to_master_settings"><code class="docutils literal notranslate"><span class="pre">SurrogateBoxSubdivisionSettings.to_master_settings()</span></code></a></li>
 </ul>
 </li>
 </ul>

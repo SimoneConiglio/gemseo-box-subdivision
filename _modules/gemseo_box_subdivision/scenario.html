@@ -39,7 +39,7 @@
   <link rel=preload as=script href="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../../_static/documentation_options.js?v=9628479d"></script>
+    <script src="../../_static/documentation_options.js?v=73367000"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -434,6 +434,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">logging</span><span class="w"> </span><span class="kn">import</span> <span class="n">getLogger</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">MappingProxyType</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
@@ -441,6 +442,10 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">gemseo.core.chains.chain</span><span class="w"> </span><span class="kn">import</span> <span class="n">MDOChain</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gemseo.scenarios.mdo_scenario</span><span class="w"> </span><span class="kn">import</span> <span class="n">MDOScenario</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gemseo.settings.formulations</span><span class="w"> </span><span class="kn">import</span> <span class="n">DisciplinaryOpt_Settings</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gemseo_bilevel_outer_approximation.disciplines.scenario_adapters.mdo_scenario_adapter_benders</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>  <span class="c1"># noqa: E501</span>
+    <span class="n">MDOScenarioAdapterBenders</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">atleast_1d</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">gemseo_box_subdivision</span><span class="w"> </span><span class="kn">import</span> <span class="n">_secant_fix</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gemseo_box_subdivision._master_fixes</span><span class="w"> </span><span class="kn">import</span> <span class="n">master_fixes</span>
@@ -461,6 +466,7 @@
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gemseo_box_subdivision.settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseBoxSubdivisionSettings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gemseo_box_subdivision.settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">BoxSubdivisionSettings</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gemseo_box_subdivision.settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">SurrogateBoxSubdivisionSettings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gemseo_box_subdivision.subdivisions.box</span><span class="w"> </span><span class="kn">import</span> <span class="n">BoxSubdivision</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gemseo_box_subdivision.subdivisions.multi_resolution</span><span class="w"> </span><span class="kn">import</span> <span class="n">MultiResolution</span>
 
@@ -471,10 +477,9 @@
 
     <span class="kn">from</span><span class="w"> </span><span class="nn">gemseo.algos.design_space</span><span class="w"> </span><span class="kn">import</span> <span class="n">DesignSpace</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">gemseo.core.discipline</span><span class="w"> </span><span class="kn">import</span> <span class="n">Discipline</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">gemseo_bilevel_outer_approximation.disciplines.scenario_adapters.mdo_scenario_adapter_benders</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>  <span class="c1"># noqa: E501</span>
-        <span class="n">MDOScenarioAdapterBenders</span><span class="p">,</span>
-    <span class="p">)</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">ndarray</span>
+
+<span class="n">LOGGER</span> <span class="o">=</span> <span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
 <span class="n">FORMULATIONS</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"normalized"</span><span class="p">,</span> <span class="s2">"constraint"</span><span class="p">)</span>
 <span class="sd">"""The two ways of confining a sub-problem to its box."""</span>
@@ -572,14 +577,16 @@
 <span class="sd">                weigh every subdivision alike, so that the distance is the</span>
 <span class="sd">                number of components a candidate changes. This is the metric the</span>
 <span class="sd">                measurements support; the alternative exists to be swept.</span>
-<span class="sd">            settings: The settings of the run, either</span>
-<span class="sd">                :class:`.BoxSubdivisionSettings`, which names the master and the</span>
-<span class="sd">                sub-problem solver and calibrates the convexity, or</span>
-<span class="sd">                :class:`.SweptBoxSubdivisionSettings`, which sweeps the convexity</span>
-<span class="sd">                instead of asking for a value and drives the master implementing</span>
-<span class="sd">                it. If ``None``, use the defaults of</span>
-<span class="sd">                :class:`.BoxSubdivisionSettings`, whose convexity margin only</span>
-<span class="sd">                suits an objective of the scale of the benchmark.</span>
+<span class="sd">            settings: The settings of the run, which select the master:</span>
+<span class="sd">                :class:`.SurrogateBoxSubdivisionSettings` for the surrogate of the</span>
+<span class="sd">                values of the boxes, :class:`.BoxSubdivisionSettings` for the</span>
+<span class="sd">                outer approximation with a given convexity, or</span>
+<span class="sd">                :class:`.SweptBoxSubdivisionSettings` for the outer approximation</span>
+<span class="sd">                with a swept convexity. If ``None``, use the defaults of</span>
+<span class="sd">                :class:`.SurrogateBoxSubdivisionSettings`, or those of</span>
+<span class="sd">                :class:`.BoxSubdivisionSettings` where the surrogate does not</span>
+<span class="sd">                apply: with several levels, with weights, or with a constraint</span>
+<span class="sd">                declared with ``main_level=True``.</span>
 <span class="sd">            scenario_adapter_cls: The adapter running the sub-problem of a box,</span>
 <span class="sd">                which is where its **starting point** is decided. If ``None``,</span>
 <span class="sd">                start each sub-problem at the center of its box, which is the</span>
@@ -593,9 +600,28 @@
 <span class="sd">        Raises:</span>
 <span class="sd">            ValueError: When the formulation is unknown, or when the</span>
 <span class="sd">                multi-resolution encoding is asked for together with the</span>
-<span class="sd">                constraint formulation, which it does not support.</span>
+<span class="sd">                constraint formulation or the surrogate master, which it does</span>
+<span class="sd">                not support.</span>
 <span class="sd">        """</span>  <span class="c1"># noqa: D205, D212</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">box_settings</span> <span class="o">=</span> <span class="n">settings</span> <span class="ow">or</span> <span class="n">BoxSubdivisionSettings</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__has_default_settings</span> <span class="o">=</span> <span class="n">settings</span> <span class="ow">is</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">settings</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="c1"># The surrogate needs ordered intervals, and has no trust region for</span>
+            <span class="c1"># the weights to measure.</span>
+            <span class="n">settings</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">BoxSubdivisionSettings</span><span class="p">()</span>
+                <span class="k">if</span> <span class="n">levels</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">weights</span>
+                <span class="k">else</span> <span class="n">SurrogateBoxSubdivisionSettings</span><span class="p">()</span>
+            <span class="p">)</span>
+        <span class="k">elif</span> <span class="n">levels</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">settings</span><span class="p">,</span> <span class="n">SurrogateBoxSubdivisionSettings</span><span class="p">):</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"The surrogate master does not support the multi-resolution "</span>
+                <span class="s2">"encoding; use BoxSubdivisionSettings or "</span>
+                <span class="s2">"SweptBoxSubdivisionSettings."</span>
+            <span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">box_settings</span> <span class="o">=</span> <span class="n">settings</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">__original_design_space</span> <span class="o">=</span> <span class="n">design_space</span>
         <span class="c1"># The disciplines are collapsed into one chain, which would otherwise</span>
         <span class="c1"># ask an MDA for the derivatives of its couplings with respect to</span>
         <span class="c1"># themselves; inside a chain those couplings are internal.</span>
@@ -754,6 +780,85 @@
             <span class="p">),</span>
         <span class="p">)</span>
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">__check_the_surrogate_applies</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Leave a problem with infeasible boxes to the outer approximation.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            ValueError: When the surrogate master was asked for and a constraint</span>
+<span class="sd">                is declared at the main level.</span>
+<span class="sd">        """</span>
+        <span class="n">problem</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">formulation</span><span class="o">.</span><span class="n">optimization_problem</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">box_settings</span><span class="p">,</span> <span class="n">SurrogateBoxSubdivisionSettings</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="p">(</span>
+            <span class="nb">len</span><span class="p">(</span><span class="n">problem</span><span class="o">.</span><span class="n">constraints</span><span class="p">)</span>
+        <span class="p">):</span>
+            <span class="k">return</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">__has_default_settings</span><span class="p">:</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"The surrogate master does not support boxes without feasible "</span>
+                <span class="s2">"design, which 'main_level=True' declares; use "</span>
+                <span class="s2">"BoxSubdivisionSettings or SweptBoxSubdivisionSettings."</span>
+            <span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+        <span class="n">LOGGER</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
+            <span class="s2">"A constraint is declared at the main level: the master is the outer "</span>
+            <span class="s2">"approximation, with the default BoxSubdivisionSettings."</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">box_settings</span> <span class="o">=</span> <span class="n">BoxSubdivisionSettings</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">formulation</span><span class="o">.</span><span class="n">sub_problem_scenario_adapter</span><span class="o">.</span><span class="n">scenario</span><span class="o">.</span><span class="n">set_algorithm</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">box_settings</span><span class="o">.</span><span class="n">create_sub_problem_settings_model</span><span class="p">()</span>
+        <span class="p">)</span>
+
+<div class="viewcode-block" id="BoxSubdivisionScenario.get_best_design">
+<a class="viewcode-back" href="../../_autosummary/gemseo_box_subdivision.scenario.html#gemseo_box_subdivision.scenario.BoxSubdivisionScenario.get_best_design">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_best_design</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">ndarray</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Return the best design found, in the variables of the original problem.</span>
+
+<span class="sd">        It is the best result of the sub-problems, a starting point for a local</span>
+<span class="sd">        optimization over the whole design space.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            The value of each design variable.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            ValueError: When the scenario has not found any feasible design.</span>
+<span class="sd">        """</span>
+        <span class="n">problem</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">formulation</span><span class="o">.</span><span class="n">optimization_problem</span>
+        <span class="n">name</span> <span class="o">=</span> <span class="n">problem</span><span class="o">.</span><span class="n">objective</span><span class="o">.</span><span class="n">name</span>
+        <span class="n">best</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">for</span> <span class="n">one_hot</span><span class="p">,</span> <span class="n">outputs</span> <span class="ow">in</span> <span class="n">problem</span><span class="o">.</span><span class="n">database</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="p">(</span>
+                <span class="n">name</span> <span class="ow">in</span> <span class="n">outputs</span>
+                <span class="ow">and</span> <span class="n">problem</span><span class="o">.</span><span class="n">constraints</span><span class="o">.</span><span class="n">is_point_feasible</span><span class="p">(</span><span class="n">outputs</span><span class="p">)</span>
+                <span class="ow">and</span> <span class="p">(</span><span class="n">best</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">outputs</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">best</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="n">name</span><span class="p">])</span>
+            <span class="p">):</span>
+                <span class="n">best</span> <span class="o">=</span> <span class="n">one_hot</span><span class="p">,</span> <span class="n">outputs</span>
+
+        <span class="k">if</span> <span class="n">best</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="s2">"The scenario has not found any feasible design."</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+        <span class="n">one_hot</span><span class="p">,</span> <span class="n">outputs</span> <span class="o">=</span> <span class="n">best</span>
+        <span class="n">sub_problem</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">formulation</span><span class="o">.</span><span class="n">sub_problem_scenario_adapter</span><span class="o">.</span><span class="n">scenario</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="o">**</span><span class="n">problem</span><span class="o">.</span><span class="n">design_space</span><span class="o">.</span><span class="n">convert_array_to_dict</span><span class="p">(</span><span class="n">one_hot</span><span class="o">.</span><span class="n">unwrap</span><span class="p">()),</span>
+            <span class="o">**</span><span class="n">sub_problem</span><span class="o">.</span><span class="n">formulation</span><span class="o">.</span><span class="n">design_space</span><span class="o">.</span><span class="n">convert_array_to_dict</span><span class="p">(</span>
+                <span class="n">atleast_1d</span><span class="p">(</span><span class="n">outputs</span><span class="p">[</span><span class="n">MDOScenarioAdapterBenders</span><span class="o">.</span><span class="n">X_OPT_NAME</span><span class="p">])</span>
+            <span class="p">),</span>
+        <span class="p">}</span>
+        <span class="n">names</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">__original_design_space</span><span class="o">.</span><span class="n">variable_names</span>
+        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">variable_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">data</span> <span class="k">for</span> <span class="n">variable_name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">):</span>
+            <span class="n">mapping</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">MultiResolutionMapping</span>
+                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">subdivision</span><span class="p">,</span> <span class="n">MultiResolution</span><span class="p">)</span>
+                <span class="k">else</span> <span class="n">BoxMapping</span>
+            <span class="p">)(</span><span class="bp">self</span><span class="o">.</span><span class="n">subdivision</span><span class="p">)</span>
+            <span class="n">data</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">mapping</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">data</span><span class="p">))</span>
+
+        <span class="k">return</span> <span class="p">{</span><span class="n">variable_name</span><span class="p">:</span> <span class="n">data</span><span class="p">[</span><span class="n">variable_name</span><span class="p">]</span> <span class="k">for</span> <span class="n">variable_name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">}</span></div>
+
+
 <div class="viewcode-block" id="BoxSubdivisionScenario.execute">
 <a class="viewcode-back" href="../../_autosummary/gemseo_box_subdivision.scenario.html#gemseo_box_subdivision.scenario.BoxSubdivisionScenario.execute">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">execute</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">algo_settings_model</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">algo_settings</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -807,6 +912,7 @@
             <span class="p">)</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
 
+        <span class="bp">self</span><span class="o">.</span><span class="n">__check_the_surrogate_applies</span><span class="p">()</span>
         <span class="k">with</span> <span class="p">(</span>
             <span class="n">master_fixes</span><span class="p">(),</span>
             <span class="n">_secant_fix</span><span class="o">.</span><span class="n">correction</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">box_settings</span><span class="o">.</span><span class="n">adaptive_correction</span><span class="p">),</span>

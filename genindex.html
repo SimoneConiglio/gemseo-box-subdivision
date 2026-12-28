@@ -39,7 +39,7 @@
   <link rel=preload as=script href="_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="_static/documentation_options.js?v=9628479d"></script>
+    <script src="_static/documentation_options.js?v=73367000"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -448,6 +448,8 @@
       </ul></li>
       <li><a href="_autosummary/gemseo_box_subdivision.hierarchy.html#gemseo_box_subdivision.hierarchy.compute_cut_model">compute_cut_model() (in module gemseo_box_subdivision.hierarchy)</a>
 </li>
+      <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.compute_sensitivities">compute_sensitivities (gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings attribute)</a>
+</li>
       <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.BoxSubdivisionSettings.convexification_constant">convexification_constant (gemseo_box_subdivision.settings.BoxSubdivisionSettings attribute)</a>
 </li>
       <li><a href="_autosummary/gemseo_box_subdivision.convexity_sweep.html#gemseo_box_subdivision.convexity_sweep.convexity_ladder">convexity_ladder() (in module gemseo_box_subdivision.convexity_sweep)</a>
@@ -462,6 +464,8 @@
 
       <ul>
         <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.BoxSubdivisionSettings.convexity_value">(gemseo_box_subdivision.settings.BoxSubdivisionSettings property)</a>
+</li>
+        <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.convexity_value">(gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings property)</a>
 </li>
         <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings.convexity_value">(gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings property)</a>
 </li>
@@ -513,6 +517,8 @@
       <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings.drive_the_master">drive_the_master() (gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings method)</a>
 
       <ul>
+        <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.drive_the_master">(gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings method)</a>
+</li>
         <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings.drive_the_master">(gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings method)</a>
 </li>
       </ul></li>
@@ -627,6 +633,8 @@
         <li><a href="_autosummary/gemseo_box_subdivision.subdivisions.multi_resolution.html#module-gemseo_box_subdivision.subdivisions.multi_resolution">module</a>
 </li>
       </ul></li>
+      <li><a href="_autosummary/gemseo_box_subdivision.scenario.html#gemseo_box_subdivision.scenario.BoxSubdivisionScenario.get_best_design">get_best_design() (gemseo_box_subdivision.scenario.BoxSubdivisionScenario method)</a>
+</li>
       <li><a href="_autosummary/gemseo_box_subdivision.subdivisions.multi_resolution.html#gemseo_box_subdivision.subdivisions.multi_resolution.MultiResolution.get_digit_values">get_digit_values() (gemseo_box_subdivision.subdivisions.multi_resolution.MultiResolution method)</a>
 </li>
       <li><a href="_autosummary/gemseo_box_subdivision.subdivisions.multi_resolution.html#gemseo_box_subdivision.subdivisions.multi_resolution.MultiResolution.get_level_name">get_level_name() (gemseo_box_subdivision.subdivisions.multi_resolution.MultiResolution method)</a>
@@ -682,6 +690,8 @@
       <ul>
         <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.BoxSubdivisionSettings.master_algo_name">(gemseo_box_subdivision.settings.BoxSubdivisionSettings attribute)</a>
 </li>
+        <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.master_algo_name">(gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings property)</a>
+</li>
         <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings.master_algo_name">(gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings property)</a>
 </li>
       </ul></li>
@@ -696,6 +706,8 @@
       <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings.master_settings_the_run_needs">master_settings_the_run_needs() (gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings method)</a>
 
       <ul>
+        <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.master_settings_the_run_needs">(gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings method)</a>
+</li>
         <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings.master_settings_the_run_needs">(gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings method)</a>
 </li>
       </ul></li>
@@ -705,22 +717,28 @@
 </li>
       <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings.master_time_limit">master_time_limit (gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings attribute)</a>
 </li>
-      <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings.max_iter">max_iter (gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings attribute)</a>
+      <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.max_confidence_weight">max_confidence_weight (gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings attribute)</a>
 </li>
+      <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings.max_iter">max_iter (gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings attribute)</a>
+
+      <ul>
+        <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.max_iter">(gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings attribute)</a>
+</li>
+      </ul></li>
       <li><a href="_autosummary/gemseo_box_subdivision.subdivisions.box.html#gemseo_box_subdivision.subdivisions.box.BoxSubdivision.max_step">max_step (gemseo_box_subdivision.subdivisions.box.BoxSubdivision property)</a>
 
       <ul>
         <li><a href="_autosummary/gemseo_box_subdivision.subdivisions.multi_resolution.html#gemseo_box_subdivision.subdivisions.multi_resolution.MultiResolution.max_step">(gemseo_box_subdivision.subdivisions.multi_resolution.MultiResolution property)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="_autosummary/gemseo_box_subdivision.convexity_sweep.html#gemseo_box_subdivision.convexity_sweep.ConvexitySweep.max_value">max_value (gemseo_box_subdivision.convexity_sweep.ConvexitySweep property)</a>
 
       <ul>
         <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings.max_value">(gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings attribute)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings.mechanism">mechanism (gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings attribute)</a>
 </li>
       <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings.MECHANISMS">MECHANISMS (gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings attribute)</a>
@@ -776,6 +794,8 @@
         <li><a href="_autosummary/gemseo_box_subdivision.subdivisions.multi_resolution.html#gemseo_box_subdivision.subdivisions.multi_resolution.MultiResolution.n_boxes">(gemseo_box_subdivision.subdivisions.multi_resolution.MultiResolution property)</a>
 </li>
       </ul></li>
+      <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.n_initial_covers">n_initial_covers (gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings attribute)</a>
+</li>
       <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings.n_parallel_points">n_parallel_points (gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings attribute)</a>
 </li>
   </ul></td>
@@ -785,6 +805,8 @@
       <li><a href="_autosummary/gemseo_box_subdivision.convexity_sweep.html#gemseo_box_subdivision.convexity_sweep.ConvexitySweep.n_points">n_points (gemseo_box_subdivision.convexity_sweep.ConvexitySweep property)</a>
 </li>
       <li><a href="_autosummary/gemseo_box_subdivision.subdivisions.box.html#gemseo_box_subdivision.subdivisions.box.BoxSubdivision.n_subdivisions">n_subdivisions (gemseo_box_subdivision.subdivisions.box.BoxSubdivision property)</a>
+</li>
+      <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.NO_TOLERANCE_WINDOW">NO_TOLERANCE_WINDOW (in module gemseo_box_subdivision.settings)</a>
 </li>
       <li><a href="_autosummary/gemseo_box_subdivision.disciplines.box_mapping.html#gemseo_box_subdivision.disciplines.box_mapping.BoxMapping.normalized_names">normalized_names (gemseo_box_subdivision.disciplines.box_mapping.BoxMapping property)</a>
 </li>
@@ -886,10 +908,14 @@
 </li>
       <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings.stall_before_shrink">stall_before_shrink (gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings attribute)</a>
 </li>
+      <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings.stall_before_stop">stall_before_stop (gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings attribute)</a>
+
+      <ul>
+        <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.stall_before_stop">(gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings attribute)</a>
+</li>
+      </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings.stall_before_stop">stall_before_stop (gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings attribute)</a>
-</li>
       <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings.sub_problem_algo_name">sub_problem_algo_name (gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings attribute)</a>
 </li>
       <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SUB_PROBLEM_ALGO_NAME">SUB_PROBLEM_ALGO_NAME (in module gemseo_box_subdivision.settings)</a>
@@ -897,8 +923,14 @@
       <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings.sub_problem_algo_settings">sub_problem_algo_settings (gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings attribute)</a>
 </li>
       <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings.sub_problem_max_iter">sub_problem_max_iter (gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings attribute)</a>
+
+      <ul>
+        <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.sub_problem_max_iter">(gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings attribute)</a>
 </li>
+      </ul></li>
       <li><a href="_autosummary/gemseo_box_subdivision.scenario.html#gemseo_box_subdivision.scenario.BoxSubdivisionScenario.subdivision">subdivision (gemseo_box_subdivision.scenario.BoxSubdivisionScenario attribute)</a>
+</li>
+      <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings">SurrogateBoxSubdivisionSettings (class in gemseo_box_subdivision.settings)</a>
 </li>
       <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings">SweptBoxSubdivisionSettings (class in gemseo_box_subdivision.settings)</a>
 </li>
@@ -912,6 +944,8 @@
 
       <ul>
         <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.BoxSubdivisionSettings.to_master_settings">(gemseo_box_subdivision.settings.BoxSubdivisionSettings method)</a>
+</li>
+        <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.to_master_settings">(gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings method)</a>
 </li>
         <li><a href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings.to_master_settings">(gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings method)</a>
 </li>

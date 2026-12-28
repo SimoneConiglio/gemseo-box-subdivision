@@ -40,7 +40,7 @@
   <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../_static/documentation_options.js?v=9628479d"></script>
+    <script src="../_static/documentation_options.js?v=73367000"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -549,6 +549,25 @@ asking for the <code class="docutils literal notranslate"><span class="pre">&quo
 <dd><p>The subdivision of the design space the scenario explores.</p>
 </dd></dl>
 
+<dl class="py method">
+<dt class="sig sig-object py" id="gemseo_box_subdivision.scenario.BoxSubdivisionScenario.get_best_design">
+<span class="sig-name descname"><span class="pre">get_best_design</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/gemseo_box_subdivision/scenario.html#BoxSubdivisionScenario.get_best_design"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gemseo_box_subdivision.scenario.BoxSubdivisionScenario.get_best_design" title="Link to this definition">#</a></dt>
+<dd><p>Return the best design found, in the variables of the original problem.</p>
+<p>It is the best result of the sub-problems, a starting point for a local
+optimization over the whole design space.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The value of each design variable.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – When the scenario has not found any feasible design.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict[str, ndarray]</p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py class">
 <dt class="sig sig-object py" id="gemseo_box_subdivision.scenario.BoxSubdivisionScenario.Settings">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">Settings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">algo_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">algo_settings</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#gemseo_box_subdivision.scenario.BoxSubdivisionScenario.Settings" title="Link to this definition">#</a></dt>
@@ -679,6 +698,7 @@ GEMSEO. The two are interchangeable.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.scenario.BoxSubdivisionScenario"><code class="docutils literal notranslate"><span class="pre">BoxSubdivisionScenario</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.scenario.BoxSubdivisionScenario.box_settings"><code class="docutils literal notranslate"><span class="pre">BoxSubdivisionScenario.box_settings</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.scenario.BoxSubdivisionScenario.subdivision"><code class="docutils literal notranslate"><span class="pre">BoxSubdivisionScenario.subdivision</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.scenario.BoxSubdivisionScenario.get_best_design"><code class="docutils literal notranslate"><span class="pre">BoxSubdivisionScenario.get_best_design()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.scenario.BoxSubdivisionScenario.Settings"><code class="docutils literal notranslate"><span class="pre">BoxSubdivisionScenario.Settings</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.scenario.BoxSubdivisionScenario.Settings.model_config"><code class="docutils literal notranslate"><span class="pre">BoxSubdivisionScenario.Settings.model_config</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#gemseo_box_subdivision.scenario.BoxSubdivisionScenario.Settings.algo_name"><code class="docutils literal notranslate"><span class="pre">BoxSubdivisionScenario.Settings.algo_name</span></code></a></li>

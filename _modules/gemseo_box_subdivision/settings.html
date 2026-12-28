@@ -39,7 +39,7 @@
   <link rel=preload as=script href="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../../_static/documentation_options.js?v=9628479d"></script>
+    <script src="../../_static/documentation_options.js?v=73367000"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -514,6 +514,10 @@
 <span class="sd">with SLSQP over it. A derivative-free solver is a legitimate choice for an</span>
 <span class="sd">objective whose gradient is unavailable or noisy, but nothing here measures one.</span>
 <span class="sd">"""</span>
+
+
+<span class="n">NO_TOLERANCE_WINDOW</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1_000_000_000</span>
+<span class="sd">"""A number of last points no run reaches, which disables the tolerances on them."""</span>
 
 
 <div class="viewcode-block" id="BaseBoxSubdivisionSettings">
@@ -1491,6 +1495,183 @@
             <span class="n">settings</span><span class="p">[</span><span class="s2">"convexity_sweep_max"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_value</span>
 
         <span class="k">return</span> <span class="n">settings</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="SurrogateBoxSubdivisionSettings">
+<a class="viewcode-back" href="../../_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">kw_only</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SurrogateBoxSubdivisionSettings</span><span class="p">(</span><span class="n">BaseBoxSubdivisionSettings</span><span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""The settings of a run whose master learns the values of the boxes.</span>
+
+<span class="sd">    The master fits a Gaussian process to the values of the boxes solved, over</span>
+<span class="sd">    their interval indices, and solves next the boxes minimizing its lower</span>
+<span class="sd">    confidence bound; see :mod:`~gemseo_box_subdivision._surrogate_master`. No</span>
+<span class="sd">    quantity in the units of the objective has to be chosen, and neither the</span>
+<span class="sd">    slopes of the values nor a trust region is used, so that the settings of the</span>
+<span class="sd">    outer approximation do not apply and are refused.</span>
+
+<span class="sd">    A run stops after :attr:`.max_iter` iterations, or once every box is solved.</span>
+<span class="sd">    An iteration solves :attr:`.n_parallel_points` boxes, the first one solving</span>
+<span class="sd">    the initial boxes instead.</span>
+
+<span class="sd">    Boxes without feasible design are not supported: a constraint declared with</span>
+<span class="sd">    ``main_level=True`` requires the outer approximation, that is</span>
+<span class="sd">    :class:`.BoxSubdivisionSettings` or :class:`.SweptBoxSubdivisionSettings`.</span>
+<span class="sd">    So does the multi-resolution encoding, whose digits are not ordered.</span>
+<span class="sd">    """</span>
+
+    <span class="n">max_iter</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">35</span>
+<span class="w">    </span><span class="sd">"""The number of iterations of the master.</span>
+
+<span class="sd">    With the default settings, this solves about 150 boxes, the number the</span>
+<span class="sd">    benchmark solves in ten and twenty variables.</span>
+<span class="sd">    """</span>
+
+    <span class="n">sub_problem_max_iter</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span>
+<span class="w">    </span><span class="sd">"""The number of iterations of each sub-problem.</span>
+
+<span class="sd">    The boxes only have to be compared, so that a few iterations are enough; the</span>
+<span class="sd">    best design is then improved by a local optimization over the whole design</span>
+<span class="sd">    space, see :meth:`.BoxSubdivisionScenario.get_best_design`.</span>
+<span class="sd">    """</span>
+
+    <span class="n">stall_before_stop</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1_000_000</span>
+<span class="w">    </span><span class="sd">"""The iterations without improvement after which the master stops.</span>
+
+<span class="sd">    The default never stops the run before :attr:`.max_iter`.</span>
+<span class="sd">    """</span>
+
+    <span class="n">n_initial_covers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">2</span>
+<span class="w">    </span><span class="sd">"""The number of covers of the intervals by the initial boxes.</span>
+
+<span class="sd">    With ten intervals per component, a cover is made of ten boxes visiting each</span>
+<span class="sd">    interval of each component once.</span>
+<span class="sd">    """</span>
+
+    <span class="n">max_confidence_weight</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">3.0</span>
+<span class="w">    </span><span class="sd">"""The largest weight of the standard deviation in the confidence bound.</span>
+
+<span class="sd">    The weights of the probes of an iteration are spread from zero, for the first</span>
+<span class="sd">    one, to this value, for the last one.</span>
+<span class="sd">    """</span>
+
+    <span class="n">compute_sensitivities</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="w">    </span><span class="sd">"""Whether to compute the sensitivity of the value of each box solved.</span>
+
+<span class="sd">    The surrogate does not use it, and it costs a gradient per box. It is needed</span>
+<span class="sd">    by :func:`.read_solved_boxes`, for the hierarchical subdivision.</span>
+<span class="sd">    """</span>
+
+    <span class="n">_UNUSED</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]]</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="s2">"mechanism"</span><span class="p">,</span>
+        <span class="s2">"adaptive_correction"</span><span class="p">,</span>
+        <span class="s2">"stall_before_shrink"</span><span class="p">,</span>
+        <span class="s2">"trust_region_radius"</span><span class="p">,</span>
+        <span class="s2">"trust_region_metric"</span><span class="p">,</span>
+        <span class="s2">"trust_region_anchor"</span><span class="p">,</span>
+        <span class="s2">"trust_region_schedule"</span><span class="p">,</span>
+        <span class="s2">"tolerance"</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="w">    </span><span class="sd">"""The settings of the outer approximation, which this master does not use."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Check the settings.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            ValueError: When a setting of the outer approximation is set, when</span>
+<span class="sd">                the number of covers is not positive, or when the weight is</span>
+<span class="sd">                negative.</span>
+<span class="sd">        """</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">__post_init__</span><span class="p">()</span>
+
+        <span class="n">defaults</span> <span class="o">=</span> <span class="p">{</span><span class="n">field</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">field</span><span class="o">.</span><span class="n">default</span> <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">(</span><span class="bp">self</span><span class="p">)}</span>
+        <span class="k">if</span> <span class="n">used</span> <span class="o">:=</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_UNUSED</span> <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span> <span class="o">!=</span> <span class="n">defaults</span><span class="p">[</span><span class="n">n</span><span class="p">]]:</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"The surrogate master does not use </span><span class="si">{</span><span class="n">used</span><span class="si">}</span><span class="s2">, which are settings of "</span>
+                <span class="s2">"the outer approximation; use BoxSubdivisionSettings or "</span>
+                <span class="s2">"SweptBoxSubdivisionSettings to set them."</span>
+            <span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_initial_covers</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"n_initial_covers must be positive; got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">n_initial_covers</span><span class="si">}</span><span class="s2">."</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_confidence_weight</span> <span class="o">&lt;</span> <span class="mf">0.0</span><span class="p">:</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"max_confidence_weight must not be negative; "</span>
+                <span class="sa">f</span><span class="s2">"got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">max_confidence_weight</span><span class="si">}</span><span class="s2">."</span>
+            <span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+        <span class="n">_check_settings_names</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">master_algo_name</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">to_master_settings</span><span class="p">(),</span> <span class="s2">"master problem"</span>
+        <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">master_algo_name</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The name of the algorithm solving the master problem.</span>
+
+<span class="sd">        The surrogate replaces the choice of the boxes in the loop of the outer</span>
+<span class="sd">        approximation, so that this names the algorithm providing the loop.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">MASTER_ALGO_NAME</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">convexity_value</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The value of the convexity setting: the master has none."""</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+<div class="viewcode-block" id="SurrogateBoxSubdivisionSettings.drive_the_master">
+<a class="viewcode-back" href="../../_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.drive_the_master">[docs]</a>
+    <span class="nd">@contextmanager</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">drive_the_master</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="kc">None</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Choose the boxes with the surrogate.</span>
+
+<span class="sd">        Yields:</span>
+<span class="sd">            Nothing.</span>
+<span class="sd">        """</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">gemseo_box_subdivision._surrogate_master</span><span class="w"> </span><span class="kn">import</span> <span class="n">surrogate_master</span>  <span class="c1"># noqa: PLC0415</span>
+
+        <span class="k">with</span> <span class="n">surrogate_master</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_initial_covers</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_confidence_weight</span><span class="p">):</span>
+            <span class="k">yield</span></div>
+
+
+<div class="viewcode-block" id="SurrogateBoxSubdivisionSettings.master_settings_the_run_needs">
+<a class="viewcode-back" href="../../_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.master_settings_the_run_needs">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">master_settings_the_run_needs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Return what the loop of the master needs whatever a caller overrides.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            The settings a caller configuring the master does not override.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s2">"gradient_free"</span><span class="p">:</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">compute_sensitivities</span><span class="p">,</span>
+            <span class="c1"># Boxes of close values are no sign of convergence: this disables the</span>
+            <span class="c1"># tolerances of GEMSEO on the last points of the master.</span>
+            <span class="s2">"stop_crit_n_x"</span><span class="p">:</span> <span class="n">NO_TOLERANCE_WINDOW</span><span class="p">,</span>
+        <span class="p">}</span></div>
+
+
+<div class="viewcode-block" id="SurrogateBoxSubdivisionSettings.to_master_settings">
+<a class="viewcode-back" href="../../_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings.to_master_settings">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">to_master_settings</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">radius</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>  <span class="c1"># noqa: ARG002</span>
+<span class="w">        </span><span class="sd">"""Return the settings of the master problem.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            radius: Ignored, there is no trust region.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            The settings of the master problem.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s2">"max_iter"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_iter</span><span class="p">,</span>
+            <span class="s2">"number_of_parallel_points"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_parallel_points</span><span class="p">,</span>
+            <span class="s2">"upper_bound_stall"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">stall_before_stop</span><span class="p">,</span>
+            <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">master_settings_the_run_needs</span><span class="p">(),</span>
+        <span class="p">}</span></div>
 </div>
 
 
