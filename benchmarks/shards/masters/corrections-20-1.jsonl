@@ -87,3 +87,4 @@
 {"mode": "oaselfull", "problem": "michalewicz", "dim": 20, "seed": 11004, "best": -13.391696583571338, "cost": 2500, "t": 265.6, "before_polish": -10.746472848318492, "corrections": 136}
 {"mode": "oalsqfull", "problem": "styblinski_tang_rotated", "dim": 20, "seed": 11004, "best": -708.3463323510481, "cost": 2330, "t": 244.3, "before_polish": -641.6823553983356, "corrections": 124}
 {"mode": "oalsqfull", "problem": "michalewicz", "dim": 20, "seed": 11004, "best": -14.403285839165306, "cost": 2500, "t": 544.0, "before_polish": -11.03034981710148, "corrections": 163}
+{"mode": "oaselfull", "problem": "rastrigin_rotated", "dim": 20, "seed": 11004, "best": 94.52061960717381, "cost": 2326, "t": 492.4, "before_polish": 119.83500744581656, "corrections": 129}
