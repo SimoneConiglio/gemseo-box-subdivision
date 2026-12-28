@@ -58,9 +58,14 @@ conda activate ggp-paper
 reproduce/cantilever.sh ../generalized_geometry_projection figures
 ```
 
-writes `paper/figures/cantilever_ggp.png`, `cantilever_parallel.png` and
+writes `paper/figures/cantilever_ggp.pdf`, `cantilever_parallel.png` and
 `cantilever_parallel_history.png`, and prints the times to the targets quoted
 in the section on the local solves run at once.
+
+The data drawn in the figures of the exploration and of the cantilever designs are
+in `benchmarks/shards/figures/`, so that both are drawn without a run or the GGP
+environment. `benchmarks/figure_style.py` is the style shared by the figures; it
+needs `pdflatex` with the `lmodern` package.
 
 ## 2. Environments
 
