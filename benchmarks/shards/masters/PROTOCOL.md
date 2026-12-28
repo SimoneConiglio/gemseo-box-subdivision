@@ -293,3 +293,30 @@ was never compared with random boxes with ten intervals in 10 or 20 variables.
   stops, whatever the tolerances.
 - Test seed, before this text: 10099, `rastrigin`, 0.995 for `oalsqfull` (ended at 1701
   evaluations) and 2.985 for `oaselfull`. `oafull` returns its recorded value (seed 11001).
+
+## Outcome with 7 and 13 intervals (`intervals-report.txt`, `report_intervals.py`)
+
+3840 runs, none failed or missing. Optima of 240 with 7, 10 and 13 intervals:
+
+| Method | 10 variables | 20 variables |
+|---|---|---|
+| `gpfull` | 152, 189, 126 | 110, 152, 75 |
+| `rbfopt` | 140, 150, 77 | 78, 107, 20 |
+| `randomtr` | 97, 60, 46 | 34, 19, 27 |
+| `oafull` | 83, 44, 33 | 27, 6, 17 |
+| BOwLS, best variant | 77 | 57 |
+
+- Question 1, `gpfull` against the two variants of BOwLS, functions better/worse. 7
+  intervals: 6/1, 6/1 in 10 variables, 6/2, 8/2 in 20. 13 intervals: 7/1, 8/1 and 8/2, 9/2.
+  The conclusion holds as defined with 10 intervals only: too few functions with 7, one
+  function too many worse in 20 variables with 13. The functions worse are `griewank` and,
+  in 20 variables, `styblinski_tang_rotated`. `gpfull` has the best mean rank of the six
+  methods in the six cases.
+- Question 2. `gpfull` against `randomtr`: 5/0 and 9/0 with 7 intervals, 10/0 and 9/0 with
+  13: met but in 10 variables with 7. Against `rbfopt`: 2/0, 3/1 with 7; 3/0, 4/0 with 13.
+  `oafull` against `randomtr`: better on no function in any of the six cases, worse on 1
+  and 6 with 7 intervals, 4 and 8 with 10, 1 and 9 with 13.
+- Question 3. Ten intervals were favourable: `gpfull` with 7 is significantly worse on 3 and
+  3 functions, better on 0 and 1; with 13, worse on 2 and 4, better on none. On
+  `rastrigin`, 0 optimum of 20 with 7 intervals in both dimensions, against 20 with 10. The
+  effect is not general: `ackley_shifted` in 20 variables goes from 2 to 20 with 7.
