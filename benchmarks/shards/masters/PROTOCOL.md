@@ -320,3 +320,16 @@ was never compared with random boxes with ten intervals in 10 or 20 variables.
   3 functions, better on 0 and 1; with 13, worse on 2 and 4, better on none. On
   `rastrigin`, 0 optimum of 20 with 7 intervals in both dimensions, against 20 with 10. The
   effect is not general: `ackley_shifted` in 20 variables goes from 2 to 20 with 7.
+
+## Outcome in 10 variables, 10 seeds (`corrections-report.txt`, `report_corrections.py`)
+
+240 runs, none failed. Mean rank among the five masters, optima of 120, runs ending before
+2300 evaluations: `oalsqfull` 3.08, 29, 65; `oaselfull` 3.26, 34, 4; `oafull` 3.64, 23, 3;
+`randomtr` 3.26, 28, 8; `gpfull` 1.77, 94, 0. Functions better/worse against `randomtr`:
+`oalsqfull` 0/0, `oaselfull` 1/1, `oafull` 0/3; against `oafull`: 3/0 and 1/0; against
+`gpfull`: 0/6 and 0/3. Both versions are level with `randomtr`: by the rule above, both are
+run on seeds 11011 to 11020 in 10 variables and on the 20 seeds in 20 variables
+(720 runs). Criterion, on the 20 seeds: a version does better than random boxes if it is
+better than `randomtr` on at least 7 functions and worse on none; the Hamming correction is
+said to have degraded the selection of the boxes if a version is better than `oafull` on
+more functions than worse in both dimensions.
