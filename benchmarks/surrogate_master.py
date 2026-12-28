@@ -656,11 +656,12 @@ def run_polished(mode, problem, dim, seed, budget, sub_iter, reserve):
                 bounds=bounds,
                 options={"ftol": 1e-15, "gtol": 1e-10},
             )
-    return counter.best, counter.cost(dim, True), before
+    return counter.best, counter.cost(dim, True), before, counter.history(dim, True)
 
 
 def main(mode, prob, dim, seed, budget=2500):
     from benchmarks import variants
+    from benchmarks.data_profiles import compact_history
     from benchmarks.problems import PROBLEMS
 
     t = time.time()
@@ -669,7 +670,7 @@ def main(mode, prob, dim, seed, budget=2500):
         model, region, kappa, covers, sub_iter, reserve = mode.split("_")
         install_design(int(covers))
         install(model, region, float(kappa))
-        best, cost, before = run_polished(
+        best, cost, before, history = run_polished(
             mode, PROBLEMS[prob], dim, seed, budget, int(sub_iter), int(reserve)
         )
         print(
@@ -683,6 +684,7 @@ def main(mode, prob, dim, seed, budget=2500):
                 "cost": int(cost),
                 "t": round(time.time() - t, 1),
                 "before_polish": float(before),
+                "history": compact_history(map(float, history)),
                 **oa_summary(),
             }),
             flush=True,

@@ -103,7 +103,7 @@ def new_init(self, *args, **kwargs):
 sm.core.OuterApproximationOptimizer._solve_milp = new_solve
 sm.Surrogate.fit = timed(fit, "fit")
 baselines.BudgetedCounter.__init__ = new_init
-best, cost, before = sm.run_polished(
+best, cost, before, _ = sm.run_polished(
     mode, PROBLEMS[name], dim, 101, budget, ms.SUB_ITER, ms.RESERVE
 )
 write(end=True, before_polish=float(before))
