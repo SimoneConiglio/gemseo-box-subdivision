@@ -229,3 +229,12 @@
 {"mode": "oaselfull", "problem": "lunacek", "dim": 10, "seed": 11020, "best": 11.979623519990067, "cost": 2428, "t": 176.4, "before_polish": 11.97962351999007, "corrections": 160}
 {"mode": "oaselfull", "problem": "michalewicz", "dim": 10, "seed": 11020, "best": -9.075732005830824, "cost": 2464, "t": 139.4, "before_polish": -7.506617450169199, "corrections": 144}
 {"mode": "oalsqfull", "problem": "lunacek", "dim": 10, "seed": 11020, "best": 11.365261151083935, "cost": 2173, "t": 251.4, "before_polish": 11.365261153142471, "corrections": 198}
+{"mode": "oaselfull", "problem": "rastrigin_rotated", "dim": 10, "seed": 11020, "best": 17.909227717507548, "cost": 2418, "t": 138.7, "before_polish": 19.59648233067763, "corrections": 137}
+{"mode": "oalsqfull", "problem": "michalewicz", "dim": 10, "seed": 11020, "best": -8.838204206658096, "cost": 2196, "t": 305.4, "before_polish": -6.596941321378121, "corrections": 242}
+{"mode": "oalsqfull", "problem": "rastrigin_rotated", "dim": 10, "seed": 11020, "best": 34.82349134010275, "cost": 1974, "t": 236.7, "before_polish": 43.98920946009824, "corrections": 197}
+{"mode": "oalsqfull", "problem": "styblinski_tang_rotated", "dim": 10, "seed": 11020, "best": -391.6616570377141, "cost": 2410, "t": 178.8, "before_polish": -391.6616448363917, "corrections": 144}
+{"mode": "oaselfull", "problem": "styblinski_tang_rotated", "dim": 10, "seed": 11020, "best": -391.6616570377141, "cost": 2410, "t": 141.4, "before_polish": -391.6616448363917, "corrections": 144}
+{"mode": "oaselfull", "problem": "rastrigin_shifted", "dim": 10, "seed": 11020, "best": 0.0, "cost": 2406, "t": 138.8, "before_polish": 7.617018127348274e-12, "corrections": 135}
+{"mode": "oalsqfull", "problem": "rastrigin_shifted", "dim": 10, "seed": 11020, "best": 0.9949590570932969, "cost": 2408, "t": 214.7, "before_polish": 0.994959057093439, "corrections": 175}
+{"mode": "oaselfull", "problem": "ackley_shifted", "dim": 10, "seed": 11020, "best": 11.954626866672553, "cost": 2414, "t": 163.1, "before_polish": 11.977744668066949, "corrections": 148}
+{"mode": "oalsqfull", "problem": "ackley_shifted", "dim": 10, "seed": 11020, "best": 12.77692587818475, "cost": 1846, "t": 271.1, "before_polish": 13.3607341166694, "corrections": 221}
