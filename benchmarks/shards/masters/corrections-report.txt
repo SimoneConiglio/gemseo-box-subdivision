@@ -22,10 +22,10 @@ ackley_shifted              0      12.8    0      11.7    1      12.7    1      
 
 functions significantly better / worse
 oalsqfull  vs oaselfull  runs 100/ 80  functions 2/1   + rastrigin, schwefel   - ackley
-oalsqfull  vs oafull     runs 135/ 65  functions 5/0   + rastrigin, schwefel, levy, lunacek, rastrigin_shifted   - 
-oalsqfull  vs randomtr   runs  92/ 90  functions 0/0   +    - 
+oalsqfull  vs oafull     runs 135/ 65  functions 5/0   + rastrigin, schwefel, levy, lunacek, rastrigin_shifted   -
+oalsqfull  vs randomtr   runs  92/ 90  functions 0/0   +    -
 oalsqfull  vs gpfull     runs  13/164  functions 0/9   +    - ackley, rastrigin, griewank, schwefel, lunacek, rastrigin_rotated, rastrigin_shifted, styblinski_tang_rotated, ackley_shifted
-oaselfull  vs oafull     runs 120/ 72  functions 2/0   + rastrigin, rastrigin_shifted   - 
+oaselfull  vs oafull     runs 120/ 72  functions 2/0   + rastrigin, rastrigin_shifted   -
 oaselfull  vs randomtr   runs  87/107  functions 0/1   +    - schwefel
 oaselfull  vs gpfull     runs  16/157  functions 0/8   +    - rastrigin, griewank, schwefel, lunacek, rastrigin_rotated, rastrigin_shifted, styblinski_tang_rotated, ackley_shifted
 oafull     vs randomtr   runs  70/139  functions 0/4   +    - rastrigin, schwefel, lunacek, rastrigin_shifted
@@ -54,11 +54,11 @@ rastrigin_shifted           0      26.9    0      44.8    0      71.6    0      
 ackley_shifted              0      17.4    0      17.2    0      17.7    0      14.7    2        12
 
 functions significantly better / worse
-oalsqfull  vs oaselfull  runs 168/ 54  functions 5/0   + rastrigin, schwefel, lunacek, michalewicz, rastrigin_shifted   - 
-oalsqfull  vs oafull     runs 179/ 50  functions 6/0   + rastrigin, schwefel, ackley, lunacek, michalewicz, rastrigin_shifted   - 
+oalsqfull  vs oaselfull  runs 168/ 54  functions 5/0   + rastrigin, schwefel, lunacek, michalewicz, rastrigin_shifted   -
+oalsqfull  vs oafull     runs 179/ 50  functions 6/0   + rastrigin, schwefel, ackley, lunacek, michalewicz, rastrigin_shifted   -
 oalsqfull  vs randomtr   runs  82/147  functions 0/3   +    - schwefel, ackley, rastrigin_shifted
 oalsqfull  vs gpfull     runs  15/205  functions 0/10   +    - rastrigin, styblinski_tang, griewank, schwefel, ackley, lunacek, michalewicz, rastrigin_rotated, rastrigin_shifted, ackley_shifted
-oaselfull  vs oafull     runs 140/ 87  functions 2/0   + michalewicz, rastrigin_shifted   - 
+oaselfull  vs oafull     runs 140/ 87  functions 2/0   + michalewicz, rastrigin_shifted   -
 oaselfull  vs randomtr   runs  47/178  functions 0/8   +    - rastrigin, styblinski_tang, schwefel, ackley, lunacek, michalewicz, rastrigin_shifted, ackley_shifted
 oaselfull  vs gpfull     runs  12/215  functions 0/11   +    - rastrigin, styblinski_tang, griewank, schwefel, levy, ackley, lunacek, michalewicz, rastrigin_rotated, rastrigin_shifted, ackley_shifted
 oafull     vs randomtr   runs  38/193  functions 0/8   +    - rastrigin, schwefel, levy, ackley, lunacek, michalewicz, rastrigin_shifted, ackley_shifted

@@ -24,21 +24,21 @@ rastrigin_shifted            20          0   20          0   20          0    0 
 ackley_shifted               20   2.47e-10    0       10.7   15   2.47e-10    1       12.7    1       13.4    0       17.7
 
 significantly better / worse, functions of 12
-rbfopt    vs nomad      7 /  0   + rastrigin, ackley, griewank, schwefel, rastrigin_rotated, styblinski_tang_rotated, ackley_shifted   - 
+rbfopt    vs nomad      7 /  0   + rastrigin, ackley, griewank, schwefel, rastrigin_rotated, styblinski_tang_rotated, ackley_shifted   -
 rbfopt    vs gpfull     0 /  3   +    - styblinski_tang, schwefel, michalewicz
 rbfopt    vs oafull     8 /  1   + rastrigin, griewank, schwefel, levy, lunacek, rastrigin_rotated, rastrigin_shifted, ackley_shifted   - styblinski_tang
 rbfopt    vs randomtr   8 /  2   + rastrigin, ackley, griewank, lunacek, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted   - styblinski_tang, michalewicz
-rbfopt    vs uniform   11 /  0   + rastrigin, ackley, griewank, schwefel, levy, lunacek, michalewicz, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted   - 
+rbfopt    vs uniform   11 /  0   + rastrigin, ackley, griewank, schwefel, levy, lunacek, michalewicz, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted   -
 nomad     vs gpfull     0 /  9   +    - rastrigin, ackley, styblinski_tang, griewank, schwefel, michalewicz, rastrigin_rotated, styblinski_tang_rotated, ackley_shifted
 nomad     vs oafull     3 /  3   + rastrigin, lunacek, rastrigin_shifted   - styblinski_tang, griewank, michalewicz
 nomad     vs randomtr   2 /  4   + lunacek, rastrigin_shifted   - styblinski_tang, griewank, schwefel, michalewicz
-nomad     vs uniform    9 /  0   + rastrigin, ackley, schwefel, levy, lunacek, michalewicz, rastrigin_rotated, rastrigin_shifted, ackley_shifted   - 
-gpfull    vs oafull    12 /  0   + rastrigin, ackley, styblinski_tang, griewank, schwefel, levy, lunacek, michalewicz, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted   - 
-gpfull    vs randomtr   8 /  0   + rastrigin, ackley, griewank, lunacek, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted   - 
-gpfull    vs uniform   12 /  0   + rastrigin, ackley, styblinski_tang, griewank, schwefel, levy, lunacek, michalewicz, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted   - 
+nomad     vs uniform    9 /  0   + rastrigin, ackley, schwefel, levy, lunacek, michalewicz, rastrigin_rotated, rastrigin_shifted, ackley_shifted   -
+gpfull    vs oafull    12 /  0   + rastrigin, ackley, styblinski_tang, griewank, schwefel, levy, lunacek, michalewicz, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted   -
+gpfull    vs randomtr   8 /  0   + rastrigin, ackley, griewank, lunacek, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted   -
+gpfull    vs uniform   12 /  0   + rastrigin, ackley, styblinski_tang, griewank, schwefel, levy, lunacek, michalewicz, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted   -
 oafull    vs randomtr   0 /  4   +    - rastrigin, schwefel, lunacek, rastrigin_shifted
-oafull    vs uniform   11 /  0   + rastrigin, ackley, styblinski_tang, griewank, schwefel, levy, lunacek, michalewicz, rastrigin_rotated, rastrigin_shifted, ackley_shifted   - 
-randomtr  vs uniform   11 /  0   + rastrigin, ackley, styblinski_tang, griewank, schwefel, levy, lunacek, michalewicz, rastrigin_rotated, rastrigin_shifted, ackley_shifted   - 
+oafull    vs uniform   11 /  0   + rastrigin, ackley, styblinski_tang, griewank, schwefel, levy, lunacek, michalewicz, rastrigin_rotated, rastrigin_shifted, ackley_shifted   -
+randomtr  vs uniform   11 /  0   + rastrigin, ackley, styblinski_tang, griewank, schwefel, levy, lunacek, michalewicz, rastrigin_rotated, rastrigin_shifted, ackley_shifted   -
 
 question 1
 rbfopt     better than both on 8, worse than randomtr/uniform on [2, 0]: no
@@ -71,18 +71,18 @@ rastrigin_shifted            20          0    0       32.3   20          0    0 
 ackley_shifted                2       4.48    0       17.9    2         12    0       17.7    0       14.7    0       18.8
 
 significantly better / worse, functions of 12
-rbfopt    vs nomad      9 /  0   + rastrigin, ackley, styblinski_tang, schwefel, levy, lunacek, rastrigin_rotated, rastrigin_shifted, ackley_shifted   - 
+rbfopt    vs nomad      9 /  0   + rastrigin, ackley, styblinski_tang, schwefel, levy, lunacek, rastrigin_rotated, rastrigin_shifted, ackley_shifted   -
 rbfopt    vs gpfull     1 /  4   + ackley_shifted   - styblinski_tang, griewank, schwefel, michalewicz
 rbfopt    vs oafull    10 /  1   + rastrigin, ackley, griewank, schwefel, levy, lunacek, michalewicz, rastrigin_rotated, rastrigin_shifted, ackley_shifted   - styblinski_tang
 rbfopt    vs randomtr   8 /  2   + rastrigin, ackley, griewank, levy, lunacek, rastrigin_rotated, rastrigin_shifted, ackley_shifted   - styblinski_tang, michalewicz
-rbfopt    vs uniform   11 /  0   + rastrigin, ackley, styblinski_tang, schwefel, levy, lunacek, michalewicz, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted   - 
+rbfopt    vs uniform   11 /  0   + rastrigin, ackley, styblinski_tang, schwefel, levy, lunacek, michalewicz, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted   -
 nomad     vs gpfull     0 / 11   +    - rastrigin, ackley, styblinski_tang, griewank, schwefel, levy, lunacek, michalewicz, rastrigin_rotated, rastrigin_shifted, ackley_shifted
 nomad     vs oafull     6 /  2   + ackley, schwefel, levy, lunacek, michalewicz, rastrigin_shifted   - styblinski_tang, rastrigin_rotated
 nomad     vs randomtr   0 /  7   +    - rastrigin, ackley, styblinski_tang, schwefel, michalewicz, rastrigin_shifted, ackley_shifted
-nomad     vs uniform    7 /  0   + rastrigin, ackley, schwefel, lunacek, michalewicz, rastrigin_shifted, ackley_shifted   - 
-gpfull    vs oafull    11 /  0   + rastrigin, ackley, styblinski_tang, griewank, schwefel, levy, lunacek, michalewicz, rastrigin_rotated, rastrigin_shifted, ackley_shifted   - 
-gpfull    vs randomtr  10 /  0   + rastrigin, ackley, griewank, schwefel, levy, lunacek, michalewicz, rastrigin_rotated, rastrigin_shifted, ackley_shifted   - 
-gpfull    vs uniform   12 /  0   + rastrigin, ackley, styblinski_tang, griewank, schwefel, levy, lunacek, michalewicz, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted   - 
+nomad     vs uniform    7 /  0   + rastrigin, ackley, schwefel, lunacek, michalewicz, rastrigin_shifted, ackley_shifted   -
+gpfull    vs oafull    11 /  0   + rastrigin, ackley, styblinski_tang, griewank, schwefel, levy, lunacek, michalewicz, rastrigin_rotated, rastrigin_shifted, ackley_shifted   -
+gpfull    vs randomtr  10 /  0   + rastrigin, ackley, griewank, schwefel, levy, lunacek, michalewicz, rastrigin_rotated, rastrigin_shifted, ackley_shifted   -
+gpfull    vs uniform   12 /  0   + rastrigin, ackley, styblinski_tang, griewank, schwefel, levy, lunacek, michalewicz, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted   -
 oafull    vs randomtr   0 /  8   +    - rastrigin, ackley, schwefel, levy, lunacek, michalewicz, rastrigin_shifted, ackley_shifted
 oafull    vs uniform    9 /  1   + rastrigin, ackley, styblinski_tang, schwefel, lunacek, rastrigin_rotated, styblinski_tang_rotated, rastrigin_shifted, ackley_shifted   - griewank
 randomtr  vs uniform   10 /  1   + rastrigin, ackley, styblinski_tang, schwefel, levy, lunacek, michalewicz, rastrigin_rotated, rastrigin_shifted, ackley_shifted   - griewank

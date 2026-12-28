@@ -49,20 +49,20 @@ rastrigin_rotated             7.96      3.99       7.3      15.4      15.4      
 schwefel                 -9.32e-12 -9.32e-12  1.18e+03  1.16e+03  1.16e+03       919  1.25e+03  2.06e+03  1.18e+03  1.18e+03       592  1.25e+03  1.34e+03  1.15e+03  1.67e+03  1.97e+03
 styblinski_tang           5.68e-14  0.000324  2.27e-13      42.4      42.4        15     0.281      18.9  5.68e-14  5.68e-14      14.1      14.1      28.3      28.3      83.3      56.5
 styblinski_tang_rotated   5.68e-14  5.68e-14  1.76e-08      14.1      14.1     0.459        59      29.4      28.3      28.3      14.1      14.1      14.1      14.1       112      42.4
-  swept           117/16  better 5 worse 0: 
-  cmaes           141/8  better 7 worse 0: 
-  ipop_cmaes      142/8  better 7 worse 0: 
-  turbo           197/3  better 9 worse 0: 
-  direct          199/1  better 10 worse 0: 
-  direct_global   199/1  better 10 worse 0: 
-  dirmin          116/3  better 6 worse 0: 
-  dirmin_paired   131/3  better 6 worse 0: 
-  mlsl            153/3  better 7 worse 0: 
-  multistart      148/4  better 7 worse 0: 
-  multistart_10   156/2  better 7 worse 0: 
-  tunneling       177/3  better 9 worse 0: 
-  gekpls          200/0  better 10 worse 0: 
-  local           190/2  better 10 worse 0: 
+  swept           117/16  better 5 worse 0:
+  cmaes           141/8  better 7 worse 0:
+  ipop_cmaes      142/8  better 7 worse 0:
+  turbo           197/3  better 9 worse 0:
+  direct          199/1  better 10 worse 0:
+  direct_global   199/1  better 10 worse 0:
+  dirmin          116/3  better 6 worse 0:
+  dirmin_paired   131/3  better 6 worse 0:
+  mlsl            153/3  better 7 worse 0:
+  multistart      148/4  better 7 worse 0:
+  multistart_10   156/2  better 7 worse 0:
+  tunneling       177/3  better 9 worse 0:
+  gekpls          200/0  better 10 worse 0:
+  local           190/2  better 10 worse 0:
 ==== PAPER 20D, new runs 200
 optimum reached          3_2_10_10 p_cut_3_2     swept     cmaes pop_cmaes     turbo    direct ct_global    dirmin in_paired      mlsl ultistart istart_10 tunneling     local
 ackley                          16         0         0         0         0         0         0         0         0         0         0         0         0         0         0
@@ -87,16 +87,16 @@ rastrigin_rotated             36.3      36.8      52.6      54.3      57.4      
 schwefel                 -1.86e-11       290  2.37e+03   3.4e+03   3.4e+03  3.08e+03  4.29e+03  6.31e+03  3.56e+03  3.85e+03  2.36e+03  3.05e+03  3.36e+03  3.07e+03  4.23e+03
 styblinski_tang           1.14e-13   0.00194  3.41e-13      70.7      70.7      76.2      41.9       452  4.55e-13  4.55e-13      56.5      63.6      70.7      70.7       127
 styblinski_tang_rotated         53       167      49.4      59.5      59.5      43.9       129       172      42.8      42.8      28.3      29.6        39      45.6      63.6
-  swept           165/21  better 7 worse 0: 
-  cmaes           171/21  better 6 worse 0: 
-  ipop_cmaes      173/21  better 7 worse 0: 
-  turbo           184/16  better 8 worse 0: 
-  direct          196/4  better 10 worse 0: 
-  direct_global   197/3  better 10 worse 0: 
-  dirmin          101/27  better 5 worse 0: 
-  dirmin_paired   101/27  better 5 worse 0: 
-  mlsl            145/17  better 7 worse 0: 
-  multistart      146/17  better 7 worse 0: 
-  multistart_10   148/16  better 7 worse 0: 
-  tunneling       149/22  better 6 worse 0: 
-  local           163/11  better 7 worse 0: 
+  swept           165/21  better 7 worse 0:
+  cmaes           171/21  better 6 worse 0:
+  ipop_cmaes      173/21  better 7 worse 0:
+  turbo           184/16  better 8 worse 0:
+  direct          196/4  better 10 worse 0:
+  direct_global   197/3  better 10 worse 0:
+  dirmin          101/27  better 5 worse 0:
+  dirmin_paired   101/27  better 5 worse 0:
+  mlsl            145/17  better 7 worse 0:
+  multistart      146/17  better 7 worse 0:
+  multistart_10   148/16  better 7 worse 0:
+  tunneling       149/22  better 6 worse 0:
+  local           163/11  better 7 worse 0:

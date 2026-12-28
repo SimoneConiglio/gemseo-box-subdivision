@@ -40,6 +40,7 @@ Usage:
     python -m benchmarks.master_solvers <solver> <problem> <dimension> <seed>
     python -m benchmarks.master_solvers all <out.jsonl> <solvers> <dimension> <problems> <seeds>
 """
+
 # ruff: noqa
 import json
 import os
@@ -162,7 +163,13 @@ def nomad(boxes, seed, attempt):
         "DISPLAY_DEGREE 0",
         "DISPLAY_ALL_EVAL no",
     ]
-    PyNomad.optimize(black_box, [float(v) for v in boxes.start(attempt)], [0.0] * n, [boxes.m - 1.0] * n, params)
+    PyNomad.optimize(
+        black_box,
+        [float(v) for v in boxes.start(attempt)],
+        [0.0] * n,
+        [boxes.m - 1.0] * n,
+        params,
+    )
     if boxes.error is not None:
         raise boxes.error
 
@@ -186,8 +193,16 @@ def rbfopt(boxes, seed, attempt):
         if len(boxes.order) > n:
             break
         boxes(z)
-    black_box = r.RbfoptUserBlackBox(n, np.zeros(n), np.full(n, boxes.m - 1.0), np.array(["I"] * n), boxes)
-    algorithm = r.RbfoptAlgorithm(settings, black_box, init_node_pos=boxes.Z.astype(float), init_node_val=boxes.f, do_init_strategy=False)
+    black_box = r.RbfoptUserBlackBox(
+        n, np.zeros(n), np.full(n, boxes.m - 1.0), np.array(["I"] * n), boxes
+    )
+    algorithm = r.RbfoptAlgorithm(
+        settings,
+        black_box,
+        init_node_pos=boxes.Z.astype(float),
+        init_node_val=boxes.f,
+        do_init_strategy=False,
+    )
     algorithm.set_output_stream(open(os.devnull, "w"))
     algorithm.optimize()
 
@@ -203,7 +218,14 @@ def casmopolitan(boxes, seed, attempt):
     for f in (np.random.seed, random.seed, torch.manual_seed):
         f(seed + attempt)
     # The settings of its script on categorical problems.
-    solver = Optimizer(np.full(boxes.n, boxes.m), n_init=20, use_ard=False, kernel_type="transformed_overlap", acq="ei", noise_variance=1e-6)
+    solver = Optimizer(
+        np.full(boxes.n, boxes.m),
+        n_init=20,
+        use_ard=False,
+        kernel_type="transformed_overlap",
+        acq="ei",
+        noise_variance=1e-6,
+    )
     solver.batch_size = solver.casmopolitan.batch_size = 1
     solver.restart()
     solver.X_init = np.zeros((0, boxes.n))
@@ -231,8 +253,22 @@ def smac(boxes, seed, attempt):
     space = ConfigurationSpace(seed=seed + attempt)
     space.add([Integer(name, (0, boxes.m - 1)) for name in names])
     with tempfile.TemporaryDirectory() as directory:
-        scenario = Scenario(space, deterministic=True, n_trials=100000, seed=seed + attempt, output_directory=Path(directory))
-        solver = Facade(scenario, lambda config, seed=0: 0.0, initial_design=Facade.get_initial_design(scenario, n_configs=0, additional_configs=[]), logging_level=logging.ERROR, overwrite=True)
+        scenario = Scenario(
+            space,
+            deterministic=True,
+            n_trials=100000,
+            seed=seed + attempt,
+            output_directory=Path(directory),
+        )
+        solver = Facade(
+            scenario,
+            lambda config, seed=0: 0.0,
+            initial_design=Facade.get_initial_design(
+                scenario, n_configs=0, additional_configs=[]
+            ),
+            logging_level=logging.ERROR,
+            overwrite=True,
+        )
         for z, value in zip(boxes.Z, boxes.f):
             config = Configuration(space, dict(zip(names, map(int, z))))
             solver.tell(TrialInfo(config=config, seed=0), TrialValue(cost=float(value)))
@@ -246,7 +282,13 @@ def cmawm(boxes, seed, attempt):
     from cmaes import CMAwM
 
     n, m = boxes.n, boxes.m
-    solver = CMAwM(mean=boxes.start(attempt).astype(float), sigma=m / 4, bounds=np.tile([0.0, m - 1.0], (n, 1)), steps=np.ones(n), seed=seed + attempt)
+    solver = CMAwM(
+        mean=boxes.start(attempt).astype(float),
+        sigma=m / 4,
+        bounds=np.tile([0.0, m - 1.0], (n, 1)),
+        steps=np.ones(n),
+        seed=seed + attempt,
+    )
     while not solver.should_stop():
         batch = []
         for _ in range(solver.population_size):
@@ -281,15 +323,36 @@ def smt(boxes, seed, attempt, kernel, own):
         number = int(rng.integers(2**31))
         common = dict(print_global=False, seed=number)
         if kernel == "int":
-            space = DesignSpace([IntegerVariable(0, m - 1) for _ in range(n)], seed=number)
+            space = DesignSpace(
+                [IntegerVariable(0, m - 1) for _ in range(n)], seed=number
+            )
             model = KRG(design_space=space, **common)
         else:
-            space = DesignSpace([CategoricalVariable([str(i) for i in range(m)]) for _ in range(n)], seed=number)
+            space = DesignSpace(
+                [CategoricalVariable([str(i) for i in range(m)]) for _ in range(n)],
+                seed=number,
+            )
             if kernel == "gower":
-                model = KRG(design_space=space, categorical_kernel=MixIntKernelType.GOWER, **common)
+                model = KRG(
+                    design_space=space,
+                    categorical_kernel=MixIntKernelType.GOWER,
+                    **common,
+                )
             else:
-                model = KPLS(design_space=space, categorical_kernel=MixIntKernelType.EXP_HOMO_HSPHERE, cat_kernel_comps=[2] * n, n_comp=2, **common)
-        ego = EGO(surrogate=model, xdoe=Z.astype(float), ydoe=f[:, None], n_iter=1, seed=number)
+                model = KPLS(
+                    design_space=space,
+                    categorical_kernel=MixIntKernelType.EXP_HOMO_HSPHERE,
+                    cat_kernel_comps=[2] * n,
+                    n_comp=2,
+                    **common,
+                )
+        ego = EGO(
+            surrogate=model,
+            xdoe=Z.astype(float),
+            ydoe=f[:, None],
+            n_iter=1,
+            seed=number,
+        )
         X, Y = ego._setup_optimizer(None)
         if own:
             z, success = ego._find_best_point(X, Y)
@@ -299,16 +362,27 @@ def smt(boxes, seed, attempt, kernel, own):
 
         def improvement(C):
             """Sort by the expected improvement, then by the mean where it vanishes."""
-            C = np.array([c for c in np.unique(C, axis=0) if c.astype(np.int64).tobytes() not in boxes.values])
+            C = np.array([
+                c
+                for c in np.unique(C, axis=0)
+                if c.astype(np.int64).tobytes() not in boxes.values
+            ])
             if not len(C):
                 return C, np.empty((0, 2))
             C = C.astype(float)
-            v = np.column_stack((np.ravel(ego.EI(C)), -np.ravel(ego.gpr.predict_values(C))))
+            v = np.column_stack((
+                np.ravel(ego.EI(C)),
+                -np.ravel(ego.gpr.predict_values(C)),
+            ))
             order = np.lexsort((-v[:, 1], -v[:, 0]))
             return C[order], v[order]
 
         first = Z[np.argsort(f, kind="stable")[:3]]
-        C, v = improvement(np.vstack([rng.integers(0, m, (200, n))] + [sm.neighbours(z, m, 1) for z in first]))
+        C, v = improvement(
+            np.vstack(
+                [rng.integers(0, m, (200, n))] + [sm.neighbours(z, m, 1) for z in first]
+            )
+        )
         found = []
         for z, value in zip(C[:3], v[:3]):
             for _ in range(20):
@@ -324,7 +398,9 @@ def _smt(kernel, own):
     return lambda boxes, seed, attempt: smt(boxes, seed, attempt, kernel, own)
 
 
-SOLVERS = {f.__name__: f for f in (uniform, gpseq, nomad, rbfopt, casmopolitan, smac, cmawm)}
+SOLVERS = {
+    f.__name__: f for f in (uniform, gpseq, nomad, rbfopt, casmopolitan, smac, cmawm)
+}
 for kernel in ("int", "gower", "ehh"):
     SOLVERS["smt" + kernel] = _smt(kernel, False)
     SOLVERS["smt" + kernel + "0"] = _smt(kernel, True)
@@ -338,10 +414,16 @@ def correct_along_differences(selection):
     correction, corrected = fix.correction, fix.corrected_slopes
     INFO["corrections"] = 0
 
-    def new_corrected(alpha, slopes, values, margin, master_slopes=None, mode="selection"):
+    def new_corrected(
+        alpha, slopes, values, margin, master_slopes=None, mode="selection"
+    ):
         assert mode == "selection" and master_slopes is not None
         INFO["corrections"] += 1
-        return corrected(alpha, slopes, values, margin, master_slopes) if selection else master_slopes
+        return (
+            corrected(alpha, slopes, values, margin, master_slopes)
+            if selection
+            else master_slopes
+        )
 
     fix.correction = lambda mode: correction("selection")
     fix.corrected_slopes = new_corrected
@@ -357,7 +439,10 @@ def ignore_tolerances():
     """
     from gemseo.algos.stop_criteria import BaseToleranceTester
 
-    check, optimize = BaseToleranceTester.check, core.OuterApproximationOptimizer.optimize
+    check, optimize = (
+        BaseToleranceTester.check,
+        core.OuterApproximationOptimizer.optimize,
+    )
     outer = []
 
     def new_check(self, problem, raise_exception=False, **kwargs):
@@ -379,10 +464,17 @@ def install(solver, seed):
 
     def optimize(self, **settings):
         self.n_catalogues = self.design_space.n_catalogues
-        self.n_members = {k: int(self.design_space.variable_sizes[k] / v) for k, v in self.n_catalogues.items()}
+        self.n_members = {
+            k: int(self.design_space.variable_sizes[k] / v)
+            for k, v in self.n_catalogues.items()
+        }
         self.gradient_free = settings.get("gradient_free", False)
         self.n_processes = 1
-        sizes = [self.n_catalogues[v] for v in self.design_space.variable_names for _ in range(self.n_members[v])]
+        sizes = [
+            self.n_catalogues[v]
+            for v in self.design_space.variable_names
+            for _ in range(self.n_members[v])
+        ]
         n, m = len(sizes), sizes[0]
         assert set(sizes) == {sm.INTERVALS}
         objective = self.problem.objective.name
@@ -390,12 +482,23 @@ def install(solver, seed):
         def evaluate(z):
             alpha = np.eye(m)[z].ravel()
             self._execute_doe(alpha[None])
-            return float(np.real(np.ravel(self.problem.database.get_function_value(objective, alpha))[0]))
+            return float(
+                np.real(
+                    np.ravel(
+                        self.problem.database.get_function_value(objective, alpha)
+                    )[0]
+                )
+            )
 
         from benchmarks.baselines import BudgetExceededError
 
         boxes = Boxes(evaluate, n, m, seed)
-        start = np.asarray(self.design_space.get_current_value(), float).reshape(n, m).argmax(1)
+        start = (
+            np
+            .asarray(self.design_space.get_current_value(), float)
+            .reshape(n, m)
+            .argmax(1)
+        )
         begin = time.time()
         restarts = fills = stuck = 0
         try:
@@ -421,7 +524,16 @@ def install(solver, seed):
             sys.stderr.flush()
             os._exit(1)
         f = boxes.f
-        INFO.update(boxes=len(f), calls=boxes.calls, restarts=restarts, fills=fills, best_box=int(np.argmin(f)), best_cover=float(f[:20].min()), first=float(f[0]), master_s=round(time.time() - begin - boxes.time, 1))
+        INFO.update(
+            boxes=len(f),
+            calls=boxes.calls,
+            restarts=restarts,
+            fills=fills,
+            best_box=int(np.argmin(f)),
+            best_cover=float(f[:20].min()),
+            first=float(f[0]),
+            master_s=round(time.time() - begin - boxes.time, 1),
+        )
         raise BudgetExceededError
 
     core.OuterApproximationOptimizer.optimize = optimize
@@ -433,7 +545,9 @@ def main(solver, prob, dim, seed):
 
     warnings.filterwarnings("ignore")
     t = time.time()
-    run = lambda: sm.run_polished(solver, PROBLEMS[prob], dim, seed, BUDGET, SUB_ITER, RESERVE)
+    run = lambda: sm.run_polished(
+        solver, PROBLEMS[prob], dim, seed, BUDGET, SUB_ITER, RESERVE
+    )
     if solver in PACKAGE:
         sm.install_design(COVERS)
         if solver in ("gp", "gpfull"):
@@ -451,7 +565,22 @@ def main(solver, prob, dim, seed):
         install(solver, seed)
         ignore_tolerances()
         best, cost, before = run()
-    print("\nRESULT " + json.dumps({"mode": solver, "problem": prob, "dim": dim, "seed": seed, "best": float(best), "cost": int(cost), "t": round(time.time() - t, 1), "before_polish": float(before), **({} if sm.INTERVALS == 10 else {"intervals": sm.INTERVALS}), **INFO}), flush=True)
+    print(
+        "\nRESULT "
+        + json.dumps({
+            "mode": solver,
+            "problem": prob,
+            "dim": dim,
+            "seed": seed,
+            "best": float(best),
+            "cost": int(cost),
+            "t": round(time.time() - t, 1),
+            "before_polish": float(before),
+            **({} if sm.INTERVALS == 10 else {"intervals": sm.INTERVALS}),
+            **INFO,
+        }),
+        flush=True,
+    )
     os._exit(0)
 
 
@@ -462,12 +591,39 @@ def run_all(out, solvers, dim, problems, seeds):
     path = Path(out)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.touch()
-    done = {(r["mode"], r["problem"], r["seed"]) for r in map(json.loads, path.read_text().splitlines())}
-    tasks = [(o, p, s) for s in map(int, seeds.split(",")) for p in problems.split(",") for o in solvers.split(",") if (o, p, s) not in done]
-    env = {**os.environ, "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"}
+    done = {
+        (r["mode"], r["problem"], r["seed"])
+        for r in map(json.loads, path.read_text().splitlines())
+    }
+    tasks = [
+        (o, p, s)
+        for s in map(int, seeds.split(","))
+        for p in problems.split(",")
+        for o in solvers.split(",")
+        if (o, p, s) not in done
+    ]
+    env = {
+        **os.environ,
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+    }
 
     def launch(t):
-        q = subprocess.run([sys.executable, "-m", "benchmarks.master_solvers", t[0], t[1], dim, str(t[2])], env=env, capture_output=True, text=True)
+        q = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "benchmarks.master_solvers",
+                t[0],
+                t[1],
+                dim,
+                str(t[2]),
+            ],
+            env=env,
+            capture_output=True,
+            text=True,
+        )
         lines = [x[7:] for x in q.stdout.splitlines() if x.startswith("RESULT ")]
         if not lines:
             print("FAILED", t, q.stderr[-1500:], flush=True)

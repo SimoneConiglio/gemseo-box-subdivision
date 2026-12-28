@@ -34,6 +34,7 @@ Usage:
     python -m benchmarks.surrogate_master <mode> <problem> <dimension> <seed>
     python -m benchmarks.surrogate_master all <out.jsonl> <modes> <dimension> <problems> <seeds>
 """
+
 # ruff: noqa
 import json
 import os
@@ -69,24 +70,36 @@ class Surrogate:
         dot = g[A] @ g[B].T
         K = np.exp(t[0]) * (1 + dot / n)
         if self.model == "quad":
-            return K + np.exp(t[1]) * ((g[A] ** 2) @ (g[B] ** 2).T / n) + np.exp(t[2]) * (dot / n) ** 2
+            return (
+                K
+                + np.exp(t[1]) * ((g[A] ** 2) @ (g[B] ** 2).T / n)
+                + np.exp(t[2]) * (dot / n) ** 2
+            )
         T = self.table(t[3])
-        K = K + np.exp(t[1]) * sum(T[A[:, j][:, None], B[:, j][None]] for j in range(n)) / n
+        K = (
+            K
+            + np.exp(t[1])
+            * sum(T[A[:, j][:, None], B[:, j][None]] for j in range(n))
+            / n
+        )
         if self.model != "cat":
             K = K + np.exp(t[5]) * ((g[A] ** 2) @ (g[B] ** 2).T / n)
         if self.model in ("gp", "cat"):
-            r2 = sum(self.dist[A[:, j][:, None], B[:, j][None]] ** 2 for j in range(n)) / n
+            r2 = (
+                sum(self.dist[A[:, j][:, None], B[:, j][None]] ** 2 for j in range(n))
+                / n
+            )
             r = np.sqrt(5 * r2) / np.exp(t[4])
             K = K + np.exp(t[2]) * (1 + r + r * r / 3) * np.exp(-r)
         return K
 
     def diag(self, t, A):
-        g2 = (self.grid[A] ** 2)
+        g2 = self.grid[A] ** 2
         s = g2.sum(1) / self.n
-        q = (g2 ** 2).sum(1) / self.n
+        q = (g2**2).sum(1) / self.n
         d = np.exp(t[0]) * (1 + s)
         if self.model == "quad":
-            return d + np.exp(t[1]) * q + np.exp(t[2]) * s ** 2
+            return d + np.exp(t[1]) * q + np.exp(t[2]) * s**2
         d = d + np.exp(t[1])
         if self.model != "cat":
             d = d + np.exp(t[5]) * q
@@ -113,11 +126,17 @@ class Surrogate:
             except np.linalg.LinAlgError:
                 return 1e10
             a = solve_triangular(L, v, lower=True, check_finite=False)
-            return 0.5 * a @ a + np.log(np.diag(L)).sum() + 0.5 * (((t - prior) / 3) ** 2).sum()
+            return (
+                0.5 * a @ a
+                + np.log(np.diag(L)).sum()
+                + 0.5 * (((t - prior) / 3) ** 2).sum()
+            )
 
         if self.theta is None or optimize:
             start = prior if self.theta is None else self.theta
-            self.theta = minimize(nll, start, method="L-BFGS-B", bounds=bounds, options={"maxiter": 15}).x
+            self.theta = minimize(
+                nll, start, method="L-BFGS-B", bounds=bounds, options={"maxiter": 15}
+            ).x
         t = self.theta
         K = self.kernel(t, Z, Z)
         K[np.diag_indices_from(K)] += np.exp(t[6]) + 1e-8
@@ -129,7 +148,9 @@ class Surrogate:
         mu = k @ self.weights
         if kappa:
             w = solve_triangular(self.cho[0], k.T, lower=True, check_finite=False)
-            mu = mu - kappa * np.sqrt(np.maximum(self.diag(self.theta, A) - (w * w).sum(0), 0))
+            mu = mu - kappa * np.sqrt(
+                np.maximum(self.diag(self.theta, A) - (w * w).sum(0), 0)
+            )
         return self.mean + self.std * mu
 
 
@@ -151,11 +172,21 @@ def outer_approximation(s, kappa, excluded, start, max_cuts=60, tol=1e-3):
     n, m, t, g = s.n, s.m, s.theta, s.grid
     T = s.table(t[3])
     # Covariance of interval v of variable j with each box solved.
-    F = np.stack([
-        (np.exp(t[0]) * np.outer(g[s.Z[:, j]], g) + np.exp(t[1]) * T[s.Z[:, j]]
-         + np.exp(t[5]) * np.outer(g[s.Z[:, j]] ** 2, g**2)) / n
-        for j in range(n)
-    ], 1).reshape(len(s.Z), n * m) + np.exp(t[0]) / n
+    F = (
+        np.stack(
+            [
+                (
+                    np.exp(t[0]) * np.outer(g[s.Z[:, j]], g)
+                    + np.exp(t[1]) * T[s.Z[:, j]]
+                    + np.exp(t[5]) * np.outer(g[s.Z[:, j]] ** 2, g**2)
+                )
+                / n
+                for j in range(n)
+            ],
+            1,
+        ).reshape(len(s.Z), n * m)
+        + np.exp(t[0]) / n
+    )
     c = np.tile((np.exp(t[0]) * (1 + g**2) + np.exp(t[1]) + np.exp(t[5]) * g**4) / n, n)
     linear = F.T @ s.weights
     W = solve_triangular(s.cho[0], F, lower=True, check_finite=False)
@@ -165,7 +196,9 @@ def outer_approximation(s, kappa, excluded, start, max_cuts=60, tol=1e-3):
         onehot[j, j * m : (j + 1) * m] = 1
     rows, low = [], []
     integrality = np.r_[np.ones(N), 0]
-    bounds = Bounds(np.r_[np.zeros(N), -np.inf if False else -1e4], np.r_[np.ones(N), 0.0])
+    bounds = Bounds(
+        np.r_[np.zeros(N), -np.inf if False else -1e4], np.r_[np.ones(N), 0.0]
+    )
     encode = lambda z: np.eye(m)[z].ravel()
 
     def cut(a):
@@ -192,7 +225,13 @@ def outer_approximation(s, kappa, excluded, start, max_cuts=60, tol=1e-3):
         constraints = [LinearConstraint(csr_matrix(onehot), 1, 1)]
         if len(A):
             constraints.append(LinearConstraint(csr_matrix(A), L, np.inf))
-        r = milp(np.r_[linear, 1.0], integrality=integrality, bounds=bounds if kappa else Bounds(np.zeros(N + 1), np.r_[np.ones(N), 0.0]), constraints=constraints, options={"mip_rel_gap": 1e-6, "time_limit": 20})
+        r = milp(
+            np.r_[linear, 1.0],
+            integrality=integrality,
+            bounds=bounds if kappa else Bounds(np.zeros(N + 1), np.r_[np.ones(N), 0.0]),
+            constraints=constraints,
+            options={"mip_rel_gap": 1e-6, "time_limit": 20},
+        )
         if r.x is None:
             break
         n_cuts += 1
@@ -220,11 +259,18 @@ def separable_cut(s, kappa):
     """
     n, m, t, g = s.n, s.m, s.theta, s.grid
     T = s.table(t[3])
-    F = np.stack([
-        (np.exp(t[0]) * np.outer(g[s.Z[:, j]], g) + np.exp(t[1]) * T[s.Z[:, j]]
-         + np.exp(t[5]) * np.outer(g[s.Z[:, j]] ** 2, g**2)) / n
-        for j in range(n)
-    ], 1).reshape(len(s.Z), n * m)
+    F = np.stack(
+        [
+            (
+                np.exp(t[0]) * np.outer(g[s.Z[:, j]], g)
+                + np.exp(t[1]) * T[s.Z[:, j]]
+                + np.exp(t[5]) * np.outer(g[s.Z[:, j]] ** 2, g**2)
+            )
+            / n
+            for j in range(n)
+        ],
+        1,
+    ).reshape(len(s.Z), n * m)
     prior = np.tile((np.exp(t[0]) * g**2 + np.exp(t[1]) + np.exp(t[5]) * g**4) / n, n)
     W = solve_triangular(s.cho[0], F, lower=True, check_finite=False)
     return F.T @ s.weights - kappa * np.sqrt(np.maximum(prior - (W * W).sum(0), 0))
@@ -238,10 +284,15 @@ def solve_master(cost, n, m, excluded):
     N = n * m
     E = np.array([np.frombuffer(z, dtype=np.int64) for z in excluded])
     A = np.eye(m)[E].reshape(len(E), N)
-    r = milp(cost, integrality=np.ones(N), bounds=Bounds(0, 1), constraints=[
-        LinearConstraint(kron(eye(n), np.ones((1, m))).tocsr(), 1, 1),
-        LinearConstraint(csr_matrix(A), -np.inf, n - 1),
-    ])
+    r = milp(
+        cost,
+        integrality=np.ones(N),
+        bounds=Bounds(0, 1),
+        constraints=[
+            LinearConstraint(kron(eye(n), np.ones((1, m))).tocsr(), 1, 1),
+            LinearConstraint(csr_matrix(A), -np.inf, n - 1),
+        ],
+    )
     return None if r.x is None else r.x.reshape(n, m).argmax(1)
 
 
@@ -289,7 +340,10 @@ def cuts_master(s, kappa, excluded, start, max_iter=5, nodes=50, gap=0.02):
     for z in start:
         add(z)
     E = np.array([np.frombuffer(z, dtype=np.int64) for z in excluded])
-    nogood = hstack([csr_matrix(eyem[E].reshape(len(E), N)), csr_matrix((len(E), 1))]).tocsr()
+    nogood = hstack([
+        csr_matrix(eyem[E].reshape(len(E), N)),
+        csr_matrix((len(E), 1)),
+    ]).tocsr()
     onehot = hstack([kron(eye(n), np.ones((1, m))), csr_matrix((n, 1))]).tocsr()
     visited = {z.tobytes() for z in start}
     iteration = 0
@@ -306,11 +360,17 @@ def cuts_master(s, kappa, excluded, start, max_iter=5, nodes=50, gap=0.02):
             # eta - (delta + c a_k) . a >= v - c n
             rows.append(np.r_[-(delta.ravel() + c * a), 1.0])
             low.append(v - c * n)
-        r = milp(np.r_[np.zeros(N), 1.0], integrality=np.r_[np.ones(N), 0], bounds=Bounds(np.r_[np.zeros(N), -1e4], np.r_[np.ones(N), 1e4]), constraints=[
-            LinearConstraint(onehot, 1, 1),
-            LinearConstraint(nogood, -np.inf, n - 1),
-            LinearConstraint(np.array(rows), low, np.inf),
-        ], options={"node_limit": nodes, "mip_rel_gap": gap})
+        r = milp(
+            np.r_[np.zeros(N), 1.0],
+            integrality=np.r_[np.ones(N), 0],
+            bounds=Bounds(np.r_[np.zeros(N), -1e4], np.r_[np.ones(N), 1e4]),
+            constraints=[
+                LinearConstraint(onehot, 1, 1),
+                LinearConstraint(nogood, -np.inf, n - 1),
+                LinearConstraint(np.array(rows), low, np.inf),
+            ],
+            options={"node_limit": nodes, "mip_rel_gap": gap},
+        )
         if r.x is None:
             break
         z = r.x[:N].reshape(n, m).argmax(1)
@@ -348,11 +408,15 @@ def covering_boxes(start, m, covers):
     the first box is that of the starting point. No random number is used.
     """
     n = len(start)
-    primes = [p for p in range(2, 1000) if all(p % q for q in range(2, int(p**0.5) + 1))][:n]
+    primes = [
+        p for p in range(2, 1000) if all(p % q for q in range(2, int(p**0.5) + 1))
+    ][:n]
     boxes = []
     for c in range(covers):
         k = np.arange(1 + c * m, 1 + (c + 1) * m)[:, None]
-        rank = np.argsort(np.argsort((k * np.sqrt(np.array(primes))) % 1.0, axis=0), axis=0)
+        rank = np.argsort(
+            np.argsort((k * np.sqrt(np.array(primes))) % 1.0, axis=0), axis=0
+        )
         boxes.append((start + rank - (rank[0] if c == 0 else 0)) % m)
     boxes = np.concatenate(boxes)
     _, first = np.unique(boxes, axis=0, return_index=True)
@@ -361,7 +425,11 @@ def covering_boxes(start, m, covers):
 
 def install_design(covers):
     def build_doe(self, n, algorithm="lhs", x0=None):
-        sizes = [self.n_catalogues[v] for v in self.design_space.variable_names for _ in range(self.n_members[v])]
+        sizes = [
+            self.n_catalogues[v]
+            for v in self.design_space.variable_names
+            for _ in range(self.n_members[v])
+        ]
         d, m = len(sizes), sizes[0]
         Z = covering_boxes(np.asarray(x0, float).reshape(d, m).argmax(1), m, covers)
         return np.eye(m)[Z].reshape(len(Z), d * m)
@@ -385,13 +453,20 @@ def install(model, region, kappa):
             for _ in range(self.n_members[v])
         ]
         n, m = len(sizes), sizes[0]
-        code = lambda g: np.array([np.asarray(a, float).ravel() for a in g]).reshape(-1, n, m).argmax(2)
+        code = lambda g: (
+            np
+            .array([np.asarray(a, float).ravel() for a in g])
+            .reshape(-1, n, m)
+            .argmax(2)
+        )
         Z = code(args[1])
         f = np.array([float(np.real(np.ravel(v)[0])) for v in args[2]])
         cur = np.asarray(args[13], float).reshape(n, m).argmax(1)
         solved = {z.tobytes() for z in Z}
         others = [z for g in (args[9], args[11]) if len(g) for z in code(g)]
-        pending = list({z.tobytes(): z for z in others if z.tobytes() not in solved}.values())
+        pending = list(
+            {z.tobytes(): z for z in others if z.tobytes() not in solved}.values()
+        )
         excluded = solved | {z.tobytes() for z in pending}
         s = state.setdefault("s", Surrogate(model, n, m))
         new = len(f) != state["n_fit"]
@@ -440,7 +515,12 @@ def install(model, region, kappa):
                     if q[i] >= at - 1e-12:
                         break
                     here, at = C[i], q[i]
-                c, q = pick(np.concatenate([here[None], neighbours(here, m, 2 if n <= 10 else 1)]))
+                c, q = pick(
+                    np.concatenate([
+                        here[None],
+                        neighbours(here, m, 2 if n <= 10 else 1),
+                    ])
+                )
                 if q < value:
                     best, value = c, q
         if best is None:
@@ -461,12 +541,43 @@ def run_all(out, modes, dim, problems, seeds):
 
     path = Path(out)
     path.parent.mkdir(parents=True, exist_ok=True)
-    done = {(r["mode"], r["problem"], r["seed"]) for r in map(json.loads, path.read_text().splitlines())} if path.exists() else set()
-    tasks = [(o, p, s) for s in map(int, seeds.split(",")) for p in problems.split(",") for o in modes.split(",") if (o, p, s) not in done]
-    env = {**os.environ, "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "PYTHONPATH": "src:."}
+    done = (
+        {
+            (r["mode"], r["problem"], r["seed"])
+            for r in map(json.loads, path.read_text().splitlines())
+        }
+        if path.exists()
+        else set()
+    )
+    tasks = [
+        (o, p, s)
+        for s in map(int, seeds.split(","))
+        for p in problems.split(",")
+        for o in modes.split(",")
+        if (o, p, s) not in done
+    ]
+    env = {
+        **os.environ,
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "PYTHONPATH": "src:.",
+    }
 
     def launch(t):
-        q = subprocess.run([sys.executable, "-m", "benchmarks.surrogate_master", t[0], t[1], dim, str(t[2])], env=env, capture_output=True, text=True)
+        q = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "benchmarks.surrogate_master",
+                t[0],
+                t[1],
+                dim,
+                str(t[2]),
+            ],
+            env=env,
+            capture_output=True,
+            text=True,
+        )
         lines = [x[7:] for x in q.stdout.splitlines() if x.startswith("RESULT ")]
         if not lines:
             print("FAILED", t, q.stderr[-700:], flush=True)
@@ -483,9 +594,16 @@ def oa_summary():
     if not STATS:
         return {}
     a = np.array(STATS, float)
-    out = {"solves": len(a), "milps_median": float(np.median(a[:, 1])), "milps_max": float(a[:, 1].max())}
+    out = {
+        "solves": len(a),
+        "milps_median": float(np.median(a[:, 1])),
+        "milps_max": float(a[:, 1].max()),
+    }
     if not np.isnan(a[:, 2]).any():
-        out |= {"certified": float((a[:, 2] <= 1.001e-3).mean()), "gap_max": float(a[:, 2].max())}
+        out |= {
+            "certified": float((a[:, 2] <= 1.001e-3).mean()),
+            "gap_max": float(a[:, 2].max()),
+        }
     return {"oa": out}
 
 
@@ -515,13 +633,29 @@ def run_polished(mode, problem, dim, seed, budget, sub_iter, reserve):
 
     counter = Recorder(problem, dim, budget - reserve * dim, True)
     settings = {"sweep": {"sub_problem_max_iter": sub_iter}} if sub_iter else {}
-    result = variants.run_swept(mode, problem, dim, seed, budget, n_subdivisions=INTERVALS, counter=counter, **settings)
+    result = variants.run_swept(
+        mode,
+        problem,
+        dim,
+        seed,
+        budget,
+        n_subdivisions=INTERVALS,
+        counter=counter,
+        **settings,
+    )
     before = counter.best
     if reserve:
         counter.budget = budget
         bounds = [(problem.lower_bound, problem.upper_bound)] * dim
         with suppress(BudgetExceededError):
-            minimize(counter.objective, counter.x, jac=counter.gradient, method="L-BFGS-B", bounds=bounds, options={"ftol": 1e-15, "gtol": 1e-10})
+            minimize(
+                counter.objective,
+                counter.x,
+                jac=counter.gradient,
+                method="L-BFGS-B",
+                bounds=bounds,
+                options={"ftol": 1e-15, "gtol": 1e-10},
+            )
     return counter.best, counter.cost(dim, True), before
 
 
@@ -535,21 +669,56 @@ def main(mode, prob, dim, seed, budget=2500):
         model, region, kappa, covers, sub_iter, reserve = mode.split("_")
         install_design(int(covers))
         install(model, region, float(kappa))
-        best, cost, before = run_polished(mode, PROBLEMS[prob], dim, seed, budget, int(sub_iter), int(reserve))
-        print("\nRESULT " + json.dumps({"mode": mode, "problem": prob, "dim": dim, "seed": seed, "best": float(best), "cost": int(cost), "t": round(time.time() - t, 1), "before_polish": float(before), **oa_summary()}), flush=True)
+        best, cost, before = run_polished(
+            mode, PROBLEMS[prob], dim, seed, budget, int(sub_iter), int(reserve)
+        )
+        print(
+            "\nRESULT "
+            + json.dumps({
+                "mode": mode,
+                "problem": prob,
+                "dim": dim,
+                "seed": seed,
+                "best": float(best),
+                "cost": int(cost),
+                "t": round(time.time() - t, 1),
+                "before_polish": float(before),
+                **oa_summary(),
+            }),
+            flush=True,
+        )
         return
     if mode == "random":
         with variants._master_replaced("random_box", seed):
-            r = variants.run_swept(mode, PROBLEMS[prob], dim, seed, budget, n_subdivisions=10)
+            r = variants.run_swept(
+                mode, PROBLEMS[prob], dim, seed, budget, n_subdivisions=10
+            )
     elif mode == "two":
-        r = variants.run_swept(mode, PROBLEMS[prob], dim, seed, budget, n_subdivisions=2)
+        r = variants.run_swept(
+            mode, PROBLEMS[prob], dim, seed, budget, n_subdivisions=2
+        )
     else:
         model, region, kappa, *covers = mode.split("_")
         if covers:
             install_design(int(covers[0]))
         install(model, region, float(kappa))
-        r = variants.run_swept(mode, PROBLEMS[prob], dim, seed, budget, n_subdivisions=10)
-    print("\nRESULT " + json.dumps({"mode": mode, "problem": prob, "dim": dim, "seed": seed, "best": float(r.best), "cost": int(r.cost_adjoint), "t": round(time.time() - t, 1), **oa_summary()}), flush=True)
+        r = variants.run_swept(
+            mode, PROBLEMS[prob], dim, seed, budget, n_subdivisions=10
+        )
+    print(
+        "\nRESULT "
+        + json.dumps({
+            "mode": mode,
+            "problem": prob,
+            "dim": dim,
+            "seed": seed,
+            "best": float(r.best),
+            "cost": int(r.cost_adjoint),
+            "t": round(time.time() - t, 1),
+            **oa_summary(),
+        }),
+        flush=True,
+    )
 
 
 if __name__ == "__main__":

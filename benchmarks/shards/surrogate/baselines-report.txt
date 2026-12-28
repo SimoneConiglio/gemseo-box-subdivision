@@ -25,17 +25,17 @@ value: wins/losses, functions significantly better | worse (Holm over all)
 swept           126/38  6 | 1  worse on: styblinski_tang
 cmaes           130/50  6 | 1  worse on: ackley
 ipop_cmaes      131/49  6 | 1  worse on: ackley
-turbo           179/21  7 | 0  worse on: 
-direct          192/8  9 | 0  worse on: 
-direct_global   193/7  9 | 0  worse on: 
+turbo           179/21  7 | 0  worse on:
+direct          192/8  9 | 0  worse on:
+direct_global   193/7  9 | 0  worse on:
 dirmin          105/63  5 | 2  worse on: ackley, styblinski_tang
 dirmin_paired   113/53  4 | 1  worse on: styblinski_tang
 mlsl            152/31  7 | 1  worse on: griewank
 multistart      146/32  7 | 1  worse on: griewank
 multistart_10   155/29  7 | 1  worse on: griewank
-tunneling       161/27  7 | 0  worse on: 
-gekpls          198/2  10 | 0  worse on: 
-local           183/10  9 | 0  worse on: 
+tunneling       161/27  7 | 0  worse on:
+gekpls          198/2  10 | 0  worse on:
+local           183/10  9 | 0  worse on:
 total optimum reached /200 [(118, 'new'), (80, 'dirmin'), (71, 'swept'), (65, 'dirmin_paired'), (57, 'ipop_cmaes'), (57, 'cmaes'), (49, 'multistart'), (41, 'multistart_10'), (41, 'mlsl'), (18, 'tunneling'), (8, 'local'), (0, 'turbo'), (0, 'gekpls'), (0, 'direct_global'), (0, 'direct')]
 ==== 20D runs new 200
 optimum reached /20              new     swept     cmaes ipop_cmae     turbo    direct direct_gl    dirmin dirmin_pa      mlsl multistar multistar tunneling     local

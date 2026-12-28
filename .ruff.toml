@@ -140,6 +140,10 @@ required-imports = ["from __future__ import annotations"]
 convention = "google"
 
 [lint.per-file-ignores]
+# The scripts of the comparisons of the masters, kept as they were run.
+"benchmarks/{bowls,fitted_cut,master_solvers,run_shifted,surrogate_master,time_masters}.py" = ["ALL"]
+"benchmarks/cantilever/surrogate_study.py" = ["ALL"]
+"benchmarks/shards/{masters,surrogate}/*.py" = ["ALL"]
 "*.ipynb" = ["unnecessary-assign"]
 # The benchmarks report their measurements on the standard output, and a measured
 # value that happens to fall near pi or tau is a measurement, not a constant.

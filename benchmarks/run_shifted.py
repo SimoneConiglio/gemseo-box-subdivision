@@ -19,13 +19,19 @@ are kept in ``benchmarks/shards/shifted``; the runs already there are skipped.
 
 Usage: python -m benchmarks.run_shifted <method>,... <dimension>,... [<seed>,...]
 """
+
 # ruff: noqa
 import sys
 from pathlib import Path
 
 from benchmarks import data_profiles
 
-PROBLEMS = ("rastrigin_shifted", "ackley_shifted", "griewank_shifted", "styblinski_tang_shifted")
+PROBLEMS = (
+    "rastrigin_shifted",
+    "ackley_shifted",
+    "griewank_shifted",
+    "styblinski_tang_shifted",
+)
 SEEDS = (11, *range(101, 1920, 101))
 OUT = Path(__file__).parent / "shards" / "shifted"
 
@@ -38,5 +44,14 @@ if __name__ == "__main__":
             for problem in PROBLEMS:
                 path = OUT / f"{dimension}-{method}-{problem}.jsonl"
                 budget = 200 if method == "gekpls" else 2500
-                runs = data_profiles.collect(dimension, (method,), (problem,), seeds, None, path, budget, OUT / f"{dimension}-{method}-{problem}-failures.json")
+                runs = data_profiles.collect(
+                    dimension,
+                    (method,),
+                    (problem,),
+                    seeds,
+                    None,
+                    path,
+                    budget,
+                    OUT / f"{dimension}-{method}-{problem}-failures.json",
+                )
                 print(dimension, method, problem, len(runs), "runs", flush=True)

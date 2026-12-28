@@ -24,6 +24,7 @@ Usage, from the GGP repository:
         --reserve <designs of the final MMA> [--seed <seed of random>]
         --cache <file> --out <directory>
 """
+
 # ruff: noqa
 import argparse
 import json
@@ -48,10 +49,21 @@ def polish(spec, x0, cap):
     geometry, physics, _, _ = sc2d.build_disciplines(spec)
     sc2d._History(geometry, physics)
     space = create_design_space()
-    space.add_variable("x_vars", size=x0.size, lower_bound=0.0, upper_bound=1.0, value=x0)
-    scenario = create_scenario([geometry, physics], objective_name="compliance", design_space=space, formulation_name="MDF")
+    space.add_variable(
+        "x_vars", size=x0.size, lower_bound=0.0, upper_bound=1.0, value=x0
+    )
+    scenario = create_scenario(
+        [geometry, physics],
+        objective_name="compliance",
+        design_space=space,
+        formulation_name="MDF",
+    )
     scenario.add_constraint("volume", constraint_type="ineq", positive=False, value=0.0)
-    scenario.execute(**{**dict(spec.solver.options), "algo_name": spec.solver.algorithm, "max_iter": cap})
+    scenario.execute(**{
+        **dict(spec.solver.options),
+        "algo_name": spec.solver.algorithm,
+        "max_iter": cap,
+    })
 
 
 def main():
@@ -64,10 +76,14 @@ def main():
     parser.add_argument("--cache", type=Path)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    name = f"{args.master}_{args.cap}" + (f"_{args.seed}" if args.master == "random" else "")
+    name = f"{args.master}_{args.cap}" + (
+        f"_{args.seed}" if args.master == "random" else ""
+    )
 
     study.MAX_ITER = args.cap
-    sc2d.select_preset(study.PRESET) if hasattr(sc2d, "select_preset") else study.select_preset(sc2d, study.PRESET)
+    sc2d.select_preset(study.PRESET) if hasattr(
+        sc2d, "select_preset"
+    ) else study.select_preset(sc2d, study.PRESET)
     trace = study.Trace(args.budget - args.reserve, args.cache)
     trace.install()
     spec = sc2d.load_spec()
@@ -81,14 +97,19 @@ def main():
         master = variants._master_replaced("random_box", args.seed)
 
     # The boxes, with the best feasible objective at the end of each.
-    from gemseo_bilevel_outer_approximation.algos.opt.core import outer_approximation_optimizer as core
+    from gemseo_bilevel_outer_approximation.algos.opt.core import (
+        outer_approximation_optimizer as core,
+    )
 
     solves, seconds = [], [0.0]
     inner = core.OuterApproximationOptimizer._execute_doe
 
     def execute_doe(self, i_k):
         for a in np.atleast_2d(i_k):
-            solves.append({"box": np.asarray(a, float).reshape(-1, 10).argmax(1).tolist(), "designs_before": len(trace.seen)})
+            solves.append({
+                "box": np.asarray(a, float).reshape(-1, 10).argmax(1).tolist(),
+                "designs_before": len(trace.seen),
+            })
         return inner(self, i_k)
 
     core.OuterApproximationOptimizer._execute_doe = execute_doe
@@ -112,9 +133,33 @@ def main():
         polish(spec, trace.x_best.copy(), args.budget - n_before)
 
     args.out.mkdir(parents=True, exist_ok=True)
-    record = trace.record(name, preset=study.PRESET, budget=args.budget, reserve=args.reserve, seed=args.seed, before_polish=before, designs_before_polish=n_before, master_s=seconds[0], boxes=solves, **extra)
+    record = trace.record(
+        name,
+        preset=study.PRESET,
+        budget=args.budget,
+        reserve=args.reserve,
+        seed=args.seed,
+        before_polish=before,
+        designs_before_polish=n_before,
+        master_s=seconds[0],
+        boxes=solves,
+        **extra,
+    )
     (args.out / f"{name}.json").write_text(json.dumps(record) + "\n")
-    print(name, "C =", record["compliance"], record["designs"], "designs,", len(solves), "boxes proposed,", round(seconds[0]), "s of master,", round(record["time_s"]), "s", flush=True)
+    print(
+        name,
+        "C =",
+        record["compliance"],
+        record["designs"],
+        "designs,",
+        len(solves),
+        "boxes proposed,",
+        round(seconds[0]),
+        "s of master,",
+        round(record["time_s"]),
+        "s",
+        flush=True,
+    )
 
 
 if __name__ == "__main__":
