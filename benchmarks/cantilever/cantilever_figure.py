@@ -19,8 +19,8 @@ Two steps:
 ``densities``
     run in the GGP environment, from the GGP repository: projects the best design
     of each method, read from ``benchmarks/shards/ggp-cantilever-mna`` and
-    ``benchmarks/shards/surrogate/cantilever``, on the mesh of the preset ``short_cantilever_mna`` and writes the element densities
-    to a JSON file;
+    ``benchmarks/shards/surrogate/cantilever``, on the mesh of the preset
+    ``short_cantilever_mna`` and writes the element densities to a JSON file;
 ``plot``
     run in any environment with Matplotlib: draws the six designs and the best
     feasible compliance against the number of designs analysed.
