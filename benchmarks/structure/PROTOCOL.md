@@ -189,3 +189,25 @@ to check the scripts.
 - Cantilever from random designs: one OA, seeds 201 to 208 and the conditions of the
   surrogate master there. Its correction is the one of `oafull` and `oalsqfull` with
   the lower mean rank between the two over the 160 runs on the beams.
+
+#### Outcome of the outer approximation on the beam
+
+All the 640 runs are finished, without failure. The job was stopped once by its time limit
+and resumed.
+
+- With ten intervals, under the conditions of the surrogate master, neither
+  correction differs significantly from random boxes on any problem. Against
+  `multistart`, `oafull` is worse on 8 problems and `oalsqfull` on 7.
+  `oafull` is better than the surrogate on one problem and worse on none.
+- With two intervals and no final optimization, `swept` is significantly better
+  than random boxes with ten intervals on 4 problems and worse on none, and better
+  than the surrogate on 3 and worse on none. It is worse than `multistart` on 4 and
+  better on none. The criterion (5 of 8) is not met.
+- Runs within 1 % of the best value known, of 160: `swept` 28, `oalsqfull` 14,
+  `oafull` 13, `density_10` 1.
+- Mean rank between the corrections: `oafull` 1.434, `oalsqfull` 1.566. By the rule
+  above, the cantilever is to be run with the Hamming correction.
+
+Measured after the first outcome, before that of `swept` in 20 variables: along a
+variable, the beams have 2 basins (median; 4 at most), against 7 for the Schwefel
+and 11 for the Rastrigin function. Ten intervals are thus more than the basins.
