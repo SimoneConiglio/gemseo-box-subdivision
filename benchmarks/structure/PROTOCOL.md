@@ -236,3 +236,18 @@ the outcome of `swept` with two intervals was known.
   better on at least 5 problems of 8, significantly worse on none.
 - Secondary: each master against itself with ten intervals.
 - The count of the basins costs evaluations, which are not in the budget: to be said.
+
+#### Outcome with two intervals on the beam
+
+All the 640 runs are finished, without failure (`beam/two-*.jsonl`). The criterion is met
+by no master.
+
+- Against random boxes with two intervals: surrogate better on 0 and worse on 0; OA with the
+  Hamming correction better on 2 (`clamped` 6 and `simple` 3, 20 segments) and
+  worse on 0; with least squares, better on 1 and worse on 0.
+- Against `multistart`: surrogate better on 0 and worse on 3; both OA better on 0
+  and worse on 2; random boxes better on 0 and worse on 2.
+- Two intervals against ten: surrogate better on 5, OA (Hamming) on 4, random boxes on 4,
+  none worse. The iterations per box differ too (50 against 10).
+- Runs within 1 % of the best value known, of 160: OA 49 (Hamming) and 45 (least
+  squares), random boxes 38, surrogate 37, `multistart` 59, `multistart_10` 60.
