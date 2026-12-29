@@ -1,0 +1,37 @@
+56 cases of 5 runs
+
+mean rank of the candidates: 10 variables, 20 variables, both
+gp_cut_3_2_10_10          2.54  2.02  2.28
+gp_tr_3_2_10_10           2.62  2.91  2.77
+gp_wide_3_2_10_10         2.39  2.52  2.46
+gp_mix_3_2_10_10          2.45  2.55  2.50
+chosen: gp_cut_3_2_10_10
+
+wins and losses against the control, 10 and 20 variables
+gp_cut_3_2_10_10          18/3    21/4  
+gp_tr_3_2_10_10           15/5    14/11 
+gp_wide_3_2_10_10         16/2    19/6  
+gp_mix_3_2_10_10          19/2    18/6  
+
+wins and losses against gp_cut, 10 and 20 variables
+gp_tr_3_2_10_10            8/10    5/16 
+gp_wide_3_2_10_10          9/6     6/14 
+gp_mix_3_2_10_10           8/7     7/15 
+random_box_0_2_10_10       3/18    4/21 
+
+median final value
+                                   gp_cut        gp_tr      gp_wide       gp_mix   random_box
+10 ackley_shifted                  0.0000      12.0711       0.0000       0.0000      12.7589
+10 griewank_shifted                0.1870       0.1525       0.1267       0.0000       0.4468
+10 levy                            0.0000       0.0000       0.0000       0.0000       0.0000
+10 michalewicz                    -8.6891      -8.9920      -8.6993      -8.8461      -8.7032
+10 rastrigin_rotated               7.9597       9.9496       5.9698      15.9193      26.3663
+10 schwefel                        0.0000       0.0000       0.0000       0.0000       0.0000
+10 styblinski_tang_rotated      -391.6617    -356.3199    -363.3882    -377.5249    -363.3882
+20 ackley_shifted                  8.8575      17.3832      13.0244      15.0370      17.9013
+20 griewank_shifted                0.0000       0.0172       0.0000       0.0000       0.0111
+20 levy                            0.0000       0.0000       0.0000       0.0000       0.0000
+20 michalewicz                   -16.7965     -16.7872     -13.7634     -16.8389     -15.2089
+20 rastrigin_rotated              48.2554      68.6520      33.3311      46.2655      83.0787
+20 schwefel                        0.0000       0.0000      59.2192      59.2192     759.9807
+20 styblinski_tang_rotated      -730.0698    -697.1153    -710.0803    -716.9283    -712.3908

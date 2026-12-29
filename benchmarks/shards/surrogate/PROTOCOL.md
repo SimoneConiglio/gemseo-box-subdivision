@@ -237,3 +237,13 @@ functions, not on the cantilever.
 - If another setting is chosen: confirmation against `gp_cut` and the control on
   12 functions and seeds never used, then the cantilever with design seeds never
   used. The outcome is reported whatever it is.
+
+Outcome of the tuning (`region-report.txt`, written by `report_region.py`), mean
+ranks: `gp_cut` 2.28, `gp_wide` 2.46, `gp_mix` 2.50, `gp_tr` 2.77. The method is
+kept by the rule, and no confirmation is run. In 10 variables the four settings
+are close (2.39 to 2.62); in 20, `gp_cut` is ahead (2.02 against 2.52 or more).
+
+Against the control, which has the same first boxes and final optimization,
+`gp_cut` has 18 wins and 3 losses in 10 variables, 21 and 4 in 20: its advantage
+on these functions is not due to the covering boxes or to the final optimization.
+These are tuning runs, four seeds per function, without a test.
