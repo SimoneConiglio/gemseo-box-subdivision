@@ -162,3 +162,16 @@ of them for the final MMA.
 - Script: `run-cantilever-repeats.sh`, in the packages of the runs above
   (`cantilever-conda.txt`, `cantilever-pip.txt`). The two runs of a seed are made
   at the same time on the same machine, one thread each.
+
+Outcome, compliance at the end of the budget, design seeds 101 to 105.
+
+- Surrogate: 82.13, 82.75, 82.00, 82.73, 82.35 (minimum 82.00, median 82.35,
+  maximum 82.75).
+- Random boxes: 81.94, 81.76, 82.23, 81.85, 81.95 (81.76, 81.94, 82.23).
+- Mann-Whitney test: U = 23, p = 0.032. The difference is significant in favour of
+  the random boxes: the surrogate is not better on this problem, it is worse.
+
+The first boxes of these runs are not those of the method, which contain no
+random number: the runs compare the two choices of the following boxes, and are
+not repetitions of `surrogate_450`. On the analytic problems, the seed changes the
+starting point and the rule which gives the first boxes is kept.
