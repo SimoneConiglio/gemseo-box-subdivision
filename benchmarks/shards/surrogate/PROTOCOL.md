@@ -201,3 +201,8 @@ against one of four.
   (82.36 and 81.97), without a test and not added to the five.
 - The outcome is reported whatever it is, with the runs with nine probes.
 - Script: steps `check4` and `run4` of `run-cantilever-repeats.sh`.
+
+Change during the runs, before any result: the sub-problem of MMA is solved by
+`benchmarks/cantilever/fast_mma.py`, twice as fast, and its solutions are stored
+to resume an interrupted run. Its results are identical bit for bit on 410 calls
+of two short runs, and the values of `check4` are unchanged.

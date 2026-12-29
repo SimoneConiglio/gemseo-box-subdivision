@@ -37,6 +37,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fast_mma
 import ggp_study as study
 from benchmarks import surrogate_master, variants
 
@@ -110,6 +111,7 @@ def main():
     ) else study.select_preset(sc2d, study.PRESET)
     trace = study.Trace(args.budget - args.reserve, args.cache)
     trace.install()
+    fast_mma.install(args.cache and args.cache.with_suffix(".mma"))
     spec = sc2d.load_spec()
 
     # Two covers, as on the analytic problems.
