@@ -43,3 +43,24 @@ candidates:
   minimum dynamic compliance at an excitation frequency of 1.5, 3 and 6 times the
   first natural frequency of the uniform beam. The solver may be trapped on the
   wrong side of a resonance.
+
+Correction: the screening of the L-shaped bracket launched first ignored the void of
+the bracket, so that a full square was optimized. Its values are discarded.
+
+Topology optimization with a stress constraint, written before the runs, after one
+start of 80 iterations to check the script:
+
+- Question: does a constraint on the von Mises stress make the L-shaped bracket
+  more multimodal? The same 16 random poses of the 18 bars are used without the
+  constraint, with a limit of 2.5 (the preset of GGP) and with a limit of 1.5.
+- Compliance is minimized with a volume fraction of 0.4 and the complete pipeline
+  of GGP, 400 iterations of MMA with the settings of the preset. The allowable of
+  the aggregated stress is fixed: the adaptive one depends on the history, so that
+  the constraint would not be a function of the design.
+- Measures: the share of the starts ending feasible, the gaps of the feasible ones
+  to the best (median, 90 %), the share within 0.1 %, and the relative change
+  over the last half of the iterations, to separate a local optimum from an
+  unfinished optimization.
+- Answer: more multimodal if the median gap is at least doubled or if at least a
+  quarter of the starts end infeasible while all are feasible without the
+  constraint. The criterion of the problem search is unchanged.

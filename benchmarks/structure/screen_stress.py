@@ -1,0 +1,114 @@
+# Copyright 2026 Simone Coniglio
+#
+# This program is free software; you can redistribute it and/or
+# modify it under the terms of the GNU Lesser General Public
+# License version 3 as published by the Free Software Foundation.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# Lesser General Public License for more details.
+#
+# You should have received a copy of the GNU Lesser General Public License
+# along with this program; if not, write to the Free Software Foundation,
+# Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+"""Local optima of GGP problems with constraints: MMA from random poses of the bars.
+
+The complete pipeline of GGP is used, with the void of the bracket and the stress
+constraint, whose allowable is fixed so that the constraint is a function of the
+design only.
+
+Usage, from the GGP repository:
+    python screen_stress.py <preset> <stress limit or 0> <first> <last> <iterations> <out>
+"""
+
+# ruff: noqa: ANN,D,E402,PLW,SLF
+from __future__ import annotations
+
+import dataclasses
+import json
+import sys
+import time
+from pathlib import Path
+
+import fast_mma
+import numpy as np
+
+# isort: off
+from ggp.optimization import pipeline
+from ggp.problem.loader import load_problem
+
+sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "cantilever")]
+
+preset, limit, first, last, max_iter, out = sys.argv[1:]
+limit = float(limit)
+fast_mma.install()
+spec = load_problem(f"ggp/cli/presets/{preset}.yaml")
+constraints = []
+for constraint in spec.constraints:
+    if constraint.name == "stress":
+        if not limit:
+            continue
+        params = {**constraint.params, "sigma_limit": limit, "adaptive": False}
+        constraint = dataclasses.replace(constraint, params=params)
+    constraints.append(constraint)
+spec = dataclasses.replace(
+    spec,
+    constraints=constraints,
+    solver=dataclasses.replace(
+        spec.solver, max_iter=int(max_iter), fem_solver="direct"
+    ),
+)
+scenarios = []
+create = pipeline.create_scenario
+
+
+def record(*args, **kwargs):
+    scenarios.append(create(*args, **kwargs))
+    return scenarios[-1]
+
+
+pipeline.create_scenario = record
+default_init = pipeline.GGPPipeline._make_init
+
+
+def random_init(*args, **kwargs):
+    x0 = default_init(*args, **kwargs)
+    for slot in (0, 1, 4):
+        x0[slot::6] = rng.uniform(size=x0[slot::6].size)
+    return x0
+
+
+pipeline.GGPPipeline._make_init = staticmethod(random_init)
+for start in range(int(first), int(last)):
+    rng = np.random.default_rng(start)
+    begin = time.time()
+    pipeline.GGPPipeline(spec, overrides={"Emin": 1e-6}).run()
+    optimum = scenarios[-1].formulation.optimization_problem
+    solution = optimum.solution
+    history = []
+    for values in optimum.database.values():
+        value = values.get(optimum.standardized_objective_name)
+        worst = max(np.max(values.get(c.name, np.inf)) for c in optimum.constraints)
+        value = (
+            float(np.ravel(value)[0]) if value is not None and worst <= 1e-2 else np.inf
+        )
+        history.append(min([value, *history[-1:]]))
+    half = history[len(history) // 2]
+    line = {
+        "half": float(np.exp(half) - 1) if np.isfinite(half) else None,
+        "preset": preset,
+        "limit": limit,
+        "start": start,
+        "C": float(np.exp(solution.f_opt) - 1),
+        "feasible": bool(solution.is_feasible),
+        "constraints": {
+            k: float(np.max(v)) for k, v in solution.constraint_values.items()
+        },
+        "designs": len(optimum.database),
+        "seconds": time.time() - begin,
+        "x": np.round(solution.x_opt, 4).tolist(),
+    }
+    with Path(out).open("a") as stream:
+        stream.write(json.dumps(line) + "\n")
+    print("START", {k: v for k, v in line.items() if k != "x"}, flush=True)
