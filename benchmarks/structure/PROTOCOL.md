@@ -251,3 +251,18 @@ by no master.
   none worse. The iterations per box differ too (50 against 10).
 - Runs within 1 % of the best value known, of 160: OA 49 (Hamming) and 45 (least
   squares), random boxes 38, surrogate 37, `multistart` 59, `multistart_10` 60.
+
+26 of the 160 runs of random boxes with two intervals ended before 2300 evaluations,
+all with 10 segments.
+
+### Checks of the implementation of the surrogate master, after the outcomes
+
+- 12 analytic runs of the paper repeated with the code used on the beams: same
+  final value for the 12, same trajectory for 10; 1 to 4 evaluations of
+  difference late in the 2 others.
+- 20 distinct trajectories for the 20 seeds on every analytic problem.
+- Against random boxes of the trust region on the 12 functions, keeping only the random
+  runs which spent their budget does not change the outcome.
+- Rank correlation between the prediction and the value of unseen boxes, ten intervals
+  (`check_learning.py`): anywhere, 0.80 to 1.00 on 6 functions and 0.29 to 0.85 on the 8
+  beams; around the best box, 0.59 to 0.98 and 0.65 to 0.94.
