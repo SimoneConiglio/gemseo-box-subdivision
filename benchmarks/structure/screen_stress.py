@@ -19,22 +19,19 @@ constraint, whose allowable is fixed so that the constraint is a function of the
 design only.
 
 Usage, from the GGP repository:
-    python screen_stress.py <preset> <stress limit or 0> <first> <last> <iterations> <out>
+    python screen_stress.py <preset> <limit or 0> <first> <last> <iterations> <out>
 """
 
-# ruff: noqa: ANN,D,E402,PLW,SLF
 from __future__ import annotations
 
 import dataclasses
+import importlib
 import json
 import sys
 import time
 from pathlib import Path
 
-import fast_mma
 import numpy as np
-
-# isort: off
 from ggp.optimization import pipeline
 from ggp.problem.loader import load_problem
 
@@ -42,7 +39,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "cantilever")]
 
 preset, limit, first, last, max_iter, out = sys.argv[1:]
 limit = float(limit)
-fast_mma.install()
+importlib.import_module("fast_mma").install()
 spec = load_problem(f"ggp/cli/presets/{preset}.yaml")
 constraints = []
 for constraint in spec.constraints:
@@ -64,6 +61,7 @@ create = pipeline.create_scenario
 
 
 def record(*args, **kwargs):
+    """Keep the scenario."""
     scenarios.append(create(*args, **kwargs))
     return scenarios[-1]
 
@@ -73,6 +71,7 @@ default_init = pipeline.GGPPipeline._make_init
 
 
 def random_init(*args, **kwargs):
+    """Draw the poses of the bars."""
     x0 = default_init(*args, **kwargs)
     for slot in (0, 1, 4):
         x0[slot::6] = rng.uniform(size=x0[slot::6].size)

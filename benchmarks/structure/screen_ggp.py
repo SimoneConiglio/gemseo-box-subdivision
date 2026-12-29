@@ -18,7 +18,7 @@ Usage, from the GGP repository:
     python screen_ggp.py <preset> <first start> <last start> <iterations> <out.jsonl>
 """
 
-# ruff: noqa
+# ruff: noqa: ANN001
 from __future__ import annotations
 
 import json
