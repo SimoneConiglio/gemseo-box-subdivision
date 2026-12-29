@@ -213,3 +213,27 @@ Outcome (`profiles-report.txt`, written by `report_profiles.py`).
   DIRMIN with ten intervals in 10 variables (0.57 against 0.53) and with 7 and ten
   intervals with shifted bounds in both dimensions; DIRMIN remains ahead in 20
   variables with the original bounds.
+
+## Trust region of the surrogate master
+
+Written before the runs. On the short cantilever, a random box of the trust region
+is significantly better than the surrogate, which has no trust region
+(`runs/cantilever-repeats`). A trust region is therefore tried on the analytic
+functions, not on the cantilever.
+
+- Candidates, all with the setting `3_2_10_10`: `gp_cut`, the current method;
+  `gp_tr`, the surrogate minimized over the trust region of the random choice (at
+  most two variables changed); `gp_wide`, at most a quarter of the variables
+  changed from the best box; `gp_mix`, `gp_tr` for the first and third probes and
+  `gp_cut` for the second and fourth.
+- Control, not a candidate: `random_box_0_2_10_10`, a random box of the trust
+  region, with the same first boxes, iterations per box and final local
+  optimization. The random choice of the comparisons above had neither the
+  covering boxes nor the final optimization.
+- Tuning: 7 functions of the third tuning, 10 and 20 variables, 10 intervals,
+  seeds 7021 to 7024, never used.
+- Choice: one setting for both dimensions, the lowest mean rank among the four
+  candidates, values within 1e-6 being ties. If it is `gp_cut`, the method is kept.
+- If another setting is chosen: confirmation against `gp_cut` and the control on
+  12 functions and seeds never used, then the cantilever with design seeds never
+  used. The outcome is reported whatever it is.

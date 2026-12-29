@@ -22,7 +22,9 @@ the paper, two intervals), or ``<model>_<region>_<kappa>``
 with model among ``quad`` (full quadratic in the interval indices), ``add`` (one
 free smooth function per variable, linear in the one-hot variables), ``gp``
 (``add`` and a product kernel), ``cat`` (as ``gp`` with unordered intervals),
-region ``tr`` (trust region of the probe), ``all`` (local search over every box),
+region ``tr`` (trust region of the probe), ``wide`` (as ``cut``, a quarter of the
+variables at most changed from the best box), ``mix`` (``tr`` and ``cut`` for every
+other probe), ``all`` (local search over every box),
 ``cut`` (outer approximation of the surrogate, repaired cuts and a mixed-integer
 program), ``oa`` (tangent cuts of ``add``, too slow) or ``sep`` (one linear cut of
 ``add``), and kappa the largest
@@ -40,6 +42,7 @@ import json
 import os
 import sys
 import time
+from contextlib import nullcontext
 
 import numpy as np
 from scipy.linalg import cho_factor, cho_solve, cholesky, solve_triangular
@@ -296,7 +299,9 @@ def solve_master(cost, n, m, excluded):
     return None if r.x is None else r.x.reshape(n, m).argmax(1)
 
 
-def cuts_master(s, kappa, excluded, start, max_iter=5, nodes=50, gap=0.02):
+def cuts_master(
+    s, kappa, excluded, start, max_iter=5, nodes=50, gap=0.02, center=None, radius=0
+):
     """Minimize the surrogate bound by outer approximation over the one-hot vector.
 
     The method of the package applied to the surrogate, whose evaluations are
@@ -305,7 +310,8 @@ def cuts_master(s, kappa, excluded, start, max_iter=5, nodes=50, gap=0.02):
     Hamming distance of one. Each cut is then lowered by the least multiple of the
     Hamming distance that puts it below every value of the surrogate known, which
     is the adaptive repair of the method. The mixed-integer program minimizes the
-    largest cut over the boxes not excluded; its solution gives the next cut.
+    largest cut over the boxes not excluded; its solution gives the next cut. With a
+    center, only the boxes at a Hamming distance of at most the radius are allowed.
 
     Returns:
         The best box, its value, and the number of mixed-integer programs.
@@ -333,7 +339,9 @@ def cuts_master(s, kappa, excluded, start, max_iter=5, nodes=50, gap=0.02):
         for i in np.argsort(q, kind="stable"):
             if q[i] >= value:
                 break
-            if C[i].tobytes() not in excluded:
+            if C[i].tobytes() not in excluded and (
+                center is None or (C[i] != center).sum() <= radius
+            ):
                 best, value = C[i], q[i]
                 break
 
@@ -345,6 +353,10 @@ def cuts_master(s, kappa, excluded, start, max_iter=5, nodes=50, gap=0.02):
         csr_matrix((len(E), 1)),
     ]).tocsr()
     onehot = hstack([kron(eye(n), np.ones((1, m))), csr_matrix((n, 1))]).tocsr()
+    region = []
+    if center is not None:
+        row = csr_matrix(np.r_[eyem[center].ravel(), 0.0])
+        region = [LinearConstraint(row, n - radius, np.inf)]
     visited = {z.tobytes() for z in start}
     iteration = 0
     for iteration in range(1, max_iter + 1):
@@ -368,6 +380,7 @@ def cuts_master(s, kappa, excluded, start, max_iter=5, nodes=50, gap=0.02):
                 LinearConstraint(onehot, 1, 1),
                 LinearConstraint(nogood, -np.inf, n - 1),
                 LinearConstraint(np.array(rows), low, np.inf),
+                *region,
             ],
             options={"node_limit": nodes, "mip_rel_gap": gap},
         )
@@ -495,13 +508,20 @@ def install(model, region, kappa):
             first = [z for z in Z[np.argsort(f, kind="stable")[:3]]]
             best, value, bound, n_cuts = outer_approximation(s, k, excluded, first)
             STATS.append((k, n_cuts, value - bound))
-        elif region == "cut":
+        elif region == "cut" or (region == "mix" and state["probe"] % 2):
             first = [z for z in Z[np.argsort(f, kind="stable")[:3]]]
             best, value, n_milp = cuts_master(s, k, excluded, first)
             STATS.append((k, n_milp, np.nan))
+        elif region == "wide":
+            center = Z[np.argmin(f)]
+            first = [z for z in Z[np.argsort(f, kind="stable")[:3]]]
+            best, value, n_milp = cuts_master(
+                s, k, excluded, first, center=center, radius=-(-n // 4)
+            )
+            STATS.append((k, n_milp, np.nan))
         elif region == "sep":
             best, value = solve_master(separable_cut(s, k), n, m, excluded), 0.0
-        elif region == "tr":
+        elif region in ("tr", "mix"):
             best, value = pick(neighbours(cur, m, radius))
         else:
             best, value = None, np.inf
@@ -671,10 +691,15 @@ def main(mode, prob, dim, seed, budget=2500):
         # model_region_kappa_covers_iterations-of-a-box_final-evaluations-per-variable
         model, region, kappa, covers, sub_iter, reserve = mode.split("_")
         install_design(int(covers))
-        install(model, region, float(kappa))
-        best, cost, before, history = run_polished(
-            mode, PROBLEMS[prob], dim, seed, budget, int(sub_iter), int(reserve)
-        )
+        master = nullcontext()
+        if model == "random":
+            master = variants._master_replaced("random_box", seed)
+        else:
+            install(model, region, float(kappa))
+        with master:
+            best, cost, before, history = run_polished(
+                mode, PROBLEMS[prob], dim, seed, budget, int(sub_iter), int(reserve)
+            )
         print(
             "\nRESULT "
             + json.dumps({
