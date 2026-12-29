@@ -266,3 +266,13 @@ all with 10 segments.
 - Rank correlation between the prediction and the value of unseen boxes, ten intervals
   (`check_learning.py`): anywhere, 0.80 to 1.00 on 6 functions and 0.29 to 0.85 on the 8
   beams; around the best box, 0.59 to 0.98 and 0.65 to 0.94.
+
+### Outcome on the short cantilever from random designs
+
+All the 24 runs are finished (`cantilever/`). The multistart runs 53 to 64 starts.
+
+- Median compliance: surrogate 82.36, random boxes 82.88, `multistart` 82.52; best run:
+  80.63 (surrogate, seed 205), 82.41 and 81.91.
+- The surrogate is lower than random boxes on 5 pairs of 8 (p = 0.46, 0.92 after Holm)
+  and than `multistart` on 5 of 8 (p = 0.84, 0.92 after Holm): no significant
+  difference.
