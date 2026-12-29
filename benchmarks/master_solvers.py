@@ -558,13 +558,13 @@ def main(solver, prob, dim, seed):
             ignore_tolerances()
         if solver == "randomtr":
             with variants._master_replaced("random_box", seed):
-                best, cost, before = run()
+                best, cost, before, _ = run()
         else:
-            best, cost, before = run()
+            best, cost, before, _ = run()
     else:
         install(solver, seed)
         ignore_tolerances()
-        best, cost, before = run()
+        best, cost, before, _ = run()
     print(
         "\nRESULT "
         + json.dumps({

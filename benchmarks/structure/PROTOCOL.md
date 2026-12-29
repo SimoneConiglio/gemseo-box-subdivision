@@ -171,3 +171,21 @@ criterion is not met.
 Measured afterwards, on boxes around local optima: ten iterations rank the boxes as
 converged sub-problems do (rank correlation 0.97 to 1.00 on 6 of the beams). The
 truncation of the sub-problems does not explain the outcome.
+
+### Outer approximation, added after the outcome on the beam and before its runs
+
+The outer approximation (OA) was not in the comparison. It is added at the request
+of the user, on the same 8 beams, seeds and budget. Only the seed 7001 was run before,
+to check the scripts.
+
+- Under the conditions of the surrogate master (same 20 first boxes, four probes,
+  ten iterations per box, 10 n final evaluations, no early stop): `oafull`, with the
+  Hamming correction of the cuts, and `oalsqfull`, with the least-squares correction.
+- As in the comparison with the established methods of the paper, without final
+  optimization: `swept` (two intervals) and `density_10` (ten intervals).
+- Same test as above: each OA against the surrogate, random boxes and `multistart`. An OA
+  is better than another method if it is significantly better on at least 5 problems
+  of 8 and significantly worse on none.
+- Cantilever from random designs: one OA, seeds 201 to 208 and the conditions of the
+  surrogate master there. Its correction is the one of `oafull` and `oalsqfull` with
+  the lower mean rank between the two over the 160 runs on the beams.

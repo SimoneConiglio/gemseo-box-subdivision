@@ -1,10 +1,17 @@
 #!/bin/sh
-# Usage, from the root of the repository: benchmarks/structure/run-beam.sh <python>
+# Usage, from the root of the repository: benchmarks/structure/run-beam.sh <python> [oa]
 # The comparison of the methods on the harmonic beams.
 D=benchmarks/structure/beam
 S=$(seq -s, 8001 8020)
+[ "$2" = oa ] && OA=1
 export PYTHONPATH=src:. OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONHASHSEED=0
-run() { # <segments> <problems>
+run() { # <python> <segments> <problems>
+  if [ "$OA" ]; then
+    $1 -W ignore -m benchmarks.master_solvers all $D/oa-$2.jsonl \
+      oafull,oalsqfull $2 $3 $S
+    $1 -W ignore -m benchmarks.structure.compare_beam oa $2 $3 $S
+    return
+  fi
   $1 -W ignore -m benchmarks.structure.compare_beam baselines $2 $3 $S
   $1 -W ignore -m benchmarks.surrogate_master all $D/masters-$2.jsonl \
     random_box_0_2_10_10,gp_cut_3_2_10_10 $2 $3 $S

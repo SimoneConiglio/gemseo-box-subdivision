@@ -43,13 +43,17 @@ METHODS = (
     "ipop_cmaes",
     "direct_global",
 )
+OA_PAPER = ("swept", "density_10")
+OA_SAME = ("oafull", "oalsqfull")
 SURROGATE, RANDOM = "gp_cut_3_2_10_10", "random_box_0_2_10_10"
 SCREENING = Path(__file__).parent / "screening"
 
 
-def baselines(dimension: str, problems: str, seeds: str) -> None:
+def baselines(
+    dimension: str, problems: str, seeds: str, methods: tuple = METHODS
+) -> None:
     """Run the established methods, skipping the finished runs."""
-    for method in METHODS:
+    for method in methods:
         data_profiles.collect(
             int(dimension),
             (method,),
@@ -95,7 +99,11 @@ def report() -> None:
             key = run["problem"], run.get("dim") or run["dimension"]
             values[method, key][run["seed"]] = run["best"]
     keys = sorted({key for _, key in values}, key=operator.itemgetter(1, 0))
-    methods = (SURROGATE, RANDOM, *METHODS)
+    methods = [
+        m
+        for m in (SURROGATE, RANDOM, *OA_SAME, *OA_PAPER, *METHODS)
+        if any(values[m, k] for k in keys)
+    ]
     known = screened()
     best = {
         k: min(known[k], *(min(values[m, k].values()) for m in methods if values[m, k]))
@@ -114,10 +122,27 @@ def report() -> None:
             + " ".join(f"{np.median(g):6.1f}" for g in gaps)
         )
     print("problems:", *keys)  # noqa: T201
-    for method in methods[1:]:
+    pairs = [(SURROGATE, m) for m in methods[1:]]
+    pairs += [
+        (m, o)
+        for m in (*OA_SAME, *OA_PAPER)
+        if m in methods
+        for o in (RANDOM, "multistart")
+    ]
+    if set(OA_SAME) <= set(methods):
+        pairs.append(OA_SAME)
+        first, second = (
+            np.array([
+                values[m, k][s] for k in keys for s in sorted(values[OA_SAME[0], k])
+            ])
+            for m in OA_SAME
+        )
+        ranks = np.where(np.abs(first - second) < 1e-6, 1.5, 1.0 + (first > second))
+        print(f"mean rank of {OA_SAME}: {ranks.mean():.3f}, {3 - ranks.mean():.3f}")  # noqa: T201
+    for reference, method in pairs:
         p_values, sides = {}, {}
         for key in keys:
-            a, b = values[SURROGATE, key], values[method, key]
+            a, b = values[reference, key], values[method, key]
             seeds = sorted(set(a) & set(b))
             d = np.array([a[s] - b[s] for s in seeds])
             d[np.abs(d) < 1e-6] = 0.0
@@ -127,7 +152,7 @@ def report() -> None:
         won = [k for k in keys if p_values[k] < 0.05 and sides[k][0] > sides[k][1]]
         lost = [k for k in keys if p_values[k] < 0.05 and sides[k][0] < sides[k][1]]
         print(  # noqa: T201
-            f"surrogate against {method:22s} better on {len(won)}, worse on "
+            f"{reference:16s} against {method:20s} better on {len(won)}, worse on "
             f"{len(lost)}; wins/losses "
             + " ".join(f"{a}/{b}" for a, b in sides.values())
             + "; p "
@@ -138,5 +163,7 @@ def report() -> None:
 if __name__ == "__main__":
     if sys.argv[1] == "report":
         report()
+    elif sys.argv[1] == "oa":
+        baselines(*sys.argv[2:], OA_PAPER)
     else:
         baselines(*sys.argv[2:])
