@@ -1,0 +1,17 @@
+10 ackley_shifted            rule [ 0.     0.     0.    16.696] random [ 0.     0.     0.    13.631]
+10 griewank_shifted          rule [0.047 0.194 0.325 0.18 ] random [0.057 0.207 0.044 0.133]
+10 levy                      rule [0. 0. 0. 0.] random [0. 0. 0. 0.]
+10 michalewicz               rule [-8.706 -8.673 -8.464 -8.884] random [-8.963 -8.423 -8.855 -8.706]
+10 rastrigin_rotated         rule [5.97  8.955 6.965 9.95 ] random [ 0.     4.975 15.919  6.965]
+10 schwefel                  rule [0. 0. 0. 0.] random [0. 0. 0. 0.]
+10 styblinski_tang_rotated   rule [-391.662 -391.662 -391.662 -377.525] random [-391.662 -391.662 -391.662 -391.662]
+10 variables, 28 pairs: random covers better 9, worse 5, p = 0.16
+
+20 ackley_shifted            rule [17.037  2.813 14.493  3.222] random [12.72  16.721  9.992 13.109]
+20 griewank_shifted          rule [0.   0.   0.   0.01] random [0.027 0.015 0.    0.   ]
+20 levy                      rule [0. 0. 0. 0.] random [0. 0. 0. 0.]
+20 michalewicz               rule [-16.93  -16.249 -16.714 -16.879] random [-15.876 -15.062 -16.93  -17.455]
+20 rastrigin_rotated         rule [60.692 49.748 46.763 18.904] random [21.889 46.763 35.818 52.733]
+20 schwefel                  rule [  0.      0.    118.438   0.   ] random [  0.      0.      0.    236.877]
+20 styblinski_tang_rotated   rule [-761.352 -684.366 -740.913 -719.226] random [-752.201 -755.05  -783.323 -681.63 ]
+20 variables, 28 pairs: random covers better 11, worse 10, p = 0.38

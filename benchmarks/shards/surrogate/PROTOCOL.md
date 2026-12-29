@@ -258,3 +258,9 @@ seeds, i.e. 56 pairs which differ by the first boxes only. Two-sided Wilcoxon
 signed-rank test on the 28 pairs of a dimension, after division of the
 differences by the range of the values of the function in this dimension; level
 5%. The outcome does not change the method.
+
+Outcome (`covers-report.txt`, written by `report_covers.py`): random covers are
+better in 9 pairs and worse in 5 in 10 variables (p = 0.16), better in 11 and
+worse in 10 in 20 (p = 0.38). No effect of the first boxes is shown on these
+functions; with 28 pairs per dimension, a small one is not excluded, nor is an
+effect on the 54 poses of the cantilever.
