@@ -217,3 +217,10 @@ Outcome (`repeats-report.txt`):
   comparison favours it.
 - The runs were interrupted and resumed from their stored analyses, partly before
   and partly after the change of the sub-problem solver of MMA.
+
+Correction of the test: the runs of a seed share their 20 first boxes, so that the
+Mann-Whitney test fixed before the runs, which assumes independent samples, is not
+valid. With the exact paired Wilcoxon test: nine probes against random boxes,
+p = 0.19 (instead of 0.032); four probes against random boxes, p = 0.63; four
+against nine probes, p = 0.19. With five pairs, the smallest p-value is 0.0625. No
+difference is thus significant, in either direction.
