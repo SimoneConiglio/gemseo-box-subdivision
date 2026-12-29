@@ -2,6 +2,7 @@ surrogate_450                         81.43  after the first boxes 83.35, before
 surrogate_1800                        82.13  after the first boxes 82.59, before the final MMA 82.31, boxes 65, iterations 5, poses changed from the closest box 16
 random_450_1                          82.36  after the first boxes 83.35, before the final MMA 82.50, boxes 128, iterations 12, poses changed from the closest box 1
 random_450_2                          81.97  after the first boxes 83.35, before the final MMA 82.32, boxes 128, iterations 12, poses changed from the closest box 1
+surrogate_450_probes_4                82.40  after the first boxes 83.35, before the final MMA 82.52, boxes 124, iterations 26, poses changed from the closest box 1
 
 random_450_design_101                 81.94  after the first boxes 83.35, before the final MMA 82.11, boxes 128, iterations 12, poses changed from the closest box 1
 random_450_design_102                 81.76  after the first boxes 83.29, before the final MMA 82.07, boxes 128, iterations 12, poses changed from the closest box 1
@@ -17,4 +18,13 @@ surrogate_450_design_104              82.73  after the first boxes 83.35, before
 surrogate_450_design_105              82.35  after the first boxes 83.35, before the final MMA 82.58, boxes 128, iterations 12, poses changed from the closest box 11
 surrogate: 82.00, median 82.35, 82.75
 
+surrogate_450_design_101_probes_4     82.23  after the first boxes 83.35, before the final MMA 82.58, boxes 128, iterations 27, poses changed from the closest box 1
+surrogate_450_design_102_probes_4     82.55  after the first boxes 83.29, before the final MMA 82.55, boxes 128, iterations 27, poses changed from the closest box 4
+surrogate_450_design_103_probes_4     81.97  after the first boxes 83.35, before the final MMA 82.16, boxes 128, iterations 27, poses changed from the closest box 2
+surrogate_450_design_104_probes_4     82.11  after the first boxes 83.35, before the final MMA 82.26, boxes 128, iterations 27, poses changed from the closest box 1
+surrogate_450_design_105_probes_4     81.68  after the first boxes 83.35, before the final MMA 81.83, boxes 128, iterations 27, poses changed from the closest box 3
+surrogate, four probes: 81.68, median 82.11, 82.55
+
 random against surrogate: p = 0.032
+random against surrogate, four probes: p = 0.421
+surrogate against surrogate, four probes: p = 0.222

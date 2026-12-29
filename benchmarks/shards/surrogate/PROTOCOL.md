@@ -206,3 +206,14 @@ Change during the runs, before any result: the sub-problem of MMA is solved by
 `benchmarks/cantilever/fast_mma.py`, twice as fast, and its solutions are stored
 to resume an interrupted run. Its results are identical bit for bit on 410 calls
 of two short runs, and the values of `check4` are unchanged.
+
+Outcome (`repeats-report.txt`):
+
+- Four probes, seeds 101 to 105: 82.23, 82.55, 81.97, 82.11, 81.68, median 82.11.
+- Main test, against the random boxes (median 81.94): p = 0.421, no significant
+  difference. Secondary, against nine probes (median 82.35): p = 0.222.
+- With the covers of the method: 82.40, against 81.43 with nine probes.
+- The surrogate is not better than the random boxes on this problem, although the
+  comparison favours it.
+- The runs were interrupted and resumed from their stored analyses, partly before
+  and partly after the change of the sub-problem solver of MMA.
