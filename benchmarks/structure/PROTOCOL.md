@@ -1,0 +1,45 @@
+<!--
+ Copyright 2026 Simone Coniglio
+
+ This work is licensed under the Creative Commons Attribution-ShareAlike 4.0
+ International License. To view a copy of this license, visit
+ http://creativecommons.org/licenses/by-sa/4.0/ or send a letter to Creative
+ Commons, PO Box 1866, Mountain View, CA 94042, USA.
+-->
+
+# Search for a structural problem with poor local optima
+
+On the short cantilever, the methods differ by about 1 %, hardly more than the
+variability of a method. A structural problem is sought in which a gradient-based
+solver is trapped in poor local optima.
+
+Rule, written before the screening:
+
+- The candidates are screened by local optimizations from uniformly random
+  starting points only. No master solver and no global method is run on them before
+  the choice, so that a problem is not chosen because a method performs well on it.
+- Criterion: over at least 50 starts (16 for the GGP problems, more expensive), the
+  median final objective is at least 5 % above the best one, and at most 10 % of
+  the starts end within 0.1 % of the best one.
+- Among the candidates which meet it, the one with 10 to 20 variables and the
+  cheapest analysis is preferred, so that repetitions are affordable.
+- All the candidates screened are reported, retained or not.
+
+Candidates: the short cantilever, the MBB beam and the L-shaped bracket of GGP
+with 18 bars, poses drawn at random; the fibre angles of a composite plate in
+plane stress, one angle per patch, minimum compliance, 10 and 20 patches, for a
+cantilever plate with one tip load, an MBB beam and a cantilever plate with two
+load cases.
+
+Added after a first trial of the plate with 10 starts, before the other
+candidates:
+
+- The local optima must not come from the bounds of the variables. With angles
+  bounded by -90 and 90 degrees, the solver stops at a bound although the angle is
+  periodic; without bounds, the problems with 10 patches have one optimum. The
+  criterion is therefore applied to the plate without bounds.
+- New candidates: a clamped-free and a simply supported beam under a harmonic
+  force, 10 and 20 segments whose heights are the variables, total mass fixed,
+  minimum dynamic compliance at an excitation frequency of 1.5, 3 and 6 times the
+  first natural frequency of the uniform beam. The solver may be trapped on the
+  wrong side of a resonance.
