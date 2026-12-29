@@ -154,3 +154,20 @@ and the start 1; these seeds are not used below.
 
 The outcomes are reported whatever they are, in the paper too. No seed is added after the
 results are known.
+
+### Outcome on the harmonic beam
+
+All the 1600 runs are finished, without failure (`beam/`, `beam-report.txt`). The
+criterion is not met.
+
+- Surrogate against random boxes: no significant difference on any of the 8 problems.
+- Surrogate against `multistart`: significantly worse on 7 problems, better on none.
+- Runs within 1 % of the best value known, of 160: surrogate 7, random boxes 7,
+  `multistart` 59, `multistart_10` 60, `dirmin_paired` 44, `tunneling` 35, `mlsl` 14,
+  `cmaes` 1, `ipop_cmaes` 1, `direct_global` 0.
+- The surrogate is significantly better than `cmaes` and `ipop_cmaes` on 4 problems
+  and worse on none; better than `direct_global` on 6 and worse on one.
+
+Measured afterwards, on boxes around local optima: ten iterations rank the boxes as
+converged sub-problems do (rank correlation 0.97 to 1.00 on 6 of the beams). The
+truncation of the sub-problems does not explain the outcome.
