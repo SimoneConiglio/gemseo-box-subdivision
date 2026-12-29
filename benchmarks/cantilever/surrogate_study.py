@@ -22,7 +22,7 @@ budget go to MMA over the whole design space from the best feasible design.
 Usage, from the GGP repository:
     python surrogate_study.py <surrogate|random> --cap <iterations of a box>
         --reserve <designs of the final MMA> [--seed <seed of random>]
-        [--design-seed <seed of the covering boxes>]
+        [--design-seed <seed of the covering boxes>] [--probes <boxes per iteration>]
         --cache <file> --out <directory>
 """
 
@@ -90,6 +90,7 @@ def main():
     parser.add_argument("--reserve", type=int, default=1080)
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--design-seed", type=int)
+    parser.add_argument("--probes", type=int, default=study.PROBES)
     parser.add_argument("--budget", type=int, default=study.BUDGET)
     parser.add_argument("--cache", type=Path)
     parser.add_argument("--out", type=Path, required=True)
@@ -99,8 +100,11 @@ def main():
     )
     if args.design_seed is not None:
         name = f"{args.master}_{args.cap}_design_{args.design_seed}"
+    if args.probes != study.PROBES:
+        name += f"_probes_{args.probes}"
 
     study.MAX_ITER = args.cap
+    study.PROBES = args.probes
     sc2d.select_preset(study.PRESET) if hasattr(
         sc2d, "select_preset"
     ) else study.select_preset(sc2d, study.PRESET)

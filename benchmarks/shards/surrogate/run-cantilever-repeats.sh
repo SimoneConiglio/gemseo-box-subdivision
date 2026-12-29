@@ -5,7 +5,9 @@
 #   benchmarks/shards/surrogate/run-cantilever-repeats.sh <directory> <step> [<seed>]
 # Steps: install (conda environment and GGP code in the directory), check (two
 # short runs, about five minutes), run (the two runs of a seed, four hours or
-# more; launched again, it resumes from the caches of the directory).
+# more; launched again, it resumes from the caches of the directory), check4 and
+# run4 (the same for the surrogate with four probes; for run4, one or more seeds,
+# run at the same time, "rule" being the deterministic covers of the method).
 set -euo pipefail
 HERE=$(pwd)
 DIR=$(mkdir -p "$1" && cd "$1" && pwd)
@@ -16,9 +18,11 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 study() { # <master> <design seed> <other arguments>
   local master=$1 seed=$2
   shift 2
+  local design=(--design-seed "$seed" --seed "$seed")
+  [ "$seed" != rule ] || design=()
   (cd "$DIR/ggp" && PYTHONPATH=$HERE:$HERE/src micromamba run -n ggp-paper python \
     "$HERE/benchmarks/cantilever/surrogate_study.py" "$master" \
-    --design-seed "$seed" --seed "$seed" "$@")
+    "${design[@]}" "$@")
 }
 
 case $STEP in
@@ -60,6 +64,27 @@ case $STEP in
     done
     wait
     ls -l "$OUT"/*"_design_$seed.json"
+    echo "ALL DONE"
+    ;;
+  check4)
+    export PYTHONHASHSEED=0
+    for seed in 1 rule; do
+      study surrogate $seed --probes 4 --cap 5 --reserve 10 --budget 150 \
+        --out "$DIR/check" > "$DIR/check4-$seed.log" 2>&1 &
+    done
+    wait
+    grep "C =" "$DIR"/check4-*.log
+    ;;
+  run4)
+    export PYTHONHASHSEED=0
+    OUT=$HERE/benchmarks/shards/surrogate/cantilever
+    for seed in "${@:3}"; do
+      study surrogate "$seed" --probes 4 --cap 450 --cache "$DIR/probes4-$seed.bin" \
+        --out "$OUT" >> "$DIR/probes4-$seed.log" 2>&1 &
+    done
+    wait
+    grep "C =" "$DIR"/probes4-*.log
+    ls -l "$OUT"/*_probes_4.json
     echo "ALL DONE"
     ;;
 esac

@@ -175,3 +175,29 @@ The first boxes of these runs are not those of the method, which contain no
 random number: the runs compare the two choices of the following boxes, and are
 not repetitions of `surrogate_450`. On the analytic problems, the seed changes the
 starting point and the rule which gives the first boxes is kept.
+
+## Four probes on the short cantilever
+
+Written before the runs. The runs above have nine probes per iteration, as the
+outer approximation, whereas the surrogate was tuned and confirmed with four. Two
+consequences: the surrogate is updated 12 times only, against about 30 on the
+analytic problems; and, its weight of the standard deviation being 0, 1, 2 and
+then 3 for every other probe, six boxes of nine are those of the largest weight,
+against one of four.
+
+- Runs: the surrogate with four probes, everything else unchanged (450 iterations
+  per box, 56000 designs, 1080 of them for the final MMA), design seeds 101 to
+  105, i.e. from the same 20 boxes as the runs above. The setting is that of the
+  analytic problems and is not tuned on this problem.
+- The random boxes are not run again: the five runs above are the reference. They
+  have nine probes, hence 12 updates of the best box, which is a limit of the
+  comparison, in favour of the surrogate.
+- Main test: surrogate with four probes against random boxes, two-sided exact
+  Mann-Whitney test at the level of 5%, as above. Secondary: against the
+  surrogate with nine probes, same test. The five values of the references were
+  known when this was written.
+- One more run, with the deterministic covers of the method (`rule`), reported
+  beside `surrogate_450` (81.43) and the two random runs from the same boxes
+  (82.36 and 81.97), without a test and not added to the five.
+- The outcome is reported whatever it is, with the runs with nine probes.
+- Script: steps `check4` and `run4` of `run-cantilever-repeats.sh`.
