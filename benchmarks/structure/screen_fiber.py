@@ -36,7 +36,9 @@ for case in cases:
         plate = FiberPlate(case, patches)
         rng = np.random.default_rng(0)
         x = rng.uniform(-HALF, HALF, plate.n)
-        error = check_grad(lambda t: plate(t)[0], lambda t: plate(t)[1], x)
+        error = check_grad(
+            lambda t, plate=plate: plate(t)[0], lambda t, plate=plate: plate(t)[1], x
+        )
         error /= np.linalg.norm(plate(x)[1])
         for name, bounds in (("bounds", [(-HALF, HALF)] * plate.n), ("free", None)):
             rng = np.random.default_rng(1)

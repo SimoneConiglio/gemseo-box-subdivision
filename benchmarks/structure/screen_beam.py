@@ -36,7 +36,7 @@ for case in cases:
             beam = HarmonicBeam(case, n, frequency)
             rng = np.random.default_rng(0)
             x = rng.uniform(size=n)
-            numerical = approx_fprime(x, lambda t: beam(t)[0], 1e-6)
+            numerical = approx_fprime(x, lambda t, beam=beam: beam(t)[0], 1e-6)
             error = np.linalg.norm(numerical - beam(x)[1]) / np.linalg.norm(numerical)
             runs = [
                 minimize(

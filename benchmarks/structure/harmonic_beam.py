@@ -41,7 +41,9 @@ class HarmonicBeam:
         damping: float = 0.02,
         n_elements: int = 40,
     ) -> None:
-        """Args:
+        """Assemble the matrices.
+
+        Args:
         case: ``clamped`` (force at the free end) or ``simple`` (force at a
             third of the span).
         n_segments: The number of variables.
@@ -75,6 +77,8 @@ class HarmonicBeam:
         self.segment = np.arange(n_elements) * n_segments // n_elements
         n_dofs = 2 * (n_elements + 1)
         self.dofs = np.arange(n_elements)[:, None] * 2 + np.arange(4)
+        rows, columns = self.dofs[:, :, None], self.dofs[:, None, :]
+        self.flat = (rows * n_dofs + columns).ravel()
         if case == "clamped":
             fixed, loaded = [0, 1], n_dofs - 2
         else:
@@ -90,10 +94,12 @@ class HarmonicBeam:
 
     def assemble(self, height: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """Return the matrices of stiffness and mass, without the supports."""
-        k, m = np.zeros((2, self.n_dofs, self.n_dofs))
-        for dofs, h in zip(self.dofs, height, strict=True):
-            k[np.ix_(dofs, dofs)] += h**3 * self.k
-            m[np.ix_(dofs, dofs)] += h * self.m
+        size = self.n_dofs**2
+        shape = (self.n_dofs, self.n_dofs)
+        k = np.outer(height**3, self.k).ravel()
+        m = np.outer(height, self.m).ravel()
+        k = np.bincount(self.flat, k, size).reshape(shape)
+        m = np.bincount(self.flat, m, size).reshape(shape)
         index = np.ix_(self.free, self.free)
         return k[index], m[index]
 

@@ -1,0 +1,6 @@
+clamped  10 segments, frequency 1.5: gradient error 4e-04, amplitude 0.007957, gaps (%) 10/50/90/max 4.6 12.6 20.8 12680.0, within 0.1 %: 10%, distinct values 15, analyses 465
+clamped  10 segments, frequency 3.0: gradient error 2e-05, amplitude 0.002063, gaps (%) 10/50/90/max 0.0 0.6 393.3 5436.7, within 0.1 %: 23%, distinct values 22, analyses 615
+clamped  10 segments, frequency 6.0: gradient error 5e-05, amplitude 0.0009544, gaps (%) 10/50/90/max 24.7 61.0 5482.3 14606.9, within 0.1 %: 2%, distinct values 39, analyses 216
+clamped  20 segments, frequency 1.5: gradient error 6e-04, amplitude 0.007678, gaps (%) 10/50/90/max 0.0 6.3 30.2 56.8, within 0.1 %: 17%, distinct values 49, analyses 722
+clamped  20 segments, frequency 3.0: gradient error 1e-05, amplitude 0.001994, gaps (%) 10/50/90/max 0.2 3.3 906.6 5327.8, within 0.1 %: 2%, distinct values 49, analyses 682
+clamped  20 segments, frequency 6.0: gradient error 2e-05, amplitude 0.000864, gaps (%) 10/50/90/max 8.9 30.6 109.0 6197.9, within 0.1 %: 2%, distinct values 55, analyses 660

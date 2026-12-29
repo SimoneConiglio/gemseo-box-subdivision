@@ -57,7 +57,9 @@ class FiberPlate:
     def __init__(
         self, case: str, patches: tuple[int, int], elements: tuple[int, int] = (40, 20)
     ) -> None:
-        """Args:
+        """Assemble the matrices.
+
+        Args:
         case: The supports and loads: ``tip``, ``mbb`` or ``two``.
         patches: The numbers of patches along the length and the height.
         elements: The numbers of elements along the length and the height.

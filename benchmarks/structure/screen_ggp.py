@@ -18,20 +18,20 @@ Usage, from the GGP repository:
     python screen_ggp.py <preset> <first start> <last start> <iterations> <out.jsonl>
 """
 
+# ruff: noqa
 from __future__ import annotations
 
 import json
 import sys
 from pathlib import Path
 
-import fast_mma
-import ggp_study as study
 import numpy as np
 from gemseo import create_design_space
 from gemseo import create_scenario
 
-HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE.parent / "cantilever")]
+sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "cantilever")]
+import fast_mma
+import ggp_study as study
 
 preset, first, last, max_iter, out = sys.argv[1:]
 sc2d = study.sc2d
