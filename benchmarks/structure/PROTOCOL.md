@@ -64,3 +64,22 @@ start of 80 iterations to check the script:
 - Answer: more multimodal if the median gap is at least doubled or if at least a
   quarter of the starts end infeasible while all are feasible without the
   constraint. The criterion of the problem search is unchanged.
+
+Amendment, written after the first starts and before the runs which count:
+
+- The limits of 2.5 and 1.5 are inactive: the largest stress of the designs optimized
+  without the constraint is between 0.74 and 0.92, and the aggregate underestimates it
+  by about a half. These runs are stopped and give no answer.
+- The gradient of the stress constraint in GGP is wrong for a domain with a void: the
+  implicit term is not cancelled in the void. It is corrected in
+  `screen_stress.py`; the corrected gradient agrees with finite differences. The
+  gradient of the compliance is correct.
+- From random poses, whose structure is not connected to the load, MMA with an active
+  limit stays at a disconnected design. The constraint is therefore introduced from
+  the designs optimized without it, with the step halved, as in the script of GGP.
+- Runs: the 16 random starts, 400 iterations without the constraint; then, from
+  each design, 300 iterations without the constraint (control), with an allowable of
+  the aggregate of 0.35 and with 0.25. Four trials have been seen: allowable 0.35 for
+  the starts 0, 1 and 3, and 0.4 for the start 0.
+- The measures and the rule for the answer are unchanged, the control being the
+  reference.

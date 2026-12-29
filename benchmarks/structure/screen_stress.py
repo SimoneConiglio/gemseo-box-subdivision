@@ -20,6 +20,7 @@ design only.
 
 Usage, from the GGP repository:
     python screen_stress.py <preset> <limit or 0> <first> <last> <iterations> <out>
+        [<designs optimized without the constraint>]
 """
 
 from __future__ import annotations
@@ -37,7 +38,7 @@ from ggp.problem.loader import load_problem
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "cantilever")]
 
-preset, limit, first, last, max_iter, out = sys.argv[1:]
+preset, limit, first, last, max_iter, out, *designs = sys.argv[1:]
 limit = float(limit)
 importlib.import_module("fast_mma").install()
 spec = load_problem(f"ggp/cli/presets/{preset}.yaml")
@@ -56,6 +57,39 @@ spec = dataclasses.replace(
         spec.solver, max_iter=int(max_iter), fem_solver="direct"
     ),
 )
+stored = {}
+if designs:
+    # The recipe of GGP: the design optimized without the constraint is the starting
+    # point, and the step of MMA is halved.
+    for text in Path(designs[0]).read_text().splitlines():
+        item = json.loads(text)
+        if not item["limit"]:
+            stored[item["start"]] = item["x"]
+    options = {
+        **spec.solver.options,
+        "max_optimization_step": 0.005,
+        "initial_asymptotes_distance": 0.005,
+        "max_asymptote_distance": 0.005,
+    }
+    spec = dataclasses.replace(
+        spec, solver=dataclasses.replace(spec.solver, options=options)
+    )
+
+
+def implicit_term(physics, adjoint):
+    """Return the implicit term of the gradient, null in the void of the bracket.
+
+    The method of GGP leaves it nonzero in the void, whose stiffness does not depend
+    on the design.
+    """
+    dofs = np.asarray(physics.cell_dofs)
+    u, v = physics.last_u[dofs], adjoint[dofs]
+    out = -physics.dE_drho * np.einsum("ei,ij,ej->e", v, physics.ke_ref, u)
+    out[physics.empty_elements] = 0.0
+    return out
+
+
+pipeline.GGPPhysicsDiscipline.dstiffness_sensitivity = implicit_term
 scenarios = []
 create = pipeline.create_scenario
 
@@ -82,7 +116,7 @@ pipeline.GGPPipeline._make_init = staticmethod(random_init)
 for start in range(int(first), int(last)):
     rng = np.random.default_rng(start)
     begin = time.time()
-    pipeline.GGPPipeline(spec, overrides={"Emin": 1e-6}).run()
+    pipeline.GGPPipeline(spec, x0=stored.get(start), overrides={"Emin": 1e-6}).run()
     optimum = scenarios[-1].formulation.optimization_problem
     solution = optimum.solution
     history = []

@@ -25,13 +25,13 @@ import json
 import sys
 from pathlib import Path
 
+import fast_mma
+import ggp_study as study
 import numpy as np
 from gemseo import create_design_space
 from gemseo import create_scenario
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "cantilever")]
-import fast_mma
-import ggp_study as study
 
 preset, first, last, max_iter, out = sys.argv[1:]
 sc2d = study.sc2d
