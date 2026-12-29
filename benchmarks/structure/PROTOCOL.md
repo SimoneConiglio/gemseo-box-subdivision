@@ -83,3 +83,24 @@ Amendment, written after the first starts and before the runs which count:
   the starts 0, 1 and 3, and 0.4 for the start 0.
 - The measures and the rule for the answer are unchanged, the control being the
   reference.
+
+Outcome (`screening/`), 16 random starts:
+
+| Problem | Feasible | Best C | Median gap | 90 % | Within 0.1 % |
+|---|---|---|---|---|---|
+| Short cantilever | 16 | 83.03 | 11.6 % | 19.5 % | 1 |
+| MBB beam | 16 | 88.59 | 1.7 % | 2.7 % | 1 |
+| Bracket, control | 16 | 78.34 | 3.8 % | 9.0 % | 1 |
+| Bracket, allowable 0.35 | 16 | 79.53 | 3.3 % | 8.5 % | 1 |
+| Bracket, allowable 0.25 | 0 | - | - | - | - |
+
+- With the allowable of 0.35, the bracket is not more multimodal.
+- With 0.25, no start ends feasible, the smallest violation being 10 %. The rule is
+  formally met, but no feasible design is known, so that this does not show more
+  local optima.
+- The constraint is introduced once the layout is formed: the median number of bars
+  which move by more than 0.1 is zero. The test does not say what a constraint
+  present from the start would give.
+- Between two designs, 16 bars of 18 in median are placed elsewhere, for a few
+  percent of compliance.
+- The short cantilever from random poses and the harmonic beam meet the criterion.
