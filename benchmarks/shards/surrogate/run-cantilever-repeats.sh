@@ -87,4 +87,29 @@ case $STEP in
     ls -l "$OUT"/*_probes_4.json
     echo "ALL DONE"
     ;;
+  check-start | run-start)
+    # The comparison from random initial designs: see benchmarks/structure.
+    export PYTHONHASHSEED=0
+    OUT=$HERE/benchmarks/structure/cantilever
+    budget=(--cap 450)
+    many=(--cap 1800)
+    if [ "$STEP" = check-start ]; then
+      OUT=$DIR/check
+      budget=(--cap 5 --reserve 10 --budget 150)
+      many=(--cap 50 --budget 150)
+    fi
+    for run in "${@:3}"; do # <method>-<seed>
+      master=${run%-*} seed=${run#*-}
+      settings=("${budget[@]}")
+      [ "$master" != multistart ] || settings=("${many[@]}")
+      cache=()
+      [ "$STEP" = check-start ] || cache=(--cache "$DIR/start-$run.bin")
+      [ -f "$OUT/${master}_${settings[1]}_start_$seed.json" ] ||
+        study "$master" rule --probes 4 --start-seed "$seed" "${settings[@]}" \
+          "${cache[@]}" --out "$OUT" >> "$DIR/$STEP-$run.log" 2>&1 &
+    done
+    wait
+    grep "C =" "$DIR/$STEP"-*.log
+    echo "ALL DONE"
+    ;;
 esac

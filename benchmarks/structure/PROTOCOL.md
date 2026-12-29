@@ -104,3 +104,53 @@ Outcome (`screening/`), 16 random starts:
 - Between two designs, 16 bars of 18 in median are placed elsewhere, for a few
   percent of compliance.
 - The short cantilever from random poses and the harmonic beam meet the criterion.
+
+## Comparison of the methods
+
+Written before the runs which count. Only the scripts were checked before: on the
+beam `simple`, frequency 3, with the seed 7001, and on the cantilever with 150 designs
+and the start 1; these seeds are not used below.
+
+### Harmonic beam
+
+- Problems: every beam of the screening (60 starts) which meets the criterion, whatever
+  the methods give on them. 10 segments: `clamped` 1.5 and 6, `simple` 3 and 6. 20
+  segments: `clamped` 6, `simple` 1.5, 3 and 6.
+- Budget of the analytic problems of the paper: 2500 equivalent evaluations, a
+  gradient counting for one. Seeds 8001 to 8020, the same starting point for all the methods.
+- Surrogate master: setting of the paper without tuning, ten intervals, four
+  probes, two covers, ten iterations per box, 10 n final evaluations
+  (`gp_cut_3_2_10_10`). Random boxes: the same first boxes and the same final
+  optimization, boxes drawn within the trust region (`random_box_0_2_10_10`).
+- Established methods, settings of the paper: `multistart`, `multistart_10`, `mlsl`,
+  `dirmin_paired`, `tunneling`, `cmaes`, `ipop_cmaes`, `direct_global`. TuRBO and
+  the Bayesian methods are not run. L-BFGS-B is the local solver of the boxes and the
+  multistart; the others keep that of the paper.
+- Main comparisons: surrogate against random boxes, and surrogate against
+  `multistart`. Exact two-sided Wilcoxon signed-rank test paired by seed on the final
+  value, differences below 1e-6 being ties, Holm correction over the 8 problems of
+  a comparison, level 5 %. The surrogate is better if it is significantly better on
+  at least 5 problems of 8 and significantly worse on none.
+- Secondary: the other methods, same test; number of runs whose amplitude is within
+  1 % of the best value known, i.e. the best of all the runs and of the screening.
+
+### Short cantilever from random designs
+
+- The poses of the 18 bars of the initial design are drawn at random, seeds 201 to 208,
+  different from those of the screening. The lengths, thicknesses and densities
+  are those of the preset. No method receives the design of the preset.
+- Budget: 56000 distinct designs, as in the paper.
+- Surrogate master: ten intervals, four probes, 450 iterations per box, 20 first
+  boxes by the rule of the method from the box of the initial design, 1080 designs
+  for the final MMA. Random boxes: the same with four probes, the first boxes and
+  the final MMA being the same; the number of probes is thus the same this time.
+- Multistart: MMA from the same initial design, then from other random poses, at most
+  1800 iterations each, to the budget. Its first start gives MMA alone.
+- Main comparisons: surrogate against random boxes and against multistart, exact
+  two-sided Wilcoxon signed-rank test paired by seed, 8 pairs, Holm correction over the
+  two, level 5 %. The smallest p-value is 0.0078.
+- MMA alone is reported without a test. CMA-ES and the tunneling are not run, for
+  the sake of the cost.
+
+The outcomes are reported whatever they are, in the paper too. No seed is added after the
+results are known.

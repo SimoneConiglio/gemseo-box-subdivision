@@ -22,13 +22,16 @@ the paper, two intervals), or ``<model>_<region>_<kappa>``
 with model among ``quad`` (full quadratic in the interval indices), ``add`` (one
 free smooth function per variable, linear in the one-hot variables), ``gp``
 (``add`` and a product kernel), ``cat`` (as ``gp`` with unordered intervals),
-region ``tr`` (trust region of the probe), ``all`` (local search over every box),
+region ``tr`` (trust region of the probe), ``wide`` (as ``cut``, a quarter of the
+variables at most changed from the best box), ``mix`` (``tr`` and ``cut`` for every
+other probe), ``all`` (local search over every box),
 ``cut`` (outer approximation of the surrogate, repaired cuts and a mixed-integer
 program), ``oa`` (tangent cuts of ``add``, too slow) or ``sep`` (one linear cut of
 ``add``), and kappa the largest
 weight of the standard deviation, spread over the probes. A fourth field is the
 number of covers of the initial boxes, each visiting every interval once, instead
-of the four random boxes of the master. No random number.
+of the four random boxes of the master; with the suffix ``r``, the covers are drawn
+at random. No random number otherwise.
 
 Usage:
     python -m benchmarks.surrogate_master <mode> <problem> <dimension> <seed>
@@ -40,6 +43,7 @@ import json
 import os
 import sys
 import time
+from contextlib import nullcontext
 
 import numpy as np
 from scipy.linalg import cho_factor, cho_solve, cholesky, solve_triangular
@@ -296,7 +300,9 @@ def solve_master(cost, n, m, excluded):
     return None if r.x is None else r.x.reshape(n, m).argmax(1)
 
 
-def cuts_master(s, kappa, excluded, start, max_iter=5, nodes=50, gap=0.02):
+def cuts_master(
+    s, kappa, excluded, start, max_iter=5, nodes=50, gap=0.02, center=None, radius=0
+):
     """Minimize the surrogate bound by outer approximation over the one-hot vector.
 
     The method of the package applied to the surrogate, whose evaluations are
@@ -305,7 +311,8 @@ def cuts_master(s, kappa, excluded, start, max_iter=5, nodes=50, gap=0.02):
     Hamming distance of one. Each cut is then lowered by the least multiple of the
     Hamming distance that puts it below every value of the surrogate known, which
     is the adaptive repair of the method. The mixed-integer program minimizes the
-    largest cut over the boxes not excluded; its solution gives the next cut.
+    largest cut over the boxes not excluded; its solution gives the next cut. With a
+    center, only the boxes at a Hamming distance of at most the radius are allowed.
 
     Returns:
         The best box, its value, and the number of mixed-integer programs.
@@ -333,7 +340,9 @@ def cuts_master(s, kappa, excluded, start, max_iter=5, nodes=50, gap=0.02):
         for i in np.argsort(q, kind="stable"):
             if q[i] >= value:
                 break
-            if C[i].tobytes() not in excluded:
+            if C[i].tobytes() not in excluded and (
+                center is None or (C[i] != center).sum() <= radius
+            ):
                 best, value = C[i], q[i]
                 break
 
@@ -345,6 +354,10 @@ def cuts_master(s, kappa, excluded, start, max_iter=5, nodes=50, gap=0.02):
         csr_matrix((len(E), 1)),
     ]).tocsr()
     onehot = hstack([kron(eye(n), np.ones((1, m))), csr_matrix((n, 1))]).tocsr()
+    region = []
+    if center is not None:
+        row = csr_matrix(np.r_[eyem[center].ravel(), 0.0])
+        region = [LinearConstraint(row, n - radius, np.inf)]
     visited = {z.tobytes() for z in start}
     iteration = 0
     for iteration in range(1, max_iter + 1):
@@ -368,6 +381,7 @@ def cuts_master(s, kappa, excluded, start, max_iter=5, nodes=50, gap=0.02):
                 LinearConstraint(onehot, 1, 1),
                 LinearConstraint(nogood, -np.inf, n - 1),
                 LinearConstraint(np.array(rows), low, np.inf),
+                *region,
             ],
             options={"node_limit": nodes, "mip_rel_gap": gap},
         )
@@ -423,7 +437,23 @@ def covering_boxes(start, m, covers):
     return boxes[np.sort(first)]
 
 
-def install_design(covers):
+def random_covering_boxes(start, m, covers, seed):
+    """Return the starting box and random boxes covering every interval.
+
+    As ``covering_boxes``, but the order of the intervals of each variable in each
+    cover is a random permutation.
+    """
+    generator = np.random.default_rng(seed)
+    boxes = []
+    for cover in range(covers):
+        rank = np.argsort(generator.random((m, len(start))), axis=0)
+        boxes.append((start + rank - (0 if cover else rank[0])) % m)
+    boxes = np.concatenate(boxes)
+    _, first = np.unique(boxes, axis=0, return_index=True)
+    return boxes[np.sort(first)]
+
+
+def install_design(covers, seed=None):
     def build_doe(self, n, algorithm="lhs", x0=None):
         sizes = [
             self.n_catalogues[v]
@@ -431,7 +461,11 @@ def install_design(covers):
             for _ in range(self.n_members[v])
         ]
         d, m = len(sizes), sizes[0]
-        Z = covering_boxes(np.asarray(x0, float).reshape(d, m).argmax(1), m, covers)
+        start = np.asarray(x0, float).reshape(d, m).argmax(1)
+        if seed is None:
+            Z = covering_boxes(start, m, covers)
+        else:
+            Z = random_covering_boxes(start, m, covers, seed)
         return np.eye(m)[Z].reshape(len(Z), d * m)
 
     core.OuterApproximationOptimizer.build_doe = build_doe
@@ -495,13 +529,20 @@ def install(model, region, kappa):
             first = [z for z in Z[np.argsort(f, kind="stable")[:3]]]
             best, value, bound, n_cuts = outer_approximation(s, k, excluded, first)
             STATS.append((k, n_cuts, value - bound))
-        elif region == "cut":
+        elif region == "cut" or (region == "mix" and state["probe"] % 2):
             first = [z for z in Z[np.argsort(f, kind="stable")[:3]]]
             best, value, n_milp = cuts_master(s, k, excluded, first)
             STATS.append((k, n_milp, np.nan))
+        elif region == "wide":
+            center = Z[np.argmin(f)]
+            first = [z for z in Z[np.argsort(f, kind="stable")[:3]]]
+            best, value, n_milp = cuts_master(
+                s, k, excluded, first, center=center, radius=-(-n // 4)
+            )
+            STATS.append((k, n_milp, np.nan))
         elif region == "sep":
             best, value = solve_master(separable_cut(s, k), n, m, excluded), 0.0
-        elif region == "tr":
+        elif region in ("tr", "mix"):
             best, value = pick(neighbours(cur, m, radius))
         else:
             best, value = None, np.inf
@@ -561,6 +602,8 @@ def run_all(out, modes, dim, problems, seeds):
         "OMP_NUM_THREADS": "1",
         "OPENBLAS_NUM_THREADS": "1",
         "PYTHONPATH": "src:.",
+        # The order of a set of boxes, that of the constraints of the programs.
+        "PYTHONHASHSEED": "0",
     }
 
     def launch(t):
@@ -656,22 +699,33 @@ def run_polished(mode, problem, dim, seed, budget, sub_iter, reserve):
                 bounds=bounds,
                 options={"ftol": 1e-15, "gtol": 1e-10},
             )
-    return counter.best, counter.cost(dim, True), before
+    return counter.best, counter.cost(dim, True), before, counter.history(dim, True)
 
 
-def main(mode, prob, dim, seed, budget=2500):
+BUDGET = int(os.environ.get("BUDGET", "2500"))
+
+
+def main(mode, prob, dim, seed, budget=BUDGET):
     from benchmarks import variants
+    from benchmarks.data_profiles import compact_history
     from benchmarks.problems import PROBLEMS
 
     t = time.time()
     if mode.count("_") == 5:
         # model_region_kappa_covers_iterations-of-a-box_final-evaluations-per-variable
         model, region, kappa, covers, sub_iter, reserve = mode.split("_")
-        install_design(int(covers))
-        install(model, region, float(kappa))
-        best, cost, before = run_polished(
-            mode, PROBLEMS[prob], dim, seed, budget, int(sub_iter), int(reserve)
+        install_design(
+            int(covers.removesuffix("r")), seed if covers.endswith("r") else None
         )
+        master = nullcontext()
+        if model == "random":
+            master = variants._master_replaced("random_box", seed)
+        else:
+            install(model, region, float(kappa))
+        with master:
+            best, cost, before, history = run_polished(
+                mode, PROBLEMS[prob], dim, seed, budget, int(sub_iter), int(reserve)
+            )
         print(
             "\nRESULT "
             + json.dumps({
@@ -683,6 +737,7 @@ def main(mode, prob, dim, seed, budget=2500):
                 "cost": int(cost),
                 "t": round(time.time() - t, 1),
                 "before_polish": float(before),
+                "history": compact_history(map(float, history)),
                 **oa_summary(),
             }),
             flush=True,

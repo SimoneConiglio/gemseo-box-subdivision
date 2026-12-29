@@ -1,0 +1,14 @@
+#!/bin/sh
+# Usage, from the root of the repository: benchmarks/structure/run-beam.sh <python>
+# The comparison of the methods on the harmonic beams.
+D=benchmarks/structure/beam
+S=$(seq -s, 8001 8020)
+export PYTHONPATH=src:. OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONHASHSEED=0
+run() { # <segments> <problems>
+  $1 -W ignore -m benchmarks.structure.compare_beam baselines $2 $3 $S
+  $1 -W ignore -m benchmarks.surrogate_master all $D/masters-$2.jsonl \
+    random_box_0_2_10_10,gp_cut_3_2_10_10 $2 $3 $S
+}
+run $1 10 beam_clamped_1.5,beam_clamped_6,beam_simple_3,beam_simple_6
+run $1 20 beam_clamped_6,beam_simple_1.5,beam_simple_3,beam_simple_6
+echo BEAM DONE

@@ -23,7 +23,10 @@ Usage, from the GGP repository:
     python surrogate_study.py <surrogate|random> --cap <iterations of a box>
         --reserve <designs of the final MMA> [--seed <seed of random>]
         [--design-seed <seed of the covering boxes>] [--probes <boxes per iteration>]
-        --cache <file> --out <directory>
+        [--start-seed <seed of the initial design>] --cache <file> --out <directory>
+
+With ``--start-seed``, the poses of the bars of the initial design are random and
+``multistart`` is available: MMA from this design, then from other random poses.
 """
 
 # ruff: noqa
@@ -84,13 +87,84 @@ def polish(spec, x0, cap):
     })
 
 
+def install_random_start(seed):
+    """Replace the poses of the bars of the initial design by random ones."""
+    build = sc2d.build_disciplines
+
+    def build_disciplines(spec):
+        geometry, physics, x_init, *rest = build(spec)
+        x_init = np.array(x_init, float)
+        # A stream of its own, different from that of the multistart.
+        rng = np.random.default_rng([seed, 1])
+        for slot in (0, 1, 4):
+            x_init[slot :: sc2d.VPC] = rng.uniform(size=x_init[slot :: sc2d.VPC].size)
+        return geometry, physics, x_init, *rest
+
+    sc2d.build_disciplines = build_disciplines
+
+
+def run_multistart(spec, trace, seed):
+    """Run MMA from the initial design, then from random poses, to the budget."""
+    from gemseo import create_design_space, create_scenario
+
+    geometry, physics, x_init, _ = sc2d.build_disciplines(spec)
+    sc2d._History(geometry, physics)
+    rng = np.random.default_rng([seed, 2])
+    options = {
+        **dict(spec.solver.options),
+        "algo_name": spec.solver.algorithm,
+        "max_iter": study.MAX_ITER,
+    }
+    ends = []
+    x0 = x_init.copy()
+    while len(trace.seen) < trace.budget:
+        space = create_design_space()
+        space.add_variable(
+            "x_vars", size=x0.size, lower_bound=0.0, upper_bound=1.0, value=x0
+        )
+        scenario = create_scenario(
+            [geometry, physics],
+            objective_name="compliance",
+            design_space=space,
+            formulation_name="MDF",
+        )
+        scenario.add_constraint(
+            "volume", constraint_type="ineq", positive=False, value=0.0
+        )
+        with suppress(study.BudgetReachedError):
+            scenario.execute(**options)
+        ends.append(len(trace.seen))
+        x0 = x_init.copy()
+        for slot in (0, 1, 4):
+            x0[slot :: sc2d.VPC] = rng.uniform(size=x0[slot :: sc2d.VPC].size)
+    return {"starts": len(ends), "ends": ends, "max_iter": study.MAX_ITER}
+
+
+def write(args, name, trace, **extra):
+    """Write the record of a run."""
+    args.out.mkdir(parents=True, exist_ok=True)
+    record = trace.record(name, preset=study.PRESET, budget=args.budget, **extra)
+    (args.out / f"{name}.json").write_text(json.dumps(record) + "\n")
+    print(
+        name,
+        "C =",
+        record["compliance"],
+        record["designs"],
+        "designs,",
+        round(record["time_s"]),
+        "s",
+        flush=True,
+    )
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("master", choices=("surrogate", "random"))
+    parser.add_argument("master", choices=("surrogate", "random", "multistart"))
     parser.add_argument("--cap", type=int, required=True)
     parser.add_argument("--reserve", type=int, default=1080)
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--design-seed", type=int)
+    parser.add_argument("--start-seed", type=int)
     parser.add_argument("--probes", type=int, default=study.PROBES)
     parser.add_argument("--budget", type=int, default=study.BUDGET)
     parser.add_argument("--cache", type=Path)
@@ -104,6 +178,13 @@ def main():
     if args.probes != study.PROBES:
         name += f"_probes_{args.probes}"
 
+    if args.start_seed is not None:
+        name = f"{args.master}_{args.cap}_start_{args.start_seed}"
+        args.seed = args.start_seed
+        install_random_start(args.start_seed)
+    if args.master == "multistart":
+        args.reserve = 0
+
     study.MAX_ITER = args.cap
     study.PROBES = args.probes
     sc2d.select_preset(study.PRESET) if hasattr(
@@ -113,6 +194,11 @@ def main():
     trace.install()
     fast_mma.install(args.cache and args.cache.with_suffix(".mma"))
     spec = sc2d.load_spec()
+
+    if args.master == "multistart":
+        extra = run_multistart(spec, trace, args.start_seed)
+        write(args, name, trace, start_seed=args.start_seed, **extra)
+        return
 
     # Two covers, as on the analytic problems.
     if args.design_seed is not None:
@@ -162,34 +248,19 @@ def main():
     with suppress(study.BudgetReachedError):
         polish(spec, trace.x_best.copy(), args.budget - n_before)
 
-    args.out.mkdir(parents=True, exist_ok=True)
-    record = trace.record(
+    write(
+        args,
         name,
-        preset=study.PRESET,
-        budget=args.budget,
+        trace,
         reserve=args.reserve,
         seed=args.seed,
         design_seed=args.design_seed,
+        start_seed=args.start_seed,
         before_polish=before,
         designs_before_polish=n_before,
         master_s=seconds[0],
         boxes=solves,
         **extra,
-    )
-    (args.out / f"{name}.json").write_text(json.dumps(record) + "\n")
-    print(
-        name,
-        "C =",
-        record["compliance"],
-        record["designs"],
-        "designs,",
-        len(solves),
-        "boxes proposed,",
-        round(seconds[0]),
-        "s of master,",
-        round(record["time_s"]),
-        "s",
-        flush=True,
     )
 
 

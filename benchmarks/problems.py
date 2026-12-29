@@ -708,6 +708,38 @@ PROBLEMS: dict[str, Problem] = {
 """The benchmark problems, by name."""
 
 
+@cache
+def _harmonic_beam(case: str, frequency: float, n: int) -> Any:
+    """Return the beam of :mod:`benchmarks.structure.harmonic_beam`."""
+    from benchmarks.structure.harmonic_beam import HarmonicBeam  # noqa: PLC0415
+
+    return HarmonicBeam(case, n, frequency)
+
+
+def _beam_value(case: str, frequency: float, x: ndarray) -> float:
+    """Return the logarithm of the amplitude of the beam."""
+    return _harmonic_beam(case, frequency, x.size)(x)[0]
+
+
+def _beam_gradient(case: str, frequency: float, x: ndarray) -> ndarray:
+    """Return the gradient of :func:`._beam_value`."""
+    return _harmonic_beam(case, frequency, x.size)(x)[1]
+
+
+PROBLEMS.update({
+    f"beam_{case}_{frequency}": Problem(
+        f"beam_{case}_{frequency}",
+        partial(_beam_value, case, float(frequency)),
+        partial(_beam_gradient, case, float(frequency)),
+        0.0,
+        1.0,
+        lambda n: float("nan"),  # noqa: ARG005
+    )
+    for case in ("clamped", "simple")
+    for frequency in ("1.5", "3", "6")
+})
+
+
 class Counter:
     """A counter of the calls to an objective and to its gradient.
 
