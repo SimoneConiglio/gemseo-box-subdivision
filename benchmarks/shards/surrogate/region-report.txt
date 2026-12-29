@@ -8,16 +8,16 @@ gp_mix_3_2_10_10          2.45  2.55  2.50
 chosen: gp_cut_3_2_10_10
 
 wins and losses against the control, 10 and 20 variables
-gp_cut_3_2_10_10          18/3    21/4  
-gp_tr_3_2_10_10           15/5    14/11 
-gp_wide_3_2_10_10         16/2    19/6  
-gp_mix_3_2_10_10          19/2    18/6  
+gp_cut_3_2_10_10          18/3    21/4
+gp_tr_3_2_10_10           15/5    14/11
+gp_wide_3_2_10_10         16/2    19/6
+gp_mix_3_2_10_10          19/2    18/6
 
 wins and losses against gp_cut, 10 and 20 variables
-gp_tr_3_2_10_10            8/10    5/16 
-gp_wide_3_2_10_10          9/6     6/14 
-gp_mix_3_2_10_10           8/7     7/15 
-random_box_0_2_10_10       3/18    4/21 
+gp_tr_3_2_10_10            8/10    5/16
+gp_wide_3_2_10_10          9/6     6/14
+gp_mix_3_2_10_10           8/7     7/15
+random_box_0_2_10_10       3/18    4/21
 
 median final value
                                    gp_cut        gp_tr      gp_wide       gp_mix   random_box

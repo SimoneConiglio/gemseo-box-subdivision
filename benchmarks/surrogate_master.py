@@ -30,7 +30,8 @@ program), ``oa`` (tangent cuts of ``add``, too slow) or ``sep`` (one linear cut 
 ``add``), and kappa the largest
 weight of the standard deviation, spread over the probes. A fourth field is the
 number of covers of the initial boxes, each visiting every interval once, instead
-of the four random boxes of the master. No random number.
+of the four random boxes of the master; with the suffix ``r``, the covers are drawn
+at random. No random number otherwise.
 
 Usage:
     python -m benchmarks.surrogate_master <mode> <problem> <dimension> <seed>
@@ -436,7 +437,23 @@ def covering_boxes(start, m, covers):
     return boxes[np.sort(first)]
 
 
-def install_design(covers):
+def random_covering_boxes(start, m, covers, seed):
+    """Return the starting box and random boxes covering every interval.
+
+    As ``covering_boxes``, but the order of the intervals of each variable in each
+    cover is a random permutation.
+    """
+    generator = np.random.default_rng(seed)
+    boxes = []
+    for cover in range(covers):
+        rank = np.argsort(generator.random((m, len(start))), axis=0)
+        boxes.append((start + rank - (0 if cover else rank[0])) % m)
+    boxes = np.concatenate(boxes)
+    _, first = np.unique(boxes, axis=0, return_index=True)
+    return boxes[np.sort(first)]
+
+
+def install_design(covers, seed=None):
     def build_doe(self, n, algorithm="lhs", x0=None):
         sizes = [
             self.n_catalogues[v]
@@ -444,7 +461,11 @@ def install_design(covers):
             for _ in range(self.n_members[v])
         ]
         d, m = len(sizes), sizes[0]
-        Z = covering_boxes(np.asarray(x0, float).reshape(d, m).argmax(1), m, covers)
+        start = np.asarray(x0, float).reshape(d, m).argmax(1)
+        if seed is None:
+            Z = covering_boxes(start, m, covers)
+        else:
+            Z = random_covering_boxes(start, m, covers, seed)
         return np.eye(m)[Z].reshape(len(Z), d * m)
 
     core.OuterApproximationOptimizer.build_doe = build_doe
@@ -690,7 +711,9 @@ def main(mode, prob, dim, seed, budget=2500):
     if mode.count("_") == 5:
         # model_region_kappa_covers_iterations-of-a-box_final-evaluations-per-variable
         model, region, kappa, covers, sub_iter, reserve = mode.split("_")
-        install_design(int(covers))
+        install_design(
+            int(covers.removesuffix("r")), seed if covers.endswith("r") else None
+        )
         master = nullcontext()
         if model == "random":
             master = variants._master_replaced("random_box", seed)

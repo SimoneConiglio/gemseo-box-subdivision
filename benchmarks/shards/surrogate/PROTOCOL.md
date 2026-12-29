@@ -247,3 +247,14 @@ Against the control, which has the same first boxes and final optimization,
 `gp_cut` has 18 wins and 3 losses in 10 variables, 21 and 4 in 20: its advantage
 on these functions is not due to the covering boxes or to the final optimization.
 These are tuning runs, four seeds per function, without a test.
+
+## Effect of the first boxes
+
+Written before the runs. The repetitions of the cantilever draw the covers at
+random, whereas the method uses a deterministic rule. Question: do random covers
+make the surrogate master worse? `gp_cut_3_2r_10_10` (random covers) against
+`gp_cut_3_2_10_10` (the runs `region-tuning-*`), same 7 functions, dimensions and
+seeds, i.e. 56 pairs which differ by the first boxes only. Two-sided Wilcoxon
+signed-rank test on the 28 pairs of a dimension, after division of the
+differences by the range of the values of the function in this dimension; level
+5%. The outcome does not change the method.
