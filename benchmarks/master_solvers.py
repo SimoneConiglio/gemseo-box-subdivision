@@ -55,7 +55,8 @@ import numpy as np
 from benchmarks import surrogate_master as sm
 
 core = sm.core
-SUB_ITER, RESERVE, COVERS, BUDGET = 10, 10, 2, 2500
+SUB_ITER = int(os.environ.get("SUB_ITER", "10"))
+RESERVE, COVERS, BUDGET = 10, 2, 2500
 INFO = {}
 
 
@@ -404,7 +405,16 @@ SOLVERS = {
 for kernel in ("int", "gower", "ehh"):
     SOLVERS["smt" + kernel] = _smt(kernel, False)
     SOLVERS["smt" + kernel + "0"] = _smt(kernel, True)
-PACKAGE = ("gp", "gpfull", "randomtr", "oa", "oafull", "oalsqfull", "oaselfull")
+PACKAGE = (
+    "gp",
+    "gpfull",
+    "randomtr",
+    "randomtrfull",
+    "oa",
+    "oafull",
+    "oalsqfull",
+    "oaselfull",
+)
 
 
 def correct_along_differences(selection):
@@ -556,7 +566,7 @@ def main(solver, prob, dim, seed):
             correct_along_differences(solver == "oaselfull")
         if solver.endswith("full"):
             ignore_tolerances()
-        if solver == "randomtr":
+        if solver in ("randomtr", "randomtrfull"):
             with variants._master_replaced("random_box", seed):
                 best, cost, before, _ = run()
         else:
@@ -577,6 +587,7 @@ def main(solver, prob, dim, seed):
             "t": round(time.time() - t, 1),
             "before_polish": float(before),
             **({} if sm.INTERVALS == 10 else {"intervals": sm.INTERVALS}),
+            **({} if SUB_ITER == 10 else {"sub_iter": SUB_ITER}),
             **INFO,
         }),
         flush=True,

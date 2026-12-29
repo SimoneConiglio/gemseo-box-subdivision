@@ -45,6 +45,7 @@ METHODS = (
 )
 OA_PAPER = ("swept", "density_10")
 OA_SAME = ("oafull", "oalsqfull")
+TWO = ("two-gpfull", "two-oafull", "two-oalsqfull", "two-randomtrfull")
 SURROGATE, RANDOM = "gp_cut_3_2_10_10", "random_box_0_2_10_10"
 SCREENING = Path(__file__).parent / "screening"
 
@@ -96,12 +97,14 @@ def report() -> None:
         for line in path.read_text().splitlines():
             run = json.loads(line)
             method = run.get("mode") or run["method"]
+            if run.get("intervals") == 2:
+                method = f"two-{method}"
             key = run["problem"], run.get("dim") or run["dimension"]
             values[method, key][run["seed"]] = run["best"]
     keys = sorted({key for _, key in values}, key=operator.itemgetter(1, 0))
     methods = [
         m
-        for m in (SURROGATE, RANDOM, *OA_SAME, *OA_PAPER, *METHODS)
+        for m in (SURROGATE, RANDOM, *OA_SAME, *OA_PAPER, *TWO, *METHODS)
         if any(values[m, k] for k in keys)
     ]
     known = screened()
@@ -128,6 +131,18 @@ def report() -> None:
         for m in (*OA_SAME, *OA_PAPER)
         if m in methods
         for o in (RANDOM, "multistart")
+    ]
+    pairs += [
+        (m, o)
+        for m in TWO
+        if m in methods
+        for o in (TWO[-1], "multistart", "multistart_10")
+        if o != m
+    ]
+    pairs += [
+        pair
+        for pair in ((TWO[0], SURROGATE), (TWO[1], "oafull"), (TWO[-1], RANDOM))
+        if pair[0] in methods
     ]
     if set(OA_SAME) <= set(methods):
         pairs.append(OA_SAME)

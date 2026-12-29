@@ -211,3 +211,28 @@ and resumed.
 Measured after the first outcome, before that of `swept` in 20 variables: along a
 variable, the beams have 2 basins (median; 4 at most), against 7 for the Schwefel
 and 11 for the Rastrigin function. Ten intervals are thus more than the basins.
+
+### Two intervals per variable, written before its runs
+
+Correction: the local solver of the boxes and of the multistart is SLSQP, the default of the
+package and of GEMSEO, as in the paper, and not L-BFGS-B as written above. The runs
+are the same for all the methods and are not changed. The measurement of the ranks of the
+boxes after ten iterations was made with L-BFGS-B; with SLSQP, it is 0.99 to 1.00 on
+the 8 beams.
+
+The beams have 2 basins along a variable (median). The number of intervals
+is set to this median, two, by this count and not by the outcome of the methods, although
+the outcome of `swept` with two intervals was known.
+
+- Same 8 beams, seeds 8001 to 8020, budget of 2500. Three masters: `gpfull`
+  (surrogate), `oafull` (OA, Hamming correction), `randomtrfull` (random boxes of the
+  trust region). Same first boxes (two covers, thus at most 4 boxes), four probes, 10 n final
+  evaluations, no early stop. `oalsqfull` (least squares) is secondary.
+- 50 iterations per box: with two intervals, ten iterations rank the boxes badly
+  (rank correlation with converged values 0.50 to 0.93 on the 8 beams, 0.90 to 1.00
+  with 50), on boxes drawn with another seed and without running any method.
+- Main comparisons: surrogate and OA against random boxes, then against
+  `multistart`, already run. Same test and Holm correction, same criterion: significantly
+  better on at least 5 problems of 8, significantly worse on none.
+- Secondary: each master against itself with ten intervals.
+- The count of the basins costs evaluations, which are not in the budget: to be said.
