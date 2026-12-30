@@ -276,3 +276,36 @@ All the 24 runs are finished (`cantilever/`). The multistart runs 53 to 64 start
 - The surrogate is lower than random boxes on 5 pairs of 8 (p = 0.46, 0.92 after Holm)
   and than `multistart` on 5 of 8 (p = 0.84, 0.92 after Holm): no significant
   difference.
+
+## Trusses with frequency constraints
+
+Written after a trial of 10 starts per truss to check the scripts, before the runs which
+count. New candidates; the results on the short cantilever are kept.
+
+- `truss_37`: bridge of 37 bars, 14 areas and 5 heights. The model gives the mass
+  (359.786 kg) and the frequencies (20.000, 40.000, 60.000 Hz) of a published design.
+  Heights between -0.5 and 2.5 m, as in the public model; a variant, `truss_37_positive`,
+  between 0.1 and 3 m, removes the flat bridges.
+- `truss_52`: dome of 52 bars, 8 areas and 5 coordinates, rebuilt from its descriptions;
+  the source tables were not accessible, so that the grouping of the bars is not
+  verified. Two readings of the horizontal variable of the second ring are screened.
+- Local solver: SLSQP, with a penalized violation as a variable. Seeds 1000 to 1199: 200
+  random starts in the scaled box of the variables.
+- The criterion above is applied with the infeasible ends counted as failures, and
+  reported also over the feasible ends only. The best value is the lowest feasible one.
+- No master solver nor global method is run on them before the choice.
+
+### Outcome of the trusses
+
+200 starts each (`screening/truss_*.jsonl`). The gap is that of the median end to the best.
+
+| Case | Feasible | Best (kg) | Median gap, feasible ends | Within 0.1 %, all starts | Retained |
+| --- | --- | --- | --- | --- | --- |
+| `truss_37` | 23 | 359.778 | 0 % | 11.5 % | no |
+| `truss_37_positive` | 200 | 359.778 | 0 % | 100 % | no |
+| `truss_52_diagonal` | 170 | 193.134 | 61.9 % | 20 % | no |
+| `truss_52_radius` | 160 | 193.134 | 4.5 % | 25 % | no |
+
+The bridge has one optimum; the infeasible ends of `truss_37` disappear when the
+heights stay positive. The dome is multimodal, with about ten optima between 193 and 503 kg,
+but the best one is reached by a start in four or five: more than the 10 % allowed.
