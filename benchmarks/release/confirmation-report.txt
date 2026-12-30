@@ -1,0 +1,62 @@
+
+== analytic: hits of the optimum, runs, better/worse for the new algorithm
+gp,share=.5,dist=.25,ad=1              221 480
+tr,share=.5,dist=.25,ad=1                74  480  18/ 0   worse on: 
+ref:multistart                           91  480  18/ 1   worse on: griewank-10
+ref:dirmin_paired                       148  480  10/ 3   worse on: ackley_shifted-10 ackley_shifted-20 michalewicz-20
+ref:cmaes                               108  480  14/ 4   worse on: ackley-10 ackley_shifted-10 ackley-20 ackley_shifted-20
+gp,share=.5,dist=.25,ad=1,m=5           152  480   8/ 1   worse on: schwefel-10
+gp,share=.5,dist=.25,ad=1,m=7           195  480   4/ 1   worse on: schwefel-10
+old                                     336  480   1/ 7   worse on: ackley-10 ackley_shifted-10 schwefel-10 ackley-20 michalewicz-20 rastrigin-20 schwefel-20
+
+== beam: hits of the optimum, runs, better/worse for the new algorithm
+gp,share=.5,dist=.25,ad=1              65 160
+tr,share=.5,dist=.25,ad=1                57  160   0/ 0   worse on: 
+                                         better on: 
+ref:multistart                           57  160   0/ 0   worse on: 
+                                         better on: 
+ref:dirmin_paired                        41  160   3/ 1   worse on: beam_simple_3-20
+                                         better on: beam_simple_6-10 beam_clamped_6-20 beam_simple_1.5-20
+ref:cmaes                                 1  160   8/ 0   worse on: 
+                                         better on: beam_clamped_1.5-10 beam_clamped_6-10 beam_simple_3-10 beam_simple_6-10 beam_clamped_6-20 beam_simple_1.5-20 beam_simple_3-20 beam_simple_6-20
+gp,share=.5,dist=.25,ad=1,m=5            69  160   0/ 0   worse on: 
+                                         better on: 
+gp,share=.5,dist=.25,ad=1,m=7            67  160   0/ 0   worse on: 
+                                         better on: 
+old                                      10  160   8/ 0   worse on: 
+                                         better on: beam_clamped_1.5-10 beam_clamped_6-10 beam_simple_3-10 beam_simple_6-10 beam_clamped_6-20 beam_simple_1.5-20 beam_simple_3-20 beam_simple_6-20
+
+== hits by problem
+                            ist=.25,ad=1 ist=.25,ad=1 f:multistart irmin_paired    ref:cmaes .25,ad=1,m=5 .25,ad=1,m=7          old
+ackley                   10            8            2            0            0           19           14            2           20
+ackley_shifted           10            0            0            0            0           20            0            0           17
+griewank                 10            9            9           19            7            8            2            4           17
+levy                     10           19           19           20           20           20           20           20           20
+lunacek                  10           19            0            0           20            0            0           20           19
+michalewicz              10            0            0            0            0            0            0            0            0
+rastrigin                10           19            0            0            0            0            0            0           20
+rastrigin_rotated        10            1            0            0            0            0            0            0            0
+rastrigin_shifted        10           20            0            0            0            0            0           20           20
+schwefel                 10            6            0            0            0            0           20            0           20
+styblinski_tang          10           20            8            3           20            1           20           20           19
+styblinski_tang_rotated  10           10            7            8            1            6           12           11           17
+ackley                   20            1            0            0            0            0            0            0           18
+ackley_shifted           20            0            0            0            0            0            0            0            2
+griewank                 20           20           20           20           20           13           15           18           15
+levy                     20           13            9           20           20           18           20           11           20
+lunacek                  20           12            0            0           20            0            0           15           20
+michalewicz              20            0            0            0            0            0            0            0            0
+rastrigin                20            5            0            0            0            0            0            0           20
+rastrigin_rotated        20            0            0            0            0            0            0            0            0
+rastrigin_shifted        20           20            0            0            0            0            0           20           20
+schwefel                 20            3            0            0            0            0            9           16           17
+styblinski_tang          20           16            0            0           20            0           19           18           13
+styblinski_tang_rotated  20            0            0            1            0            3            1            0            2
+beam_clamped_1.5         10           13           12           10           20            0           10           15            0
+beam_clamped_6           10            4            4            2            0            0            2            4            1
+beam_simple_3            10           17           17           19           20            1           18           17            7
+beam_simple_6            10            6            0           10            0            0            9            5            0
+beam_clamped_6           20            9            8            5            0            0           11           11            1
+beam_simple_1.5          20           11           12            9            0            0           10            9            1
+beam_simple_3            20            1            1            1            1            0            2            3            0
+beam_simple_6            20            4            3            1            0            0            7            3            0

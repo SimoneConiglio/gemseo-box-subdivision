@@ -38,3 +38,32 @@ and 37 optima with 5, 7, 10 and 15 intervals. The ten intervals of the paper are
   1 % of the best amplitude known on the beams.
 
 Every outcome is reported. The algorithm and the seeds are not changed afterwards.
+
+## Outcome of the first confirmation
+
+5120 runs, none failed (`confirmation.jsonl`, `confirmation-report.txt`). Problems on which
+the frozen algorithm is significantly better / worse:
+
+| Against | Analytic (24) | Beams (8) |
+| --- | --- | --- |
+| `old` | 1 / 7 | 8 / 0 |
+| `tr` | 18 / 0 | 0 / 0 |
+| `multistart` | 18 / 1 | 0 / 0 |
+| `dirmin_paired` | 10 / 3 | 3 / 1 |
+| `cmaes` | 14 / 4 | 8 / 0 |
+
+**Both criteria fail**, because of the analytic functions against `old`: 221 optima of 480
+against 336.
+
+The loss is not due to the release, which hardly takes place on the functions lost. It is
+an error of the new script. Ten iterations per box are ten points evaluated in the package,
+but ten iterations of SLSQP in the script, with the points of their line searches. The script
+solves about 50 boxes with the budget, `old` about 135. `pts=10` corrects
+it, and `loc=1` solves the boxes in their own units, as the package does.
+The development and the confirmation above, the number of intervals and the choice by
+outer approximation included, were made with the error.
+
+## Second development
+
+Seeds 7001 to 7006 again, `development2.jsonl`. The confirmation that follows will use
+seeds never used, and rules written before.

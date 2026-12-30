@@ -37,6 +37,10 @@ class Stop(Exception):
     pass
 
 
+class Enough(Exception):
+    """The number of points of a box is reached, as max_iter in GEMSEO."""
+
+
 class Known(Exception):
     pass
 
@@ -69,18 +73,26 @@ def run(variant, name, n, seed, budget=2500):
         st["c"] += 1
         return W * np.asarray(p.gradient(L + W * u), float).ravel()
 
+    pts = int(o.get("pts", 0))
+    loc = int(o.get("loc", 0))
+
     def solve(u, lo, hi, k, stop=0):
         last = {}
+        # Width of the unit of the local solver: that of a box, as in the package.
+        w = 1 / m if loc > (k > it) else 1.0
 
         def near(x):
             if stop and any(
-                abs(x - y).max() < stop / m and f0 > w
-                for (w, y), f0 in ((q, last["v"]) for q in optima)
+                abs(x - y).max() < stop / m and f0 > a
+                for (a, y), f0 in ((q, last["v"]) for q in optima)
             ):
                 raise Known
 
         def ff(x):
             x = np.clip(x, lo, hi)
+            if pts and last.get("n", 0) >= pts and k <= it:
+                raise Enough
+            last["n"] = last.get("n", 0) + 1
             v = f(x)
             if v < last.get("v", np.inf):
                 last.update(v=v, x=x.copy())
@@ -95,13 +107,15 @@ def run(variant, name, n, seed, budget=2500):
 
         try:
             minimize(
-                ff,
-                u,
-                jac=gg,
+                lambda t: ff(t * w),
+                u / w,
+                jac=lambda t: w * gg(t * w),
                 method="SLSQP",
-                bounds=list(zip(lo, hi)),
+                bounds=list(zip(lo / w, hi / w)),
                 options=dict(maxiter=k, ftol=1e-9),
             )
+        except Enough:
+            pass
         except Known:
             st["known"] = st.get("known", 0) + 1
             return None
