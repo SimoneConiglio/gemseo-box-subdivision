@@ -59,6 +59,20 @@ class Cuts:
             rhs[a]+=wd*Q.T@(wg*D[:,j]/sc)
         from scipy.linalg import cho_factor,cho_solve
         return sc*cho_solve(cho_factor(M,check_finite=False),rhs,check_finite=False).reshape(n,N)
+    def crossval(s,C):
+        """As boxes, with the penalty of least leave-one-out error, in closed form."""
+        n,m=s.n,s.m; J=np.arange(n); A=np.eye(m)[s.Z].reshape(len(s.Z),-1); y=s.F
+        y=np.minimum(y,np.median(y)+2*(np.median(y)-y.min()+1e-12)); r=y-y.mean(); V=A-A.mean(0); N=len(y); best=(np.inf,None)
+        g=np.arange(m)-(m-1)/2
+        g=g/abs(g).max(); d=abs(g[:,None]-g[None]); lin=np.outer(g,g); q2=np.outer(g*g,g*g)
+        sm=lambda l:(1+5**.5*d/l+5*d*d/3/l/l)*np.exp(-5**.5*d/l)
+        for K0 in (lin+q2,lin+q2+.1*sm(1.),lin+q2+sm(.6),.1*(lin+q2)+sm(.25)):
+            VK=np.einsum('ijk,kl->ijl',V.reshape(N,n,m),K0).reshape(N,-1); G=VK@V.T; e,Q=np.linalg.eigh(G); e=e.clip(0); q=Q.T@r
+            for lam in 10.**np.arange(-2,3.1,.5):
+                a=Q@(q/(e+lam)); d=(Q*Q)@(1/(e+lam)); loo=((a/d)**2).mean()
+                if loo<best[0]: best=(loo,VK.T@a)
+        w=best[1].reshape(n,m); I=np.minimum((C*m).astype(int),m-1); T=w[None]-w[J,I][:,:,None]
+        return T,np.full(T.shape,s.G//m//2)
     def boxes(s,C,lam,wd=0):
         """Least squares on the values of the boxes only, one coefficient per interval."""
         n,m=s.n,s.m; Z,y=s.Z,s.F; J=np.arange(n); A=np.eye(m)[Z].reshape(len(Z),-1)
@@ -71,6 +85,7 @@ class Cuts:
     def tables(s,C,v,cfg):
         h,lam,wd=cfg; n=s.n; K=len(C)
         if h=='box': return s.boxes(C,lam,wd)
+        if h=='cv': return s.crossval(C)
         if np.isinf(h): co=[s.fit(None,h,lam,wd)]*K
         else:
             co=[s.fit(c,h,lam,wd) for c in C[:3]]
@@ -86,6 +101,8 @@ class Cuts:
 I=np.inf
 HS3=((I,.1,1.),('box',.3,0),('box',100,.01),(.05,1e-2,1.))
 HS4=((I,.1,1.),('box',.3,0),('box',100,.01),(.15,1e-2,1.),(.05,1e-2,1.))
+HS5=((I,.1,1.),('cv',0,0),(.15,1e-2,1.),(.05,1e-2,1.))
+HS6=((I,.1,1.),('cv',0,0),('box',.3,0),(.15,1e-2,1.),(.05,1e-2,1.))
 HS2=((I,.1,1.),('box',.3,0),('box',10,0),(.15,1e-2,1.),(.05,1e-2,1.))
 HS=((I,.1,1.),('box',.3,0),(.15,1e-2,1.),(.05,1e-2,1.))
 class Window:
@@ -96,8 +113,8 @@ class Window:
     def g(s,u): return s.w*s.p.g(s.lo+s.w*u)
 class Search:
     """The outer approximation on one window."""
-    def __init__(s,p,data,m,covers,pts,hs,share,won0,rep,dist,seq=0):
-        s.seq=seq
+    def __init__(s,p,data,m,covers,pts,hs,share,won0,rep,dist,seq=0,sel='err'):
+        s.seq,s.sel,s.got=seq,sel,{h:[] for h in hs}
         s.p,s.data,s.m,s.pts,s.hs,s.share,s.rep,s.dist,s.n=p,data,m,pts,hs,share,rep,dist,p.n
         s.cuts=Cuts(p.n,m); s.Z,s.F,s.X,s.GR=[],[],[],[]; s.rel=set(); s.won=list(won0); s.spent=0; s.err={h:[] for h in hs}
         X,y,XG,D=data
@@ -149,7 +166,9 @@ class Search:
             C=[i for i in np.argsort(y,kind='stable') if Z[i].tobytes() not in s.rel and s.held(i) and (i==b or not((y<y[i])&(np.linalg.norm(U-U[i],axis=1)<s.dist*np.sqrt(n))).any())]
             if C and (C[0]==b or s.spent<s.won[0]/sum(s.won)*s.p.c): s.release(C[0]); return
         A=np.array(Z); exc={z.tobytes() for z in A}; batch=[]; order=np.argsort(y,kind='stable')[:40]; best=s.p.best
-        hh=sorted(hs,key=lambda h:np.median(s.err[h][-20:]) if s.err[h] else 0); Ts={}; s.cuts.Z,s.cuts.F=A,y
+        if s.sel=='err': hh=sorted(hs,key=lambda h:np.median(s.err[h][-20:]) if s.err[h] else 0)
+        else: hh=sorted(hs,key=lambda h:np.mean([(y<v).mean() for v in s.got[h][-6:]]) if s.got[h] else 0)
+        Ts={}; s.cuts.Z,s.cuts.F=A,y
         probes=len(rep)
         for q in range(probes):
             if seq: s.turn=getattr(s,'turn',-1)+1; h=hh[0] if s.turn%2==0 else hh[1+(s.turn//2)%(len(hh)-1)]
@@ -176,17 +195,17 @@ class Search:
                     z[j]=k
             if pick is None: continue
             pick=np.asarray(pick,int); k=int(np.argmax(vc+R[:,J,pick].sum(1))); st=(pick*s.cuts.G//m+W[k,J,pick]+.5)/s.cuts.G
-            batch.append((pick,st,{g:(y[order]+Ts[g][0][:,J,pick].sum(1))[0] for g in Ts})); exc.add(pick.tobytes())
+            batch.append((pick,st,{g:(y[order]+Ts[g][0][:,J,pick].sum(1))[0] for g in Ts},h)); exc.add(pick.tobytes())
         if seq:
             for h in hs:
                 if h not in Ts: Ts[h]=(s.cuts.tables(U[order[:1]],y[order[:1]],h)[0],)
-            batch=[(z,st,{g:y[order[0]]+Ts[g][0][0,J,z].sum() for g in Ts}) for z,st,_ in batch]
-        for z,st,preds in batch:
-            v=s.box(z,st)
+            batch=[(z,st,{g:y[order[0]]+Ts[g][0][0,J,z].sum() for g in Ts},h) for z,st,_,h in batch]
+        for z,st,preds,h in batch:
+            v=s.box(z,st); s.got[h].append(v)
             for g in preds: s.err[g].append(abs(preds[g]-v))
         s.won[1]+=s.p.best<best-1e-9*abs(best)
-def run(p,seed,m=10,covers=2,pts=10,hs=HS,reserve=10,share=.5,won0=(1,4),rep=(0,0,.3,1),dist=.25,zoom=.2,pat=4,zcov=1,zshare=.4,zpat=3,seq=0,verbose=0):
-    n=p.n; p.limit=p.budget-reserve*n; data=([],[],[],[]); kw=dict(m=m,pts=pts,hs=hs,share=share,won0=won0,rep=rep,dist=dist,seq=seq); nw=0; deep=False
+def run(p,seed,m=10,covers=2,pts=10,hs=HS,reserve=10,share=.5,won0=(1,4),rep=(0,0,.3,1),dist=.25,zoom=.2,pat=4,zcov=1,zshare=.4,zpat=3,seq=0,sel='err',verbose=0):
+    n=p.n; p.limit=p.budget-reserve*n; data=([],[],[],[]); kw=dict(m=m,pts=pts,hs=hs,share=share,won0=won0,rep=rep,dist=dist,seq=seq,sel=sel); nw=0; deep=False
     root=Search(Window(p,np.zeros(n),1.),data,covers=covers,**kw)
     def until_stall(s,k):
         q=0; start=p.best
@@ -213,7 +232,7 @@ def run(p,seed,m=10,covers=2,pts=10,hs=HS,reserve=10,share=.5,won0=(1,4),rep=(0,
     except Stop: pass
     p.limit=p.budget; before=p.best
     with suppress(Stop): root.descend(p.x,np.zeros(n),np.ones(n),0,1.)
-    if verbose: print({h:float(np.median(e)) for h,e in root.err.items() if e})
+    if verbose: print('boxes',len(root.Z),'released',len(root.rel),'spent',root.spent,{h:len(v) for h,v in root.got.items()},{h:float(np.median(e)) for h,e in root.err.items() if e})
     return dict(best=p.best,boxes=len(root.Z),rel=nw,cost=p.c,before=before,h=p.h)
 if __name__=='__main__':
     name,n,seed=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]); t=time.time(); p=Problem(name,n,2500)

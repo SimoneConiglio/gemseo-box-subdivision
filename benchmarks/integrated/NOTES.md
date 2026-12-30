@@ -14,3 +14,17 @@ Work in progress, on development seeds (7001 and following) only. Nothing here i
   boxes best is used first.
 - 10 of the 24 analytic problems are sums of functions of one variable, which
   favours this form of cut. To be said with any result.
+
+## Round 1, seeds 7001 and 7002, 32 problems, 2500 calls
+
+Solved: 1e-4 of the optimum, or 1 % of the best amplitude known for the beams. The area is that
+under the data profile, linear in the calls. Runs solved and area, all problems:
+
+| Method | Solved | Area |
+| --- | --- | --- |
+| cuts, four smoothnesses and five boxes at a time | 54.7 % | 33.4 |
+| cuts, finer windows when the search stalls | 56.2 % | 32.0 |
+| Gaussian process, frozen | 60.9 % | 34.4 |
+| `multistart` | 23.4 % | 16.2 |
+| `dirmin_paired` | 28.1 % | 20.9 |
+| `cmaes` | 17.2 % | 5.3 |

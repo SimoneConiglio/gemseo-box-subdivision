@@ -19,7 +19,7 @@ def one(v,name,n,seed):
             a.old(name,n,seed) if v=='alg:old' else a.run(v[4:],name,n,seed)
         h=[k for k in h if k[0]<=2500]
     else:
-        import oa2; from oa2 import HS,HS2,HS3,HS4; p=oa2.Problem(name,n,2500); r=oa2.run(p,seed,**eval('dict(%s)'%v)); h=r['h']; extra=dict(boxes=r['boxes'],rel=r['rel'])
+        import oa2; from oa2 import HS,HS2,HS3,HS4,HS5,HS6; p=oa2.Problem(name,n,2500); r=oa2.run(p,seed,**eval('dict(%s)'%v)); h=r['h']; extra=dict(boxes=r['boxes'],rel=r['rel'])
     print('R '+json.dumps(dict(v=v,p=name,n=n,s=seed,best=h[-1][1],h=[(a,float(b)) for a,b in h],t=round(time.time()-t,1),**extra)))
 if __name__=='__main__':
     if sys.argv[1]=='one': one(sys.argv[2],sys.argv[3],int(sys.argv[4]),int(sys.argv[5])); sys.exit()
