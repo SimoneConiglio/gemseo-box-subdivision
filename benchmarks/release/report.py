@@ -18,6 +18,7 @@
 import collections
 import glob
 import json
+import sys
 
 import numpy as np
 from scipy.stats import wilcoxon
@@ -27,7 +28,7 @@ from benchmarks.release.bench import OUT
 from benchmarks.release.bench import P
 from benchmarks.structure.compare_beam import screened
 
-NEW = "gp,share=.5,dist=.25,ad=1"
+NEW = sys.argv[1] if len(sys.argv) > 1 else "gp,share=.5,dist=.25,ad=1"
 D = collections.defaultdict(dict)
 for r in map(json.loads, OUT.open()):
     D[r["variant"], r["problem"], r["dim"]][r["seed"]] = r["best"]

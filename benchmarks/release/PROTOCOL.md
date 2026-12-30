@@ -67,3 +67,25 @@ outer approximation included, were made with the error.
 
 Seeds 7001 to 7006 again, `development2.jsonl`. The confirmation that follows will use
 seeds never used, and rules written before.
+
+192 runs per variant; optima of 144 and beams of 48 reached:
+
+| Boxes chosen by | Analytic | Beams |
+| --- | --- | --- |
+| surrogate, `loc=1`, last 10 n evaluations for a final optimization | 95 | 16 |
+| surrogate, `loc=2` (also for the releases) | 98 | 13 |
+| surrogate, `loc=1`, last 5 n evaluations | 93 | 16 |
+| random, `loc=1`, 10 n | 28 | 17 |
+| outer approximation, `loc=1`, 10 n | 28 | 15 |
+
+The poor result of the outer approximation is therefore not due to the error. `multistart`
+and `dirmin_paired` reach 29 and 42 optima, 18 and 14 beams, on the same seeds.
+
+## Second confirmation
+
+Written before its runs. Frozen algorithm:
+`gp,share=.5,dist=.25,ad=1,pts=10,reserve=10,loc=1`, the best compromise above. Seeds 9101
+to 9120, never used, `confirmation2.jsonl`. Same problems, budget, tests, corrections and
+criteria as the first confirmation, against `old`, `tr` (same settings), `multistart`,
+`dirmin_paired` and `cmaes`. A difference that is not significant does not show that two
+methods are equal; the medians and the hits are reported with the tests.
