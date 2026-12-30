@@ -160,3 +160,37 @@ does predict the value of that descent (rank correlation 0.63; 0.14 with the des
 from the center). The gain of this selection about pays for the boxes: with 56 000
 designs, multistart and the release of the best quarter of the boxes are expected to give
 as many designs below 4.44 (7.7 and 7.6), an estimate from few descents.
+
+## Domes
+
+Written before the runs which count. The problems are the four domes of
+`benchmarks/structure` selected with random starts only: 16, 28, 45 and 91 variables.
+
+- `benchmarks/release/dome.py`. All the methods minimize the same exact penalty, the mass
+  plus 1000 kg times the largest relative violation of the frequency limits, and share the
+  same local solver, SLSQP with the violation as a variable. An analysis gives the mass,
+  the frequencies and the gradients, and is the unit of the budget: 5000, 7500, 18 000 and
+  31 000 analyses, about 30 descents.
+- The algorithm is that of the second confirmation (ten intervals, two covers, distance
+  0.25, last 10 n analyses for a final descent) but for the size of a box: ten points per
+  box would give thousands of boxes. A box gets at most the budget over 125. This is the
+  only setting chosen, on the seeds 7001 to 7004 (`dome-development.jsonl`), among 125,
+  250 and 500. Medians of these four runs, in kg:
+
+| Case | `gp`, 125 | `gp`, 250 | `gp`, 500 | `tr`, 250 | `multistart` |
+| --- | --- | --- | --- | --- | --- |
+| `dome_4` | 161.30 | 161.30 | 161.30 | 161.30 | 167.17 |
+| `dome_2m` | 160.25 | 159.91 | 159.91 | 159.91 | 159.91 |
+| `dome_2` | 158.21 | 163.20 | 160.63 | 160.67 | 158.93 |
+| `dome_1` | 156.45 | 156.45 | 156.45 | 156.64 | 154.69 |
+
+- Frozen: `gp,frac=125`, against `gp,frac=125,share=0` (no release, final descent only: the
+  algorithm of the paper), `tr,frac=125` (random boxes), `multistart`, `dirmin_paired`
+  and `ipop_cmaes` (restarts until the budget is spent).
+- Seeds 9201 to 9220, never used. Two-sided Wilcoxon signed-rank test paired by seed,
+  ties below 0.001 kg, Holm over the 4 domes for each method, level 5 %.
+- The algorithm is as good as the others if, against each of them, it is significantly
+  better on at least as many domes as it is worse. It beats `multistart` if it is better
+  on at least two domes and worse on none.
+- Secondary: the medians, and the runs within 0.1 % of the lightest design known.
+- Every outcome is reported.
