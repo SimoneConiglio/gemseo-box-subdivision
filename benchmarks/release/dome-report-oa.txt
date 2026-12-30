@@ -1,0 +1,53 @@
+
+dome_4, lightest known 161.303 kg
+                       runs infeasible  best  median   worst  within 0.1 % / 1 %  seconds
+tr,frac=125              20      0    161.30   161.30  173.04       15       15        14
+multistart               20      0    161.30   161.30  173.04       17       17        15
+gp,frac=125              20      1    161.30   161.30  173.04       17       17        20
+dirmin_paired            20      0    161.30   161.30  161.30       20       20        16
+ipop_cmaes               20      4    162.51   189.95  206.38        0        1        16
+gp,frac=125,share=0      20      0    161.30   180.09  224.69        1        1        56
+oa,frac=125              20      0    161.30   161.30  173.04       16       16        20
+oa,frac=125,share=0      20      0    161.30   188.64  202.13        3        3        21
+
+dome_2m, lightest known 155.338 kg
+                       runs infeasible  best  median   worst  within 0.1 % / 1 %  seconds
+tr,frac=125              20      2    157.72   160.16  190.37        0        0        23
+multistart               20      2    155.34   159.91  175.40        3        3        23
+gp,frac=125              20      4    155.48   159.91  175.40        1        1        30
+dirmin_paired            20     20    159.71   159.71  159.71        0        0        23
+ipop_cmaes               20      5    176.43   178.57  251.81        0        0        23
+gp,frac=125,share=0      20      6    160.59   201.52  263.78        0        0        88
+oa,frac=125              20      2    157.72   160.16  190.37        0        0        32
+oa,frac=125,share=0      20      1    159.91   199.70  234.67        0        0        38
+
+dome_2, lightest known 159.080 kg
+                       runs infeasible  best  median   worst  within 0.1 % / 1 %  seconds
+tr,frac=125              20      7    155.24   160.67  165.72        5        8        61
+multistart               20      9    155.44   159.58  165.72        9       15        60
+gp,frac=125              20      9    155.24   160.25  165.72        8       12        82
+dirmin_paired            20      0    159.91   159.91  159.91        0       20        59
+ipop_cmaes               20      3    166.97   173.71  209.11        0        0        55
+gp,frac=125,share=0      20      8    160.67   193.69  287.18        0        0       294
+oa,frac=125              20      7    155.24   160.67  165.72        5        8        88
+oa,frac=125,share=0      20      4    165.72   171.64  216.45        0        0       135
+
+dome_1, lightest known 153.040 kg
+                       runs infeasible  best  median   worst  within 0.1 % / 1 %  seconds
+tr,frac=125              20      2    153.72   157.51  161.30        0        2       146
+multistart               20      2    152.29   156.45  159.70        2        7       151
+gp,frac=125              20      3    153.57   156.67  159.82        0        4       203
+dirmin_paired            20      0    153.57   153.57  153.57        0       20       131
+ipop_cmaes               20      2    163.47   169.21  193.92        0        0       102
+gp,frac=125,share=0      20      7    159.21   165.88  186.12        0        0       679
+oa,frac=125              20      2    153.72   157.51  161.30        0        2       218
+oa,frac=125,share=0      20      6    155.00   162.92  180.14        0        0       485
+
+oa,frac=125 against: better/worse/ties by seed, p of Holm over the domes
+tr,frac=125            dome_4: 1/0/19 1.000   dome_2m: 0/0/20 1.000   dome_2: 2/1/17 1.000   dome_1: 0/0/20 1.000 
+multistart             dome_4: 2/3/15 0.812   dome_2m: 3/10/7 0.283   dome_2: 7/11/2 0.458   dome_1: 5/13/2 0.026*
+gp,frac=125            dome_4: 1/3/16 0.625   dome_2m: 2/4/14 0.625   dome_2: 1/7/12 0.156   dome_1: 2/7/11 0.492 
+dirmin_paired          dome_4: 0/4/16 0.250   dome_2m: 2/18/0 0.001*  dome_2: 6/13/1 0.250   dome_1: 0/20/0 0.000*
+ipop_cmaes             dome_4: 19/1/0 0.000*  dome_2m: 20/0/0 0.000*  dome_2: 20/0/0 0.000*  dome_1: 20/0/0 0.000*
+gp,frac=125,share=0    dome_4: 18/0/2 0.000*  dome_2m: 19/0/1 0.000*  dome_2: 19/0/1 0.000*  dome_1: 20/0/0 0.000*
+oa,frac=125,share=0    dome_4: 17/0/3 0.000*  dome_2m: 17/1/2 0.000*  dome_2: 20/0/0 0.000*  dome_1: 18/2/0 0.000*

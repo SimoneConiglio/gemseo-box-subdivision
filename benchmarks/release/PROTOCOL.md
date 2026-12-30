@@ -239,3 +239,24 @@ chosen.
   approximation is useful if it is better than `tr` on at least two domes and worse on
   none. It beats `multistart` under the same condition. `share=0` is compared with
   `gp,frac=125,share=0`.
+
+### Outcome of the outer approximation
+
+160 runs, none failed (`dome-report-oa.txt`). **Neither criterion is met.**
+
+- `oa,frac=125` against `tr`: better on 0 domes, worse on 0. Against `multistart`: better on
+  0, worse on 1 (`dome_1`, medians 157.51 and 156.45 kg). Against `gp`: no difference.
+  Against `dirmin_paired`: better on 0, worse on 2.
+- Without release: medians 188.6, 199.7, 171.6 and 162.9 kg, no significant difference with
+  the surrogate without release, worse than `multistart` on the four domes.
+
+**These runs do not compare the masters.** `oa` and `tr` give the same result on the 20 seeds
+of `dome_2m` and `dome_1`. Traced afterwards on 15 runs of `dome_4` and `dome_2m`
+(`dome_trace.py`): the 20 initial boxes, the same for all the masters, start most
+of the descents: 0 to 3 descents of a run start from a box chosen by `oa` or `tr`, 3 to 5 from one
+chosen by `gp`. No box chosen by a master was better than the best design at that time.
+Two rules explain it: the
+bounds are released on the best boxes first, which leaves the budget to the initial boxes, and a
+box near a better one is not released, which excludes most boxes within two changes of the best.
+The result of `gp,frac=125` above is thus mostly that of descents from a Latin design of
+boxes, not that of the surrogate.
