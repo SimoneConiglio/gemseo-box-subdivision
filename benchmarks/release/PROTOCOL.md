@@ -132,6 +132,22 @@ that served to check the script. No setting was changed after the trial.
   comparisons, level 5 %. Secondary: `gp` against `tr`, medians and best runs.
 - Every outcome is reported.
 
+## Outcome on the short cantilever
+
+16 runs (`cantilever/`, `cantilever-report.txt`), seeds 201 to 208.
+
+| Method | Median | Best | Worst | `gp` better / worse | p after Holm |
+| --- | --- | --- | --- | --- | --- |
+| `gp`, released bounds | 82.41 | 81.48 | 83.32 | | |
+| `tr`, random boxes, released bounds | 82.36 | 81.61 | 83.32 | 5 / 2, one tie | 0.81 (secondary, not corrected) |
+| surrogate, no release | 82.36 | 80.63 | 84.51 | 4 / 4 | 1.00 |
+| random boxes, no release | 82.88 | 82.41 | 83.97 | 6 / 2 | 0.23 |
+| `multistart` | 82.52 | 81.91 | 82.90 | 4 / 4 | 1.00 |
+
+**No difference is significant**: neither the release nor the surrogate is shown to help on this
+problem, whose medians lie within 0.6 %. Eight pairs show only large and regular
+differences.
+
 ## Exploratory: shorter boxes on the short cantilever
 
 Made while the runs above were in progress, without effect on them (`screening/`).

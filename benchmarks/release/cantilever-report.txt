@@ -1,0 +1,12 @@
+gp          [83.03 83.32 81.94 82.78 81.48 82.58 81.95 82.25] median 82.41 best 81.48 worst 83.32
+tr          [83.14 83.32 82.09 82.2  81.61 82.33 82.38 82.42] median 82.36 best 81.61 worst 83.32
+surrogate   [81.91 82.85 84.51 82.34 80.63 83.74 82.15 82.37] median 82.36 best 80.63 worst 84.51
+random      [82.41 82.74 82.89 83.97 82.94 82.88 82.64 83.03] median 82.88 best 82.41 worst 83.97
+multistart  [82.14 82.68 81.91 82.9  82.3  82.52 82.62 82.51] median 82.52 best 81.91 worst 82.90
+surrogate wins 4 losses 4 median diff 0.15 p 1.000
+random wins 6 losses 2 median diff -0.74 p 0.078
+multistart wins 4 losses 4 median diff -0.05 p 0.844
+tr wins 5 losses 2 median diff -0.12 p 0.812
+Holm random 0.234
+Holm multistart 1.000
+Holm surrogate 1.000
