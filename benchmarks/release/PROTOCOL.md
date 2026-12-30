@@ -194,3 +194,31 @@ Written before the runs which count. The problems are the four domes of
   on at least two domes and worse on none.
 - Secondary: the medians, and the runs within 0.1 % of the lightest design known.
 - Every outcome is reported.
+
+### Outcome
+
+480 runs, `dome-confirmation.jsonl`, `dome-report.txt`. **Both criteria fail.**
+Domes on which `gp,frac=125` is significantly better/worse:
+
+| Against | Better | Worse | Median difference |
+| --- | --- | --- | --- |
+| `multistart` | 0 | 0 | none to +0.7 kg |
+| `dirmin_paired` | 0 | 2 (`dome_2m`, `dome_1`) | none to +3.1 kg |
+| `tr,frac=125` | 1 (`dome_2`) | 0 | -0.8 to 0 kg |
+| `ipop_cmaes` | 4 | 0 | -12 to -29 kg |
+| `gp,frac=125,share=0` | 4 | 0 | -9 to -42 kg |
+
+- `dirmin_paired` gives one design per dome whatever the seed: its best descent starts from
+  a point of its fixed partition. Its 20 seeds are one run, so its p-values say that the
+  algorithm rarely does better than this design, not how it would do on other problems.
+- Some runs end slightly infeasible, most by less than 0.1 %, at most 0.5 % for the
+  gradient methods in the runs inspected: their local search stops early. They were
+  scored by the penalized value, as written. `dirmin_paired` is so on all the seeds of
+  `dome_2m` (0.05 %). Not planned: with such runs counted as failures
+  (`dome_sensitivity.py`), there is still no significant difference with `multistart`; the
+  difference with `tr` on `dome_2` disappears and that with `dirmin_paired` on `dome_2m`
+  is reversed.
+- The lightest feasible design known of `dome_2`, 159.08 kg, is not a good reference:
+  runs reach 155.24 kg with a violation of 1e-5. The counts within 0.1 % are generous there.
+- The algorithm makes about 20 unrestricted descents, `multistart` about 30: the boxes
+  take about 30 % of the budget and do not select starts good enough to make up for it.
