@@ -131,3 +131,16 @@ that served to check the script. No setting was changed after the trial.
   `multistart`: exact two-sided Wilcoxon test over the 8 pairs, Holm correction over the 3
   comparisons, level 5 %. Secondary: `gp` against `tr`, medians and best runs.
 - Every outcome is reported.
+
+## Exploratory: shorter boxes on the short cantilever
+
+Made while the runs above were in progress, without effect on them (`screening/`).
+394 recorded boxes of 450 iterations: the rank correlation between the best value after k
+iterations and the final one is 0.2 to 0.6 up to 100 iterations, 0.80 to 0.93 at 150.
+From 40 of these boxes (the covering designs of two runs), MMA over the whole design space from the center of the box
+and from its best design after 150 iterations: the second is better 14 times and worse 26
+(Wilcoxon p = 0.26), so the box does not improve the descent that follows. Its value at 150 iterations
+does predict the value of that descent (rank correlation 0.63; 0.14 with the descent
+from the center). The gain of this selection about pays for the boxes: with 56 000
+designs, multistart and the release of the best quarter of the boxes are expected to give
+as many designs below 4.44 (7.7 and 7.6), an estimate from few descents.
