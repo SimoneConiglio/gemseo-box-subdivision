@@ -25,10 +25,12 @@ from __future__ import annotations
 import json
 import sys
 import warnings
+from functools import partial
 
 import numpy as np
 from scipy.optimize import minimize
 
+from benchmarks.structure.truss import relaxed_dome
 from benchmarks.structure.truss import truss_37
 from benchmarks.structure.truss import truss_52
 
@@ -37,6 +39,7 @@ CASES = {
     "truss_37_positive": lambda: truss_37(0.1, 3.0),
     "truss_52_diagonal": lambda: truss_52(True),
     "truss_52_radius": lambda: truss_52(False),
+    **{f"dome_{s}": partial(relaxed_dome, s) for s in ("4", "2m", "2", "1")},
 }
 PENALTY = 1000.0
 """The mass, in kg, of a unit of relative violation."""

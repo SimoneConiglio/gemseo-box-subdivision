@@ -309,3 +309,37 @@ count. New candidates; the results on the short cantilever are kept.
 The bridge has one optimum; the infeasible ends of `truss_37` disappear when the
 heights stay positive. The dome is multimodal, with about ten optima between 193 and 503 kg,
 but the best one is reached by a start in four or five: more than the 10 % allowed.
+
+### The dome with less symmetry
+
+Written after one random start per case and one descent from the dome of 13 variables, to
+check the scripts, before the runs which count.
+
+- Same bars, supports, masses, bounds and frequency limits; the design has only the
+  symmetries of a group (`relaxed_dome`): `dome_4`, quarter turns and mirrors, 16
+  variables; `dome_2m`, half turn and mirrors, 28; `dome_2`, half turn, 45; `dome_1`,
+  none, 91. They are not the standard problem of the literature.
+- Same local solver, 200 starts (seeds 1000 to 1199), same criterion: a median end at
+  least 5 % above the best mass and at most 10 % of the starts within 0.1 % of it, the
+  infeasible ends being failures; also reported over the feasible ends.
+- A design of a more symmetric case is admissible in the others: the best mass of a case is
+  the lowest one over its starts, those of the more symmetric cases, and one descent
+  from the best design of each.
+- The number of analyses of a descent is reported: it tells how many descents a budget
+  allows.
+
+### Outcome of the domes with less symmetry
+
+`screening/dome_*.jsonl`, table made by `report_truss.py`. The four domes meet the criterion.
+The last columns are the gap expected from the best of 10 descents, drawn among the 200, and
+the analyses of a descent.
+
+| Case | Variables | Feasible of 200 | Best (kg) | Median gap, feasible / all | Within 0.1 % | Best of 10 | Analyses |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `dome_4` | 16 | 168 | 161.303 | 7.8 / 16.2 % | 6.5 % | 7.3 % | 170 |
+| `dome_2m` | 28 | 157 | 159.908 | 31.7 / 40.7 % | 4.5 % | 0.4 % | 257 |
+| `dome_2` | 45 | 145 | 159.908 | 8.7 / 22.9 % | 0.5 % | 3.6 % | 597 |
+| `dome_1` | 91 | 159 | 153.040 | 6.6 / 8.3 % | 0.5 % | 4.0 % | 1045 |
+
+The best design of `dome_2` and that of `dome_1` were reached by one start: lighter designs may
+exist.

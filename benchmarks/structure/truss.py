@@ -204,3 +204,75 @@ def truss_52(diagonal: bool = True) -> Truss:
         added,
         ((0, -1, 15.916), (1, 1, low), (2, 1, low), (3, 1, low), (4, 1, low)),
     )
+
+
+def symmetries(name: str) -> list:
+    """Return the matrices of a symmetry group of the dome around the vertical axis."""
+    turn = np.array([[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]])
+    mirror = np.diag([1.0, -1.0, 1.0])
+    half = turn @ turn
+    generators = {
+        "4": [turn, mirror],
+        "2m": [half, mirror],
+        "2": [half],
+        "1": [],
+    }[name]
+    group = [np.eye(3)]
+    for g in group:
+        for h in generators:
+            p = h @ g
+            if not any(np.allclose(p, q) for q in group):
+                group.append(p)
+    return group
+
+
+def relaxed_dome(name: str) -> Truss:
+    """Return the dome of 52 bars whose design has only the symmetries of a group.
+
+    The nodes that a symmetry exchanges move together, the bars too. A node moves by
+    2 m along each coordinate that the symmetries leave free.
+    """
+    dome = truss_52()
+    start = dome.nodes + dome.shape @ np.full(5, 0.5)
+    group = symmetries(name)
+    images = [
+        np.array([int(np.argmin(((start - m @ x) ** 2).sum(1))) for x in start])
+        for m in group
+    ]
+    nodes, columns, seen = start.copy(), [], set()
+    axes = np.array([[1.0, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 0], [1, -1, 0]])
+    for i in range(13):
+        if i in seen:
+            continue
+        seen.update(int(p[i]) for p in images)
+        fixed = np.mean(
+            [m for m, p in zip(group, images, strict=True) if p[i] == i], axis=0
+        )
+        basis: list = []
+        for b in axes:
+            if np.allclose(fixed @ b, b) and np.linalg.matrix_rank([*basis, b]) > len(
+                basis
+            ):
+                basis.append(b)
+        for b in basis:
+            column = np.zeros((21, 3))
+            for m, p in zip(group, images, strict=True):
+                column[p[i]] = 4 * m @ b
+            columns.append(column)
+            nodes -= column / 2
+    pairs = [frozenset(map(int, b)) for b in dome.bars]
+    orbit = [
+        min(pairs.index(frozenset(int(p[k]) for k in b)) for p in images) for b in pairs
+    ]
+    _, areas = np.unique(orbit, return_inverse=True)
+    n = areas.max() + 1
+    return Truss(
+        nodes,
+        np.stack(columns, axis=2),
+        dome.bars,
+        (np.full(n, 1e-4), np.full(n, 9e-4)),
+        areas,
+        np.arange(39, 63),
+        dome.added,
+        dome.limits,
+    )
