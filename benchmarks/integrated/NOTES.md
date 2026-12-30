@@ -12,5 +12,5 @@ Work in progress, on development seeds (7001 and following) only. Nothing here i
 - Integrating the gradients alone fails on Rastrigin: they gather at the bottoms of the basins.
 - The cuts differ by their smoothness and their locality; the one that predicted the last
   boxes best is used first.
-- 12 of the 24 analytic problems are sums of functions of one variable, or close to it, which
+- 10 of the 24 analytic problems are sums of functions of one variable, which
   favours this form of cut. To be said with any result.
