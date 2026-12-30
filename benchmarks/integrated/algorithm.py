@@ -1,0 +1,224 @@
+import sys, json, time, numpy as np, warnings
+from contextlib import suppress
+from scipy.optimize import minimize
+from benchmarks import surrogate_master as sm
+warnings.filterwarnings("ignore")
+class Stop(BaseException): pass
+class Enough(Exception): pass
+
+class Problem:
+    """Objective over the unit cube; a value and a gradient cost one call each."""
+    def __init__(s, name, n, budget):
+        from benchmarks.problems import PROBLEMS
+        s.p=PROBLEMS[name]; s.n=n; s.L=s.p.lower_bound; s.W=s.p.upper_bound-s.L
+        s.limit=s.budget=budget; s.c=0; s.best=np.inf; s.x=None; s.h=[]
+    def f(s,u):
+        if s.c>=s.limit: raise Stop
+        s.c+=1; v=float(s.p.objective(s.L+s.W*u))
+        if v<s.best: s.best,s.x=v,u.copy(); s.h.append((s.c,v))
+        return v
+    def g(s,u):
+        if s.c>=s.limit: raise Stop
+        s.c+=1; return s.W*np.asarray(s.p.gradient(s.L+s.W*u),float).ravel()
+
+class Cuts:
+    """Cuts linear in the one-hot vector, fitted to every value and gradient computed.
+
+    Each variable has a cubic spline; its coefficients minimize the weighted squared
+    errors on the values and on the gradients, plus a penalty on the second differences.
+    A finite bandwidth weights the points by their distance to the centre of the cut.
+    """
+    def __init__(s,n,m,knots=6,cells=20):
+        from scipy.interpolate import BSpline
+        s.n,s.m,s.q=n,m,m*knots; q=s.q; s.N=q+3; s.G=m*cells
+        kn=np.arange(-3,q+4)/q; e=np.eye(s.N); s.B=BSpline(kn,e,3); s.dB=s.B.derivative()
+        s.X=[];s.y=[];s.XG=[];s.D=[]; D=np.diff(np.eye(s.N),2,axis=0); s.P=D.T@D
+        tt=(np.arange(s.G)+.5)/s.G; s.BT=s.B(tt); s.t=tt
+        s.V=np.zeros((0,n*s.N)); s.DD=np.zeros((0,n,s.N)); s.cache={}
+    def add(s,x,d): s.XG.append(x.copy()); s.D.append(d)
+    def value(s,x,v): s.X.append(x.copy()); s.y.append(v)
+    def sync(s):
+        k=len(s.V)
+        if k<len(s.X):
+            X=np.array(s.X[k:]); s.V=np.vstack([s.V,s.B(X).reshape(len(X),-1)])
+        k=len(s.DD)
+        if k<len(s.XG):
+            s.DD=np.concatenate([s.DD,s.dB(np.array(s.XG[k:]))/s.m])
+    def fit(s,c,h,lam,wd=1.0):
+        """Coefficients (n, N) of the cut centred at c."""
+        s.sync(); X=np.array(s.X); y=np.array(s.y); XG=np.array(s.XG); D=np.array(s.D)/s.m; n,N=s.n,s.N
+        cap=np.median(y)+3*(np.median(y)-y.min()+1e-12); y=np.minimum(y,cap); sc=max(y.std(),1e-12)
+        if np.isinf(h): wv=np.ones(len(X)); wg=np.ones(len(XG))
+        else:
+            d=((X-c)**2).mean(1); g=((XG-c)**2).mean(1); d0=min(d.min(),g.min())
+            wv=np.exp(-(d-d0)/2/h/h)+1e-6; wg=np.exp(-(g-d0)/2/h/h)+1e-6
+        mu=wv@y/wv.sum(); r=(y-mu)/sc; V=s.V-(wv@s.V)/wv.sum()
+        M=(V*wv[:,None]).T@V; rhs=V.T@(wv*r)
+        for j in range(n):
+            a=slice(j*N,(j+1)*N); Q=s.DD[:,j]; M[a,a]+=wd*(Q*wg[:,None]).T@Q+lam*s.P+1e-4*np.eye(N)
+            rhs[a]+=wd*Q.T@(wg*D[:,j]/sc)
+        from scipy.linalg import cho_factor,cho_solve
+        return sc*cho_solve(cho_factor(M,check_finite=False),rhs,check_finite=False).reshape(n,N)
+    def boxes(s,C,lam,wd=0):
+        """Least squares on the values of the boxes only, one coefficient per interval."""
+        n,m=s.n,s.m; Z,y=s.Z,s.F; J=np.arange(n); A=np.eye(m)[Z].reshape(len(Z),-1)
+        y=np.minimum(y,np.median(y)+3*(np.median(y)-y.min()+1e-12)); r=y-y.mean(); V=A-A.mean(0); M=V.T@V
+        D=np.diff(np.eye(m),2,axis=0); D1=np.diff(np.eye(m),1,axis=0); D3=np.diff(np.eye(m),3,axis=0); P=(lam*(D.T@D)+.1*lam*(D1.T@D1) if not wd else lam*(D3.T@D3)+wd*(D1.T@D1))+1e-3*np.eye(m)
+        for j in J: M[j*m:j*m+m,j*m:j*m+m]+=P
+        w=np.linalg.solve(M,V.T@r).reshape(n,m); I=np.minimum((C*m).astype(int),m-1)
+        T=w[None]-w[J,I][:,:,None]
+        return T,np.full(T.shape,s.G//m//2)
+    def tables(s,C,v,cfg):
+        h,lam,wd=cfg; n=s.n; K=len(C)
+        if h=='box': return s.boxes(C,lam,wd)
+        if np.isinf(h): co=[s.fit(None,h,lam,wd)]*K
+        else:
+            co=[s.fit(c,h,lam,wd) for c in C[:3]]
+            co=[co[k] if k<3 else co[int(((C[:3]-C[k])**2).sum(1).argmin())] for k in range(K)]
+        T=[];W=[]
+        for k in range(K):
+            if k and co[k] is co[k-1]: P=P0
+            else: P=P0=co[k]@s.BT.T
+            at=np.einsum('jb,jb->j',s.B(C[k]),co[k])
+            Q=(P-at[:,None]).reshape(n,s.m,-1); T.append(Q.min(2)); W.append(Q.argmin(2))
+        return np.array(T),np.array(W)
+
+I=np.inf
+HS3=((I,.1,1.),('box',.3,0),('box',100,.01),(.05,1e-2,1.))
+HS4=((I,.1,1.),('box',.3,0),('box',100,.01),(.15,1e-2,1.),(.05,1e-2,1.))
+HS2=((I,.1,1.),('box',.3,0),('box',10,0),(.15,1e-2,1.),(.05,1e-2,1.))
+HS=((I,.1,1.),('box',.3,0),(.15,1e-2,1.),(.05,1e-2,1.))
+class Window:
+    """The problem restricted to a window, seen as a unit cube."""
+    def __init__(s,p,lo,w): s.p,s.lo,s.w,s.n=p,lo,w,p.n
+    c=property(lambda s:s.p.c); best=property(lambda s:s.p.best)
+    def f(s,u): return s.p.f(s.lo+s.w*u)
+    def g(s,u): return s.w*s.p.g(s.lo+s.w*u)
+class Search:
+    """The outer approximation on one window."""
+    def __init__(s,p,data,m,covers,pts,hs,share,won0,rep,dist,seq=0):
+        s.seq=seq
+        s.p,s.data,s.m,s.pts,s.hs,s.share,s.rep,s.dist,s.n=p,data,m,pts,hs,share,rep,dist,p.n
+        s.cuts=Cuts(p.n,m); s.Z,s.F,s.X,s.GR=[],[],[],[]; s.rel=set(); s.won=list(won0); s.spent=0; s.err={h:[] for h in hs}
+        X,y,XG,D=data
+        for x,v in zip(X,y):
+            u=(x-p.lo)/p.w
+            if (u>=0).all() and (u<=1).all(): s.cuts.value(u,v)
+        for x,d in zip(XG,D):
+            u=(x-p.lo)/p.w
+            if (u>=0).all() and (u<=1).all(): s.cuts.add(u,d*p.w)
+        s.covers=covers; s.doe=None
+    def descend(s,u,lo,hi,points,w):
+        p=s.p; b=[np.inf,None,None]; cnt=[0]; X,y,XG,D=s.data
+        def f(z):
+            x=np.clip(z*w,lo,hi)
+            if points and cnt[0]>=points: raise Enough
+            cnt[0]+=1; v=p.f(x); s.cuts.value(x,v); X.append(p.lo+p.w*x); y.append(v)
+            if v<b[0]: b[:]=v,x,None
+            return v
+        def g(z):
+            x=np.clip(z*w,lo,hi); d=p.g(x); s.cuts.add(x,d); XG.append(p.lo+p.w*x); D.append(d/p.w)
+            if b[1] is not None and (x==b[1]).all(): b[2]=d
+            return w*d
+        with suppress(Enough):
+            minimize(f,u/w,jac=g,method='SLSQP',bounds=list(zip(lo/w,hi/w)),options=dict(maxiter=points or 1000,ftol=1e-9))
+        return b
+    def add(s,z,b):
+        k=[i for i,q in enumerate(s.Z) if (q==z).all()]
+        if not k: s.Z.append(z.copy());s.F.append(b[0]);s.X.append(b[1]);s.GR.append(b[2])
+        elif b[0]<s.F[k[0]]: s.F[k[0]],s.X[k[0]],s.GR[k[0]]=b
+        return b[0]
+    def box(s,z,start=None):
+        m=s.m; lo,hi=z/m,(z+1)/m
+        return s.add(z,s.descend((lo+hi)/2 if start is None else np.clip(start,lo,hi),lo,hi,s.pts,1/m))
+    def design(s,u):
+        for z in sm.covering_boxes(np.minimum((u*s.m).astype(int),s.m-1),s.m,s.covers): s.box(z)
+    def held(s,i):
+        g,x,z,m=s.GR[i],s.X[i],s.Z[i],s.m
+        if g is None: return False
+        e=1e-6; return bool((((x<=z/m+e)&(g>0)&(z>0))|((x>=(z+1)/m-e)&(g<0)&(z<m-1))).any())
+    def release(s,i):
+        n,m=s.n,s.m; s.rel.add(s.Z[i].tobytes()); c=s.p.c; v=s.F[i]
+        try: b=s.descend(s.X[i],np.zeros(n),np.ones(n),0,1.)
+        finally: s.spent+=s.p.c-c
+        q=np.minimum((b[1]*m).astype(int),m-1); s.won[0]+=b[0]<=min(s.F) and b[0]<v-1e-9*abs(v); s.add(q,b); s.rel.add(q.tobytes())
+    def step(s):
+        """Release bounds, or solve a batch of boxes chosen by the master."""
+        n,m,rep,hs,seq=s.n,s.m,s.rep,s.hs,s.seq; J=np.arange(n); y=np.array(s.F); b=int(y.argmin()); U=np.array(s.X); Z=s.Z
+        if s.share:
+            C=[i for i in np.argsort(y,kind='stable') if Z[i].tobytes() not in s.rel and s.held(i) and (i==b or not((y<y[i])&(np.linalg.norm(U-U[i],axis=1)<s.dist*np.sqrt(n))).any())]
+            if C and (C[0]==b or s.spent<s.won[0]/sum(s.won)*s.p.c): s.release(C[0]); return
+        A=np.array(Z); exc={z.tobytes() for z in A}; batch=[]; order=np.argsort(y,kind='stable')[:40]; best=s.p.best
+        hh=sorted(hs,key=lambda h:np.median(s.err[h][-20:]) if s.err[h] else 0); Ts={}; s.cuts.Z,s.cuts.F=A,y
+        probes=len(rep)
+        for q in range(probes):
+            if seq: s.turn=getattr(s,'turn',-1)+1; h=hh[0] if s.turn%2==0 else hh[1+(s.turn//2)%(len(hh)-1)]
+            else: h=hh[0] if q<max(1,probes-len(hs)+1) else hh[q-(probes-len(hs))]
+            if h not in Ts:
+                T,W=s.cuts.tables(U[order],y[order],h); far=(A[:,None]!=A[order][None]).sum(2)
+                pred=y[order][None]+np.array([T[:,J,a].sum(1) for a in A])
+                Ts[h]=(T,W,np.where(far>0,(pred-y[:,None])/np.maximum(far,1),0).max(0).clip(0))
+            T,W,c=Ts[h]; Zc=A[order]; vc=y[order]; c=c*rep[q]; R=T-c[:,None,None]
+            for k in range(len(Zc)): R[k,J,Zc[k]]+=c[k]
+            pick,pv=None,np.inf
+            for z in [A[b],T[0].argmin(1),*A[order[1:3]]]:
+                z=z.copy()
+                for _ in range(3*n):
+                    base=vc+R[:,J,z].sum(1); V=(base[:,None,None]+R-R[:,J,z][:,:,None]).max(0); o=np.argsort(V,None)
+                    if base.max()<pv and z.tobytes() not in exc: pick,pv=z.copy(),base.max()
+                    for i in o[:200]:
+                        j,k=divmod(int(i),m); w=z.copy(); w[j]=k
+                        if w.tobytes() not in exc:
+                            if V[j,k]<pv: pick,pv=w,V[j,k]
+                            break
+                    j,k=divmod(int(o[0]),m)
+                    if V[j,k]>=base.max()-1e-12: break
+                    z[j]=k
+            if pick is None: continue
+            pick=np.asarray(pick,int); k=int(np.argmax(vc+R[:,J,pick].sum(1))); st=(pick*s.cuts.G//m+W[k,J,pick]+.5)/s.cuts.G
+            batch.append((pick,st,{g:(y[order]+Ts[g][0][:,J,pick].sum(1))[0] for g in Ts})); exc.add(pick.tobytes())
+        if seq:
+            for h in hs:
+                if h not in Ts: Ts[h]=(s.cuts.tables(U[order[:1]],y[order[:1]],h)[0],)
+            batch=[(z,st,{g:y[order[0]]+Ts[g][0][0,J,z].sum() for g in Ts}) for z,st,_ in batch]
+        for z,st,preds in batch:
+            v=s.box(z,st)
+            for g in preds: s.err[g].append(abs(preds[g]-v))
+        s.won[1]+=s.p.best<best-1e-9*abs(best)
+def run(p,seed,m=10,covers=2,pts=10,hs=HS,reserve=10,share=.5,won0=(1,4),rep=(0,0,.3,1),dist=.25,zoom=.2,pat=4,zcov=1,zshare=.4,zpat=3,seq=0,verbose=0):
+    n=p.n; p.limit=p.budget-reserve*n; data=([],[],[],[]); kw=dict(m=m,pts=pts,hs=hs,share=share,won0=won0,rep=rep,dist=dist,seq=seq); nw=0; deep=False
+    root=Search(Window(p,np.zeros(n),1.),data,covers=covers,**kw)
+    def until_stall(s,k):
+        q=0; start=p.best
+        while q<k:
+            b=p.best; s.step(); q=0 if p.best<b-1e-6*abs(b) else q+1
+        return p.best<start-1e-6*abs(start)
+    boxes=0
+    try:
+        root.design(np.random.default_rng(seed).uniform(size=n))
+        inside=0; w=zoom; seen=None
+        while True:
+            until_stall(root,pat)
+            # the windows get at most a share of the budget, and only around a new best point
+            while zoom and inside<zshare*p.c and (seen is None or p.best<seen-1e-6*abs(seen) or w>zoom**2*1.01):
+                if seen is not None and p.best<seen-1e-6*abs(seen) and not deep: w=zoom
+                c0=p.c; nw+=1; lo=np.clip(p.x-w/2,0,1-w); b0=p.best; seen=b0
+                s=Search(Window(p,lo,w),data,covers=zcov,**kw)
+                try: s.design((p.x-lo)/w); until_stall(s,zpat)
+                finally: inside+=p.c-c0
+                deep=p.best<b0-1e-6*abs(b0)
+                if verbose: print('window',round(w,3),c0,p.c,round(b0,3),round(p.best,3))
+                if not deep: w=w*zoom if w>zoom**2*1.01 else zoom; 
+                if not deep and w==zoom: break
+    except Stop: pass
+    p.limit=p.budget; before=p.best
+    with suppress(Stop): root.descend(p.x,np.zeros(n),np.ones(n),0,1.)
+    if verbose: print({h:float(np.median(e)) for h,e in root.err.items() if e})
+    return dict(best=p.best,boxes=len(root.Z),rel=nw,cost=p.c,before=before,h=p.h)
+if __name__=='__main__':
+    name,n,seed=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]); t=time.time(); p=Problem(name,n,2500)
+    kw=eval('dict(%s)'%sys.argv[4]) if len(sys.argv)>4 else {}
+    r=run(p,seed,**kw); o=None
+    with suppress(Exception): o=float(p.p.optimum(n))
+    s=next((c for c,v in r['h'] if o is not None and v-o<=1e-4*max(1,abs(o))),None)
+    print(f"{name:24s} {n} {seed} best {r['best']:.5g} opt {o} solved_at {s} boxes {r['boxes']} rel {r['rel']} t {time.time()-t:.0f}",flush=True)

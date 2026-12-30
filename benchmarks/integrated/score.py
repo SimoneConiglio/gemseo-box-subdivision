@@ -1,0 +1,31 @@
+import sys,json,collections,numpy as np
+from benchmarks.problems import PROBLEMS
+import bench
+D=collections.defaultdict(dict)
+for f in sys.argv[1:]:
+    for r in map(json.loads,open(f)): D[r['v']][r['p'],r['n'],r['s']]=r
+from benchmarks.structure.compare_beam import screened
+import glob
+known=dict(screened())
+for f in glob.glob('benchmarks/structure/beam/*.jsonl')+['benchmarks/release/confirmation2.jsonl']:
+    for r in map(json.loads,open(f)):
+        k=(r['problem'],r.get('dim') or int(f.split('-')[-1][:2])); known[k]=min(known.get(k,9e9),r['best'])
+for v in D:
+    for k,r in D[v].items(): known[k[:2]]=min(known.get(k[:2],9e9),r['best'])
+def hit(r):
+    p,n=r['p'],r['n']
+    if p.startswith('beam'): t=known[p,n]+np.log(1.01)
+    else: o=PROBLEMS[p].optimum(n); t=o+1e-4*max(1,abs(o))
+    return next((c for c,v in r['h'] if v<=t),np.inf)
+B=2500; seeds=lambda v:{k[2] for k in D[v]}
+print(f"{'variant':60s} runs | analytic solved AUC | beams solved AUC | all solved AUC | median calls of solved")
+for v in D:
+    H={k:hit(r) for k,r in D[v].items()}; out=[]
+    for fam in (0,1,2):
+        h=np.array([c for k,c in H.items() if fam==2 or k[0].startswith('beam')==bool(fam)])
+        out.append((np.mean(h<=B)*100,np.mean(np.clip(1-h/B,0,1))*100) if len(h) else (0,0))
+    h=np.array(list(H.values())); print(f"{v[:60]:60s} {len(h):4d} | "+' | '.join('%5.1f%% %5.1f'%o for o in out)+' | %.0f'%(np.median(h[h<=B]) if (h<=B).any() else 0))
+print('\nsolved per problem / mean calls (2500 if not)')
+print(' '*28+' '.join(f'{v[-11:]:>11s}' for v in D))
+for p,n in bench.P:
+    print(f'{p:25s}{n:3d}'+' '.join('%4d %6.0f'%(sum(h<=B for h in x),np.mean(np.minimum(x,B))) if (x:=[hit(r) for k,r in D[v].items() if k[:2]==(p,n)]) else ' '*11 for v in D))
