@@ -89,3 +89,20 @@ to 9120, never used, `confirmation2.jsonl`. Same problems, budget, tests, correc
 criteria as the first confirmation, against `old`, `tr` (same settings), `multistart`,
 `dirmin_paired` and `cmaes`. A difference that is not significant does not show that two
 methods are equal; the medians and the hits are reported with the tests.
+
+## Short cantilever
+
+Written before its runs, after one trial (seed 301, 16 000 designs, `cantilever_trial.json`)
+that served to check the script. No setting was changed after the trial.
+
+- `benchmarks/cantilever/release_study.py`: the algorithm of the second confirmation, with MMA
+  and the volume constraint. 54 variables in ten intervals, 450 iterations of MMA per box,
+  1800 per release, 1080 designs for the final MMA, 56 000 distinct designs: the values of
+  the runs of `benchmarks/structure/cantilever`.
+- Seeds 201 to 208, the initial designs of the 24 runs already made. The outcome of these runs was
+  known; none of the settings was chosen from them.
+- `gp` (surrogate) is the algorithm; `tr` (random boxes) tells what the surrogate brings.
+- `gp` against the surrogate without release, random boxes without release, and
+  `multistart`: exact two-sided Wilcoxon test over the 8 pairs, Holm correction over the 3
+  comparisons, level 5 %. Secondary: `gp` against `tr`, medians and best runs.
+- Every outcome is reported.

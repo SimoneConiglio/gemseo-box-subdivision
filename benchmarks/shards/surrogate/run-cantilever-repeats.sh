@@ -112,4 +112,26 @@ case $STEP in
     grep "C =" "$DIR/$STEP"-*.log
     echo "ALL DONE"
     ;;
+  check-release | run-release)
+    # The algorithm with released bounds: see benchmarks/release/PROTOCOL.md.
+    export PYTHONHASHSEED=0
+    OUT=$HERE/benchmarks/release/cantilever
+    settings=(--cap 450)
+    if [ "$STEP" = check-release ]; then
+      OUT=$DIR/check
+      settings=(--cap 5 --release-cap 10 --reserve 10 --budget 150)
+    fi
+    for run in "${@:3}"; do # <gp|tr>-<seed>
+      master=${run%-*} seed=${run#*-}
+      cache=()
+      [ "$STEP" = check-release ] || cache=(--cache "$DIR/release-$run.bin")
+      [ -f "$OUT/release_${master}_${settings[1]}_start_$seed.json" ] ||
+        (cd "$DIR/ggp" && PYTHONPATH=$HERE:$HERE/src micromamba run -n ggp-paper python \
+          "$HERE/benchmarks/cantilever/release_study.py" "$master" --start-seed "$seed" \
+          "${settings[@]}" "${cache[@]}" --out "$OUT") >> "$DIR/$STEP-$run.log" 2>&1 &
+    done
+    wait
+    grep "C =" "$DIR/$STEP"-*.log
+    echo "ALL DONE"
+    ;;
 esac
