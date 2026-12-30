@@ -19,7 +19,7 @@ the largest relative violation. The local searches of all the methods are the sa
 on the equivalent smooth problem, whose violation is a variable. One analysis, which gives the
 mass, the frequencies and their gradients, is one unit of the budget.
 
-Variants: ``gp`` or ``tr`` with the options of :mod:`benchmarks.release.algorithm`
+Variants: ``gp``, ``oa`` or ``tr`` with the options of :mod:`benchmarks.release.algorithm`
 (``share=0``: no release), ``frac``: a box takes at most the budget over ``frac``;
 ``multistart``, ``dirmin_paired``, ``ipop_cmaes``.
 
@@ -121,6 +121,40 @@ class Model:
         return value, x, grad
 
 
+class Cuts:
+    """The master of the outer approximation, with the Hamming correction.
+
+    The slopes are the post-optimal sensitivities of the boxes, those of the Lagrangian.
+    The master is solved exactly over the boxes at two changes at most from the best one.
+    """
+
+    def __init__(self, A, y, G, m):
+        n, self.m = A.shape[1], m
+        self.G, self.A, self.off = G, A, y - (G * A).sum(1)
+        far = (A[:, None] != A[None]).sum(2)
+        gap = self.off[:, None] + G @ A.T - y[None]
+        self.rep = np.where(far > 0, gap / np.maximum(far, 1), 0).max(1).clip(0)
+        self.top, self.N = (np.median(y) - y.min()) / 2, None
+
+    def pick(self, center, excluded, probe):
+        if self.N is None:
+            N = sm.neighbours(center, self.m, 2).astype(np.int8)
+            self.N = N[[z.astype(np.int64).tobytes() not in excluded for z in N]]
+            self.base = self.off[:, None] + self.G @ self.N.T.astype(float)
+            self.far = np.array([(a != self.N).sum(1) for a in self.A], np.int16)
+            self.open = np.ones(len(self.N), bool)
+        slope = self.rep + self.top * probe / 3
+        eta = (self.base - slope[:, None] * self.far).max(0)
+        i = int(np.argmin(np.where(self.open, eta, np.inf)))
+        z = self.N[i]
+        # The box chosen is not solved yet: its cut starts at its prediction.
+        self.open[i] = False
+        self.base = np.concatenate([self.base, np.full((1, len(self.N)), eta[i])])
+        self.far = np.concatenate([self.far, (z != self.N).sum(1)[None].astype(np.int16)])
+        self.rep = np.append(self.rep, 0.0)
+        return z.astype(int)
+
+
 def subdivide(model, variant, seed):
     """Run the algorithm of :mod:`benchmarks.release.algorithm`."""
     o = dict(kv.split("=") for kv in variant.split(",")[1:])
@@ -210,6 +244,10 @@ def subdivide(model, variant, seed):
                     z, _, _ = sm.cuts_master(
                         s, float(q), exc, list(A[np.argsort(y, kind="stable")[:3]])
                     )
+                if master == "oa":
+                    if q == 0:
+                        cuts = Cuts(A, y, np.array([X[w.tobytes()][2] for w in Z]) / m, m)
+                    z = cuts.pick(A[b], exc, q)
                 while z is None or z.tobytes() in exc:
                     z = A[b].copy()
                     k = rng.integers(1, 3)

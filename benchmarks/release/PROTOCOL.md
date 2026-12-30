@@ -222,3 +222,20 @@ Domes on which `gp,frac=125` is significantly better/worse:
   runs reach 155.24 kg with a violation of 1e-5. The counts within 0.1 % are generous there.
 - The algorithm makes about 20 unrestricted descents, `multistart` about 30: the boxes
   take about 30 % of the budget and do not select starts good enough to make up for it.
+
+### Outer approximation, added after the outcome above and before its runs
+
+At the request of the user. Only the seed 7001 was run, to check the script; no setting was
+chosen.
+
+- `oa,frac=125`: the frozen algorithm with the boxes chosen by the outer approximation, as in
+  the developments above: cuts with the post-optimal sensitivities of the boxes, Hamming
+  correction, master solved exactly within two changes of the best box. The sensitivities
+  are those of the Lagrangian, multipliers of the frequency constraints included; they agree
+  with finite differences to 1e-4 and the choices are those of `algorithm.py`.
+- `oa,frac=125,share=0`: the same without release.
+- Same domes, seeds 9201 to 9220, budget, tests and Holm correction. `oa,frac=125` is
+  compared with `gp,frac=125`, `tr,frac=125`, `multistart` and `dirmin_paired`; the outer
+  approximation is useful if it is better than `tr` on at least two domes and worse on
+  none. It beats `multistart` under the same condition. `share=0` is compared with
+  `gp,frac=125,share=0`.
