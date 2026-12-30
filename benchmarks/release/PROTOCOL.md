@@ -90,6 +90,31 @@ criteria as the first confirmation, against `old`, `tr` (same settings), `multis
 `dirmin_paired` and `cmaes`. A difference that is not significant does not show that two
 methods are equal; the medians and the hits are reported with the tests.
 
+## Outcome of the second confirmation
+
+3840 runs, none missing (`confirmation2.jsonl`, `confirmation2-report.txt`). Problems on which
+the frozen algorithm is significantly better / worse:
+
+| Against | Analytic (24) | Beams (8) |
+| --- | --- | --- |
+| `old` | 1 / 1 | 8 / 0 |
+| `tr` | 16 / 0 | 0 / 0 |
+| `multistart` | 18 / 0 | 0 / 0 |
+| `dirmin_paired` | 13 / 0 | 3 / 0 |
+| `cmaes` | 15 / 3 | 8 / 0 |
+
+**Both criteria are met.** Optima reached, of 480 analytic runs: 317, against 336 for `old`,
+142 `dirmin_paired`, 108 `cmaes`, 104 `tr` and 98 `multistart`. Beams within 1 % of the best
+amplitude known, of 160: 53, against 61 for `multistart`, 49 `tr`, 41 `dirmin_paired`,
+8 `old` and 2 `cmaes`.
+
+Limits. This is the second confirmation: the first one, made with the error above, failed.
+On the beams, no difference is shown with `multistart` nor with random boxes: the gain comes
+from the release, not from the surrogate. The algorithm loses to `old` on Ackley in 10
+variables (9 optima of 20 against 20), and reaches fewer optima on Schwefel in 20 variables
+(5 against 12, not significant). No method reaches the optimum of the Michalewicz functions, and the rotated Rastrigin
+function is solved once in 40 runs.
+
 ## Short cantilever
 
 Written before its runs, after one trial (seed 301, 16 000 designs, `cantilever_trial.json`)

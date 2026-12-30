@@ -1,0 +1,56 @@
+
+== analytic: hits of the optimum, runs, better/worse for the new algorithm
+gp,share=.5,dist=.25,ad=1,pts=10,reserve=10,loc=1 317 480
+tr,share=.5,dist=.25,ad=1,pts=10,reserve=10,loc=1  104  480  16/ 0   worse on: 
+ref:multistart                           98  480  18/ 0   worse on: 
+ref:dirmin_paired                       142  480  13/ 0   worse on: 
+ref:cmaes                               108  480  15/ 3   worse on: ackley-10 ackley_shifted-10 ackley_shifted-20
+old                                     336  480   1/ 1   worse on: ackley-10
+
+== beam: hits of the optimum, runs, better/worse for the new algorithm
+gp,share=.5,dist=.25,ad=1,pts=10,reserve=10,loc=1 53 160
+tr,share=.5,dist=.25,ad=1,pts=10,reserve=10,loc=1   49  160   0/ 0   worse on: 
+                                         better on: 
+ref:multistart                           61  160   0/ 0   worse on: 
+                                         better on: 
+ref:dirmin_paired                        41  160   3/ 0   worse on: 
+                                         better on: beam_simple_6-10 beam_clamped_6-20 beam_simple_1.5-20
+ref:cmaes                                 2  160   8/ 0   worse on: 
+                                         better on: beam_clamped_1.5-10 beam_clamped_6-10 beam_simple_3-10 beam_simple_6-10 beam_clamped_6-20 beam_simple_1.5-20 beam_simple_3-20 beam_simple_6-20
+old                                       8  160   8/ 0   worse on: 
+                                         better on: beam_clamped_1.5-10 beam_clamped_6-10 beam_simple_3-10 beam_simple_6-10 beam_clamped_6-20 beam_simple_1.5-20 beam_simple_3-20 beam_simple_6-20
+
+== hits by problem
+                            rve=10,loc=1 rve=10,loc=1 f:multistart irmin_paired    ref:cmaes          old
+ackley                   10            9            6            0            0           20           20
+ackley_shifted           10           19            0            0            0           19           17
+griewank                 10           14           13           19            2            5           20
+levy                     10           20           20           20           20           19           20
+lunacek                  10           20            0            0           20            0           20
+michalewicz              10            0            0            0            0            0            0
+rastrigin                10           20            3            0            0            0           20
+rastrigin_rotated        10            1            0            0            0            0            0
+rastrigin_shifted        10           20            0            0            0            0           20
+schwefel                 10           20            1            0            0            0           20
+styblinski_tang          10           20           14            5           20            1           20
+styblinski_tang_rotated  10            7            7           12            0            7           15
+ackley                   20           18            3            0            0            0           18
+ackley_shifted           20            4            0            0            0            0            0
+griewank                 20           20           20           20           20           14           19
+levy                     20           20           16           20           20           20           19
+lunacek                  20           20            0            0           20            0           20
+michalewicz              20            0            0            0            0            0            0
+rastrigin                20           20            0            0            0            0           20
+rastrigin_rotated        20            0            0            0            0            0            0
+rastrigin_shifted        20           20            0            0            0            0           20
+schwefel                 20            5            0            0            0            0           12
+styblinski_tang          20           20            0            0           20            0           15
+styblinski_tang_rotated  20            0            1            2            0            3            1
+beam_clamped_1.5         10           13           14           13           20            0            4
+beam_clamped_6           10            4            3            5            0            0            0
+beam_simple_3            10           18           16           20           20            2            4
+beam_simple_6            10            4            3            9            0            0            0
+beam_clamped_6           20            5            5            3            0            0            0
+beam_simple_1.5          20            7            7           10            1            0            0
+beam_simple_3            20            1            0            0            0            0            0
+beam_simple_6            20            1            1            1            0            0            0
