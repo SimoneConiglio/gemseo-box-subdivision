@@ -16,6 +16,10 @@
 
 The mode is that of SLSQP: ``raw``, or ``always`` with the objective scaled by its first
 gradient. The runs in the file are not repeated, so that a stopped test resumes.
+
+Environment: ``NMAX`` (largest dimension), ``SEEDS`` (such as ``9401,9402``), ``PART``
+(``AB`` leaves out the problems turned by an angle), ``MOST`` (runs before the script
+ends), ``LIMIT`` (seconds of a run), ``TRIES`` and ``J`` (runs at the same time).
 """
 
 from __future__ import annotations
@@ -114,13 +118,19 @@ def main(out: Path, variants: list[str]) -> None:
     done = {(r["v"], r["p"], r["n"], r["s"]) for r in rows}
     largest = int(os.environ.get("NMAX", "1000"))
     runs = [r for r in unseen.RUNS if r[1] <= largest]
+    if "SEEDS" in os.environ:
+        runs = [r for r in runs if str(r[2]) in os.environ["SEEDS"].split(",")]
+    if os.environ.get("PART") == "AB":
+        runs = [r for r in runs if r[0] not in unseen.TURNED]
     todo = [(v, *r) for r in runs for v in variants if (v, *r) not in done]
+    left = len(todo)
+    todo = todo[: int(os.environ.get("MOST", "100000"))]
 
     def launch(task: tuple) -> None:
         variant, name, n, seed = task
         command = [sys.executable, "-W", "ignore", __file__, "one"]
         command += [*variant.split(":"), name, str(n), str(seed)]
-        for _ in range(2):
+        for _ in range(int(os.environ.get("TRIES", "2"))):
             try:
                 result = subprocess.run(  # noqa: S603
                     command, capture_output=True, text=True, timeout=LIMIT, check=False
@@ -142,7 +152,7 @@ def main(out: Path, variants: list[str]) -> None:
 
     with ThreadPoolExecutor(int(os.environ.get("J", "4"))) as pool:
         list(pool.map(launch, todo))
-    print("DONE", len(todo))
+    print("DONE", len(todo), "LEFT AT THE START", left)
 
 
 if __name__ == "__main__":

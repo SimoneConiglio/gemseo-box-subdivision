@@ -36,3 +36,9 @@ Casmopolitan are run in 10 variables or less only.
 - Not only the choice of the boxes differs between `fitted` and the others: its models use every
   value and gradient computed in the boxes, where the other pilots receive one value per box, and
   it starts the descent in a box from the best predicted point instead of the center.
+
+## Runs in other sessions
+
+SMT and Casmopolitan are run with `run_pilots_part.sh`, one part per seed, 16 problems of 9 or 10
+variables. A run of Casmopolitan is stopped after 6900 s, one of SMT after 3500 s. The
+runs stopped are counted and left out of the scores, with `fitted` compared on the same runs.
