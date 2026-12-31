@@ -168,3 +168,23 @@ multistart (`test_scaled_multistart.jsonl.gz`), the only one run on the whole te
 
 The outer approximation ties with every method but CMA-ES, and is still not dominant. The beams
 were not concerned by the defect.
+
+## Why the outer approximation is behind on the unseen beams
+
+The four beams differ: by beam, runs solved of 5 for the outer approximation, the Gaussian
+process and the multistart of the test are 5, 5, 5 (`clamped_3`, 10), 4, 4, 4 (`clamped_3`, 20),
+3, 4, 3 (`simple_1.5`, 10) and 0, 2, 3 (`clamped_1.5`, 20). The gap comes mostly from the last.
+
+Where the calls go, on seven traced runs of the beams (`trace_diag.py`, `trace_desc.py`):
+
+- The models of the cuts predict little. The rank correlation of the value predicted for a box
+  with the value found is between -0.50 and 0.45, against 0.88 to 0.97 for the best model
+  on Rastrigin and Styblinski-Tang and 0.80 on Levy. These are the boxes the master chose, so the
+  correlation over all boxes may be higher; the contrast between problems remains.
+- 28 to 52 % of the calls still go to boxes. They bring little when the models predict nothing.
+- A descent costs about 200 to 600 calls, much as in the multistart, and ends at similar
+  values. The outer approximation runs 2 to 6 complete ones, the multistart 7 to 10. It has
+  fewer trials at the same chance of success.
+
+This explains the ranking on seven runs; no variant has tested it yet. The rule sharing the calls between boxes and descents counts improvements;
+it does not look at whether the models predict.
