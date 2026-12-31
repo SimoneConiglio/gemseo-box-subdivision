@@ -224,7 +224,7 @@ class Search:
         for q in range(probes):
             if s.kap:
                 cand=[g for g in hh if g[0]!='cv' or not g[1]]
-                rest=cand[1+getattr(s,'turn',0)%(len(cand)-1)] if s.kap[1] else cand[2+getattr(s,'turn',0)%(len(cand)-2)]
+                rest=cand[-1] if len(cand)<3 else cand[1+getattr(s,'turn',0)%(len(cand)-1)] if s.kap[1] else cand[2+getattr(s,'turn',0)%(len(cand)-2)]
                 h=[cand[0],('cv',s.kap[0],0),('cv',s.kap[1],0) if s.kap[1] else cand[1],rest][q]
                 if q==3:
                     s.turn=getattr(s,'turn',0)+1

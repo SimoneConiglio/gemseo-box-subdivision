@@ -80,3 +80,29 @@ These mechanisms are not specific to a function in the code, but they were chose
 the problems that failed. Fresh seeds alone would not test this: other problems are needed.
 
 From here on, nothing is added: see `PROTOCOL.md`.
+
+## Decision
+
+The master stays a mixed-integer linear problem, in `gemseo-bilevel-outer-approximation`; the
+fitted coefficients are an option of its cuts (branch `feat/fitted-coefficients`). The local
+search of the prototype is kept as a possible separate solver of such masters, to be studied apart.
+
+## Ablation, seeds 7001 to 7003, 96 runs per variant
+
+| One mechanism removed | Solved | Area | Analytic area | Beam area | By the rule |
+| --- | --- | --- | --- | --- | --- |
+| none (reference) | 55.2 % | 39.6 | 45.4 | 22.2 | |
+| trust region | 56.2 % | 40.7 | 44.3 | 30.1 | dropped |
+| waiting for a stall before a release | 56.2 % | 38.4 | 42.4 | 26.5 | kept |
+| local splines | 53.1 % | 38.9 | 43.3 | 25.6 | kept, by 0.1 point |
+| cuts lowered by their deviation | 50.0 % | 37.0 | 42.0 | 22.2 | kept |
+| 6 points per box, 10 instead | 52.1 % | 35.5 | 40.2 | 21.5 | kept |
+| cuts fitted to the boxes only | 47.9 % | 35.0 | 40.2 | 19.4 | kept |
+| splines, all of them | 37.5 % | 22.5 | 22.8 | 21.6 | kept |
+| releases | 39.6 % | 16.9 | 22.5 | 0.1 | kept |
+
+Amendment, before any run on the problems of the protocol: the local splines lose 0.7 of area
+and two runs of 96, which is 2.1 points where the rule allows 2. They are the only part whose
+cuts are not parallel, and so the only one that needs one constraint per box in the master. The
+variant without them and without the trust region is therefore run too, on the same seeds, and
+retained if it meets the rule against the reference.
