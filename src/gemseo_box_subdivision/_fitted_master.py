@@ -45,6 +45,7 @@ of the calls equal to their share of the improvements.
 from __future__ import annotations
 
 from contextlib import contextmanager
+from logging import getLogger
 from typing import TYPE_CHECKING
 from typing import Any
 
@@ -85,6 +86,8 @@ if TYPE_CHECKING:
 
     from gemseo_box_subdivision._box_memory import Box
     from gemseo_box_subdivision._box_memory import BoxMemory
+
+LOGGER = getLogger(__name__)
 
 _KNOTS = 6
 """The pieces of a spline in an interval."""
@@ -560,6 +563,7 @@ class FittedMaster:
 
         cuts, factor = self.__choose_cuts()
         slopes, offsets = self.__lower(cuts, factor)
+        scaled_slopes, scaled_offsets = _scale(slopes, offsets, memory.sizes)
         zero = zeros(slopes.shape[1])
         violations = self.__fit_violations(arguments)
         # The boxes solved are excluded once proposed, for the rest of the run:
@@ -574,9 +578,9 @@ class FittedMaster:
             while True:
                 solution = solve(
                     master,
-                    [slope[None] for slope in slopes],
+                    [slope[None] for slope in scaled_slopes],
                     [zero] * len(slopes),
-                    list(offsets),
+                    list(scaled_offsets),
                     *violations,
                     [],
                     [],
@@ -588,6 +592,8 @@ class FittedMaster:
                     arguments["retained_alpha"],
                     current_step=len(memory.sizes),
                 )
+                if solution is None:
+                    LOGGER.warning("The master problem could not be solved.")
                 if solution is None or not solution[2]:
                     return asarray(arguments["retained_alpha"], float), -inf, False
 
@@ -648,6 +654,36 @@ class FittedMaster:
             [value.reshape(last.shape) if last.shape else float(value[0])],
             [fitted.reshape(asarray(slopes[0]).shape)],
         )
+
+
+def _scale(
+    slopes: ndarray, offsets: ndarray, sizes: ndarray
+) -> tuple[ndarray, ndarray]:
+    """Return cuts with the same minimizers and coefficients of order one.
+
+    The solvers of mixed-integer problems have absolute tolerances, and take a
+    feasible problem for an infeasible one where the coefficients are too large.
+    The variables of an interval choice add up to one, so that a mean moves from
+    their coefficients to the offset of the cut.
+
+    Args:
+        slopes: The coefficients of the cuts, one per row.
+        offsets: The offsets of the cuts.
+        sizes: The number of intervals of each variable.
+
+    Returns:
+        The scaled coefficients and offsets.
+    """
+    slopes, offsets, start = slopes.copy(), offsets.copy(), 0
+    for size in sizes:
+        block = slice(start, start + size)
+        means = slopes[:, block].mean(axis=1)
+        slopes[:, block] -= means[:, None]
+        offsets += means
+        start += size
+    offsets -= offsets.max()
+    scale = abs(slopes).max()
+    return (slopes / scale, offsets / scale) if scale > 0 else (slopes, offsets)
 
 
 def _is_better(box: Box, other: Box, tolerance: float) -> bool:

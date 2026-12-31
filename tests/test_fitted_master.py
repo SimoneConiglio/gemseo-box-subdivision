@@ -37,6 +37,7 @@ from gemseo_box_subdivision import BoxSubdivisionScenario
 from gemseo_box_subdivision import BoxSubdivisionSettings
 from gemseo_box_subdivision._box_memory import BoxMemory
 from gemseo_box_subdivision._fitted_master import Splines
+from gemseo_box_subdivision._fitted_master import _scale
 from gemseo_box_subdivision.subdivisions.box import BoxSubdivision
 
 RASTRIGIN = "x**2 - 10*cos(6.283185307179586*x) + y**2 - 10*cos(6.283185307179586*y)"
@@ -232,3 +233,29 @@ def test_unsupported(settings) -> None:  # noqa: ANN001
             settings=BoxSubdivisionSettings(adaptive_correction="fitted"),
             **settings,
         )
+
+
+@pytest.mark.parametrize("factor", [1e-6, 1e8])
+def test_objective_scale(factor) -> None:  # noqa: ANN001
+    """The master is solved whatever the magnitude of the objective."""
+    scenario = _scenario({"f": f"{factor}*({RASTRIGIN})"}, max_iter=6)
+    scenario.execute()
+    # The initial design has 10 boxes, and each iteration adds at least one.
+    assert len(_memory(scenario).boxes) > 15
+
+
+def test_scale() -> None:
+    """The scaled cuts have the same order at every box, and coefficients of one."""
+    generator, sizes = default_rng(1), array([3, 4])
+    slopes = 1e9 * generator.random((5, 7))
+    offsets = 1e9 * generator.random(5)
+    scaled_slopes, scaled_offsets = _scale(slopes, offsets, sizes)
+    assert_allclose(abs(scaled_slopes).max(), 1.0)
+    boxes = array([[*eye(3)[i], *eye(4)[j]] for i in range(3) for j in range(4)])
+    values = (boxes @ slopes.T + offsets).max(axis=1)
+    scaled = (boxes @ scaled_slopes.T + scaled_offsets).max(axis=1)
+    assert_allclose(
+        (scaled - scaled.min()) / (scaled.max() - scaled.min()),
+        (values - values.min()) / (values.max() - values.min()),
+        atol=1e-9,
+    )

@@ -54,6 +54,9 @@ and this project adheres to
 
 ### Fixed
 
+- `adaptive_correction="fitted"`: the cuts are scaled before the mixed-integer
+  problem is solved. With objective values above about 1e7 the solver took it for
+  infeasible, and the run stopped after the initial boxes.
 - The runs of the outer approximation no longer stop where the last boxes solved
   have close values, a criterion of the driver meant for continuous optimization.
 - With several levels, `BoxSubdivisionScenario` starts from the box of the
