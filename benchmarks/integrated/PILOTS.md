@@ -27,3 +27,12 @@ script. No setting of a pilot is chosen from a result.
 One trial run each, seconds: `smtint` 1518, `smtgower` 958, `smtehh` 618, `smac` 207, `gpseq` 146,
 the others less than 40; `casmopolitan` was stopped at 3000. By the rule above, SMT and
 Casmopolitan are run in 10 variables or less only.
+
+## Two remarks made during the runs, after 1349 of them
+
+- Seven runs of `nomad` ended with a crash of NOMAD once the budget was spent, because it does not
+  catch the exception of the end of the budget. `pilots.py` now raises an ordinary error, and these
+  seven runs are repeated. The choice of the boxes is not concerned.
+- Not only the choice of the boxes differs between `fitted` and the others: its models use every
+  value and gradient computed in the boxes, where the other pilots receive one value per box, and
+  it starts the descent in a box from the best predicted point instead of the center.

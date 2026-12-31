@@ -42,6 +42,13 @@ SMOOTHERS = ((INFINITE, 0.1, 1.0), ("cv", 0, 0), (0.15, 1e-2, 1.0), (0.05, 1e-2,
 BATCH = 4
 
 
+class Spent(Exception):  # noqa: N818
+    """The budget is spent; unlike ``Stop``, a pilot may catch it as an ordinary error.
+
+    NOMAD crashes at the end of a run on an exception its interface does not catch.
+    """
+
+
 class Boxes(ms.Boxes):
     """The boxes seen by a pilot; the descents take place between its proposals."""
 
@@ -59,6 +66,12 @@ class Boxes(ms.Boxes):
             self.values[key] = value
 
     def _solve(self, z: np.ndarray) -> float:
+        try:
+            return self._solve_and_descend(z)
+        except frame.Stop as error:
+            raise Spent from error
+
+    def _solve_and_descend(self, z: np.ndarray) -> float:
         value = self.search.box(z)
         self.new += 1
         if self.new == BATCH:
@@ -156,6 +169,6 @@ def run(pilot: str, problem: frame.Problem, seed: int) -> dict:
             restarts += 1
             if len(boxes.values) == solved:
                 boxes(boxes.unsolved())
-    except frame.Stop:
+    except (frame.Stop, Spent):
         pass
     return {"boxes": len(search.Z), "descents": len(search.rel), "restarts": restarts}
