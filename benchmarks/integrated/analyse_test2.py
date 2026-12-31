@@ -24,7 +24,7 @@ import numpy as np
 from benchmarks.integrated import unseen
 
 BUDGET = 2500
-RIVALS = ("gp", "multistart", "dirmin_paired", "ipop_cmaes")
+RIVALS = ("coordinate", "gp", "multistart", "dirmin_paired", "ipop_cmaes")
 CLASSES = {"A": unseen.CLASS_A, "B": unseen.CLASS_B}
 
 
@@ -94,7 +94,9 @@ def main(paths: list[str]) -> None:
         draws = rng.integers(len(names), size=(10000, len(names)))
         print("  outer approximation minus the best version of each method")
         for rival in RIVALS:
-            versions = [v for v in variants if v.split(":")[0] == rival]
+            versions = [v for v in variants if v.split(":")[0].rstrip("0123456789") == rival]
+            if not versions:
+                continue
             v = max(versions, key=lambda v: mean(v, names)[0])
             difference = np.array([
                 np.mean(

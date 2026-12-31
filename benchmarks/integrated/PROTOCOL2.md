@@ -112,3 +112,13 @@ will be wide, and an inconclusive class B is a likely outcome.
 
 The change gains 0.3 point on the beams where the rule asks 3: it is rejected. The version tested
 is the corrected one, branch `fix/scaled-master`, commit `fccecd3`, with plain SLSQP.
+
+## 9. A rival added after the results were read
+
+Class A was won by a wide margin, but no method compared searches one variable at a time, which
+may be enough for a sum of functions of one variable. `coordinate.py` is added, with 10, 20 and
+40 samples per variable and both versions of SLSQP. As for the others, the version with the
+larger area on the test is compared, class by class, with the same criteria. Its settings are
+written before its first run on these problems and are not changed; it is checked before on the
+separable development problems only. Superiority on class A is maintained only if it holds
+against this rival too.

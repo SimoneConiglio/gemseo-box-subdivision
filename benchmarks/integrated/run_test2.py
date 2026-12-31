@@ -20,10 +20,12 @@ gradient. The runs in the file are not repeated, so that a stopped test resumes.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import subprocess
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -41,7 +43,52 @@ def one(method: str, mode: str, name: str, n: int, seed: int) -> None:
     if mode != "raw":
         scaled_slsqp.install(mode)
     unseen.register()
+    if method.startswith("coordinate"):
+        run_coordinate(method, name, n, seed)
+        return
     run_one(method, name, n, seed)
+
+
+def run_coordinate(method: str, name: str, n: int, seed: int) -> None:
+    """Run the search one variable at a time, ``coordinate<samples>``."""
+    from benchmarks.baselines import _starting_point  # noqa: PLC0415
+    from benchmarks.integrated.coordinate import search  # noqa: PLC0415
+    from benchmarks.integrated.run_test import BUDGET  # noqa: PLC0415
+    from benchmarks.integrated.run_test import Over  # noqa: PLC0415
+    from benchmarks.problems import PROBLEMS  # noqa: PLC0415
+
+    problem, begin = PROBLEMS[name], time.time()
+    history, cost = [], [0]
+
+    def count() -> None:
+        if cost[0] >= BUDGET:
+            raise Over
+        cost[0] += 1
+
+    def objective(x):  # noqa: ANN001, ANN202
+        count()
+        value = float(problem.objective(x))
+        if not history or value < history[-1][1]:
+            history.append((cost[0], value))
+        return value
+
+    def gradient(x):  # noqa: ANN001, ANN202
+        count()
+        return problem.gradient(x)
+
+    with contextlib.suppress(Over):
+        search(
+            objective,
+            gradient,
+            problem.lower_bound,
+            problem.upper_bound,
+            _starting_point(problem, n, seed),
+            seed,
+            int(method.removeprefix("coordinate")),
+        )
+    row = {"v": method, "p": name, "n": n, "s": seed, "best": history[-1][1]}
+    row |= {"h": history, "t": round(time.time() - begin, 1), "used": cost[0]}
+    print("R " + json.dumps(row))
 
 
 def main(out: Path, variants: list[str]) -> None:
