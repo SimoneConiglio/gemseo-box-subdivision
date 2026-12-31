@@ -15,3 +15,15 @@ the same of the version of the package tested by `PROTOCOL2.md` (`fix/scaled-mas
   5 %. It beats the multistart if it is better on at least two domes and worse on none.
 - If the larger domes need more than 1500 s a run, they are left out and this is reported; Holm is
   then over the domes run.
+
+## Choice, before the runs which count
+
+`oa_elastic`. The development runs were stopped after 14 of 24, one more having passed 1500 s
+(`oa_main`, `dome_2m`, seed 7002): the choice could no longer change. On `dome_4` three of the
+four seeds give 161.30, 161.30 and 161.44 kg for `oa_elastic`, and 173.04 three times for
+`oa_main` and `oa_sub`. On `dome_2m`, 159.91, 159.91 and 160.59 for `oa_elastic`, 160.42 and
+160.34 for `oa_sub`. The lightest design known of `dome_2m`, 155.34 kg, is too close for the
+missing runs to make up for the 11.6 kg of `dome_4`.
+
+`oa_main`, the constraints in the master, is the slowest and leaves 5 to 25 feasible boxes of
+about 350 on `dome_4`.
