@@ -12,7 +12,6 @@
 # You should have received a copy of the GNU Lesser General Public License
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
-"""Scale the objective given to SLSQP by its first gradient, for every method.
 """Cost and result of each long SLSQP run, for a method"""
 import sys,json,io,contextlib,numpy as np
 import scipy.optimize._minimize as M

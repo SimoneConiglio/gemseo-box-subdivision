@@ -29,11 +29,12 @@ from functools import cache
 from functools import partial
 from typing import Any
 
-from benchmarks.problems import PROBLEMS
-from benchmarks.problems import Problem
 from numpy import array
 from numpy import ndarray
 from numpy import zeros
+
+from benchmarks.problems import PROBLEMS
+from benchmarks.problems import Problem
 
 FUNCTIONS = tuple(k for k in range(1, 25) if k != 7)
 """The functions, by number."""

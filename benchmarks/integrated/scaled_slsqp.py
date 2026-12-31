@@ -18,14 +18,8 @@ SLSQP starts from an identity Hessian: with a gradient of 1e8 its first quadrati
 ill-conditioned and it stops after two calls. The scaled gradient has a largest component of 1.
 ``ftol`` keeps its meaning, in the units of the objective, and no call is added.
 """
-from __future__ import annotations
-
-import numpy as np
-import scipy.optimize._minimize as M
-
+import numpy as np, scipy.optimize._minimize as M
 _raw = M._minimize_slsqp
-
-
 def install(mode):
     def scaled(func, x0, args=(), jac=None, bounds=None, constraints=(), ftol=1e-6, **options):
         if not callable(jac):
@@ -35,11 +29,9 @@ def install(mode):
         top = np.abs(g0).max(initial=0.0)
         s = 1 / top if np.isfinite(top) and top > (1 if mode == "down" else 0) else 1.0
         kept = {"f": True, "g": True}
-
         def F(x, *a):
             if kept.pop("f", False) and np.array_equal(x, first): return f0 * s
             return func(x, *a) * s
-
         def G(x, *a):
             if kept.pop("g", False) and np.array_equal(x, first): return g0 * s
             return np.asarray(jac(x, *a)) * s
