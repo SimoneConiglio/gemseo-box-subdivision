@@ -78,3 +78,5 @@ repaired those cases when tried on a few of them, and lowered the results over a
 
 These mechanisms are not specific to a function in the code, but they were chosen by looking at
 the problems that failed. Fresh seeds alone would not test this: other problems are needed.
+
+From here on, nothing is added: see `PROTOCOL.md`.
