@@ -101,6 +101,9 @@ _original_solve = OuterApproximationOptimizer._solve_milp
 
 Another patch may be in place then, which is wrapped and restored."""
 
+_WEIGHTS = "_OuterApproximationOptimizer__apply_weights"
+"""The method of the master weighting the binaries in the trust region."""
+
 _TOLERANCE = 1e-9
 """The violation tolerated, relative to the largest right-hand side."""
 
@@ -276,39 +279,163 @@ def corrected_slopes(
     return corrected
 
 
-def fitted_slopes(
+def _highest_cut(
     self: OuterApproximationOptimizer,
-    alpha_hist: Iterable[ndarray],
-    slopes_hist: Iterable[ndarray],
-    fopt_hist: Iterable[float | ndarray],
+    alpha_hist: list[ndarray],
+    values_hist: list[Any],
+    shape: tuple[int, ...],
     kappa: float,
-) -> list[ndarray]:
-    """Return the slopes replaced by coefficients fitted to every value.
+) -> tuple[list[ndarray], list[ndarray], list[Any]]:
+    """Return the only useful cut among those with the fitted coefficients.
+
+    The cuts have the same coefficients, one through each box solved, so that the
+    highest one makes the others redundant. It is written at the last design.
 
     Args:
         self: The master, which holds the sizes of the catalogues.
         alpha_hist: The designs.
-        slopes_hist: The slopes of the cuts, which only give their shape.
-        fopt_hist: The values at the designs, of one or several outputs.
+        values_hist: The values at the designs, of one or several outputs.
+        shape: The shape of a slope.
         kappa: The number of standard deviations subtracted from the coefficients.
 
     Returns:
-        The slopes, the same for every cut.
+        The slope, the design and the value of the cut, as histories of one item.
     """
     designs = array([asarray(alpha).real.ravel() for alpha in alpha_hist])
-    values = array([asarray(value).real.ravel() for value in fopt_hist])
-    space = self.design_space
+    values = array([asarray(value).real.ravel() for value in values_hist])
     sizes = [
         self.n_catalogues[name]
-        for name in space.variable_names
+        for name in self.design_space.variable_names
         for _ in range(self.n_members[name])
     ]
-    coefficients = atleast_2d([fit(designs, v, sizes, kappa) for v in values.T])
-    return [coefficients.reshape(asarray(slope).shape) for slope in slopes_hist]
+    slope = array([fit(designs, v, sizes, kappa) for v in values.T])
+    value = (values + (designs[-1] - designs) @ slope.T).max(axis=0)
+    last = asarray(values_hist[-1])
+    return (
+        [slope.reshape(shape)],
+        [designs[-1]],
+        [value.reshape(last.shape) if last.shape else float(value[0])],
+    )
+
+
+def _solve_fitted(  # noqa: PLR0917
+    self: OuterApproximationOptimizer,
+    slopes_hist: list[ndarray],
+    alpha_hist: list[ndarray],
+    fopt_hist: list[float],
+    ineq_constr_alpha: list[ndarray],
+    ineq_constraint_violation_hist: list[ndarray],
+    ineq_constraint_violation_jac_hist: list[ndarray],
+    eq_constr_alpha: list[ndarray],
+    eq_constraint_violation_hist: list[ndarray],
+    eq_constraint_violation_jac_hist: list[ndarray],
+    eliminated_alpha: list[ndarray],
+    infeasible_slopes_hist: list[ndarray],
+    infeasible_alpha_hist: list[ndarray],
+    infeasible_fopt_hist: list[float],
+    retained_alpha: ndarray,
+    current_step: float,
+) -> Any:
+    """Solve the master with the coefficients fitted to every box solved.
+
+    The arguments are those of the method of the master. The objective is fitted at
+    the feasible and infeasible designs together, the constraint violations apart.
+    Where every box within the radius is solved, the radius is doubled for this
+    probe until a box is left, instead of ending the run.
+
+    Returns:
+        What the master returns.
+
+    Raises:
+        NotImplementedError: When the master has equality constraints or several
+            inequality constraints, whose histories it does not tell apart.
+    """
+    n_feasible, n_infeasible = len(alpha_hist), len(infeasible_alpha_hist)
+    if n_feasible + n_infeasible < 2:  # noqa: PLR2004
+        kappa = None
+    else:
+        probe = getattr(self, "_probe", -1) + 1
+        self._probe = probe
+        kappa = KAPPAS[probe % len(KAPPAS)]
+        slopes_hist, alpha_hist, fopt_hist = _highest_cut(
+            self,
+            alpha_hist + infeasible_alpha_hist,
+            fopt_hist + infeasible_fopt_hist,
+            asarray([*slopes_hist, *infeasible_slopes_hist][0]).shape,
+            kappa,
+        )
+        infeasible_slopes_hist = []
+        infeasible_alpha_hist = []
+        infeasible_fopt_hist = []
+
+    if len(ineq_constr_alpha) > 1:
+        # The violations are not lowered: a box is not tried for being unknown.
+        if len({asarray(a).real.tobytes() for a in ineq_constr_alpha}) < len(
+            ineq_constr_alpha
+        ):
+            msg = "The fitted cuts take one inequality constraint in the master."
+            raise NotImplementedError(msg)
+
+        (
+            ineq_constraint_violation_jac_hist,
+            ineq_constr_alpha,
+            ineq_constraint_violation_hist,
+        ) = _highest_cut(
+            self,
+            ineq_constr_alpha,
+            ineq_constraint_violation_hist,
+            asarray(ineq_constraint_violation_jac_hist[0]).shape,
+            0.0,
+        )
+
+    if len(eq_constr_alpha):
+        msg = "The fitted cuts take no equality constraint in the master."
+        raise NotImplementedError(msg)
+
+    weights = getattr(self, _WEIGHTS)(retained_alpha)
+    n_variables = sum(self.n_members.values())
+    radius = current_step
+    while True:
+        # A box beyond the radius is excluded by the trust region already.
+        near = [
+            alpha
+            for alpha in eliminated_alpha
+            if weights @ alpha >= weights.sum() - radius - 1e-9
+        ]
+        solution = _original_solve(
+            self,
+            slopes_hist,
+            alpha_hist,
+            fopt_hist,
+            ineq_constr_alpha,
+            ineq_constraint_violation_hist,
+            ineq_constraint_violation_jac_hist,
+            eq_constr_alpha,
+            eq_constraint_violation_hist,
+            eq_constraint_violation_jac_hist,
+            near,
+            infeasible_slopes_hist,
+            infeasible_alpha_hist,
+            infeasible_fopt_hist,
+            retained_alpha,
+            current_step=radius,
+        )
+        if radius >= n_variables or _is_new(self, solution):
+            break
+        radius = min(2.0 * max(radius, 1.0), n_variables)
+
+    # The master reads the size of the histories to keep off those it is given.
+    self.feasible_history_size = min(
+        n_feasible + self.n_parallel_points, self._max_feasible_history_size
+    )
+    self.infeasible_history_size = min(
+        n_infeasible + self.n_parallel_points, self._max_infeasible_history_size
+    )
+    return solution
 
 
 def _solve_milp(self: OuterApproximationOptimizer, *args: Any, **kwargs: Any) -> Any:
-    """Solve the master, lowering the cuts of each probe differently.
+    """Solve the master, with the fitted coefficients if they are asked for.
 
     Args:
         self: The master.
@@ -318,27 +445,13 @@ def _solve_milp(self: OuterApproximationOptimizer, *args: Any, **kwargs: Any) ->
     Returns:
         What the master returns.
     """
-    if _mode == FITTED:
-        # The fitted cuts estimate the objective and do not underestimate it, so
-        # that the solution of the master is not a bound on which to stop.
-        self.epsilon = inf
+    if _mode != FITTED:
+        return _original_solve(self, *args, **kwargs)
 
-    probe = getattr(self, "_probe", -1) + 1
-    self._probe = probe
-    self._kappa = KAPPAS[probe % len(KAPPAS)]
-    solution = _original_solve(self, *args, **kwargs)
-    if _mode != FITTED or "current_step" not in kwargs:
-        return solution
-
-    # Where every box within the radius is solved, the radius is doubled for this
-    # probe until a box is left, instead of ending the run.
-    n_variables = sum(self.n_members.values())
-    radius = kwargs["current_step"]
-    while radius < n_variables and not _is_new(self, solution):
-        radius = min(2.0 * max(radius, 1.0), n_variables)
-        self._kappa = KAPPAS[probe % len(KAPPAS)]
-        solution = _original_solve(self, *args, **{**kwargs, "current_step": radius})
-    return solution
+    # The fitted cuts estimate the objective and do not underestimate it, so
+    # that the solution of the master is not a bound on which to stop.
+    self.epsilon = inf
+    return _solve_fitted(self, *args, **kwargs)
 
 
 def _is_new(self: OuterApproximationOptimizer, solution: Any) -> bool:
@@ -378,13 +491,6 @@ def _update_sensitivities_wt_secant_method(
     Returns:
         The corrected slopes.
     """
-    if _mode == FITTED:
-        # The first call of a solve of the master is for the objective, the next
-        # ones for the violations, whose cuts are not lowered.
-        kappa = getattr(self, "_kappa", 0.0)
-        self._kappa = 0.0
-        return fitted_slopes(self, alpha_hist, slopes_hist, fopt_hist, kappa)
-
     if _mode == "hamming" and not self.use_bilateral_adaptation:
         return corrected_slopes(
             alpha_hist, slopes_hist, fopt_hist, min_dfk, mode="hamming"

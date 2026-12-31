@@ -20,7 +20,6 @@ import pytest
 from gemseo_bilevel_outer_approximation.algos.opt.core.outer_approximation_optimizer import (  # noqa: E501
     OuterApproximationOptimizer,
 )
-from numpy import arange
 from numpy import array
 from numpy import eye
 from numpy import inf
@@ -95,59 +94,79 @@ def test_nothing_to_fit(values) -> None:  # noqa: ANN001
 
 
 @pytest.mark.parametrize("n_outputs", [1, 2])
-def test_slopes_of_the_master(n_outputs: int) -> None:
-    """The master gets the same coefficients for every cut, output by output."""
+def test_highest_cut(n_outputs: int) -> None:
+    """The cut kept is the maximum of the cuts through every box."""
     designs, _ = _designs(12)
     values = default_rng(3).normal(size=(12, n_outputs))
-    slopes = [zeros((n_outputs, sum(SIZES)))] * 12
-    with _secant_fix.correction(_secant_fix.FITTED):
-        corrected = _secant_fix._update_sensitivities_wt_secant_method(
-            _master(), list(designs), slopes, list(values), 100.0
-        )
-    assert len(corrected) == 12  # noqa: PLR2004
-    for j in arange(n_outputs):
-        expected = fit(designs, values[:, j], SIZES, 0.0)
-        assert_allclose(corrected[0][j], expected)
-        assert_allclose(corrected[-1][j], expected)
+    slopes, alphas, tops = _secant_fix._highest_cut(
+        _master(), list(designs), list(values), (n_outputs, sum(SIZES)), 0.0
+    )
+    others, _ = _designs(6, seed=5)
+    for j in range(n_outputs):
+        coefficients = fit(designs, values[:, j], SIZES, 0.0)
+        assert_allclose(slopes[0][j], coefficients)
+        expected = [(values[:, j] + (o - designs) @ coefficients).max() for o in others]
+        assert_allclose(tops[0][j] + (others - alphas[0]) @ coefficients, expected)
 
 
-def test_probes(monkeypatch) -> None:
-    """Each probe subtracts its own number of deviations, from the objective only."""
+def _solve(master, designs, radius: float = 1.0, **histories):  # noqa: ANN001, ANN003, ANN202
+    """Solve the master after some boxes."""
+    n_boxes = len(designs)
+    return _secant_fix._solve_milp(
+        master,
+        [zeros((1, 12))] * n_boxes,
+        list(designs),
+        list(default_rng(3).normal(size=n_boxes)),
+        histories.get("ineq", []),
+        [zeros(1)] * len(histories.get("ineq", [])),
+        [zeros((1, 12))] * len(histories.get("ineq", [])),
+        histories.get("eq", []),
+        [],
+        [],
+        list(designs),
+        [],
+        [],
+        [],
+        designs[0],
+        current_step=radius,
+    )
+
+
+def test_radius_and_exclusions(monkeypatch) -> None:
+    """The radius doubles until a box is new; the farther boxes are not excluded."""
     master = _master()
-    kappas = []
+    master.n_parallel_points = 4
+    master._max_feasible_history_size = master._max_infeasible_history_size = 100
+    setattr(master, _secant_fix._WEIGHTS, lambda alpha: alpha)
+    designs, intervals = _designs(9)
+    distances = (intervals != intervals[0]).sum(axis=1)
+    calls = []
 
-    def solve(self) -> None:  # noqa: ANN001
-        kappas.append(self._kappa)
-
-    monkeypatch.setattr(_secant_fix, "_original_solve", solve)
-    with _secant_fix.correction(_secant_fix.FITTED):
-        for _ in range(4):
-            _secant_fix._solve_milp(master)
-        designs, _ = _designs(5)
-        _secant_fix._update_sensitivities_wt_secant_method(
-            master, list(designs), [zeros(12)] * 5, list(ones(5)), 0.0
-        )
-    assert kappas == [0.0, 1.0, 2.0, 0.0]
-    assert not master._kappa
-    # The fitted cuts are no bound: the master does not stop on them.
-    assert master.epsilon == inf
-
-
-def test_radius_grows(monkeypatch) -> None:
-    """The radius doubles until a box is new, up to the number of variables."""
-    master = _master()
-    radii = []
-
-    def solve(self, current_step: float) -> tuple:  # noqa: ANN001
-        radii.append(current_step)
+    def solve(self, *args, current_step: float) -> tuple:  # noqa: ANN001, ANN002
+        assert len(args[0]) == len(args[1]) == len(args[2]) == 1
+        calls.append((current_step, len(args[9])))
         return zeros(12), 0.0, current_step > 1
 
     known = iter([True, False])
     master._is_previously_computed = lambda _: next(known)
     monkeypatch.setattr(_secant_fix, "_original_solve", solve)
     with _secant_fix.correction(_secant_fix.FITTED):
-        _secant_fix._solve_milp(master, current_step=1)
-    assert radii == [1, 2, 3]
+        _solve(master, designs)
+    assert calls == [(r, (distances <= r).sum()) for r in (1, 2, 3)]
+    assert master.feasible_history_size == 13  # noqa: PLR2004
+    assert master.infeasible_history_size == 4  # noqa: PLR2004
+    # The fitted cuts are no bound: the master does not stop on them.
+    assert master.epsilon == inf
+
+
+def test_constraints_of_the_master() -> None:
+    """The histories of several constraints, not told apart, are refused."""
+    designs, _ = _designs(3)
+    with _secant_fix.correction(_secant_fix.FITTED):
+        with pytest.raises(NotImplementedError, match="one inequality"):
+            _solve(_master(), designs, ineq=[designs[0], designs[0]])
+        with pytest.raises(NotImplementedError, match="no equality"):
+            _solve(_master(), designs, eq=[designs[0]])
 
 
 def test_method_restored() -> None:
