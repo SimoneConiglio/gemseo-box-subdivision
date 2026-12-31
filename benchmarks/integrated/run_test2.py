@@ -31,7 +31,7 @@ from pathlib import Path
 
 from benchmarks.integrated import unseen
 
-LIMIT = 1500
+LIMIT = int(os.environ.get("LIMIT", "1500"))
 """The seconds of a run, tried twice."""
 
 

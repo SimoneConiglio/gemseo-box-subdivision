@@ -21,3 +21,9 @@ script. No setting of a pilot is chosen from a result.
   1 - 0.05/12, for the twelve comparisons.
 - `fitted` against `uniform` and `near` tells whether the choice of the boxes matters at all.
 - Every outcome is reported, failed or stopped runs included.
+
+## Durations, before the comparison
+
+One trial run each, seconds: `smtint` 1518, `smtgower` 958, `smtehh` 618, `smac` 207, `gpseq` 146,
+the others less than 40; `casmopolitan` was stopped at 3000. By the rule above, SMT and
+Casmopolitan are run in 10 variables or less only.
