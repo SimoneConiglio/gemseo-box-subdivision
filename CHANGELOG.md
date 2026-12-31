@@ -52,6 +52,8 @@ and this project adheres to
 
 ### Fixed
 
+- The runs of the outer approximation no longer stop where the last boxes solved
+  have close values, a criterion of the driver meant for continuous optimization.
 - With several levels, `BoxSubdivisionScenario` starts from the box of the
   initial design, as with the flat encoding. It started from the box at the
   center of the design space whatever the initial design, so that the runs of

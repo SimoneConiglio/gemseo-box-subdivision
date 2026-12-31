@@ -326,7 +326,37 @@ def _solve_milp(self: OuterApproximationOptimizer, *args: Any, **kwargs: Any) ->
     probe = getattr(self, "_probe", -1) + 1
     self._probe = probe
     self._kappa = KAPPAS[probe % len(KAPPAS)]
-    return _original_solve(self, *args, **kwargs)
+    solution = _original_solve(self, *args, **kwargs)
+    if _mode != FITTED or "current_step" not in kwargs:
+        return solution
+
+    # Where every box within the radius is solved, the radius is doubled for this
+    # probe until a box is left, instead of ending the run.
+    n_variables = sum(self.n_members.values())
+    radius = kwargs["current_step"]
+    while radius < n_variables and not _is_new(self, solution):
+        radius = min(2.0 * max(radius, 1.0), n_variables)
+        self._kappa = KAPPAS[probe % len(KAPPAS)]
+        solution = _original_solve(self, *args, **{**kwargs, "current_step": radius})
+    return solution
+
+
+def _is_new(self: OuterApproximationOptimizer, solution: Any) -> bool:
+    """Return whether the master proposes a box not solved yet.
+
+    Args:
+        self: The master.
+        solution: What the master returns: the box, its estimate and whether the
+            problem has a solution, or nothing.
+
+    Returns:
+        Whether the box is new.
+    """
+    return (
+        solution is not None
+        and bool(solution[2])
+        and not self._is_previously_computed(atleast_2d(solution[0]))
+    )
 
 
 def _update_sensitivities_wt_secant_method(

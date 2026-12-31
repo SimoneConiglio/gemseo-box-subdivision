@@ -133,6 +133,23 @@ def test_probes(monkeypatch) -> None:
     assert master.epsilon == inf
 
 
+def test_radius_grows(monkeypatch) -> None:
+    """The radius doubles until a box is new, up to the number of variables."""
+    master = _master()
+    radii = []
+
+    def solve(self, current_step: float) -> tuple:  # noqa: ANN001
+        radii.append(current_step)
+        return zeros(12), 0.0, current_step > 1
+
+    known = iter([True, False])
+    master._is_previously_computed = lambda _: next(known)
+    monkeypatch.setattr(_secant_fix, "_original_solve", solve)
+    with _secant_fix.correction(_secant_fix.FITTED):
+        _secant_fix._solve_milp(master, current_step=1)
+    assert radii == [1, 2, 3]
+
+
 def test_method_restored() -> None:
     """The master is left as it was once the run is over."""
     solve = OuterApproximationOptimizer._solve_milp

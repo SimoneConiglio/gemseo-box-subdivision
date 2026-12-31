@@ -441,6 +441,9 @@ class BaseBoxSubdivisionSettings(ABC):
             ),
             "step_decreasing_activation": self.stall_before_shrink,
             "upper_bound_stall": self.stall_before_stop,
+            # The driver would stop where the last boxes have close values,
+            # which says nothing of the boxes left.
+            "stop_crit_n_x": NO_TOLERANCE_WINDOW,
         }
 
         value = self.convexity_value
