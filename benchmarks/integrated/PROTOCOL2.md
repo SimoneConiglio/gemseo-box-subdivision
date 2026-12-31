@@ -100,3 +100,15 @@ will be wide, and an inconclusive class B is a likely outcome.
   their interval, so that shifts and rotations keep the optimal value. A shift draws the place
   of the optimum in the middle 80 % of the domain; no scale is drawn.
 - The problem of the series at 0 degree is that of class A 5 in 10 variables.
+
+## 8. Outcome of section 2, before the first run of section 3
+
+| 96 development runs | Analytic area | Beam area | Area | Solved |
+| --- | --- | --- | --- | --- |
+| corrected version, plain SLSQP | 42.7 | 27.1 | 38.8 | 56.2 % |
+| corrected version, scaled SLSQP | 42.7 | 24.7 | 38.2 | 57.3 % |
+| share by skill, plain SLSQP | 42.1 | 27.4 | 38.4 | 55.2 % |
+| share by skill, scaled SLSQP | 42.0 | 23.7 | 37.4 | 54.2 % |
+
+The change gains 0.3 point on the beams where the rule asks 3: it is rejected. The version tested
+is the corrected one, branch `fix/scaled-master`, commit `fccecd3`, with plain SLSQP.
