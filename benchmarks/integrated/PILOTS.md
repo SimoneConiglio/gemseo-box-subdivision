@@ -1,0 +1,23 @@
+# Which pilot should choose the boxes?
+
+Written before the runs below. Known when it was written: the results of `PROTOCOL2.md` on the
+same problems and seeds, for the outer approximation, the surrogate master and the methods without
+boxes; and one trial run of each pilot (Rastrigin, 10 variables, seed 7001), made to check the
+script. No setting of a pilot is chosen from a result.
+
+## Rules
+
+- `pilots.py`: everything is common except the pilot (ten intervals, one cover of the intervals,
+  six points of SLSQP in a box, the descents without bounds, 2500 calls).
+- Pilots: `fitted` (outer approximation with fitted cuts), `classic` (outer approximation with
+  post-optimal sensitivities and Hamming correction), `gpseq` (surrogate master), `near` (random
+  box near the best one), `uniform` (random box), `nomad`, `rbfopt`, `casmopolitan`, `smac`,
+  `cmawm`, `smtint`, `smtgower`, `smtehh`.
+- Problems of classes A and B of `PROTOCOL2.md`, seeds 9401 to 9405: 160 runs per pilot. A pilot
+  whose trial run lasts more than ten minutes is run on the problems in 10 variables or less only,
+  and compared with `fitted` on these problems.
+- A run is solved, and the area computed, as in `PROTOCOL2.md`. Each pilot against `fitted`, class
+  by class: differences paired by run, bootstrap over the problems. The intervals are at the level
+  1 - 0.05/12, for the twelve comparisons.
+- `fitted` against `uniform` and `near` tells whether the choice of the boxes matters at all.
+- Every outcome is reported, failed or stopped runs included.

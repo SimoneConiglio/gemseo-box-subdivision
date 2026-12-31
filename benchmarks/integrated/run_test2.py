@@ -46,6 +46,9 @@ def one(method: str, mode: str, name: str, n: int, seed: int) -> None:
     if method.startswith("coordinate"):
         run_coordinate(method, name, n, seed)
         return
+    if method.startswith("pilot-"):
+        run_pilot(method.removeprefix("pilot-"), name, n, seed)
+        return
     run_one(method, name, n, seed)
 
 
@@ -89,6 +92,20 @@ def run_coordinate(method: str, name: str, n: int, seed: int) -> None:
     row = {"v": method, "p": name, "n": n, "s": seed, "best": history[-1][1]}
     row |= {"h": history, "t": round(time.time() - begin, 1), "used": cost[0]}
     print("R " + json.dumps(row))
+
+
+def run_pilot(pilot: str, name: str, n: int, seed: int) -> None:
+    """Run the common algorithm of ``pilots.py`` with a pilot."""
+    from benchmarks.integrated import algorithm  # noqa: PLC0415
+    from benchmarks.integrated import pilots  # noqa: PLC0415
+    from benchmarks.integrated.run_test import BUDGET  # noqa: PLC0415
+
+    begin, problem = time.time(), algorithm.Problem(name, n, BUDGET)
+    extra = pilots.run(pilot, problem, seed)
+    row = {"p": name, "n": n, "s": seed, "best": problem.best, "h": problem.h}
+    row |= {"t": round(time.time() - begin, 1), "used": problem.c, **extra}
+    print("\nR " + json.dumps(row), flush=True)
+    os._exit(0)
 
 
 def main(out: Path, variants: list[str]) -> None:
