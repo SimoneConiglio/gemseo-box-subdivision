@@ -77,3 +77,44 @@ CLASS B, 100 runs: area, solved, calls | fitted minus pilot: area, solved
   smac          100   29.8   44.0   1754 |   +4.2 [-4.3, +14.4]    +8.0 [-12.0, +32.0]
   nomad         100   27.8   40.0   1804 |   +6.2 [-3.5, +15.3]   +12.0 [-8.0, +31.0]
 ```
+
+## Outcome of SMT, in 9 or 10 variables
+
+240 runs, none failed nor stopped. Every pilot on the same 80 runs; only the comparisons of the three
+SMT pilots with `fitted` were planned on this subset.
+
+- Class A: `fitted` is better for the area than the three of them; for the runs solved, this is not
+  shown against `smtgower`.
+- Class B: `fitted` is better than `smtgower` for the area; no difference is shown with `smtint`,
+  and the interval of `smtehh` touches 0.
+
+```text
+
+CLASS A, 60 runs: area, solved, calls | fitted minus pilot: area, solved
+  fitted         30   73.5   90.0    662 |   +0.0 [+0.0, +0.0]    +0.0 [+0.0, +0.0]
+  smtgower       30   29.6   53.3   1759 |  +43.9 [+23.1, +66.1]   +36.7 [-10.0, +90.0]
+  gpseq          30   25.5   40.0   1863 |  +48.0 [+24.2, +70.5]   +50.0 [+3.3, +96.7]
+  smtehh         30   21.6   33.3   1961 |  +51.9 [+29.6, +76.5]   +56.7 [+6.7, +100.0]
+  near           30   15.8   33.3   2106 |  +57.8 [+38.3, +76.9]   +56.7 [+6.7, +100.0]
+  smtint         30   14.6   33.3   2135 |  +58.9 [+38.9, +77.0]   +56.7 [+6.7, +100.0]
+  rbfopt         30    9.1   20.0   2272 |  +64.4 [+40.9, +84.3]   +70.0 [+23.3, +100.0]
+  uniform        30    7.8   13.3   2305 |  +65.7 [+43.6, +80.5]   +76.7 [+46.7, +100.0]
+  classic        30    5.6   20.0   2360 |  +67.9 [+43.2, +83.6]   +70.0 [+33.3, +100.0]
+  nomad          30    5.2   10.0   2369 |  +68.3 [+44.6, +81.9]   +80.0 [+53.3, +100.0]
+  smac           30    1.7    6.7   2457 |  +71.8 [+43.6, +89.2]   +83.3 [+53.3, +100.0]
+  cmawm          30    0.9    3.3   2478 |  +72.6 [+45.6, +91.4]   +86.7 [+56.7, +100.0]
+
+CLASS B, 100 runs: area, solved, calls | fitted minus pilot: area, solved
+  fitted         50   44.9   64.0   1376 |   +0.0 [+0.0, +0.0]    +0.0 [+0.0, +0.0]
+  gpseq          50   44.0   60.0   1400 |   +0.9 [-1.4, +5.0]    +4.0 [+0.0, +12.0]
+  smtint         50   43.8   64.0   1406 |   +1.2 [-2.9, +5.7]    +0.0 [-12.0, +16.0]
+  rbfopt         50   43.3   60.0   1418 |   +1.7 [-6.4, +7.8]    +4.0 [-8.0, +24.0]
+  smtehh         50   40.1   58.0   1497 |   +4.8 [+0.0, +13.2]    +6.0 [+0.0, +20.0]
+  near           50   38.9   52.0   1527 |   +6.0 [-1.0, +18.1]   +12.0 [+0.0, +32.0]
+  smtgower       50   38.1   54.0   1547 |   +6.8 [+1.0, +15.5]   +10.0 [+0.0, +26.0]
+  classic        50   38.0   54.0   1551 |   +7.0 [+0.3, +17.1]   +10.0 [+0.0, +26.0]
+  smac           50   37.4   48.0   1566 |   +7.6 [+0.0, +22.4]   +16.0 [+0.0, +44.0]
+  uniform        50   37.1   50.0   1573 |   +7.9 [-0.7, +23.1]   +14.0 [+0.0, +40.0]
+  cmawm          50   36.5   48.0   1586 |   +8.4 [+0.3, +23.6]   +16.0 [+0.0, +44.0]
+  nomad          50   35.3   48.0   1618 |   +9.6 [+1.6, +21.5]   +16.0 [+0.0, +38.0]
+```
