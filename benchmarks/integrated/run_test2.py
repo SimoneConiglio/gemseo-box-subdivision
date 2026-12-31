@@ -112,7 +112,9 @@ def main(out: Path, variants: list[str]) -> None:
     """Run what is missing from the file."""
     rows = [json.loads(line) for line in out.open()] if out.exists() else []
     done = {(r["v"], r["p"], r["n"], r["s"]) for r in rows}
-    todo = [(v, *r) for r in unseen.RUNS for v in variants if (v, *r) not in done]
+    largest = int(os.environ.get("NMAX", "1000"))
+    runs = [r for r in unseen.RUNS if r[1] <= largest]
+    todo = [(v, *r) for r in runs for v in variants if (v, *r) not in done]
 
     def launch(task: tuple) -> None:
         variant, name, n, seed = task
