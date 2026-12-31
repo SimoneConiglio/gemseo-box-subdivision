@@ -24,6 +24,7 @@ from numpy import array
 from numpy import eye
 from numpy import inf
 from numpy import ones
+from numpy import unique
 from numpy import zeros
 from numpy.random import default_rng
 from numpy.testing import assert_allclose
@@ -123,7 +124,7 @@ def _solve(master, designs, radius: float = 1.0, **histories):  # noqa: ANN001, 
         histories.get("eq", []),
         [],
         [],
-        list(designs),
+        [],
         [],
         [],
         [],
@@ -139,7 +140,7 @@ def test_radius_and_exclusions(monkeypatch) -> None:
     master._max_feasible_history_size = master._max_infeasible_history_size = 100
     setattr(master, _secant_fix._WEIGHTS, lambda alpha: alpha)
     designs, intervals = _designs(9)
-    distances = (intervals != intervals[0]).sum(axis=1)
+    distances = (unique(intervals, axis=0) != intervals[0]).sum(axis=1)
     calls = []
 
     def solve(self, *args, current_step: float) -> tuple:  # noqa: ANN001, ANN002

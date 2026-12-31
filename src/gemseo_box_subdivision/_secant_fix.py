@@ -351,6 +351,11 @@ def _solve_fitted(  # noqa: PLR0917
             inequality constraints, whose histories it does not tell apart.
     """
     n_feasible, n_infeasible = len(alpha_hist), len(infeasible_alpha_hist)
+    # The master excludes a box solved only once it proposes it again.
+    excluded = {
+        asarray(alpha).real.tobytes(): alpha
+        for alpha in [*eliminated_alpha, *alpha_hist, *infeasible_alpha_hist]
+    }.values()
     if n_feasible + n_infeasible < 2:  # noqa: PLR2004
         kappa = None
     else:
@@ -399,7 +404,7 @@ def _solve_fitted(  # noqa: PLR0917
         # A box beyond the radius is excluded by the trust region already.
         near = [
             alpha
-            for alpha in eliminated_alpha
+            for alpha in excluded
             if weights @ alpha >= weights.sum() - radius - 1e-9
         ]
         solution = _original_solve(
