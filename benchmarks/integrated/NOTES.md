@@ -54,3 +54,27 @@ The radius now grows until a new box is found. Rounds 4 and 5 were run before th
 
 Rounds 2 to 5 were compared on two seeds, so differences of a few points are not reliable, and
 the settings were chosen on them, so they are optimistic. Round 6 uses three seeds.
+
+## Rounds 6 to 8, seeds 7001 to 7003, after the correction of the endless loop
+
+Common settings: 6 points per box, two lowered cuts, trust region, releases and boxes rewarded
+equally at the start. 96 runs per variant.
+
+| Variant | Solved | Area | Analytic area | Beam area |
+| --- | --- | --- | --- | --- |
+| common settings (round 6) | 55.2 % | 39.6 | 45.4 | 22.2 |
+| unreliable cuts skipped (7) | 52.1 % | 38.0 | 44.3 | 19.0 |
+| skipped, and finer windows in the second half of the budget (7) | 58.3 % | 38.8 | 45.4 | 19.2 |
+| the same, releases by gain per call (8) | 55.2 % | 37.9 | 44.6 | 17.8 |
+| the same, distant descents at stalls (8) | 51.0 % | 36.8 | 42.6 | 19.2 |
+| the same, both (8) | 52.1 % | 35.4 | 41.2 | 17.9 |
+| Gaussian process, frozen | 59.4 % | 32.5 | 37.0 | 18.7 |
+| `multistart` | 24.0 % | 16.6 | 14.6 | 22.6 |
+| `dirmin_paired` | 29.2 % | 22.5 | 23.5 | 19.5 |
+
+Rejected: the increasing transformation of the objective (tried on 12 cases, no gain), releases
+by gain per call, distant descents. The last two were suggested by Griewank and Levy: they
+repaired those cases when tried on a few of them, and lowered the results over all the problems.
+
+These mechanisms are not specific to a function in the code, but they were chosen by looking at
+the problems that failed. Fresh seeds alone would not test this: other problems are needed.
