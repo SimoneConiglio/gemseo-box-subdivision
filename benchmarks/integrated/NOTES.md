@@ -188,3 +188,95 @@ Where the calls go, on seven traced runs of the beams (`trace_diag.py`, `trace_d
 
 This explains the ranking on seven runs; no variant has tested it yet. The rule sharing the calls between boxes and descents counts improvements;
 it does not look at whether the models predict.
+
+## Second test (`PROTOCOL2.md`), 1440 of 1440 runs
+
+- **Class A, superiority: holds**, against every method, for the area and the runs solved.
+- **Class B, non-inferiority: not shown** against the multistart, -4.8 [-13.6, +5.5] of area for
+  a margin of -5: inconclusive. It holds against the Gaussian process, DIRMIN and CMA-ES.
+- **The claim asks both: as written, it is not established.** Its first half is.
+
+Limits: every method spent its budget, but for the Gaussian process, which stops between 2302 and
+2500 calls. No method compared searches one variable at a time, though class A is made of sums
+of functions of one variable: such a baseline is missing. With a coupling carrying 10 % of the
+variance 3 runs of 10 are solved, and none with a rotation of 15 degrees in 10 variables.
+
+```text
+runs, and those which stopped before 2400 calls
+  dirmin_paired:always   180  early   0  []
+  dirmin_paired:raw      180  early   0  []
+  gp:always              180  early  79  [('shubert', 20, 9401, 2351), ('cosine', 20, 9401, 2310), ('gramacy', 20, 9401, 2310), ('forrester', 20, 9401, 2311)]
+  gp:raw                 180  early  63  [('cosine', 20, 9401, 2305), ('gramacy', 20, 9401, 2307), ('forrester', 20, 9401, 2306), ('cosine_rotated', 20, 9401, 2305)]
+  ipop_cmaes:raw         180  early   0  []
+  multistart:always      180  early   0  []
+  multistart:raw         180  early   0  []
+  oa:raw                 180  early   0  []
+
+CLASS A: area, solved, calls | 10 variables | 20 variables
+  dirmin_paired:always     4.2    8.3    2395 |    8.4   16.7 |    0.0    0.0
+  dirmin_paired:raw        3.1    8.3    2421 |    6.3   16.7 |    0.0    0.0
+  gp:always               13.8   38.3    2154 |   20.9   50.0 |    6.7   26.7
+  gp:raw                  11.3   31.7    2218 |   19.1   50.0 |    3.5   13.3
+  ipop_cmaes:raw           3.7    6.7    2408 |    7.3   13.3 |    0.0    0.0
+  multistart:always        0.0    0.0    2500 |    0.0    0.0 |    0.0    0.0
+  multistart:raw           1.0    1.7    2476 |    1.9    3.3 |    0.0    0.0
+  oa:raw                  64.2   88.3     894 |   70.6   90.0 |   57.8   86.7
+  outer approximation minus the best version of each method
+  gp:always             area +50.4 [+31.3, +62.1]  solved +50.0 [+18.3, +81.7]  calls -1260.2 [-1552.9, -781.8]  better
+  multistart:raw        area +63.3 [+39.4, +83.8]  solved +86.7 [+63.3, +100.0]  calls -1581.7 [-2094.7, -984.6]  better
+  dirmin_paired:always  area +60.0 [+37.9, +78.4]  solved +80.0 [+56.7, +100.0]  calls -1500.6 [-1959.5, -946.3]  better
+  ipop_cmaes:raw        area +60.6 [+37.2, +80.2]  solved +81.7 [+58.3, +100.0]  calls -1514.3 [-2004.9, -930.9]  better
+
+CLASS B: area, solved, calls | 10 variables | 20 variables
+  dirmin_paired:always    18.6   22.0    2034 |   26.9   32.0 |   10.3   12.0
+  dirmin_paired:raw       21.7   32.0    1957 |   28.5   42.0 |   15.0   22.0
+  gp:always               31.8   48.0    1705 |   39.0   54.0 |   24.7   42.0
+  gp:raw                  30.1   48.0    1746 |   38.1   56.0 |   22.2   40.0
+  ipop_cmaes:raw           2.7    8.0    2432 |    4.9   14.0 |    0.5    2.0
+  multistart:always       32.3   48.0    1693 |   39.3   54.0 |   25.3   42.0
+  multistart:raw          36.7   50.0    1584 |   43.5   58.0 |   29.8   42.0
+  oa:raw                  31.8   45.0    1704 |   44.4   58.0 |   19.2   32.0
+  outer approximation minus the best version of each method
+  gp:always             area +0.0 [-3.8, +4.3]  solved -3.0 [-9.0, +4.0]  calls -0.3 [-107.4, +95.7]  not inferior
+  multistart:raw        area -4.8 [-13.6, +5.5]  solved -5.0 [-22.0, +13.0]  calls +120.8 [-136.3, +338.8]  NOT SHOWN
+  dirmin_paired:raw     area +10.1 [-0.2, +21.9]  solved +13.0 [+1.0, +27.0]  calls -252.2 [-547.9, +4.1]  not inferior
+  ipop_cmaes:raw        area +29.1 [+12.3, +46.8]  solved +37.0 [+15.0, +59.0]  calls -728.0 [-1170.0, -308.4]  not inferior
+
+runs solved, of 5              dirmin_paired dirmin_paired     gp:always        gp:raw ipop_cmaes:ra multistart:al multistart:ra        oa:raw
+  shubert                 10               0             0             0             0             0             0             0             5
+  shubert                 20               0             0             0             0             0             0             0             5
+  cosine                  10               0             0             4             5             4             0             1             5
+  cosine                  20               0             0             3             1             0             0             0             5
+  gramacy                 10               0             0             0             0             0             0             0             5
+  gramacy                 20               0             0             0             0             0             0             0             5
+  forrester               10               5             5             5             5             0             0             0             5
+  forrester               20               0             0             5             3             0             0             0             5
+  fourier                 10               0             0             4             3             0             0             0             5
+  fourier                 20               0             0             0             0             0             0             0             5
+  fourier_coupled         10               0             0             2             2             0             0             0             2
+  fourier_coupled         20               0             0             0             0             0             0             0             1
+  shubert_rotated         10               0             0             0             0             0             0             0             0
+  shubert_rotated         20               0             0             0             0             0             0             0             0
+  cosine_rotated          10               0             5             5             5             2             1             2             5
+  cosine_rotated          20               0             0             1             2             1             0             0             3
+  gramacy_rotated         10               0             0             0             0             0             0             0             0
+  gramacy_rotated         20               0             0             0             0             0             0             0             0
+  fourier_rotated         10               0             0             0             0             0             0             0             0
+  fourier_rotated         20               0             0             0             0             0             0             0             0
+  peaks                   10               0             0             2             3             0             5             5             4
+  peaks                   20               0             0             3             4             0             5             5             0
+  cluster                  9               5             5             5             5             2             5             5             5
+  cluster                 18               0             5             5             5             0             5             5             4
+  beam_simple_2.2         10               5             5             5             5             1             5             5             5
+  beam_simple_2.2         20               5             5             5             4             0             4             5             5
+  beam_simple_4.5         10               0             0             0             0             1             1             2             0
+  beam_simple_4.5         20               0             0             0             0             0             1             0             0
+  beam_clamped_2.2        10               1             1             5             5             0             5             5             5
+  beam_clamped_2.2        20               0             0             4             3             0             2             2             2
+  beam_clamped_4.5        10               5             5             5             5             1             5             5             5
+  beam_clamped_4.5        20               1             1             3             2             0             4             4             2
+  fourier_turned_0        10               0             0             4             3             0             0             0             5
+  fourier_turned_5        10               0             0             3             3             0             0             0             4
+  fourier_turned_15       10               0             0             0             0             0             0             0             0
+  fourier_turned_45       10               0             0             0             0             0             0             0             0
+```
