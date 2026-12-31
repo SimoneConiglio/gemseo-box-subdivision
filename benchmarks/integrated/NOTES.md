@@ -28,3 +28,29 @@ under the data profile, linear in the calls. Runs solved and area, all problems:
 | `multistart` | 23.4 % | 16.2 |
 | `dirmin_paired` | 28.1 % | 20.9 |
 | `cmaes` | 17.2 % | 5.3 |
+
+## Rounds 2 to 5, same seeds and problems
+
+Changes kept: coefficients per interval with the penalty chosen by leave-one-out error; a cut
+lowered by its own standard deviation as second probe; bounds released only when the master
+stalls; one initial cover (10 boxes); one trust region per cut, in number of variables changed.
+High values are weighted down instead of capped, which distorted the fit.
+
+| Variant | Solved | Area |
+| --- | --- | --- |
+| round 3, no trust region, 10 points per box | 51.6 % | 34.6 |
+| round 4, trust region, 10 points | 50.0 % | 34.2 |
+| round 4, trust region, 6 points | 53.1 % | 38.7 |
+| round 5, 4 points | 50.0 % | 38.0 |
+| round 5, 6 points, releases and boxes rewarded equally at the start | 56.2 % | 40.0 |
+| round 5, 3 points, second lowered cut (63 runs of 64) | 44.4 % | 36.7 |
+| Gaussian process, frozen | 60.9 % | 34.4 |
+
+Never solved by any method: Michalewicz, rotated Rastrigin, rotated Styblinski-Tang 20.
+
+A run of round 5 (Rastrigin 10, seed 7001, 3 points) never ended: the trust region was down to
+one variable, every box within it was known, no box was proposed and the radius never changed.
+The radius now grows until a new box is found. Rounds 4 and 5 were run before this correction.
+
+Rounds 2 to 5 were compared on two seeds, so differences of a few points are not reliable, and
+the settings were chosen on them, so they are optimistic. Round 6 uses three seeds.

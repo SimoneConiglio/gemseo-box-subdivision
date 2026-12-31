@@ -47,19 +47,19 @@ class Cuts:
     def fit(s,c,h,lam,wd=1.0):
         """Coefficients (n, N) of the cut centred at c."""
         s.sync(); X=np.array(s.X); y=np.array(s.y); XG=np.array(s.XG); D=np.array(s.D)/s.m; n,N=s.n,s.N
-        cap=np.median(y)+3*(np.median(y)-y.min()+1e-12); y=np.minimum(y,cap); sc=max(y.std(),1e-12)
+        sp=np.median(y)-y.min()+1e-12; down=1/(1+((y-np.median(y)).clip(0)/(3*sp))**2); sc=max(np.minimum(y,np.median(y)+3*sp).std(),1e-12)
         if np.isinf(h): wv=np.ones(len(X)); wg=np.ones(len(XG))
         else:
             d=((X-c)**2).mean(1); g=((XG-c)**2).mean(1); d0=min(d.min(),g.min())
             wv=np.exp(-(d-d0)/2/h/h)+1e-6; wg=np.exp(-(g-d0)/2/h/h)+1e-6
-        mu=wv@y/wv.sum(); r=(y-mu)/sc; V=s.V-(wv@s.V)/wv.sum()
+        wv=wv*down; mu=wv@y/wv.sum(); r=(y-mu)/sc; V=s.V-(wv@s.V)/wv.sum()
         M=(V*wv[:,None]).T@V; rhs=V.T@(wv*r)
         for j in range(n):
             a=slice(j*N,(j+1)*N); Q=s.DD[:,j]; M[a,a]+=wd*(Q*wg[:,None]).T@Q+lam*s.P+1e-4*np.eye(N)
             rhs[a]+=wd*Q.T@(wg*D[:,j]/sc)
         from scipy.linalg import cho_factor,cho_solve
         return sc*cho_solve(cho_factor(M,check_finite=False),rhs,check_finite=False).reshape(n,N)
-    def crossval(s,C):
+    def crossval(s,C,kappa=0):
         """As boxes, with the penalty of least leave-one-out error, in closed form."""
         n,m=s.n,s.m; J=np.arange(n); A=np.eye(m)[s.Z].reshape(len(s.Z),-1); y=s.F
         y=np.minimum(y,np.median(y)+2*(np.median(y)-y.min()+1e-12)); r=y-y.mean(); V=A-A.mean(0); N=len(y); best=(np.inf,None)
@@ -70,8 +70,13 @@ class Cuts:
             VK=np.einsum('ijk,kl->ijl',V.reshape(N,n,m),K0).reshape(N,-1); G=VK@V.T; e,Q=np.linalg.eigh(G); e=e.clip(0); q=Q.T@r
             for lam in 10.**np.arange(-2,3.1,.5):
                 a=Q@(q/(e+lam)); d=(Q*Q)@(1/(e+lam)); loo=((a/d)**2).mean()
-                if loo<best[0]: best=(loo,VK.T@a)
-        w=best[1].reshape(n,m); I=np.minimum((C*m).astype(int),m-1); T=w[None]-w[J,I][:,:,None]
+                if loo<best[0]: best=(loo,VK.T@a,r@a/N,VK,Q,e+lam,K0)
+        w=best[1].reshape(n,m)
+        if kappa:
+            # the coefficients are lowered by their own standard deviation
+            _,_,v2,VK,Q,ev,K0=best; H=(Q.T@VK)/np.sqrt(ev)[:,None]
+            w=w-kappa*np.sqrt((v2*(np.tile(np.diag(K0),n)-(H*H).sum(0))).clip(0)).reshape(n,m)
+        I=np.minimum((C*m).astype(int),m-1); T=w[None]-w[J,I][:,:,None]
         return T,np.full(T.shape,s.G//m//2)
     def boxes(s,C,lam,wd=0):
         """Least squares on the values of the boxes only, one coefficient per interval."""
@@ -85,7 +90,7 @@ class Cuts:
     def tables(s,C,v,cfg):
         h,lam,wd=cfg; n=s.n; K=len(C)
         if h=='box': return s.boxes(C,lam,wd)
-        if h=='cv': return s.crossval(C)
+        if h=='cv': return s.crossval(C,lam)
         if np.isinf(h): co=[s.fit(None,h,lam,wd)]*K
         else:
             co=[s.fit(c,h,lam,wd) for c in C[:3]]
@@ -99,8 +104,11 @@ class Cuts:
         return np.array(T),np.array(W)
 
 I=np.inf
+TRACE=None
 HS3=((I,.1,1.),('box',.3,0),('box',100,.01),(.05,1e-2,1.))
 HS4=((I,.1,1.),('box',.3,0),('box',100,.01),(.15,1e-2,1.),(.05,1e-2,1.))
+HS7=((I,.1,1.),(I,1e-3,1.),('cv',0,0),(.15,1e-2,1.),(.05,1e-2,1.))
+HS8=((I,.1,1.),(I,1e-3,1.),(I,1e4,1e-3),('cv',0,0),(.15,1e-2,1.),(.05,1e-2,1.))
 HS5=((I,.1,1.),('cv',0,0),(.15,1e-2,1.),(.05,1e-2,1.))
 HS6=((I,.1,1.),('cv',0,0),('box',.3,0),(.15,1e-2,1.),(.05,1e-2,1.))
 HS2=((I,.1,1.),('box',.3,0),('box',10,0),(.15,1e-2,1.),(.05,1e-2,1.))
@@ -113,8 +121,8 @@ class Window:
     def g(s,u): return s.w*s.p.g(s.lo+s.w*u)
 class Search:
     """The outer approximation on one window."""
-    def __init__(s,p,data,m,covers,pts,hs,share,won0,rep,dist,seq=0,sel='err'):
-        s.seq,s.sel,s.got=seq,sel,{h:[] for h in hs}
+    def __init__(s,p,data,m,covers,pts,hs,share,won0,rep,dist,seq=0,sel='err',kap=None,late=0,tr=0):
+        s.tr,s.rad=tr,{}; s.late,s.go=late,True; s.kap=kap; s.seq,s.sel,s.got=seq,sel,{h:[] for h in hs}
         s.p,s.data,s.m,s.pts,s.hs,s.share,s.rep,s.dist,s.n=p,data,m,pts,hs,share,rep,dist,p.n
         s.cuts=Cuts(p.n,m); s.Z,s.F,s.X,s.GR=[],[],[],[]; s.rel=set(); s.won=list(won0); s.spent=0; s.err={h:[] for h in hs}
         X,y,XG,D=data
@@ -162,8 +170,8 @@ class Search:
     def step(s):
         """Release bounds, or solve a batch of boxes chosen by the master."""
         n,m,rep,hs,seq=s.n,s.m,s.rep,s.hs,s.seq; J=np.arange(n); y=np.array(s.F); b=int(y.argmin()); U=np.array(s.X); Z=s.Z
-        if s.share:
-            C=[i for i in np.argsort(y,kind='stable') if Z[i].tobytes() not in s.rel and s.held(i) and (i==b or not((y<y[i])&(np.linalg.norm(U-U[i],axis=1)<s.dist*np.sqrt(n))).any())]
+        if s.share and not (s.late and s.go):
+            C=[i for i in np.argsort(y,kind='stable') if Z[i].tobytes() not in s.rel and (i==b or s.held(i)) and (i==b or not((y<y[i])&(np.linalg.norm(U-U[i],axis=1)<s.dist*np.sqrt(n))).any())]
             if C and (C[0]==b or s.spent<s.won[0]/sum(s.won)*s.p.c): s.release(C[0]); return
         A=np.array(Z); exc={z.tobytes() for z in A}; batch=[]; order=np.argsort(y,kind='stable')[:40]; best=s.p.best
         if s.sel=='err': hh=sorted(hs,key=lambda h:np.median(s.err[h][-20:]) if s.err[h] else 0)
@@ -171,7 +179,12 @@ class Search:
         Ts={}; s.cuts.Z,s.cuts.F=A,y
         probes=len(rep)
         for q in range(probes):
-            if seq: s.turn=getattr(s,'turn',-1)+1; h=hh[0] if s.turn%2==0 else hh[1+(s.turn//2)%(len(hh)-1)]
+            if s.kap:
+                cand=[g for g in hh if g[0]!='cv' or not g[1]]
+                rest=cand[1+getattr(s,'turn',0)%(len(cand)-1)] if s.kap[1] else cand[2+getattr(s,'turn',0)%(len(cand)-2)]
+                h=[cand[0],('cv',s.kap[0],0),('cv',s.kap[1],0) if s.kap[1] else cand[1],rest][q]
+                if q==3: s.turn=getattr(s,'turn',0)+1
+            elif seq: s.turn=getattr(s,'turn',-1)+1; h=hh[0] if s.turn%2==0 else hh[1+(s.turn//2)%(len(hh)-1)]
             else: h=hh[0] if q<max(1,probes-len(hs)+1) else hh[q-(probes-len(hs))]
             if h not in Ts:
                 T,W=s.cuts.tables(U[order],y[order],h); far=(A[:,None]!=A[order][None]).sum(2)
@@ -179,8 +192,28 @@ class Search:
                 Ts[h]=(T,W,np.where(far>0,(pred-y[:,None])/np.maximum(far,1),0).max(0).clip(0))
             T,W,c=Ts[h]; Zc=A[order]; vc=y[order]; c=c*rep[q]; R=T-c[:,None,None]
             for k in range(len(Zc)): R[k,J,Zc[k]]+=c[k]
-            pick,pv=None,np.inf
-            for z in [A[b],T[0].argmin(1),*A[order[1:3]]]:
+            pick,pv=None,np.inf; loc=s.tr and not (h[0]=='cv' and h[1])
+            if loc:
+                # exact for one cut: the best changes of at most rad variables of the best box
+                rad=max(1,int(round(s.rad.setdefault(h,float(n)))))
+                while pick is None:
+                    z=A[b].copy(); used=set()
+                    for _ in range(rad):
+                        base=vc+R[:,J,z].sum(1); V=(base[:,None,None]+R-R[:,J,z][:,:,None]).max(0); V[J,z]=np.inf
+                        if used: V[list(used)]=np.inf
+                        o=np.argsort(V,None)
+                        if pick is not None and V.flat[o[0]]>=base.max()-1e-12: break
+                        for i in o[:300]:
+                            j,k=divmod(int(i),m); w=z.copy(); w[j]=k
+                            if w.tobytes() not in exc:
+                                if V[j,k]<pv: pick,pv=w,V[j,k]
+                                break
+                        j,k=divmod(int(o[0]),m); z[j]=k; used.add(j)
+                    # every box within the radius is known: the radius grows
+                    if pick is None:
+                        if rad>=n: break
+                        rad=min(n,2*rad); s.rad[h]=float(rad)
+            for z in [] if loc else [A[b],T[0].argmin(1),*A[order[1:3]]]:
                 z=z.copy()
                 for _ in range(3*n):
                     base=vc+R[:,J,z].sum(1); V=(base[:,None,None]+R-R[:,J,z][:,:,None]).max(0); o=np.argsort(V,None)
@@ -196,16 +229,20 @@ class Search:
             if pick is None: continue
             pick=np.asarray(pick,int); k=int(np.argmax(vc+R[:,J,pick].sum(1))); st=(pick*s.cuts.G//m+W[k,J,pick]+.5)/s.cuts.G
             batch.append((pick,st,{g:(y[order]+Ts[g][0][:,J,pick].sum(1))[0] for g in Ts},h)); exc.add(pick.tobytes())
-        if seq:
+        if seq or s.kap:
             for h in hs:
                 if h not in Ts: Ts[h]=(s.cuts.tables(U[order[:1]],y[order[:1]],h)[0],)
             batch=[(z,st,{g:y[order[0]]+Ts[g][0][0,J,z].sum() for g in Ts},h) for z,st,_,h in batch]
+        if not batch: raise Stop
         for z,st,preds,h in batch:
-            v=s.box(z,st); s.got[h].append(v)
-            for g in preds: s.err[g].append(abs(preds[g]-v))
-        s.won[1]+=s.p.best<best-1e-9*abs(best)
-def run(p,seed,m=10,covers=2,pts=10,hs=HS,reserve=10,share=.5,won0=(1,4),rep=(0,0,.3,1),dist=.25,zoom=.2,pat=4,zcov=1,zshare=.4,zpat=3,seq=0,sel='err',verbose=0):
-    n=p.n; p.limit=p.budget-reserve*n; data=([],[],[],[]); kw=dict(m=m,pts=pts,hs=hs,share=share,won0=won0,rep=rep,dist=dist,seq=seq,sel=sel); nw=0; deep=False
+            inc=min(s.F); H=int((z!=s.Z[int(np.argmin(s.F))]).sum()); v=s.box(z,st)
+            if s.tr and h in s.rad: s.rad[h]=min(n,max(H,s.rad[h])*2) if v<inc-1e-6*abs(inc) else max(1.,min(H,s.rad[h])/2) if s.rad[h]>1 else (n if s.tr==2 else 1.)
+            TRACE and TRACE.append((h,round(float(preds[h]),2))); s.got.setdefault(h,[]).append(v)
+            for g in s.hs:
+                if g in preds: s.err[g].append(abs(preds[g]-v))
+        s.go=s.p.best<best-1e-6*abs(best); s.won[1]+=s.p.best<best-1e-9*abs(best)
+def run(p,seed,m=10,covers=2,pts=10,hs=HS,reserve=10,share=.5,won0=(1,4),rep=(0,0,.3,1),dist=.25,zoom=.2,pat=4,zcov=1,zshare=.4,zpat=3,seq=0,sel='err',kap=None,late=0,tr=0,verbose=0):
+    n=p.n; p.limit=p.budget-reserve*n; data=([],[],[],[]); kw=dict(m=m,pts=pts,hs=hs,share=share,won0=won0,rep=rep,dist=dist,seq=seq,sel=sel,kap=kap,late=late,tr=tr); nw=0; deep=False
     root=Search(Window(p,np.zeros(n),1.),data,covers=covers,**kw)
     def until_stall(s,k):
         q=0; start=p.best
