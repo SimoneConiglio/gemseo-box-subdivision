@@ -87,3 +87,16 @@ will be wide, and an inconclusive class B is a likely outcome.
   the corrected ones are given apart.
 - Runs over 1500 s are repeated once, then counted as not solved.
 - The code, the problems and the analysis are committed before the first run of section 3.
+
+## 7. Implementation, before the first run of section 3
+
+- Section 2: branch `feat/skill-share`, commit `c4a92ac`. The best model is the one with the
+  least median error over the last 20 boxes, as for the first probe of the master.
+- Problems: `unseen.py`; driver: `run_test2.py`; analysis: `analyse_test2.py`, tried on
+  synthetic rows only. Gradients agree with finite differences to 7e-5 or better, and the
+  optimal values are attained at the points where the optimum is placed. The two clusters
+  reach their published energies by local searches.
+- The functions of Gramacy and Lee and of Forrester are extended by their tangents outside
+  their interval, so that shifts and rotations keep the optimal value. A shift draws the place
+  of the optimum in the middle 80 % of the domain; no scale is drawn.
+- The problem of the series at 0 degree is that of class A 5 in 10 variables.
