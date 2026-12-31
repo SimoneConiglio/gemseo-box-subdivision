@@ -81,6 +81,9 @@ only suits an objective of the scale of the benchmark. It has to be set to the
 order of the variation of the objective over the design space.
 """
 
+FITTED = "fitted"
+"""The adaptive correction replacing the slopes of the cuts by fitted ones."""
+
 MASTER_ALGO_NAME: str = "BILEVEL_MASTER_OUTER_APPROXIMATION"
 """The default algorithm solving the master problem.
 
@@ -181,8 +184,9 @@ class BaseBoxSubdivisionSettings(ABC):
     designs, the most violated first, and ``"hamming"`` lowers the cut at
     $\alpha_k$ by a multiple of the number of binaries of $\alpha_k$ a design
     changes; see :mod:`gemseo_box_subdivision._secant_fix`. ``"fitted"`` replaces
-    the slopes by coefficients fitted to every box solved, and does not use the
-    convexity margin; see :mod:`gemseo_box_subdivision._fitted_coefficients`.
+    the slopes by those of models fitted to every value and gradient computed, and
+    runs descents between the boxes; it uses neither the convexity margin nor the
+    trust region, see :mod:`gemseo_box_subdivision._fitted_master`.
     """
 
     stall_before_shrink: int = 6
@@ -282,7 +286,7 @@ class BaseBoxSubdivisionSettings(ABC):
             )
             raise ValueError(msg)
 
-        if self.adaptive_correction not in {"selection", "hamming", "fitted"}:
+        if self.adaptive_correction not in {"selection", "hamming", FITTED}:
             msg = (
                 "The adaptive correction must be 'selection', 'hamming' or 'fitted'; "
                 f"got {self.adaptive_correction!r}."
@@ -445,6 +449,16 @@ class BaseBoxSubdivisionSettings(ABC):
             # which says nothing of the boxes left.
             "stop_crit_n_x": NO_TOLERANCE_WINDOW,
         }
+
+        if self.adaptive_correction == FITTED:
+            # The models need no sensitivity, and the memory of a sub-problem run
+            # in another process would be lost.
+            # HiGHS solves these programs several times faster than CBC.
+            settings.update({
+                "gradient_free": True,
+                "number_of_processes": 1,
+                "scipy": True,
+            })
 
         value = self.convexity_value
         if value is not None:
