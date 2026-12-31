@@ -180,7 +180,9 @@ class BaseBoxSubdivisionSettings(ABC):
     ``"selection"`` asks the equalities of the master on a selection of the
     designs, the most violated first, and ``"hamming"`` lowers the cut at
     $\alpha_k$ by a multiple of the number of binaries of $\alpha_k$ a design
-    changes; see :mod:`gemseo_box_subdivision._secant_fix`.
+    changes; see :mod:`gemseo_box_subdivision._secant_fix`. ``"fitted"`` replaces
+    the slopes by coefficients fitted to every box solved, and does not use the
+    convexity margin; see :mod:`gemseo_box_subdivision._fitted_coefficients`.
     """
 
     stall_before_shrink: int = 6
@@ -280,9 +282,9 @@ class BaseBoxSubdivisionSettings(ABC):
             )
             raise ValueError(msg)
 
-        if self.adaptive_correction not in {"selection", "hamming"}:
+        if self.adaptive_correction not in {"selection", "hamming", "fitted"}:
             msg = (
-                "The adaptive correction must be 'selection' or 'hamming'; "
+                "The adaptive correction must be 'selection', 'hamming' or 'fitted'; "
                 f"got {self.adaptive_correction!r}."
             )
             raise ValueError(msg)

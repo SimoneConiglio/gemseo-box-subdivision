@@ -51,6 +51,12 @@ design are corrected by $c_k = -t \alpha_k$ instead, $t$ being the least that
 satisfies every inequality: the cut is lowered by $t$ for each binary of
 $\alpha_k$ a design changes, at the designs not evaluated too.
 
+Within :func:`correction` with the mode ``"fitted"``, the slopes are not corrected
+but replaced by coefficients fitted to every box solved, see
+:mod:`gemseo_box_subdivision._fitted_coefficients`; the inequalities above are then
+not enforced and the margin is not used. The master fits the objective at the
+feasible and infeasible designs together, and each constraint violation apart.
+
 The bilateral adaptation of the master, which asks for the equalities, is left
 to the master. The correction applies within :func:`installed` only.
 """
@@ -69,12 +75,16 @@ from numpy import any as np_any
 from numpy import argmax
 from numpy import array
 from numpy import asarray
+from numpy import atleast_2d
+from numpy import inf
 from numpy import maximum
 from numpy import ndarray
 from numpy import vstack
 from numpy import zeros
 from numpy.linalg import lstsq as numpy_lstsq
 from scipy.optimize import nnls
+
+from gemseo_box_subdivision._fitted_coefficients import fit
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -85,6 +95,11 @@ _NAME = "_update_sensitivities_wt_secant_method"
 
 _original = getattr(OuterApproximationOptimizer, _NAME)
 """The method of the master."""
+
+_original_solve = OuterApproximationOptimizer._solve_milp
+"""The method solving the mixed-integer linear problem when :func:`installed` opens.
+
+Another patch may be in place then, which is wrapped and restored."""
 
 _TOLERANCE = 1e-9
 """The violation tolerated, relative to the largest right-hand side."""
@@ -261,6 +276,59 @@ def corrected_slopes(
     return corrected
 
 
+def fitted_slopes(
+    self: OuterApproximationOptimizer,
+    alpha_hist: Iterable[ndarray],
+    slopes_hist: Iterable[ndarray],
+    fopt_hist: Iterable[float | ndarray],
+    kappa: float,
+) -> list[ndarray]:
+    """Return the slopes replaced by coefficients fitted to every value.
+
+    Args:
+        self: The master, which holds the sizes of the catalogues.
+        alpha_hist: The designs.
+        slopes_hist: The slopes of the cuts, which only give their shape.
+        fopt_hist: The values at the designs, of one or several outputs.
+        kappa: The number of standard deviations subtracted from the coefficients.
+
+    Returns:
+        The slopes, the same for every cut.
+    """
+    designs = array([asarray(alpha).real.ravel() for alpha in alpha_hist])
+    values = array([asarray(value).real.ravel() for value in fopt_hist])
+    space = self.design_space
+    sizes = [
+        self.n_catalogues[name]
+        for name in space.variable_names
+        for _ in range(self.n_members[name])
+    ]
+    coefficients = atleast_2d([fit(designs, v, sizes, kappa) for v in values.T])
+    return [coefficients.reshape(asarray(slope).shape) for slope in slopes_hist]
+
+
+def _solve_milp(self: OuterApproximationOptimizer, *args: Any, **kwargs: Any) -> Any:
+    """Solve the master, lowering the cuts of each probe differently.
+
+    Args:
+        self: The master.
+        *args: The arguments of the master.
+        **kwargs: The keyword arguments of the master.
+
+    Returns:
+        What the master returns.
+    """
+    if _mode == FITTED:
+        # The fitted cuts estimate the objective and do not underestimate it, so
+        # that the solution of the master is not a bound on which to stop.
+        self.epsilon = inf
+
+    probe = getattr(self, "_probe", -1) + 1
+    self._probe = probe
+    self._kappa = KAPPAS[probe % len(KAPPAS)]
+    return _original_solve(self, *args, **kwargs)
+
+
 def _update_sensitivities_wt_secant_method(
     self: OuterApproximationOptimizer,
     alpha_hist: Iterable[ndarray],
@@ -280,6 +348,13 @@ def _update_sensitivities_wt_secant_method(
     Returns:
         The corrected slopes.
     """
+    if _mode == FITTED:
+        # The first call of a solve of the master is for the objective, the next
+        # ones for the violations, whose cuts are not lowered.
+        kappa = getattr(self, "_kappa", 0.0)
+        self._kappa = 0.0
+        return fitted_slopes(self, alpha_hist, slopes_hist, fopt_hist, kappa)
+
     if _mode == "hamming" and not self.use_bilateral_adaptation:
         return corrected_slopes(
             alpha_hist, slopes_hist, fopt_hist, min_dfk, mode="hamming"
@@ -298,8 +373,14 @@ _depth = 0
 MODES = ("selection", "hamming")
 """The corrections of the cuts missing a design by the margin."""
 
+FITTED = "fitted"
+"""The replacement of the slopes by coefficients fitted to every box solved."""
+
+KAPPAS: tuple[float, ...] = (0.0, 1.0, 2.0)
+"""The numbers of standard deviations subtracted by the probes, in turn."""
+
 _mode = "hamming"
-"""The correction applied, one of :data:`MODES`."""
+"""The correction applied, one of :data:`MODES` or :data:`FITTED`."""
 
 
 @contextmanager
@@ -307,7 +388,7 @@ def correction(mode: str) -> Iterator[None]:
     """Correct the cuts missing a design by the margin as ``mode`` says.
 
     Args:
-        mode: One of :data:`MODES`.
+        mode: One of :data:`MODES` or :data:`FITTED`.
 
     Yields:
         Nothing.
@@ -316,8 +397,8 @@ def correction(mode: str) -> Iterator[None]:
         ValueError: When the mode is unknown.
     """
     global _mode  # noqa: PLW0603
-    if mode not in MODES:
-        msg = f"The correction must be one of {list(MODES)}; got {mode!r}."
+    if mode not in {*MODES, FITTED}:
+        msg = f"The correction must be one of {[*MODES, FITTED]}; got {mode!r}."
         raise ValueError(msg)
 
     previous, _mode = _mode, mode
@@ -337,11 +418,13 @@ def installed() -> Iterator[None]:
     Yields:
         Nothing.
     """
-    global _depth  # noqa: PLW0603
+    global _depth, _original_solve  # noqa: PLW0603
     if not _depth:
+        _original_solve = OuterApproximationOptimizer._solve_milp
         setattr(
             OuterApproximationOptimizer, _NAME, _update_sensitivities_wt_secant_method
         )
+        OuterApproximationOptimizer._solve_milp = _solve_milp
     _depth += 1
     try:
         yield
@@ -349,3 +432,4 @@ def installed() -> Iterator[None]:
         _depth -= 1
         if not _depth:
             setattr(OuterApproximationOptimizer, _NAME, _original)
+            OuterApproximationOptimizer._solve_milp = _original_solve

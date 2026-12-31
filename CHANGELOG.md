@@ -30,6 +30,9 @@ and this project adheres to
 
 ### Added
 
+- `adaptive_correction="fitted"`: the slopes of the cuts of the outer approximation
+  are replaced by coefficients fitted to every box solved, for the objective and
+  the constraint violations. The convexity margin is not used.
 - `SurrogateBoxSubdivisionSettings`: the master minimizes a Gaussian process
   fitted to the values of the boxes over their interval indices. It needs neither
   a convexity margin nor a trust region, and uses no random number.
