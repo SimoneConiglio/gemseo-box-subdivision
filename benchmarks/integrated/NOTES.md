@@ -145,3 +145,26 @@ process, 75 % and 60.1 for the multistart, 30 % and 22.2 for dirmin_paired, 0 fo
 No method solves a run of 13 of the 23 functions. The missing run is the Gaussian process on
 function 12, instance 5, 10 variables: it exceeded the limit of 1500 s twice. The test was
 stopped once by the time limit of the machine and resumed from the file, nothing changed.
+
+## After the test: a defect, and the corrected figures (post hoc, not a verdict)
+
+40 of the 250 runs of the outer approximation, all those of functions 2, 10, 11 and 12, stopped
+after 20 to 71 calls: with values above about 1e7 the solver declared the master infeasible. The
+cuts are now scaled (branch `fix/scaled-master`); the scores on the development problems are the
+same. These 40 runs were redone (`test_rerun.jsonl.gz`); the 210 others are those of the test.
+
+SLSQP also stops after two calls where the first gradient is very large. Scaling the objective by
+its first gradient (`scaled_slsqp.py`) changes each method differently: it is reported for the
+multistart (`test_scaled_multistart.jsonl.gz`), the only one run on the whole test with it.
+
+| BBOB, 230 runs | Solved | Area | Outer approximation minus it: area | solved |
+| --- | --- | --- | --- | --- |
+| outer approximation, corrected | 29.6 % | 24.8 | | |
+| multistart, scaled SLSQP | 32.6 % | 26.0 | -1.2 [-8.9, +5.9] | -3.0 [-13.5, +6.5] |
+| dirmin_paired | 30.0 % | 25.8 | -1.0 [-3.5, +1.6] | -0.4 [-3.9, +3.5] |
+| Gaussian process (229 runs) | 29.7 % | 23.4 | +1.5 [-3.0, +7.9] | +0.0 [-5.2, +7.0] |
+| multistart, as tested | 26.5 % | 22.4 | +2.3 [-3.1, +10.4] | +3.0 [-4.3, +13.9] |
+| ipop_cmaes | 11.3 % | 3.6 | +21.2 [+9.7, +33.7] | +18.3 [+6.5, +32.2] |
+
+The outer approximation ties with every method but CMA-ES, and is still not dominant. The beams
+were not concerned by the defect.
