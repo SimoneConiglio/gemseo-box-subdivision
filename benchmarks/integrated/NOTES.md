@@ -117,3 +117,31 @@ trust region is the only part dropped. The retained variant has 56.2 % and 40.7.
 27.1), against 56.2 % and 40.7 for the script it reproduces, 59.4 % and 32.5 for the Gaussian
 process, 24.0 % and 16.6 for the multistart. The master is a mixed-integer linear program solved
 by HiGHS instead of the local search of the script. Raw runs: `package.jsonl.gz`.
+
+## Final test (`PROTOCOL.md`), 1249 of 1250 runs
+
+The outer approximation is **not dominant**. BBOB, 23 functions, 10 and 20 variables:
+
+| Method | Runs | Solved | Area | Mean calls | Area, five targets |
+| --- | --- | --- | --- | --- | --- |
+| outer approximation | 230 | 25.2 % | 21.4 | 1964 | 32.0 |
+| Gaussian process | 229 | 29.7 % | 23.4 | 1916 | 35.8 |
+| multistart | 230 | 26.5 % | 22.4 | 1939 | 34.7 |
+| dirmin_paired | 230 | 30.0 % | 25.8 | 1856 | 43.9 |
+| ipop_cmaes | 230 | 11.3 % | 3.6 | 2411 | 16.6 |
+
+Outer approximation minus the other method, 95 % interval over the functions:
+
+| Method | Area | Solved |
+| --- | --- | --- |
+| Gaussian process | -1.8 [-4.6, +0.5] | -4.3 [-9.1, -0.4] |
+| multistart | -1.0 [-3.6, +1.5] | -1.3 [-4.8, +2.6] |
+| dirmin_paired | -4.3 [-11.5, +0.6] | -4.8 [-13.9, +1.7] |
+| ipop_cmaes | +17.9 [+7.1, +29.2] | +13.9 [+3.9, +25.7] |
+
+Unseen beams, 20 runs: solved 60 % and area 40.8, against 75 % and 50.7 for the Gaussian
+process, 75 % and 60.1 for the multistart, 30 % and 22.2 for dirmin_paired, 0 for ipop_cmaes.
+
+No method solves a run of 13 of the 23 functions. The missing run is the Gaussian process on
+function 12, instance 5, 10 variables: it exceeded the limit of 1500 s twice. The test was
+stopped once by the time limit of the machine and resumed from the file, nothing changed.
