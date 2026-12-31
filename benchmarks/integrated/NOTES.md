@@ -110,3 +110,10 @@ retained if it meets the rule against the reference.
 Result of the amendment: 46.9 % solved and an area of 35.8 without the trust region and the
 local splines, against 55.2 % and 39.6. The rule rejects it: the local splines are kept, and the
 trust region is the only part dropped. The retained variant has 56.2 % and 40.7.
+
+## Package version, seeds 7001 to 7003
+
+`adaptive_correction="fitted"` of the package: 56.2 % solved, area 38.8 (analytic 42.7, beams
+27.1), against 56.2 % and 40.7 for the script it reproduces, 59.4 % and 32.5 for the Gaussian
+process, 24.0 % and 16.6 for the multistart. The master is a mixed-integer linear program solved
+by HiGHS instead of the local search of the script. Raw runs: `package.jsonl.gz`.

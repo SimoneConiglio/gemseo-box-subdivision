@@ -43,3 +43,14 @@ The outer approximation is said better than another method on a criterion if the
 interval of the difference, by a bootstrap over the functions (not over the runs), excludes 0.
 It dominates only if this holds for criteria 1 and 2 against every other method.
 Every result is reported, by group of COCO functions too, whatever the outcome.
+
+## 5. Amendments, before any run on the problems of section 2
+
+- The simplification of section 1 drops the trust region only (`NOTES.md`).
+- The outer approximation tested is the one of the package, not the script of the study:
+  branch `feat/fitted-coefficients`, commit `321ea27`, `adaptive_correction="fitted"`, 4 probes,
+  6 iterations per sub-problem, 10 intervals per variable. On the development problems it solves
+  56.2 % of the runs with an area of 38.8, against 56.2 % and 40.7 for the script.
+- The driver is `run_test.py` and the analysis `analyse_test.py`, committed with this amendment.
+- Differences are paired by run, and the bootstrap draws the functions, the two dimensions of a
+  function together. The beams are given apart, without an interval: they are four.
