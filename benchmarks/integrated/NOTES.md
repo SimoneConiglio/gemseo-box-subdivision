@@ -106,3 +106,7 @@ and two runs of 96, which is 2.1 points where the rule allows 2. They are the on
 cuts are not parallel, and so the only one that needs one constraint per box in the master. The
 variant without them and without the trust region is therefore run too, on the same seeds, and
 retained if it meets the rule against the reference.
+
+Result of the amendment: 46.9 % solved and an area of 35.8 without the trust region and the
+local splines, against 55.2 % and 39.6. The rule rejects it: the local splines are kept, and the
+trust region is the only part dropped. The retained variant has 56.2 % and 40.7.
