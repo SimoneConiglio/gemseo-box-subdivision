@@ -39,7 +39,9 @@ run does not stop on the bound of the master.
 Where an iteration improves no box, descents without the bounds of a box are run,
 see :mod:`gemseo_box_subdivision._box_memory`: from the best solution, then from
 those a bound of their box stops, far from any better one, while they take a share
-of the calls equal to their share of the improvements.
+of the calls. This share falls from 1 to 0 as the rank correlation of the values
+predicted and found in the last boxes goes from 0 to 1: the calls go to the boxes as
+far as the models predict them.
 """
 
 from __future__ import annotations
@@ -68,6 +70,7 @@ from numpy import median
 from numpy import minimum
 from numpy import ndarray
 from numpy import ones
+from numpy import ptp
 from numpy import sqrt
 from numpy import vstack
 from numpy import zeros
@@ -75,6 +78,7 @@ from numpy.linalg import norm
 from scipy.interpolate import BSpline
 from scipy.linalg import cho_factor
 from scipy.linalg import cho_solve
+from scipy.stats import spearmanr
 
 from gemseo_box_subdivision._fitted_coefficients import fit
 from gemseo_box_subdivision._surrogate_master import _ARGUMENTS
@@ -114,6 +118,9 @@ _N_LOCAL_FITS = 3
 
 _N_ERRORS = 20
 """The number of last boxes on which the models are compared."""
+
+_N_FIRST_BOXES = 10
+"""The number of boxes predicted from which the models are judged."""
 
 _DISTANCE = 0.25
 """The distance under which a descent is not run near a better solution, relative to
@@ -284,8 +291,7 @@ class FittedMaster:
         self.__chosen: dict[bytes, ndarray] = {}
         self.__excluded: dict[bytes, ndarray] = {}
         self.__descended: set[bytes] = set()
-        # The improvements by the descents and by the boxes, one each to begin with.
-        self.__gains = [1, 1]
+        self.__found: list[tuple[dict[Any, float], float]] = []
         self.__descent_calls = 0
         self.__best = None
         self.__improved = True
@@ -326,6 +332,7 @@ class FittedMaster:
         for key, predictions in self.__pending:
             if key in memory.boxes:
                 value = memory.boxes[key].value
+                self.__found.append((predictions, value))
                 for model, prediction in predictions.items():
                     self.__errors[model].append(abs(prediction - value))
         self.__pending = []
@@ -334,7 +341,6 @@ class FittedMaster:
         best = self.__sort()[0]
         if self.__best is not None:
             self.__improved = _is_better(best, self.__best, 1e-6)
-            self.__gains[1] += _is_better(best, self.__best, 1e-9)
         while not self.__improved and (box := self.__choose_descent()) is not None:
             self.__descend(master, arguments, box)
 
@@ -360,7 +366,7 @@ class FittedMaster:
                 self.__is_held(box)
                 and norm(positions[:i] - box.position, axis=1).min() >= distance
             ):
-                share = self.__gains[0] / sum(self.__gains)
+                share = 1 - self.__measure_skill()
                 return box if self.__descent_calls < share * memory.n_calls else None
 
         return None
@@ -390,14 +396,12 @@ class FittedMaster:
             box: The box to start from.
         """
         memory = self.__memory
-        best = self.__sort()[0]
         self.__descended.add(box.intervals.tobytes())
         n_calls = memory.n_calls
         try:
             result = self.__adapter.descend(box)
         finally:
             self.__descent_calls += memory.n_calls - n_calls
-        self.__gains[0] += _is_better(result, best, 1e-9)
         key = result.intervals.tobytes()
         self.__descended.add(key)
         if memory.boxes[key] is not result:
@@ -518,15 +522,36 @@ class FittedMaster:
             :, None
         ] * centres, cuts.offsets - n * correction
 
-    def __choose_cuts(self) -> tuple[_Cuts, float]:
-        """Return the cuts of the next probe and their correction factor."""
+    def __sort_models(self) -> list[Any]:
+        """Return the models, the one with the least error on the last boxes first."""
         errors = self.__errors
-        models = sorted(
+        return sorted(
             MODELS,
             key=lambda model: (
                 median(errors[model][-_N_ERRORS:]) if errors[model] else 0
             ),
         )
+
+    def __measure_skill(self) -> float:
+        """Return how well the best model ranks the last boxes, between 0 and 1.
+
+        It is the rank correlation of the values predicted and found, clipped at 0.
+        """
+        found = self.__found[-_N_ERRORS:]
+        if len(found) < _N_FIRST_BOXES:
+            return 1.0
+
+        best = self.__sort_models()[0]
+        predicted = array([predictions[best] for predictions, _ in found])
+        values = array([value for _, value in found])
+        if ptp(predicted) == 0 or ptp(values) == 0:
+            return 0.0
+
+        return max(0.0, float(spearmanr(predicted, values).statistic))
+
+    def __choose_cuts(self) -> tuple[_Cuts, float]:
+        """Return the cuts of the next probe and their correction factor."""
+        models = self.__sort_models()
         role = self.__probe % len(_HAMMING_FACTORS)
         self.__probe += 1
         factor = _HAMMING_FACTORS[role]

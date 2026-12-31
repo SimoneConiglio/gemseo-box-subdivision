@@ -16,6 +16,8 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 from gemseo.algos.design_space import DesignSpace
 from gemseo.disciplines.analytic import AnalyticDiscipline
@@ -36,6 +38,8 @@ from numpy.testing import assert_allclose
 from gemseo_box_subdivision import BoxSubdivisionScenario
 from gemseo_box_subdivision import BoxSubdivisionSettings
 from gemseo_box_subdivision._box_memory import BoxMemory
+from gemseo_box_subdivision._fitted_master import MODELS
+from gemseo_box_subdivision._fitted_master import FittedMaster
 from gemseo_box_subdivision._fitted_master import Splines
 from gemseo_box_subdivision._fitted_master import _scale
 from gemseo_box_subdivision.subdivisions.box import BoxSubdivision
@@ -259,3 +263,19 @@ def test_scale() -> None:
         (values - values.min()) / (values.max() - values.min()),
         atol=1e-9,
     )
+
+
+@pytest.mark.parametrize(
+    ("sign", "n_boxes", "expected"), [(1, 12, 1.0), (-1, 12, 0.0), (-1, 9, 1.0)]
+)
+def test_skill(sign, n_boxes, expected) -> None:  # noqa: ANN001
+    """The skill is the rank correlation, clipped, and 1 with too few boxes."""
+    master = FittedMaster(SimpleNamespace(memory=_scenario_memory()), 1)
+    master._FittedMaster__found = [
+        (dict.fromkeys(MODELS, sign * float(i)), float(i) ** 3) for i in range(n_boxes)
+    ]
+    assert_allclose(master._FittedMaster__measure_skill(), expected)
+
+
+def _scenario_memory() -> BoxMemory:
+    return _memory(_scenario())
