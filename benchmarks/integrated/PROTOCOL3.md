@@ -266,3 +266,13 @@ amendment of 15:50:
   solved is given apart. The runs before the fix are in `test3_before_fix.jsonl.gz`.
 - It was known, when fixing, which runs did not end (`sextic` 4, `sines_skewed` 1, coupled sums 6), not
   what any method scored.
+
+2027-01-01, 20:00 CET, 5487 of 5500 rows of the main methods written, no score read:
+
+- **One crash, a second defect, not fixed during the test.** `oriented-full` on `damped_coupled_5`,
+  10 variables, seed 9508 (class C, no verdict). `Search.plan` changes the grid of the splines, then
+  returns early when the planes stay at the same places, without computing again which points of the grid
+  are in which interval (`Cuts.cell`). The two no longer have the same size. The run is counted as not
+  solved. The same mismatch may also, without a crash, give wrong starting points in other runs of
+  the method, also in classes A and B: how many is not known. Unlike the loop, a fix could change runs which
+  end, so it is tried after the verdict and given apart, as section 7 says.
