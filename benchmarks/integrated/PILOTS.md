@@ -118,3 +118,41 @@ CLASS B, 100 runs: area, solved, calls | fitted minus pilot: area, solved
   cmawm          50   36.5   48.0   1586 |   +8.4 [+0.3, +23.6]   +16.0 [+0.0, +44.0]
   nomad          50   35.3   48.0   1618 |   +9.6 [+1.6, +21.5]   +16.0 [+0.0, +38.0]
 ```
+
+## Outcome of Casmopolitan, in 9 or 10 variables
+
+80 runs; 74 in the separate sessions, the last six of seed 9405 on another machine with the same
+code, libraries and time limit. `fourier_coupled`, seed 9405, gave no result: it failed twice with
+`NotPSDError` (a covariance matrix no longer positive definite, in Casmopolitan), then was stopped by
+the limit of 6900 s. It is counted as unsolved with an area of 0. Left out, class A is 23.9 and
+41.4 %, and the differences are +48.6 [+26.0, +67.5] and +47.5 [+4.2, +93.3].
+
+- Class A: `fitted` is better for the area and for the runs solved.
+- Class B: no difference is shown.
+
+```text
+CLASS A, 60 runs: area, solved, calls | fitted minus pilot: area, solved
+  fitted         30   73.5   90.0    662 |   +0.0 [+0.0, +0.0]    +0.0 [+0.0, +0.0]
+  casmopolitan   30   23.1   40.0   1923 |  +50.4 [+29.9, +67.5]   +50.0 [+6.7, +93.3]
+CLASS B, 100 runs: area, solved, calls | fitted minus pilot: area, solved
+  fitted         50   44.9   64.0   1376 |   +0.0 [+0.0, +0.0]    +0.0 [+0.0, +0.0]
+  casmopolitan   50   37.9   52.0   1554 |   +7.1 [-3.5, +23.1]   +12.0 [+0.0, +28.0]
+```
+
+## By family of problems: exploratory, drawn after the results
+
+Runs solved (%). "Best other" is the best of the other pilots in each row; those of SMT and
+Casmopolitan were run in 9 or 10 variables only.
+
+| family | variables | fitted | best other | uniform |
+|---|---|---|---|---|
+| separable (class A, 1 to 5) | 10 | 100 | smtgower 52 | 16 |
+| | 20 | 100 | gpseq 32 | 0 |
+| 10 % of coupling (class A, 6) | 10 | 40 | smtgower 60 | 0 |
+| | 20 | 0 | 0 | 0 |
+| rotated (class B, 1 to 4) | 10 | 20 | rbfopt, smtint 25 | 0 |
+| | 20 | 10 | gpseq 25 | 0 |
+| peaks, clusters, beams | 9-10 | 93 | smtint 90 | 83 |
+| | 18-20 | 60 | uniform 73 | 73 |
+
+These families were not planned. They are a hypothesis for a test on new problems, not a result.
