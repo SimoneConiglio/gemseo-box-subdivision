@@ -136,30 +136,81 @@ def classic(boxes: Boxes, seed: int, attempt: int) -> None:  # noqa: ARG001
         k += 1
 
 
+class Centred(frame.Search):
+    """The fitted cuts, every sub-problem starting from the centre of its box."""
+
+    def box(self, z: np.ndarray, start: np.ndarray | None = None) -> float:  # noqa: ARG002
+        """Solve a box from its centre."""
+        return super().box(z)
+
+
+class Started(frame.Search):
+    """Sub-problems starting where the global spline is the lowest in the box.
+
+    The boxes of the initial cover start from their centre, as for the fitted cuts.
+    """
+
+    guided = False
+
+    def box(self, z: np.ndarray, start: np.ndarray | None = None) -> float:
+        """Solve a box from the best predicted position."""
+        if start is None and self.guided:
+            cuts, rows = self.cuts, np.arange(self.n)
+            cuts.phi = frame.Phi()
+            values = cuts.fit(None, *SMOOTHERS[0]) @ cuts.BT.T
+            k = values.reshape(self.n, self.m, -1)[rows, z].argmin(1)
+            start = (z * (cuts.G // self.m) + k + 0.5) / cuts.G
+        return super().box(z, start)
+
+
+VARIANTS = {
+    # One value per box, as the other pilots: the model of the boxes alone.
+    "fitted-boxes": {"hs": (("cv", 0, 0),)},
+    # Every value computed, no gradient in the models.
+    "fitted-values": {
+        "hs": tuple(h if h[0] == "cv" else (*h[:2], 0.0) for h in SMOOTHERS)
+    },
+    "fitted-m5": {"m": 5},
+    "fitted-m7": {"m": 7},
+    "fitted-m14": {"m": 14},
+    "fitted-m20": {"m": 20},
+}
+"""The variants of ``PROTOCOL4.md`` which change a setting only."""
+
+CLASSES = {
+    "fitted-centre": Centred,
+    "gpseq-start": Started,
+    "uniform-start": Started,
+}
+"""The variants of ``PROTOCOL4.md`` which change the start of the sub-problems."""
+
+
 def run(pilot: str, problem: frame.Problem, seed: int) -> dict:
     """Spend the budget and return the number of boxes and of descents."""
     n = problem.n
-    search = frame.Search(
+    settings = {"m": 10, "hs": SMOOTHERS} | VARIANTS.get(pilot, {})
+    search = CLASSES.get(pilot, frame.Search)(
         frame.Window(problem, np.zeros(n), 1.0),
         ([], [], [], []),
-        m=10,
         covers=1,
         pts=6,
-        hs=SMOOTHERS,
         share=0.5,
         won0=(1, 1),
         rep=(0, 0, 0.3, 1),
         dist=0.25,
         kap=(1, 2),
         late=1,
+        **settings,
     )
     solvers = ms.SOLVERS | {"near": near, "classic": classic}
     restarts = 0
     try:
         search.design(np.random.default_rng(seed).uniform(size=n))
-        if pilot == "fitted":
+        if pilot.startswith("fitted"):
             while True:
                 search.step()
+        search.guided = True
+        pilot = pilot.removesuffix("-start")
         boxes = Boxes(search, seed)
         while True:
             solved = len(boxes.values)

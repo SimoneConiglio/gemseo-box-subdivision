@@ -67,7 +67,7 @@ def run_one(method: str, name: str, n: int, seed: int) -> None:
     history, cost = [], [0]
 
     def objective(x):  # noqa: ANN001, ANN202
-        if method == "oa" and cost[0] >= BUDGET:
+        if method.startswith("oa") and cost[0] >= BUDGET:
             raise Over
         cost[0] += 1
         value = float(problem.objective(x))
@@ -76,15 +76,15 @@ def run_one(method: str, name: str, n: int, seed: int) -> None:
         return value
 
     def gradient(x):  # noqa: ANN001, ANN202
-        if method == "oa" and cost[0] >= BUDGET:
+        if method.startswith("oa") and cost[0] >= BUDGET:
             raise Over
         cost[0] += 1
         return problem.gradient(x)
 
     counted = dataclasses.replace(problem, objective=objective, gradient=gradient)
     PROBLEMS[name] = counted
-    if method == "oa":
-        run_oa(counted, n, seed)
+    if method.startswith("oa"):
+        run_oa(counted, n, seed, int(method.removeprefix("oa") or 6))
     elif method == "gp":
         from benchmarks.release import algorithm  # noqa: PLC0415
 
@@ -98,8 +98,8 @@ def run_one(method: str, name: str, n: int, seed: int) -> None:
     print("R " + json.dumps(row))
 
 
-def run_oa(problem, n: int, seed: int) -> None:  # noqa: ANN001
-    """Run the outer approximation of the package."""
+def run_oa(problem, n: int, seed: int, iterations: int = 6) -> None:  # noqa: ANN001
+    """Run the outer approximation of the package, ``oa<iterations>``."""
     from benchmarks.baselines import BudgetedCounter  # noqa: PLC0415
     from benchmarks.baselines import Objective  # noqa: PLC0415
     from benchmarks.baselines import _design_space  # noqa: PLC0415
@@ -116,7 +116,7 @@ def run_oa(problem, n: int, seed: int) -> None:  # noqa: ANN001
         settings=BoxSubdivisionSettings(
             adaptive_correction="fitted",
             n_parallel_points=4,
-            sub_problem_max_iter=6,
+            sub_problem_max_iter=iterations,
             max_iter=10000,
             stall_before_stop=10**6,
         ),
