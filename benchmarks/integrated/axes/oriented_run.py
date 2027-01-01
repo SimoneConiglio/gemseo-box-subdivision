@@ -75,7 +75,7 @@ def one(variant, name, n, seed):
             p.turn(W)
     spent = p.c
     rule = planes.split("+")
-    s = o.run(pilot, p, seed, o.even(n, 10 if rule[0] == "wells" else int(rule[0])), adapt=rule[0] == "wells", shape="shape" in rule, probe="probe" in rule, gibbs="gibbs" in rule, ends=ends)
+    s = o.run(pilot, p, seed, o.even(n, 10 if rule[0] == "wells" else int(rule[0])), adapt=rule[0] == "wells", shape="shape" in rule, probe="probe" in rule, gibbs="gibbs" in rule, finish="finish" in rule, ends=ends)
     f = None if name.startswith("beam") else u.build(name, n)
     true = float(np.abs(p.W @ f.rotation.T).max(1).min()) if hasattr(f, "rotation") else None
     solves = np.array([x[1] for x in s.log] or [0.0])

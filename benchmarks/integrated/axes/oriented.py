@@ -356,7 +356,8 @@ class Cuts:
 class Search:
     """The outer approximation, or another pilot, on the regions of the domain."""
 
-    def __init__(s, p, edges, pts=6, seed=0, limit=3.0, adapt=False, shape=False, gibbs=False):
+    def __init__(s, p, edges, pts=6, seed=0, limit=3.0, adapt=False, shape=False, gibbs=False, finish=False):
+        s.finish = finish
         s.gibbs, s.adapt, s.shape, s.planned, s.plans = gibbs, adapt, shape, 0, []
         s.p, s.n, s.pts, s.limit = p, p.n, pts, limit
         s.rng = np.random.default_rng([seed, 1])
@@ -528,12 +529,17 @@ class Search:
         """Run the descent due, if any."""
         y, U = np.array(s.F), np.array(s.X)
         best = int(y.argmin())
+        promising = np.zeros(len(y), bool)
+        if s.finish and s.planned and (s.cuts.skill >= 0.5).any():
+            # regions left after a few points, where the profiles expect better than the best point
+            T = s.cuts.tables(U[[best]], (INF, 0.1, 1.0))[0][0]
+            promising = T[np.arange(s.n), np.array(s.Z)].sum(1) < -1e-6 * abs(y[best])
         for i in np.argsort(y, kind="stable"):
             if s.Z[i].tobytes() in s.rel:
                 continue
             if i != best:
                 near = (y < y[i]) & (np.linalg.norm((U - U[i]) * s.metric, axis=1) < FAR * np.sqrt(s.n))
-                if not s.held(i) or near.any():
+                if not promising[i] and (not s.held(i) or near.any()):
                     continue
                 if s.spent >= s.won[0] / sum(s.won) * s.p.c:
                     return False
@@ -783,7 +789,11 @@ class Search:
             batch.append((pick, start, h))
             exc.add(pick.tobytes())
         if not batch:
-            raise Stop
+            if not s.finish:
+                raise Stop
+            z = s.unsolved()
+            s.box(z)
+            return
         for h in SMOOTHERS:
             if h not in Ts:
                 Ts[h] = c.tables(U[order[:1]], h)

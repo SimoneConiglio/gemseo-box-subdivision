@@ -40,3 +40,13 @@ A variant is `pilot:directions:planes`.
 
 The variant `fitted:seq:wells+shape+probe+gibbs` runs on every problem; the others, which remove one
 part each, on the rotated functions. A run ends when its problem is solved, for the optima known.
+
+## A second version, written after 200 runs of the first
+
+- In `fourier`, 10 variables, seed 9402, the region of the optimum was chosen, left after its six
+  points at 0.042 of the optimum, and never taken again: only regions held by their planes, and far
+  from better points, were. Planes at the barriers make a region a well, so that distance no longer
+  tells. `finish`: a region is descended in too if the profiles expect better there than the best
+  point. The budget is also spent when no new region is proposed: three runs had stopped early.
+- `coordinate` (rival): the search one variable at a time of `PROTOCOL2.md`, along the directions.
+- The runs of the first version stay as they are, in `runs/step4.jsonl`.
