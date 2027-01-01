@@ -1,0 +1,12 @@
+shubert          20 distinct 40/40 calls/descent    38 | coupling axes 0.000 found 0.000 worst |cos| 1.000000
+cosine           20 distinct 40/40 calls/descent    44 | coupling axes 0.000 found 0.000 worst |cos| 1.000000
+gramacy          20 distinct 40/40 calls/descent    50 | coupling axes 0.000 found 0.000 worst |cos| 1.000000
+forrester        20 distinct 38/40 calls/descent    82 | coupling axes 0.000 found 0.000 worst |cos| 1.000000
+fourier          20 distinct 40/40 calls/descent    56 | coupling axes 0.000 found 0.000 worst |cos| 1.000000
+fourier_coupled  20 distinct 40/40 calls/descent    51 | coupling axes 0.000 found 0.000 worst |cos| 0.999992
+shubert_rotated  20 distinct 40/40 calls/descent    49 | coupling axes 0.874 found 0.000 worst |cos| 1.000000
+cosine_rotated   20 distinct 40/40 calls/descent    46 | coupling axes 0.885 found 0.000 worst |cos| 1.000000
+gramacy_rotated  20 distinct 40/40 calls/descent    63 | coupling axes 0.875 found 0.000 worst |cos| 0.930879
+fourier_rotated  20 distinct 40/40 calls/descent    66 | coupling axes 0.903 found 0.000 worst |cos| 1.000000
+peaks            20 distinct 21/40 calls/descent    83 | coupling axes 0.891 found 0.853 worst |cos| nan
+cluster          18 distinct 40/40 calls/descent   318 | coupling axes 0.565 found 0.717 worst |cos| nan
