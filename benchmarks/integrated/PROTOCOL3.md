@@ -221,3 +221,20 @@ times of `coating` and `array` are not known.
 - Checks of section 4 passed by every problem: gradients within 1e-8 of finite differences, optima
   attained and nothing lower found. The energies of `morse`, -9.044930 and -19.327420, are those of Doye
   and Wales (arXiv:cond-mat/9709201, structures 5A and 8B), and are reached by local searches.
+
+2027-01-01, outcome of section 3, before any run of the test:
+
+| 150 used runs, area / solved | as it is | with the change | difference |
+| --- | --- | --- | --- |
+| rotated sums | 80.8 / 100 | 78.6 / 95 | -2.2 |
+| sums along the axes | 90.8 / 100 | 90.8 / 100 | 0.0 |
+| beams, peaks, clusters | 48.5 / 68 | 49.4 / 68 | +1.0 |
+
+The rule asks for no loss above 1 point and a gain of 2: **the change is rejected** and the method is
+tested as it is (`oriented-full` in `run_test3.py`; its rivals of H2 are `profile-full` and
+`coordinate-*-full`). The loss comes from two runs on rotated sums stopped wrongly: one Hessian does
+not always tell the directions apart. Decision: `trial3.py`; runs: `trial3.jsonl.gz`.
+
+The analysis is `analyse_test3.py`, tried on invented rows. The methods were started once on an instance
+which is not in the test (number 11), to see that they run; no score was read.
+`reference3.py` makes the long multistarts after the runs. `cma` is version 4.6.0.
