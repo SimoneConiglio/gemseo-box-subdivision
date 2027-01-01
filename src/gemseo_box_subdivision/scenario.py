@@ -176,7 +176,8 @@ class BoxSubdivisionScenario(MDOScenario):
             settings: The settings of the run, which select the master:
                 :class:`.SurrogateBoxSubdivisionSettings` for the surrogate of the
                 values of the boxes, :class:`.BoxSubdivisionSettings` for the
-                outer approximation with a given convexity, or
+                outer approximation with a given convexity, or with the fitted
+                cuts where ``adaptive_correction`` is ``"fitted"``, or
                 :class:`.SweptBoxSubdivisionSettings` for the outer approximation
                 with a swept convexity. If ``None``, use the defaults of
                 :class:`.SurrogateBoxSubdivisionSettings`, or those of

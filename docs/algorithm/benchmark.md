@@ -11,7 +11,10 @@
 
 This chapter reports the numerical experiments. The [comparison of the
 masters](#comparison-of-the-masters) comes first and supports the default of the
-package, the surrogate of the values of the boxes. The [results of the outer
+package, the surrogate of the values of the boxes. The [fitted
+cuts](#fitted-cuts), added later, are not part of it: a comparison on new
+problems is in preparation, and only the trends of the preliminary ones are
+given. The [results of the classic outer
 approximation](#results-of-the-outer-approximation) follow: they are obtained
 with version 1.0.0, whose adaptive repair corrects the cuts passing above a
 visited box (`adaptive_correction`) and whose trust region shrinks after six
@@ -65,11 +68,11 @@ region and than a random box of the whole subdivision, and median time of a run
 in seconds, on shared machines. Wilcoxon signed-rank tests with the Holm
 correction, at 5%.*
 
-The surrogate is the only master better than a random box of the trust region on
-most functions without being worse on any, in both dimensions. RBFOpt, with its
-default settings, is the closest. The outer approximation is better than this
-random choice on no function, although it is better than a random box of the whole
-subdivision on most.
+Among the masters of this comparison, the surrogate is the only one better than
+a random box of the trust region on most functions without being worse on any,
+in both dimensions. RBFOpt, with its default settings, is the closest. The outer
+approximation is better than this random choice on no function, although it is
+better than a random box of the whole subdivision on most.
 
 | master | rank, $n = 10$ | optima, $n = 10$ | early, $n = 10$ | trust region, $n = 10$ | Hamming, $n = 10$ | rank, $n = 20$ | optima, $n = 20$ | early, $n = 20$ | trust region, $n = 20$ | Hamming, $n = 20$ |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -85,8 +88,9 @@ comparison with the outer approximation with the Hamming correction, the default
 `adaptive_correction`.*
 
 The two other corrections, of which only the selective one is available in the
-package (`adaptive_correction="selection"`), select better boxes than the default
-one, but neither is better than the random choice on any function.
+package (`adaptive_correction="selection"`), select better boxes than the
+default one, but neither is better than the random choice on any function. The
+fitted cuts are not a correction of these cuts and are not in this table.
 
 ### Number of intervals
 
@@ -157,10 +161,44 @@ With a single run per setting, no advantage of a master can be claimed.
   takes about twice as long. The quality of the selection was not assessed in this
   dimension.
 
+## Fitted cuts
+
+The outer approximation with [fitted cuts](methodology.md#fitted-cuts) was
+developed after the comparison above. It was compared, with $2500$ evaluations
+in about ten and twenty variables, with the other masters of this page and with
+methods without boxes. These comparisons are preliminary: their figures are not
+reported here, and a comparison on new problems is in preparation.
+
+<!-- RESULTS 2.0.0 - to be completed: protocol, problems and table of the new
+comparison. -->
+
+Their trends are the following:
+
+- **Separable objectives.** On sums of functions of one variable with many
+  minima, the fitted cuts reach the optimum in more runs, and with fewer
+  evaluations, than the surrogate, the other masters and the general methods
+  compared: a Gaussian process, a multistart, DIRMIN and IPOP-CMA-ES. A search
+  one variable at a time, which uses the same structure, does as well.
+- **Coupled variables.** The advantage decreases as soon as the variables are
+  coupled, and disappears when the coupling is strong, for instance when the
+  variables of the same functions are rotated. No difference is then shown
+  between the masters, including a random choice of the boxes.
+- **Beams.** On the design of vibrating beams in twenty variables, where the
+  amplitude at a given frequency is minimized, a multistart of the local solver
+  did better. The models of the cuts predicted the values of the boxes poorly on
+  the runs examined.
+
+<!-- RESULTS 2.0.0 - to be completed: trends above, to be confirmed or
+corrected. -->
+
+The settings of the fitted cuts were selected on development problems, a part of
+which are separable, which favours this form of cut. No method was the best on
+all the problems.
+
 ## Results of the outer approximation
 
-In this section, the method is the box subdivision with the outer approximation as
-the master.
+In this section, the method is the box subdivision with the classic outer
+approximation as the master, without the fitted cuts.
 
 The method is assessed on ten analytic functions with a known global minimum
 and an analytic gradient. Four of them, the Rastrigin, Ackley, Styblinski-Tang

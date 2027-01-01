@@ -45,13 +45,57 @@ subdivision it built.
 
 The settings given to the scenario select its master:
 
-| settings | master | to be chosen |
-|----------|--------|--------------|
-| `SurrogateBoxSubdivisionSettings` | surrogate of the values of the boxes, the default | nothing |
-| `SweptBoxSubdivisionSettings` | outer approximation, swept convexity | nothing |
-| `BoxSubdivisionSettings` | outer approximation, or another GEMSEO algorithm | the convexity margin |
+| master | to be chosen | settings |
+|---|---|---|
+| [surrogate](#surrogate) of the values of the boxes, the default | nothing | `SurrogateBoxSubdivisionSettings()` |
+| outer approximation with [fitted cuts](#fitted-cuts) | nothing | `BoxSubdivisionSettings(adaptive_correction="fitted")` |
+| classic outer approximation, [swept convexity](#swept-convexity) | nothing | `SweptBoxSubdivisionSettings()` |
+| classic outer approximation, [given margin](#main-settings-of-the-outer-approximation), or another GEMSEO algorithm | the convexity margin | `BoxSubdivisionSettings(convexity_margin=...)` |
 
-*Selection of the master.*
+*Selection of the master. The number of intervals per variable is to be chosen
+with all of them.*
+
+### Choice of the master
+
+The masters use different information and support different problems:
+
+| | surrogate | fitted cuts | classic outer approximation |
+|---|---|---|---|
+| learns from | the value of each box | every value and gradient computed in the boxes | the value and the post-optimal sensitivity of each box |
+| descents between the boxes | no | yes | no |
+| quantity in the units of the objective | none | none | the convexity margin, unless it is swept |
+| boxes without feasible design (`main_level=True`) | no | yes | yes |
+| several `levels` | no | no | yes |
+| `formulation="constraint"` | yes | no | yes |
+| `weights` | ignored | not supported | yes |
+| sensitivities for the [hierarchies](#refinement-of-a-box-and-hierarchies) | on demand | not computed | yes |
+
+*Comparison of the masters.*
+
+The [preliminary comparisons](benchmark.md#fitted-cuts) and the [comparison of
+the masters](benchmark.md#comparison-of-the-masters) suggest the following
+choice:
+
+- The **fitted cuts** suit an objective close to a sum of functions of one
+  variable, each with several minima. Their model has this form. Where the
+  objective is exactly such a sum, a search one variable at a time does as well
+  and is simpler.
+- The **surrogate** is the default. It is suited to sub-problems solved loosely,
+  and its model includes interactions between the variables.
+- The **classic outer approximation** is needed with several levels or with
+  weights, and computes the sensitivities that a hierarchy uses. Where boxes may
+  have no feasible design, the choice is between it and the fitted cuts.
+- Where the variables are strongly coupled, the preliminary comparisons show no
+  difference between the masters, nor with a random choice of the boxes. A
+  multistart of a local solver is then to be tried first, and is a useful
+  reference in any case.
+
+<!-- RESULTS 2.0.0 - to be completed: revise this choice with the new
+comparison. -->
+
+None of these masters is the best on every problem.
+
+### Surrogate
 
 ```python
 from gemseo_box_subdivision import SurrogateBoxSubdivisionSettings
@@ -73,12 +117,12 @@ deviation, from zero to `max_confidence_weight`. This minimization is performed
 by outer approximation, with a mixed-integer linear program. The initial boxes
 cover all intervals of each variable, and no random number is used.
 
-The outer approximation is used instead, with the default
+The classic outer approximation is used instead, with the default
 `BoxSubdivisionSettings`, where the surrogate does not apply: with several
 `levels`, with `weights`, and with a constraint declared with `main_level=True`,
-since the surrogate does not handle boxes without feasible design. Asking for the
-surrogate explicitly in these cases is refused, except with `weights`, which it
-ignores.
+since the surrogate does not handle boxes without feasible design. Asking for
+the surrogate explicitly in these cases is refused, except with `weights`, which
+it ignores.
 
 | setting | default | description |
 |---------|---------|-------------|
@@ -92,11 +136,78 @@ ignores.
 
 *Settings of `SurrogateBoxSubdivisionSettings`.*
 
+### Fitted cuts
+
+The outer approximation with fitted cuts is selected by one setting. This
+example is complete and runs in a few seconds:
+
+```python
+from gemseo.algos.design_space import DesignSpace
+from gemseo.disciplines.analytic import AnalyticDiscipline
+
+from gemseo_box_subdivision import BoxSubdivisionScenario, BoxSubdivisionSettings
+
+# The Rastrigin function in two variables, whose global minimum is -20 at (0, 0).
+objective = AnalyticDiscipline({
+    "f": "x**2 - 10*cos(2*pi*x) + y**2 - 10*cos(2*pi*y)"
+})
+design_space = DesignSpace()
+for name in ("x", "y"):
+    design_space.add_variable(name, lower_bound=-4.4, upper_bound=4.6, value=3.0)
+
+scenario = BoxSubdivisionScenario(
+    [objective],
+    "f",
+    design_space,
+    n_subdivisions=9,
+    settings=BoxSubdivisionSettings(
+        adaptive_correction="fitted", max_iter=10, sub_problem_max_iter=6
+    ),
+)
+scenario.execute()
+best_design = scenario.get_best_design()  # close to x = y = 0
+```
+
+The initial boxes visit every interval of every variable. Each iteration then
+selects `n_parallel_points` boxes from models fitted to all the values and
+gradients computed so far, as described in [the
+methodology](methodology.md#fitted-cuts). Where an iteration improves nothing,
+local descents that may leave their box start from the best results, with the
+constraints of the problem.
+
+| setting | default | use with the fitted cuts |
+|---------|---------|--------------------------|
+| `max_iter` | $80$ | iterations of the master, the first one solving the initial boxes |
+| `n_parallel_points` | $4$ | boxes selected per iteration, each from another model or correction; fewer than four leave some of them unused |
+| `sub_problem_max_iter` | $40$ | iterations of a sub-problem within its box; the preliminary comparisons used $6$, which leaves more evaluations for other boxes |
+| `stall_before_stop` | $20$ | iterations without improvement before the run stops; the preliminary comparisons used a large value and a budget of evaluations |
+| `sub_problem_algo_name`, `sub_problem_algo_settings` | `"SLSQP"`, `{}` | solver of the sub-problems and of the descents |
+
+*Settings used by the fitted cuts.*
+
+:::{important}
+The convexity margin and its sweep, `stall_before_shrink`, `tolerance` and the
+settings of the trust region have no effect with the fitted cuts, and setting
+them raises no error. The other restrictions are:
+
+- `mechanism` must keep its default, `"adaptive"`: with `"convexification"`, the
+  master selects one box per iteration, from the best model only;
+- `weights` must not be given: the run may then stop after the initial boxes;
+- the sub-problems must be solved in one process, the default;
+- the settings are to be given to the scenario, not to `execute`, which would
+  replace the ones translated for this master.
+:::
+
+A descent is not limited by `sub_problem_max_iter` and may take several hundred
+evaluations. This is to be taken into account when an evaluation is expensive.
+
 ### Final local optimization
 
-The sub-problems are solved loosely, since their values only have to be compared.
-The best design is therefore improved by a local optimization over the whole
-design space, which `get_best_design` starts:
+With the surrogate, the sub-problems are solved loosely, since their values only
+have to be compared. With the fitted cuts, the descents refine the best results
+during the run, but it may end before the last improvement is refined. In both
+cases, the best design is improved by a local optimization over the whole design
+space, which `get_best_design` starts:
 
 ```python
 from gemseo import create_scenario
@@ -112,6 +223,8 @@ The constraints of the problem, if any, are to be added to this scenario too.
 
 ## Main settings of the outer approximation
 
+This section concerns the classic outer approximation, whose cuts use the
+post-optimal sensitivities; the [fitted cuts](#fitted-cuts) use neither setting.
 Two settings have no default value that transfers between problems. The other
 settings are listed in [Settings and defaults](#settings-and-defaults).
 
@@ -232,10 +345,10 @@ BoxSubdivisionSettings(
 )
 ```
 
-The defaults, the outer-approximation master with SLSQP, were used for all
-reported results. The pass-through settings take precedence over the translated
-ones: a `max_step` in `master_algo_settings` overrides `trust_region_radius`,
-and a `max_iter` in `sub_problem_algo_settings` overrides
+The defaults are the outer-approximation master, whose loop the three masters of
+the package share, and SLSQP. The pass-through settings take precedence over the
+translated ones: a `max_step` in `master_algo_settings` overrides
+`trust_region_radius`, and a `max_iter` in `sub_problem_algo_settings` overrides
 `sub_problem_max_iter`. An algorithm name not provided by any GEMSEO library, or
 a setting not declared by the algorithm, raises an error when the settings are
 built.
@@ -262,18 +375,18 @@ built.
 
 ## Settings and defaults
 
-The settings of the surrogate are listed in [Selection of the
-master](#selection-of-the-master). The outer approximation has two settings
-classes, given to the scenario through `settings=`. The general class designates
-the master and the sub-problem solver and requires a calibrated convexity; the
-swept class configures the master that implements the sweep.
+The settings of the surrogate are listed in [Surrogate](#surrogate), and those
+used by the fitted cuts in [Fitted cuts](#fitted-cuts). The outer approximation
+has two settings classes, given to the scenario through `settings=`. The general
+class designates the master and the sub-problem solver and requires a calibrated
+convexity; the swept class configures the master that implements the sweep.
 
 Fourteen settings are common to both classes:
 
 | setting | default | description |
 |---------|---------|-------------|
 | `mechanism` | `"adaptive"` | safeguard against the non-convexity of the relaxed problem, `adaptive` or `convexification`; passed only to a master that declares it |
-| `adaptive_correction` | `"hamming"` | correction of a cut of the adaptive repair passing above a design by less than the margin: `selection` (equalities on the most violated designs) or `hamming` (the cut lowered by a multiple of the number of changed binaries) |
+| `adaptive_correction` | `"hamming"` | correction of a cut of the adaptive repair passing above a design by less than the margin: `selection` (equalities on the most violated designs) or `hamming` (the cut lowered by a multiple of the number of changed binaries). `fitted` selects instead the master with [fitted cuts](#fitted-cuts) |
 | `stall_before_shrink` | $6$ | iterations without improvement after which the trust region of the master shrinks by a factor of $0.7$ |
 | `stall_before_stop` | $20$ | iterations without improvement after which the master stops |
 | `trust_region_radius` | $2$ | radius of the trust region of the master, in number of changed components; with the Euclidean metric, in widths of the coarsest interval |
@@ -744,14 +857,17 @@ and which return a constant penalty with a zero gradient.
 
 The following procedure is supported by the experiments:
 
-1. Start with a coarse flat subdivision, `n_subdivisions=2` or `4`, with all other
-   settings at their defaults, to determine at low cost whether the landscape is
-   suited to the method.
-2. Scale the convexity margin to the objective. `convexity_margin` is an absolute
-   quantity in the units of the objective, so that a value tuned on another
-   problem is not meaningful. The range of the objective over the design space is
-   a suitable first value; the results improve up to a threshold and then
-   saturate, so that an overestimate costs sub-problems rather than quality.
+1. Start with a coarse flat subdivision, `n_subdivisions=2` or `4`, with all
+   other settings at their defaults, to determine at low cost whether the
+   landscape is suited to the method. Compare the result with a multistart of
+   the same local solver at the same number of evaluations. The [choice of the
+   master](#choice-of-the-master) depends on the coupling of the variables.
+2. With the classic outer approximation, scale the convexity margin to the
+   objective. `convexity_margin` is an absolute quantity in the units of the
+   objective, so that a value tuned on another problem is not meaningful. The
+   range of the objective over the design space is a suitable first value; the
+   results improve up to a threshold and then saturate, so that an overestimate
+   costs sub-problems rather than quality.
 
    This was observed on unconstrained problems. When boxes can be infeasible, the
    relevant range is that over all solved boxes, including the infeasible ones,
@@ -763,8 +879,8 @@ The following procedure is supported by the experiments:
    bounded below by the separation of the basins and above by the number of
    sub-problems the budget allows. Refining beyond the basins degrades the
    ranking of the boxes.
-4. Then test `trust_region_radius` around two, the second most influential
-   setting, which is inexpensive to test.
+4. Then test, with the classic outer approximation, `trust_region_radius` around
+   two, the second most influential setting, which is inexpensive to test.
 5. Only then consider a construction, using Table 4.
 
 Both convexity mechanisms are swept separately in

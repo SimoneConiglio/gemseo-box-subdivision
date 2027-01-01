@@ -34,7 +34,8 @@ The settings select the master. By default, it minimizes a surrogate of the valu
 of the boxes, :class:`.SurrogateBoxSubdivisionSettings`, and only the density of
 the subdivision has to be chosen. :class:`.SweptBoxSubdivisionSettings` and
 :class:`.BoxSubdivisionSettings` select the outer approximation, the second one
-with a convexity margin in the units of the objective.
+with a convexity margin in the units of the objective, or with cuts fitted to every
+value and gradient computed, ``adaptive_correction="fitted"``, which need no margin.
 """
 
 from __future__ import annotations

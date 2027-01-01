@@ -35,6 +35,8 @@ from numpy.testing import assert_allclose
 
 from gemseo_box_subdivision import BoxSubdivisionScenario
 from gemseo_box_subdivision import BoxSubdivisionSettings
+from gemseo_box_subdivision import SurrogateBoxSubdivisionSettings
+from gemseo_box_subdivision import SweptBoxSubdivisionSettings
 from gemseo_box_subdivision._box_memory import BoxMemory
 from gemseo_box_subdivision._fitted_master import Splines
 from gemseo_box_subdivision._fitted_master import _scale
@@ -259,3 +261,77 @@ def test_scale() -> None:
         (values - values.min()) / (values.max() - values.min()),
         atol=1e-9,
     )
+
+
+def _boxes(scenario: BoxSubdivisionScenario) -> list[list[int]]:
+    """Return the intervals of the boxes solved, in the order of their solution."""
+    return [box.intervals.tolist() for box in _memory(scenario).boxes.values()]
+
+
+@pytest.mark.parametrize(
+    "settings",
+    [
+        BoxSubdivisionSettings(
+            adaptive_correction="fitted",
+            max_iter=4,
+            convexity_margin=1e-3,
+            stall_before_shrink=1,
+            trust_region_radius=1,
+            tolerance=1.0,
+        ),
+        SweptBoxSubdivisionSettings(adaptive_correction="fitted", max_iter=4),
+    ],
+)
+def test_settings_without_effect(settings) -> None:  # noqa: ANN001
+    """The margin, its sweep and the trust region do not change the boxes."""
+    reference = _scenario(max_iter=4)
+    scenario = BoxSubdivisionScenario(
+        [AnalyticDiscipline({"f": RASTRIGIN})],
+        "f",
+        _space(),
+        n_subdivisions=SIZES,
+        settings=settings,
+    )
+    reference.execute()
+    scenario.execute()
+    assert _boxes(scenario) == _boxes(reference)
+    assert len(_boxes(scenario)) > 10
+
+
+def test_variable_not_subdivided() -> None:
+    """A variable that is not subdivided is optimized in every box."""
+    scenario = BoxSubdivisionScenario(
+        [AnalyticDiscipline({"f": f"{RASTRIGIN} + (z - 1.5)**2"})],
+        "f",
+        _space("xyz"),
+        n_subdivisions=SIZES,
+        settings=BoxSubdivisionSettings(adaptive_correction="fitted", max_iter=12),
+    )
+    scenario.execute()
+    assert _memory(scenario).sizes.tolist() == [9, 10]
+    best = scenario.get_best_design()
+    assert_allclose([best[name][0] for name in "xyz"], [0.0, 0.0, 1.5], atol=1e-3)
+
+
+def test_solver_without_gradient() -> None:
+    """The splines are fitted to the values where no gradient is computed."""
+    scenario = BoxSubdivisionScenario(
+        [AnalyticDiscipline({"f": RASTRIGIN})],
+        "f",
+        _space(),
+        n_subdivisions=SIZES,
+        settings=BoxSubdivisionSettings(
+            adaptive_correction="fitted",
+            max_iter=6,
+            sub_problem_algo_name="NLOPT_COBYLA",
+        ),
+    )
+    scenario.execute()
+    assert not _memory(scenario).gradients
+    assert len(_boxes(scenario)) > 10
+
+
+def test_surrogate_refuses_the_fitted_cuts() -> None:
+    """The fitted cuts belong to the outer approximation, not to the surrogate."""
+    with pytest.raises(ValueError, match="adaptive_correction"):
+        SurrogateBoxSubdivisionSettings(adaptive_correction="fitted")

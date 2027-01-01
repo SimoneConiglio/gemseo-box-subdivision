@@ -22,8 +22,9 @@ carried out at two distinct levels.
 :link: methodology
 :link-type: doc
 
-Motivation, bi-level formulation, the masters, the two formulations of the
-sub-problem, convexification, trust region and hierarchies.
+Motivation, bi-level formulation, the surrogate, the fitted cuts and the classic
+outer approximation, the two formulations of the sub-problem, convexification,
+trust region and hierarchies.
 :::
 
 :::{grid-item-card} Implementation
@@ -38,8 +39,8 @@ errors that produce no warning.
 :link: usage
 :link-type: doc
 
-Construction of a GEMSEO scenario with either formulation, main settings, and
-refinement of a box.
+Construction of a GEMSEO scenario, selection and choice of the master, main
+settings, and refinement of a box.
 :::
 
 :::{grid-item-card} Results

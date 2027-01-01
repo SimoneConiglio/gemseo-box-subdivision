@@ -31,7 +31,7 @@ pip install gemseo-box-subdivision
 :link-type: doc
 
 The separation of exploration and exploitation, the bi-level formulation and the
-masters selecting the boxes.
+three masters selecting the boxes.
 :::
 
 :::{grid-item-card} {octicon}`tools;1.5em;sd-mr-1` Implementation
@@ -46,8 +46,8 @@ warning.
 :link: algorithm/usage
 :link-type: doc
 
-Construction of a GEMSEO scenario with either formulation, and the main
-settings.
+Construction of a GEMSEO scenario, selection and choice of the master, and the
+main settings.
 :::
 
 :::{grid-item-card} {octicon}`graph;1.5em;sd-mr-1` Results
@@ -91,9 +91,9 @@ $\alpha$ and a local nonlinear solver solves the original problem within it.
 ```
 
 *Figure 1. Rastrigin function in two dimensions, subdivided into $100$ boxes,
-solved with the outer approximation. Each frame adds one box: the box selected by
-the master (orange) with the path of the local solver, the boxes already solved
-(blue) and the incumbent (green circle).*
+solved with the classic outer approximation. Each frame adds one box: the box
+selected by the master (orange) with the path of the local solver, the boxes
+already solved (blue) and the incumbent (green circle).*
 
 In the run of Figure 1, the global optimum is found in the seventh box, after
 $154$ evaluations; the run terminates on its stopping criterion after twenty
@@ -109,10 +109,13 @@ outer approximation,
 ```
 
 ```{tip}
-By default, the boxes are selected by a surrogate of their values, which has no
-parameter in the units of the objective. With the outer approximation, the cuts
-are valid only for a convex value function and have to be corrected:
-`SweptBoxSubdivisionSettings()` does so without a calibrated margin. See
+Three masters select the boxes. The default one is a surrogate of their values. The
+outer approximation with fitted cuts,
+`BoxSubdivisionSettings(adaptive_correction="fitted")`, learns from every value and
+gradient computed and suits objectives close to a sum of functions of one variable.
+Neither has a parameter in the units of the objective. The classic outer approximation
+has one, which `SweptBoxSubdivisionSettings()` avoids calibrating. None is the best on
+every problem, see
 [Selection of the master](algorithm/usage.md#selection-of-the-master).
 ```
 

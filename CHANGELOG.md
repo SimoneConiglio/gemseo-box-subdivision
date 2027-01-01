@@ -28,11 +28,22 @@ and this project adheres to
 
 ## 2.0.0 (2026-12-28)
 
-The boxes are selected by default by a surrogate of their values instead of the
-outer approximation, which was not better than a random choice of the boxes
-within the trust region on any of twelve functions in ten and twenty dimensions.
-A scenario given no settings therefore does not return the results of version
-1.1.0; `settings=BoxSubdivisionSettings()` selects the previous default.
+Two masters are added, and the default one changes.
+
+- The outer approximation with **fitted cuts**,
+  `BoxSubdivisionSettings(adaptive_correction="fitted")`: the coefficients of the
+  cuts come from models fitted to every value and gradient computed in the
+  sub-problems, instead of the post-optimal sensitivities.
+- The **surrogate** of the values of the boxes, `SurrogateBoxSubdivisionSettings`,
+  which is the new default.
+
+The outer approximation of version 1.1.0 remains available. With its default
+correction, it was not better than a random choice of the boxes within the trust
+region on any of twelve functions in ten and twenty dimensions, so that it is no
+longer the default. A scenario given no settings therefore does not return the
+results of version 1.1.0; `settings=BoxSubdivisionSettings()` selects the previous
+default. See "Selection of the master" in the usage page for the choice between
+them.
 
 ### Added
 
@@ -40,7 +51,9 @@ A scenario given no settings therefore does not return the results of version
   come from models fitted to every value and gradient computed in the
   sub-problems, and descents without the bounds of a box refine the best results,
   with the constraints of the sub-problems. The convexity margin and the trust
-  region are not used.
+  region are not used. It supports the constraints declared with
+  `main_level=True`, but neither several levels, nor the constraint formulation,
+  nor weights.
 - `SurrogateBoxSubdivisionSettings`: the master minimizes a Gaussian process
   fitted to the values of the boxes over their interval indices. It needs neither
   a convexity margin nor a trust region, and uses no random number.
@@ -60,18 +73,19 @@ A scenario given no settings therefore does not return the results of version
   outer approximation is used with `BoxSubdivisionSettings` or
   `SweptBoxSubdivisionSettings`, and by default with several levels, with weights
   or with a constraint declared with `main_level=True`.
-- The documentation presents the surrogate as the default master, with its
-  results, and those of the outer approximation separately.
+- The documentation presents the three masters, how to select each of them and when
+  to choose which, and gives the results of the surrogate and of the outer
+  approximation of version 1.x separately.
 - `read_solved_boxes` raises an error where the sensitivities of the boxes were
   not computed, instead of returning no box.
 
 ### Fixed
 
-- `adaptive_correction="fitted"`: the cuts are scaled before the mixed-integer
-  problem is solved. With objective values above about 1e7 the solver took it for
-  infeasible, and the run stopped after the initial boxes.
 - The runs of the outer approximation no longer stop where the last boxes solved
   have close values, a criterion of the driver meant for continuous optimization.
+  A run with unchanged settings may therefore solve more boxes than with version
+  1.1.0; `master_algo_settings={"stop_crit_n_x": 3}` restores the criterion. The
+  published results of version 1.x were obtained with it.
 - With several levels, `BoxSubdivisionScenario` starts from the box of the
   initial design, as with the flat encoding. It started from the box at the
   center of the design space whatever the initial design, so that the runs of

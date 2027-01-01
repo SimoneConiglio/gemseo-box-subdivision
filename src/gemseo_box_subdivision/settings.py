@@ -183,10 +183,18 @@ class BaseBoxSubdivisionSettings(ABC):
     ``"selection"`` asks the equalities of the master on a selection of the
     designs, the most violated first, and ``"hamming"`` lowers the cut at
     $\alpha_k$ by a multiple of the number of binaries of $\alpha_k$ a design
-    changes; see :mod:`gemseo_box_subdivision._secant_fix`. ``"fitted"`` replaces
-    the slopes by those of models fitted to every value and gradient computed, and
-    runs descents between the boxes; it uses neither the convexity margin nor the
-    trust region, see :mod:`gemseo_box_subdivision._fitted_master`.
+    changes; see :mod:`gemseo_box_subdivision._secant_fix`.
+
+    ``"fitted"`` selects another master rather than another repair. The
+    coefficients of the cuts come from models fitted to every value and gradient
+    computed in the sub-problems, and descents without the bounds of a box are run
+    where an iteration improves nothing; see
+    :mod:`gemseo_box_subdivision._fitted_master`. It requires the default
+    :attr:`.mechanism`, whose four probes it uses, and a single process. It ignores
+    the convexity margin and its sweep, :attr:`.stall_before_shrink`,
+    :attr:`.tolerance` and every ``trust_region`` setting: setting them has no
+    effect and raises no error. The sensitivities of the boxes are not computed. It
+    supports neither several levels, nor the constraint formulation, nor weights.
     """
 
     stall_before_shrink: int = 6
@@ -238,6 +246,9 @@ class BaseBoxSubdivisionSettings(ABC):
     n_parallel_points: int = N_PARALLEL_POINTS
     """The number of trust-region radii the master probes per iteration.
 
+    With the fitted cuts, which have no trust region, the number of boxes selected
+    per iteration, each from another model or another correction of the cuts.
+
     The **pure convexification probes a single point** whatever this says, which
     is the configuration its constant was measured at; only the adaptive repair
     and a sweep spread the probes, a sweep because a probe per rung is what makes
@@ -248,7 +259,11 @@ class BaseBoxSubdivisionSettings(ABC):
     """The number of iterations of the master, not of the sub-problems."""
 
     sub_problem_max_iter: int = 40
-    """The number of iterations of each sub-problem."""
+    """The number of iterations of each sub-problem.
+
+    It does not limit the descents of the fitted cuts, which leave their box and
+    may take many more iterations.
+    """
 
     tolerance: float = 1e-4
     """The tolerance on the upper bound of the master."""
@@ -559,7 +574,8 @@ class BoxSubdivisionSettings(BaseBoxSubdivisionSettings):
     ``trust_region_radius``
         the number of components a candidate box may change. Keep it small.
 
-    Not choosing either is what :class:`.SweptBoxSubdivisionSettings` is for.
+    Not choosing either is what :class:`.SweptBoxSubdivisionSettings` is for. The
+    fitted cuts, ``adaptive_correction="fitted"``, use neither of them.
 
     **The mechanism belongs to the outer approximation, not to every master.**
     :attr:`.mechanism`, the two convexity values, the trust region and the

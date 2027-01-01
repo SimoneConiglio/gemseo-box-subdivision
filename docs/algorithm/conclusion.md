@@ -19,11 +19,23 @@ selected box.
 
 **Which master selects the best boxes?** With ten intervals per variable and
 twelve functions, the surrogate of the values of the boxes reaches the global
-minimum in $189$ runs of $240$ in ten dimensions and $152$ in twenty, against $60$
-and $19$ for a random box of the trust region, and is significantly worse than
-this random choice on no function. The outer approximation is better than it on
-none, whichever correction of its cuts is used. This is why the surrogate is the
-default master. See the [comparison of the masters](benchmark.md#comparison-of-the-masters).
+minimum in $189$ runs of $240$ in ten dimensions and $152$ in twenty, against
+$60$ and $19$ for a random box of the trust region, and is significantly worse
+than this random choice on no function. The classic outer approximation is
+better than it on none, whether its cuts are corrected by least squares, by
+selective equalities or by the Hamming distance. This is why the surrogate is
+the default master. See the [comparison of the
+masters](benchmark.md#comparison-of-the-masters).
+
+**What do the fitted cuts bring?** They give the outer approximation
+coefficients fitted to every value and gradient computed. In preliminary
+comparisons, they are very effective on separable objectives, where a search one
+variable at a time does as well. Their advantage disappears when the variables
+are strongly coupled, and a multistart did better on beams in twenty variables.
+See [Fitted cuts](benchmark.md#fitted-cuts).
+
+<!-- RESULTS 2.0.0 - to be completed: conclusion of the new comparison, and the
+default master if it changes. -->
 
 **On which problems is the global minimum reached more often?** With the
 surrogate, on functions with many regularly distributed minima. Established
@@ -37,9 +49,10 @@ per setting, no advantage can be claimed.
 
 ## Results of the outer approximation
 
-The
-[results of the outer approximation](benchmark.md#results-of-the-outer-approximation)
-answer three questions.
+These results concern the classic outer approximation, without the fitted cuts.
+The [results of the outer
+approximation](benchmark.md#results-of-the-outer-approximation) answer three
+questions.
 
 **Does the master problem select better boxes?** It contributes when the boxes
 are many with respect to the sub-problems allowed by the budget. In two
@@ -179,7 +192,12 @@ The following points are not established:
 
 ## Further work
 
-Seven directions follow from the results.
+Eight directions follow from the results.
+
+**Coupled variables in the fitted cuts.** A cut is linear in the one-hot vector
+and so represents a sum of functions of one variable. Representing interactions
+requires products of binaries, which enlarge the master, or a change of
+variables, which the boxes do not follow.
 
 **Boxes without feasible design.** The surrogate assumes a value for every box. A
 model of the constraint violation in the master would extend it to problems in

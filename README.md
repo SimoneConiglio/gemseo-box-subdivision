@@ -44,9 +44,9 @@ are installed as dependencies.
 
 | page | contents |
 |------|----------|
-| [Methodology](https://simoneconiglio.github.io/gemseo-box-subdivision/algorithm/methodology.html) | bi-level problem, surrogate, cuts, trust region, extensions |
+| [Methodology](https://simoneconiglio.github.io/gemseo-box-subdivision/algorithm/methodology.html) | bi-level problem, surrogate, fitted cuts, classic cuts, trust region, extensions |
 | [Implementation](https://simoneconiglio.github.io/gemseo-box-subdivision/algorithm/implementation.html) | architecture, components and their verification |
-| [Usage](https://simoneconiglio.github.io/gemseo-box-subdivision/algorithm/usage.html) | configuration of each construction and application to a new problem |
+| [Usage](https://simoneconiglio.github.io/gemseo-box-subdivision/algorithm/usage.html) | selection and choice of the master, configuration of each construction, application to a new problem |
 | [Results](https://simoneconiglio.github.io/gemseo-box-subdivision/algorithm/benchmark.html) | comparison of the masters and with global optimization methods, application to topology optimization |
 | [Conclusion](https://simoneconiglio.github.io/gemseo-box-subdivision/algorithm/conclusion.html) | summary, limitations and further work |
 
@@ -67,18 +67,55 @@ scenario = BoxSubdivisionScenario(
 scenario.execute()
 ```
 
-By default, the master learns the values of the boxes with a Gaussian process
-over their interval indices, and solves next the boxes minimizing its lower
-confidence bound. The outer approximation remains available through
-`BoxSubdivisionSettings` and `SweptBoxSubdivisionSettings`, and is used where
-boxes may have no feasible design. See
-[Selection of the master](https://simoneconiglio.github.io/gemseo-box-subdivision/algorithm/usage.html#selection-of-the-master).
+### Masters
+
+The settings select the master:
+
+```python
+from gemseo_box_subdivision import (
+    BoxSubdivisionSettings,
+    SurrogateBoxSubdivisionSettings,
+    SweptBoxSubdivisionSettings,
+)
+
+# A Gaussian process over the values of the boxes, the default.
+SurrogateBoxSubdivisionSettings()
+# The outer approximation with cuts fitted to every value and gradient computed.
+BoxSubdivisionSettings(adaptive_correction="fitted")
+# The classic outer approximation, with a swept or a given convexity margin.
+SweptBoxSubdivisionSettings()
+BoxSubdivisionSettings(convexity_margin=80.0)
+```
+
+- The **surrogate** learns the value of each box and solves next the boxes
+  minimizing its lower confidence bound. It requires a feasible design in every
+  box.
+- The **fitted cuts** replace the slopes of the outer approximation by those of
+  models fitted to every value and gradient computed in the boxes, and run local
+  descents between the boxes. They suit an objective close to a sum of functions
+  of one variable.
+- The **classic outer approximation** uses the post-optimal sensitivity of each
+  box. It is needed with several levels, and is used by default where boxes may
+  have no feasible design.
+
+See [Selection of the
+master](https://simoneconiglio.github.io/gemseo-box-subdivision/algorithm/usage.html#selection-of-the-master)
+for an example of each and for the choice between them.
 
 The scenario performs the assembly: it chains the mapping before the objective,
 builds the design space from the same subdivision, names the variables of the
 master, selects the formulation and sets the trust region.
 
 ## Results
+
+No master is the best on every problem. The fitted cuts are not in the table
+below: a comparison on new problems is in preparation. In preliminary ones, they
+are very effective on separable objectives, where a search one variable at a
+time does as well; their advantage disappears when the variables are strongly
+coupled, and a multistart did better on beams in twenty variables. See [Fitted
+cuts](https://simoneconiglio.github.io/gemseo-box-subdivision/algorithm/benchmark.html#fitted-cuts).
+
+<!-- RESULTS 2.0.0 - to be completed: figures of the new comparison. -->
 
 Masters compared on twelve analytic functions, with the same boxes, ten intervals
 per variable, $2500$ evaluations and twenty seeds, i.e. $240$ runs per dimension:
@@ -88,7 +125,7 @@ per variable, $2500$ evaluations and twenty seeds, i.e. $240$ runs per dimension
 | surrogate, the default | 189 | 152 |
 | RBFOpt | 150 | 107 |
 | random box of the trust region | 60 | 19 |
-| outer approximation | 44 | 6 |
+| classic outer approximation | 44 | 6 |
 
 Against global optimization methods on ten functions, the surrogate reaches the
 global minimum in $154$ and $131$ runs of $200$, against at most $80$ and $81$ for
@@ -103,9 +140,10 @@ random boxes give $82.0$ and $82.4$: no advantage can be claimed. See the
 
 [results]: https://simoneconiglio.github.io/gemseo-box-subdivision/algorithm/benchmark.html
 
-## Main settings of the outer approximation
+## Main settings of the classic outer approximation
 
-Two settings have no default value that transfers between problems:
+Two settings have no default value that transfers between problems. The fitted
+cuts use neither of them:
 
 ```python
 from gemseo_box_subdivision import BoxSubdivisionSettings
