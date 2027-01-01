@@ -64,6 +64,7 @@ one value per region.
 | first version | 78.3 / 98 | 87.3 / 96 | 6.7 / 10 | 62.9 / 90 | 42.7 / 62 |
 | second version (`finish`) | 80.8 / 100 | 89.8 / 100 | 5.2 / 10 | 61.5 / 85 | 42.0 / 60 |
 | no region nor cut (`profile`) | 69.4 / 85 | 86.2 / 98 | 0 / 0 | | |
+| `gpseq` in the same directions, 10 intervals | 0.6 / 2 | | | | |
 | one direction at a time (`coordinate`) | 53.5 / 90 | 77.2 / 100 | 27.8 / 40 | | |
 
 One part added at a time, rotated functions, 40 runs each:
@@ -75,7 +76,7 @@ One part added at a time, rotated functions, 40 runs each:
 | step 2: planes at the barriers of the profiles | 32.3 / 48 |
 | and the shape of the profiles in the master | 54.4 / 78 |
 | and gradients at random points | 78.3 / 98 |
-| the last one with HiGHS, 3 s, instead of the annealing (39 runs, one failed) | 71.7 / 90 |
+| the last one with HiGHS, 3 s, instead of the annealing | 69.9 / 88 |
 | step 3: directions from a multistart, without the gradients at random points | 19.1 / 35 |
 | and with them | 18.9 / 38 |
 
@@ -90,15 +91,30 @@ One part added at a time, rotated functions, 40 runs each:
   the same curvature in every direction (`cosine` is the extreme case), so that nothing tells the
   directions apart. The gradients of a descent also gather at the bottoms: 800 calls of descents
   explain less of the gradient elsewhere than 50 gradients at random points.
-- **Step 4**: nothing is lost on the sums; the weak coupling is lost, since the profiles ignore it and
-  the search stays at the optimum of the sum; the beams and the peaks gain nothing. There the
+- **Step 4**: nothing is lost on the sums. The weak coupling is hardly solved: the profiles ignore it
+  and the search stays at the optimum of the sum; but the same code along the axes solves 1 run of 10
+  too, where the stored one solves 2, so that a loss is not shown. `coordinate` solves 4. The beams
+  and the peaks gain nothing. There the
   Hessians and the random gradients cost 94 to 134 calls for a negative answer.
 - The same code along the axes gives 45.7 / 65 on the beams, close to the stored 46.8 / 65. On
   `peaks`, 20 variables, it solves 1 run of 5 where the stored one solves 5; on ten more seeds 8 and
   7 (`runs/peaks-control.jsonl`): five seeds say nothing there.
+- One run with HiGHS failed at first: the master accepts a region which touches the domain within
+  1e-6, the sub-problem asked for 1e-7. The tolerance was widened and this run done again.
+- `gpseq` is worse in the directions than along the axes: ten intervals there span 2.5 to 3.6 times
+  the side of the domain.
 - **What the regions bring**: the directions and the profiles do most. Without regions nor cuts
   `gramacy` is lost in 20 variables, but `shubert` is as good or better.
 
 Limits: problems already used; the rules were written while looking at runs on them; four of the
 rotated problems are exactly sums in rotated variables, the structure the method looks for. Nothing
 here says how often it is met elsewhere: not in the beams, the peaks nor the clusters.
+
+## Next, if the author agrees
+
+1. Test on new problems by families fixed beforehand, with `coordinate` and `profile` among the rivals:
+   they are the simplest explanations of the gain, and the first costs nothing to run.
+2. Two Hessians decide whether the method applies: stop there when the coupling does not decrease,
+   and keep the original algorithm, rather than spend 50 more gradients.
+3. Give up the directions from the trajectories alone; keep the multistart as data only.
+4. A coupling left constant by the Hessians could enter the master as a quadratic term (A 6).
