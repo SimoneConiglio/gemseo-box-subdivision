@@ -1,0 +1,64 @@
+beam_clamped_3.6     10 grad 4e-05 opt -            coupling 0.4639 distinct  91 hit 0.545 below +0.0e+00
+beam_clamped_3.6     20 grad 4e-05 opt -            coupling 0.1786 distinct 152 hit 0.235 below +0.0e+00
+beam_simple_3.6      10 grad 3e-06 opt -            coupling 0.4755 distinct 146 hit 0.010 below +0.0e+00
+beam_simple_3.6      20 grad 1e-06 opt -            coupling 0.4689 distinct 176 hit 0.005 below +0.0e+00
+frequencies          10 grad 2e-10 opt -            coupling 0.4018 distinct 196 hit 0.005 below +0.0e+00
+frequencies          20 grad 5e-10 opt -            coupling 0.3887 distinct 190 hit 0.005 below +0.0e+00
+morse                 9 grad 4e-11 opt -            coupling 0.3033 distinct  12 hit 0.590 below +0.0e+00
+morse                18 grad 6e-11 opt -            coupling 0.3785 distinct  21 hit 0.240 below +0.0e+00
+network              10 grad 4e-12 opt -            coupling 0.7147 distinct  52 hit 0.085 below +0.0e+00
+network              19 grad 2e-11 opt -            coupling 0.7019 distinct  45 hit 0.475 below +0.0e+00
+rotors               10 grad 4e-11 opt -            coupling 0.4578 distinct 109 hit 0.070 below +0.0e+00
+rotors               20 grad 4e-11 opt -            coupling 0.4000 distinct 192 hit 0.010 below +0.0e+00
+sensors              10 grad 1e-10 opt -            coupling 0.2080 distinct  14 hit 0.535 below +0.0e+00
+sensors              20 grad 4e-10 opt -            coupling 0.1530 distinct  19 hit 0.350 below +0.0e+00
+bowl_rotated         10 grad 2e-10 opt 0e+00 9e-08  coupling 0.7356 distinct  43 hit 0.000 below +4.1e-01
+bowl_rotated         20 grad 2e-10 opt 0e+00 1e-07  coupling 0.9010 distinct  64 hit 0.000 below +1.2e+00
+chirped_rotated      10 grad 5e-10 opt 0e+00 2e-07  coupling 0.7210 distinct 124 hit 0.000 below +1.2e+00
+chirped_rotated      20 grad 2e-10 opt 0e+00 2e-07  coupling 0.7775 distinct 191 hit 0.000 below +6.6e+00
+damped_rotated       10 grad 9e-11 opt 0e+00 6e-09  coupling 0.4458 distinct 137 hit 0.000 below +1.2e+00
+damped_rotated       20 grad 4e-10 opt 0e+00 9e-09  coupling 0.4573 distinct 194 hit 0.000 below +1.7e+00
+growing_rotated      10 grad 2e-10 opt 0e+00 2e-08  coupling 0.7292 distinct  89 hit 0.015 below +5.8e-10
+growing_rotated      20 grad 8e-10 opt 0e+00 3e-08  coupling 0.6121 distinct 185 hit 0.000 below +7.0e+00
+mixed_rotated        10 grad 2e-10 opt 0e+00 2e-07  coupling 0.8319 distinct 140 hit 0.000 below +1.8e+01
+mixed_rotated        20 grad 2e-10 opt 0e+00 2e-07  coupling 0.8384 distinct 189 hit 0.000 below +3.8e+01
+sines_rotated        10 grad 4e-10 opt 0e+00 7e-09  coupling 0.7629 distinct 130 hit 0.005 below +1.8e-10
+sines_rotated        20 grad 4e-10 opt 0e+00 1e-08  coupling 0.8976 distinct 154 hit 0.000 below +2.8e+00
+slow_rotated         10 grad 2e-10 opt 0e+00 5e-09  coupling 0.7383 distinct 125 hit 0.005 below +1.6e-11
+slow_rotated         20 grad 5e-10 opt 0e+00 6e-09  coupling 0.8391 distinct 161 hit 0.000 below +3.1e+00
+wells_rotated        10 grad 2e-10 opt 0e+00 6e-07  coupling 0.7466 distinct 199 hit 0.000 below +7.4e-01
+wells_rotated        20 grad 3e-10 opt 0e+00 1e-06  coupling 0.8830 distinct 199 hit 0.000 below +2.5e+00
+bowl_separable       10 grad 1e-10 opt 0e+00 9e-08  coupling 0.0000 distinct  58 hit 0.000 below +4.1e-01
+bowl_separable       20 grad 4e-10 opt 0e+00 1e-07  coupling 0.0000 distinct  96 hit 0.000 below +2.1e+00
+chirped_separable    10 grad 2e-10 opt 0e+00 2e-07  coupling 0.0000 distinct 147 hit 0.000 below +1.7e+00
+chirped_separable    20 grad 2e-10 opt 0e+00 2e-07  coupling -0.0000 distinct 196 hit 0.000 below +8.2e+00
+damped_separable     10 grad 1e-10 opt 0e+00 6e-09  coupling 0.0000 distinct 154 hit 0.000 below +1.5e+00
+damped_separable     20 grad 2e-10 opt 0e+00 9e-09  coupling 0.0000 distinct 193 hit 0.000 below +2.5e+00
+growing_separable    10 grad 3e-10 opt 0e+00 2e-08  coupling 0.0000 distinct  21 hit 0.005 below +1.5e-09
+growing_separable    20 grad 3e-10 opt 0e+00 3e-08  coupling 0.0000 distinct 173 hit 0.000 below +1.2e+01
+mixed_separable      10 grad 2e-10 opt 0e+00 2e-07  coupling 0.0000 distinct 173 hit 0.000 below +2.2e+01
+mixed_separable      20 grad 2e-10 opt 0e+00 2e-07  coupling 0.0000 distinct 199 hit 0.000 below +5.3e+01
+sines_separable      10 grad 7e-10 opt 0e+00 7e-09  coupling 0.0000 distinct 126 hit 0.000 below +2.1e+00
+sines_separable      20 grad 3e-10 opt 0e+00 1e-08  coupling 0.0000 distinct 171 hit 0.000 below +5.3e+00
+slow_separable       10 grad 2e-10 opt 0e+00 5e-09  coupling 0.0000 distinct  81 hit 0.015 below +5.7e-13
+slow_separable       20 grad 2e-10 opt 0e+00 6e-09  coupling 0.0000 distinct 181 hit 0.000 below +1.7e+00
+wells_separable      10 grad 2e-10 opt 0e+00 6e-07  coupling 0.0000 distinct 200 hit 0.000 below +7.1e-01
+wells_separable      20 grad 3e-10 opt 0e+00 1e-06  coupling 0.0000 distinct 200 hit 0.000 below +1.5e+00
+bowl_tilted          10 grad 2e-10 opt 0e+00 9e-08  coupling 0.0069 distinct 133 hit 0.000 below +8.3e-01
+bowl_tilted          20 grad 9e-10 opt 0e+00 1e-07  coupling 0.0037 distinct 181 hit 0.000 below +2.1e+00
+chirped_coupled      10 grad 2e-10 opt -            coupling 0.0060 distinct 175 hit 0.005 below +0.0e+00
+chirped_coupled      20 grad 2e-10 opt -            coupling 0.0037 distinct 200 hit 0.005 below +0.0e+00
+damped_tilted        10 grad 2e-10 opt 0e+00 6e-09  coupling 0.0038 distinct 147 hit 0.000 below +6.8e-01
+damped_tilted        20 grad 3e-10 opt 0e+00 9e-09  coupling 0.0023 distinct 195 hit 0.000 below +2.0e+00
+growing_coupled      10 grad 3e-10 opt -            coupling 0.0124 distinct  80 hit 0.055 below +0.0e+00
+growing_coupled      20 grad 4e-10 opt -            coupling 0.0094 distinct 192 hit 0.010 below +0.0e+00
+mixed_coupled        10 grad 2e-10 opt -            coupling 0.0011 distinct 200 hit 0.005 below +0.0e+00
+mixed_coupled        20 grad 1e-10 opt -            coupling 0.0004 distinct 200 hit 0.005 below +0.0e+00
+sines_tilted         10 grad 5e-10 opt 0e+00 7e-09  coupling 0.0052 distinct 148 hit 0.000 below +2.1e+00
+sines_tilted         20 grad 2e-10 opt 0e+00 1e-08  coupling 0.0046 distinct 181 hit 0.000 below +4.2e+00
+slow_tilted          10 grad 2e-10 opt 0e+00 5e-09  coupling 0.0061 distinct 101 hit 0.030 below +0.0e+00
+slow_tilted          20 grad 3e-10 opt 0e+00 6e-09  coupling 0.0049 distinct 179 hit 0.000 below +1.7e+00
+wells_coupled        10 grad 2e-10 opt -            coupling 0.0097 distinct 124 hit 0.010 below +0.0e+00
+wells_coupled        20 grad 3e-10 opt -            coupling 0.0001 distinct 200 hit 0.005 below +0.0e+00
+antenna              10 grad 2e-10 opt -            coupling 0.6036 distinct 119 hit 0.035 below +0.0e+00
+antenna              20 grad 2e-10 opt -            coupling 0.6052 distinct 196 hit 0.005 below +0.0e+00

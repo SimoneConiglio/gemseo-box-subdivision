@@ -17,7 +17,7 @@
 The mode is that of SLSQP: ``raw``, or ``always`` with the objective scaled by its first
 gradient. The runs in the file are not repeated, so that a stopped test resumes.
 
-Environment: ``NMAX`` (largest dimension), ``SEEDS`` (such as ``9401,9402``), ``PART``
+Environment: ``PROBLEMS`` (``families`` for those of ``PROTOCOL3.md``), ``NMAX`` (largest dimension), ``SEEDS`` (such as ``9401,9402``), ``PART``
 (``AB`` leaves out the problems turned by an angle), ``MOST`` (runs before the script
 ends), ``LIMIT`` (seconds of a run), ``TRIES`` and ``J`` (runs at the same time).
 """
@@ -34,6 +34,9 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from benchmarks.integrated import unseen
+
+if os.environ.get("PROBLEMS") == "families":
+    from benchmarks.integrated import families as unseen
 
 LIMIT = int(os.environ.get("LIMIT", "1500"))
 """The seconds of a run, tried twice."""
