@@ -28,7 +28,7 @@ B = collections.defaultdict(dict)
 for r in stored: B[r["v"][6:-4]][r["p"], r["n"], r["s"]] = measure(r, best((r["p"], r["n"])))[:2]
 keys = sorted({(r["p"], r["n"]) for r in runs}, key=lambda k: ([*u.CLASS_A, *u.CLASS_B].index(k[0]), k[1]))
 names = list(S)
-print("area/solved; the last columns are stored runs along the axes\n" + " " * 23 + "".join(f"{v[:17]:>18s}" for v in names) + f"{'fitted axes':>14s}{'best other':>22s}{'uniform axes':>14s}")
+print("area/solved; the last columns are stored runs along the axes\n" + " " * 23 + "".join(f"[{i + 1}]".rjust(18) for i in range(len(names))) + f"{'fitted axes':>14s}{'best other':>22s}{'uniform axes':>14s}")
 total = collections.defaultdict(list)
 for k in keys:
     line = f"{k[0]:18s}{k[1]:4d} "
@@ -45,3 +45,17 @@ print("mean".ljust(23) + "".join((f"{np.mean(total[v],axis=0)[0]:8.1f}/{np.mean(
 for v in names:
     R = [x[2] for x in S[v].values()]
     print(f"{v:28s} runs {len(R):3d} early {sum(r['used']<2500 and not x[1] for x in S[v].values() for r in x[2:])} turned {sum(r['turned'] for r in R)} farthest out {max(r['out'] for r in R):.1g} regions {np.mean([r['boxes'] for r in R]):.0f} descents {np.mean([r['rel'] for r in R]):.0f} planes {np.mean([np.mean(r['m']) for r in R]):.1f} MILP stopped {np.mean([r['limit'] for r in R]):.1f} s {np.mean([r['milp'] for r in R]):.0f} of {np.mean([r['t'] for r in R]):.0f}")
+print("\nby family: runs, area, solved")
+FAMILIES = {"rotated": u.CLASS_B[:4], "sums (A 1-5)": u.CLASS_A[:5], "weak coupling (A 6)": u.CLASS_A[5:], "peaks, clusters": u.CLASS_B[4:6], "beams": u.CLASS_B[6:]}
+for label, ps in FAMILIES.items():
+    if not any(k[0] in ps for k in keys): continue
+    print(label)
+    W = {f"[{i + 1}] {v}": S[v] for i, v in enumerate(names)} | {f"stored {v}": q for v, q in B.items()}
+    rows = []
+    for v, q in W.items():
+        have = {i for i in q if i[0] in ps}
+        if have and (v[0] == "[" or len(have) == max(len([i for i in b if i[0] in ps]) for b in B.values())):
+            a = np.mean([q[i][:2] for i in have], axis=0)
+            n10, n20 = ([q[i][1] for i in have if (i[1] > 10) == big] for big in (False, True))
+            rows.append((a[0], f"  {v:45s}{len(have):4d}{a[0]:7.1f}{a[1]:7.1f}   solved in 10 / 20 variables {np.mean(n10) if n10 else np.nan:.0f} / {np.mean(n20) if n20 else np.nan:.0f}"))
+    print("\n".join(r for _, r in sorted(rows, reverse=True)))

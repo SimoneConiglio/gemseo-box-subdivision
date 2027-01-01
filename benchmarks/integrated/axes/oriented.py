@@ -103,7 +103,8 @@ class Problem:
         q = np.clip(r.x, 0, 1)
         u = M @ q + off
         if max((a - u).max(), (u - b).max()) > 1e-7:
-            r = linprog(np.zeros(n), A_ub=np.r_[-M, M], b_ub=np.r_[off - a, b - off], bounds=bounds, method="highs")
+            # wider than the tolerance of the master, which may choose a region touching the domain
+            r = linprog(np.zeros(n), A_ub=np.r_[-M, M], b_ub=np.r_[off - a, b - off] + 1e-5, bounds=bounds, method="highs")
             if r.x is None:
                 return None
             q = np.clip(r.x, 0, 1)
