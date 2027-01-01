@@ -620,6 +620,7 @@ class Search:
         edges = [c.wells(j, P[j]) if good[j] else np.linspace(0, 1, 11) for j in range(s.n)]
         s.plans.append((s.p.c, c.q, round(float(np.median(c.skill)), 2), int(good.sum()), round(float(np.mean([len(e) - 1 for e in edges])), 1)))
         if all(len(a) == len(b) and np.allclose(a, b) for a, b in zip(edges, s.edges)):
+            c.planes(edges)  # the grid of the splines may have changed
             return
         keep = [] if not s.F else [(s.F[i], s.X[i], s.GR[i], s.Z[i].tobytes() in s.rel) for i in np.argsort(s.F, kind="stable") if i == np.argmin(s.F) or not s.held(i)]
         c.planes(edges)
