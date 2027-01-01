@@ -48,3 +48,24 @@ splines keep six pieces per interval and the initial cover has one box per inter
 The package proposes 40 iterations per sub-problem by default and the tests use 6. `oa40`, the package
 with 40, is compared with `oa`. Six becomes the default of the package for the fitted cuts if `oa` is
 better for the area over the four families with an interval above zero; otherwise the default stays.
+
+## Outcome of sections 2 and 3
+
+Runs in `intervals_coarse.jsonl.gz`, `intervals_fine.jsonl.gz` and `iterations.jsonl.gz`, analysed by
+`analyse_origin.py`. 1600 runs, none failed. Area and share of the runs solved, mean of the four families:
+
+| intervals | area | solved | area minus that of ten, 98.75 % |
+|---|---|---|---|
+| 5 | 50.7 | 64 % | +3.6 [-2.8, +8.0] |
+| 7 | 51.1 | 67 % | +4.0 [+0.9, +6.8] |
+| 10, published | 47.1 | 63 % | |
+| 14 | 45.2 | 63 % | -1.9 [-4.3, +0.5] |
+| 20 | 40.9 | 62 % | -6.2 [-10.3, -2.0] |
+
+Seven intervals are better than the ten of the method, and twenty are worse. The published method and
+figures keep ten, as written above: seven was found on the problems of the test, and would have to be
+confirmed on others. One run with twenty intervals goes below the reference of `frequencies` in 20
+variables, which is therefore not its optimum.
+
+Six iterations per sub-problem against forty: area 48.0 against 34.4, +13.6 [+9.5, +18.0], and 64 %
+against 57 % of the runs solved. Six becomes the default of the package for the fitted cuts.
