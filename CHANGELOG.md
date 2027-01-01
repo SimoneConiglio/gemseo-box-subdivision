@@ -36,6 +36,11 @@ A scenario given no settings therefore does not return the results of version
 
 ### Added
 
+- `adaptive_correction="fitted"`: the slopes of the cuts of the outer approximation
+  come from models fitted to every value and gradient computed in the
+  sub-problems, and descents without the bounds of a box refine the best results,
+  with the constraints of the sub-problems. The convexity margin and the trust
+  region are not used.
 - `SurrogateBoxSubdivisionSettings`: the master minimizes a Gaussian process
   fitted to the values of the boxes over their interval indices. It needs neither
   a convexity margin nor a trust region, and uses no random number.
@@ -62,6 +67,11 @@ A scenario given no settings therefore does not return the results of version
 
 ### Fixed
 
+- `adaptive_correction="fitted"`: the cuts are scaled before the mixed-integer
+  problem is solved. With objective values above about 1e7 the solver took it for
+  infeasible, and the run stopped after the initial boxes.
+- The runs of the outer approximation no longer stop where the last boxes solved
+  have close values, a criterion of the driver meant for continuous optimization.
 - With several levels, `BoxSubdivisionScenario` starts from the box of the
   initial design, as with the flat encoding. It started from the box at the
   center of the design space whatever the initial design, so that the runs of
