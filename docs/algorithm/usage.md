@@ -72,8 +72,8 @@ The masters use different information and support different problems:
 
 *Comparison of the masters.*
 
-The [comparison of the fitted cuts](benchmark.md#fitted-cuts) and the [comparison of
-the masters](benchmark.md#comparison-of-the-masters) suggest the following
+The [comparison of the fitted cuts](benchmark.md#fitted-cuts) and the
+[comparison of the masters](benchmark.md#comparison-of-the-masters) suggest the following
 choice:
 
 - The **fitted cuts** suit an objective close to a sum of functions of one

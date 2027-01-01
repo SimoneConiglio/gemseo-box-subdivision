@@ -217,7 +217,8 @@ The differences of area are, with their 95 % intervals over the problems:
   or DIRMIN.
 
 Of the four claims written before the runs, only the one on separable objectives
-was confirmed entirely. In particular, the fitted cuts are not shown to be better on
+was confirmed entirely. In particular, the fitted cuts are not shown to be
+better on
 average than the search one variable at a time.
 
 **Other choices of the boxes.** With everything else equal, the boxes were also
