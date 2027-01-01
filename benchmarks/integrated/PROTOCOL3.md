@@ -276,3 +276,51 @@ amendment of 15:50:
   solved. The same mismatch may also, without a crash, give wrong starting points in other runs of
   the method, also in classes A and B: how many is not known. Unlike the loop, a fix could change runs which
   end, so it is tried after the verdict and given apart, as section 7 says.
+
+## 11. Results, 2027-01-01, 21:30 CET
+
+All the runs are done: 500 per method, 250 for `gpseq`, 200 for `exact`; 160 reference multistarts. Every
+number comes from `analyse_test3.py`, unchanged since before the first run: full tables in
+`test3_analysis.txt`. Runs: `test3.jsonl.gz`, `test3_gpseq.jsonl.gz`, `reference3.jsonl.gz`.
+
+| claim | rival | area, 98.3 % interval | solved, 98.3 % interval | functions won | verdict |
+| --- | --- | --- | --- | --- | --- |
+| H1 | `fitted` | +47.1 [+28.8, +67.6] | +55.0 [+36.5, +74.5] | 10 of 10 | holds |
+| | `multistart:raw` | +43.7 [+24.3, +64.7] | +53.5 [+33.0, +74.0] | 10 of 10 | holds |
+| | `dirmin_paired:always` | +45.6 [+28.9, +64.6] | +55.5 [+37.5, +74.5] | 10 of 10 | holds |
+| | `ipop_cmaes:raw` | +62.5 [+42.6, +80.0] | +75.5 [+58.0, +90.5] | 10 of 10 | holds |
+| | `gpseq` | +50.9 [+30.6, +72.9] | +61.0 [+39.0, +83.0] | 10 of 10 | holds |
+| H2 | `coordinate-10-full` | -4.4 [-24.5, +13.0] | -14.0 [-33.5, -1.0] | 6 of 10 | inconclusive |
+| | `profile-full` | -0.4 [-7.8, +6.4] | +0.5 [-9.0, +11.0] | 6 of 10 | inconclusive |
+| H3 | `fitted` | +2.1 [-1.9, +5.7] | +5.0 [+0.6, +10.6] | 6 of 9, 2 lost | holds |
+
+**H1 holds, H2 is inconclusive, H3 holds.** With the 11 runs of the loop counted as not solved, the three
+verdicts are the same (`test3_analysis_loop_unsolved.txt`).
+
+What they say, and do not say:
+
+- **The gain on rotated sums comes from the directions, not from the cuts.** Given the same directions, a
+  search along one direction at a time has a mean area of 70.0 against 65.6, and solves 96 % of the runs
+  against 82 %; the whole interval of this last difference is below zero. Descents from the least point of
+  the profiles, without any region nor cut, do as well as the method (66.0, 82 %).
+- The rule of H2 asks for a wider loss before it says "refuted"; it is reported as it was written.
+- The method is the better one against `coordinate` in area on `sines`, `bump`, `wells` and, by less, on
+  three others. It loses clearly on `damped` (20 variables: 10 % solved against 100 %), `growing` (20 variables: 0 %
+  against 80 %) and `chirp`, and by less on `sextic`. With the true directions given (`exact`), it does no
+  better (63.7, 80 %): the directions are found, what follows them is the weak part.
+- H3 is about `fitted` only. On class B a plain multistart has the same area as the method (29.9 against
+  28.7): the method is not an improvement there.
+- Skewed sums (B1) are not solved by any method: at most 12 % of the runs.
+- Class C, without verdict: 39.2 and 69 % solved, against 49.7 and 62 % for the best multistart.
+- The expectation written before was: H1 holds, H2 open, H3 probably inconclusive. H3 did better.
+- Information: the method and `fitted` use every value and gradient; `gpseq` learns one value per region.
+
+Limits:
+
+- One run of 500 crashed (the second defect of section 10), none timed out after the fix of the loop.
+- The references of `coating` are weak: 10 of its 20 were beaten by a run of the test by more than the
+  tolerance; 2 of 20 for `array`, 20 of 60 for `wells_coupled_*`, none for `damped_coupled_*`. The best value known
+  is used, as written, and no global optimum is claimed.
+- The multistarts stopped before their budget without solving their problem in 9 runs of 1000.
+- 670 of the 12 525 masters of the method were stopped by their limit of time.
+- The second defect is fixed, and the runs of the methods it may change are made again, to be given apart.
