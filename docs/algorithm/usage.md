@@ -47,10 +47,10 @@ The settings given to the scenario select its master:
 
 | master | to be chosen | settings |
 |---|---|---|
-| [surrogate](#surrogate) of the values of the boxes, the default | nothing | `SurrogateBoxSubdivisionSettings()` |
-| outer approximation with [fitted cuts](#fitted-cuts) | nothing | `BoxSubdivisionSettings(adaptive_correction="fitted")` |
-| classic outer approximation, [swept convexity](#swept-convexity) | nothing | `SweptBoxSubdivisionSettings()` |
-| classic outer approximation, [given margin](#main-settings-of-the-outer-approximation), or another GEMSEO algorithm | the convexity margin | `BoxSubdivisionSettings(convexity_margin=...)` |
+| [surrogate](#surrogate) of the values of the boxes, the default | nothing | `SurrogateBoxSubdivisionSettings` |
+| outer approximation with [fitted cuts](#fitted-cuts) | nothing | `BoxSubdivisionSettings`, with `adaptive_correction="fitted"` |
+| classic outer approximation, [swept convexity](#swept-convexity) | nothing | `SweptBoxSubdivisionSettings` |
+| classic outer approximation, [given margin](#main-settings-of-the-outer-approximation), or another GEMSEO algorithm | the convexity margin | `BoxSubdivisionSettings`, with `convexity_margin` |
 
 *Selection of the master. The number of intervals per variable is to be chosen
 with all of them.*
