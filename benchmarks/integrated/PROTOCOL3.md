@@ -238,3 +238,14 @@ not always tell the directions apart. Decision: `trial3.py`; runs: `trial3.jsonl
 The analysis is `analyse_test3.py`, tried on invented rows. The methods were started once on an instance
 which is not in the test (number 11), to see that they run; no score was read.
 `reference3.py` makes the long multistarts after the runs. `cma` is version 4.6.0.
+
+2027-01-01, 15:50 CET, during the runs (1603 of about 5800 rows written), no score read:
+
+- **Defect of the method, left as it is.** Some runs of `oriented-full` never end. The stack of four of
+  them, all on `damped_coupled_*`, shows the same place: `Search.unsolved` in `axes/oriented.py` draws
+  points until one falls in a region not explored yet, with no stop when none is left. The first
+  ones were two runs of `sextic` (class A), one of `wells_coupled_50` and one of `damped_coupled_5`.
+  It follows the rule of section 7: run twice, then counted as not solved, even if the optimum had been
+  reached before the loop, since the history is lost. The verdict stays that of these runs. The runs that
+  did not end are made again with a stop in this loop after the verdict, and given apart.
+- `test3.jsonl.gz` is a copy of the unfinished runs, saved in case the machine is lost.
