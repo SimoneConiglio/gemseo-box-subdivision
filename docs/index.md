@@ -109,10 +109,10 @@ outer approximation,
 ```
 
 ```{tip}
-Three masters select the boxes. The default one is a surrogate of their values. The
-outer approximation with fitted cuts,
-`BoxSubdivisionSettings(adaptive_correction="fitted")`, learns from every value and
-gradient computed and suits objectives close to a sum of functions of one variable.
+Three masters select the boxes. The default one is an outer approximation with fitted
+cuts, which learns from every value and gradient computed and suits objectives close to
+a sum of functions of one variable. `SurrogateBoxSubdivisionSettings()` selects a
+surrogate of the values of the boxes.
 Neither has a parameter in the units of the objective. The classic outer approximation
 has one, which `SweptBoxSubdivisionSettings()` avoids calibrating. None is the best on
 every problem, see

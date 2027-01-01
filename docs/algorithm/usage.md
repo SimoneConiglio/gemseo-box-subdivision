@@ -10,9 +10,9 @@
 # Usage in GEMSEO scenarios
 
 Both formulations produce an ordinary GEMSEO scenario with the `Benders`
-formulation. By default, the boxes are selected by a surrogate of their values,
-see [Selection of the master](#selection-of-the-master), and the sub-problems are
-solved by SLSQP.
+formulation. By default, the boxes are selected by an outer approximation with fitted
+cuts, see [Selection of the master](#selection-of-the-master), and the sub-problems
+are solved by SLSQP.
 
 ## Scenario
 
@@ -47,13 +47,21 @@ The settings given to the scenario select its master:
 
 | master | to be chosen | settings |
 |---|---|---|
-| [surrogate](#surrogate) of the values of the boxes, the default | nothing | `SurrogateBoxSubdivisionSettings` |
-| outer approximation with [fitted cuts](#fitted-cuts) | nothing | `BoxSubdivisionSettings`, with `adaptive_correction="fitted"` |
+| outer approximation with [fitted cuts](#fitted-cuts), the default | nothing | `BoxSubdivisionSettings`, with `adaptive_correction="fitted"` |
+| [surrogate](#surrogate) of the values of the boxes | nothing | `SurrogateBoxSubdivisionSettings` |
 | classic outer approximation, [swept convexity](#swept-convexity) | nothing | `SweptBoxSubdivisionSettings` |
 | classic outer approximation, [given margin](#main-settings-of-the-outer-approximation), or another GEMSEO algorithm | the convexity margin | `BoxSubdivisionSettings`, with `convexity_margin` |
 
 *Selection of the master. The number of intervals per variable is to be chosen
 with all of them.*
+
+Without settings, the scenario uses the first of these masters which applies:
+
+- the fitted cuts, with the normalized formulation, one level and no `weights`;
+- the surrogate with `formulation="constraint"`, without constraint declared with
+  `main_level=True`;
+- the classic outer approximation, with the default `BoxSubdivisionSettings`, in
+  the other cases.
 
 ### Choice of the master
 
@@ -76,12 +84,12 @@ The [comparison of the fitted cuts](benchmark.md#fitted-cuts) and the
 [comparison of the masters](benchmark.md#comparison-of-the-masters) suggest the
 following choice:
 
-- The **fitted cuts** suit an objective close to a sum of functions of one
-  variable, each with several minima. Their model has this form. There, they are
-  better than the other masters, but a search one variable at a time does as
-  well and is simpler.
-- The **surrogate** is the default. It is suited to sub-problems solved loosely,
-  and its model includes interactions between the variables.
+- The **fitted cuts** are the default. They suit an objective close to a sum of
+  functions of one variable, each with several minima. Their model has this
+  form. There, they are better than the other masters, but a search one variable
+  at a time does as well and is simpler.
+- The **surrogate** is suited to sub-problems solved loosely, and its model
+  includes interactions between the variables.
 - The **classic outer approximation** is needed with several levels or with
   weights, and computes the sensitivities that a hierarchy uses. Where boxes may
   have no feasible design, the choice is between it and the fitted cuts.
@@ -114,12 +122,9 @@ deviation, from zero to `max_confidence_weight`. This minimization is performed
 by outer approximation, with a mixed-integer linear program. The initial boxes
 cover all intervals of each variable, and no random number is used.
 
-The classic outer approximation is used instead, with the default
-`BoxSubdivisionSettings`, where the surrogate does not apply: with several
-`levels`, with `weights`, and with a constraint declared with `main_level=True`,
-since the surrogate does not handle boxes without feasible design. Asking for
-the surrogate explicitly in these cases is refused, except with `weights`, which
-it ignores.
+The surrogate does not apply with several `levels`, nor with a constraint declared
+with `main_level=True`, since it does not handle boxes without feasible design:
+asking for it in these cases is refused. It ignores `weights`.
 
 | setting | default | description |
 |---------|---------|-------------|
@@ -135,7 +140,8 @@ it ignores.
 
 ### Fitted cuts
 
-The outer approximation with fitted cuts is selected by one setting. This
+The outer approximation with fitted cuts is used by default. Its settings are
+those of `BoxSubdivisionSettings` with `adaptive_correction="fitted"`. This
 example is complete and runs in a few seconds:
 
 ```python

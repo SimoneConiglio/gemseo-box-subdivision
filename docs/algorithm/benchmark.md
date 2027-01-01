@@ -10,10 +10,9 @@
 # Results
 
 This chapter reports the numerical experiments. The [comparison of the
-masters](#comparison-of-the-masters) comes first and supports the default of the
-package, the surrogate of the values of the boxes. The [fitted
-cuts](#fitted-cuts), added later, are not part of it: they are compared on other
-problems. The [results of the classic outer
+masters](#comparison-of-the-masters) comes first, without the [fitted
+cuts](#fitted-cuts), added later and compared on other problems. These are the
+default of the package. The [results of the classic outer
 approximation](#results-of-the-outer-approximation) follow: they are obtained
 with version 1.0.0, whose adaptive repair corrects the cuts passing above a
 visited box (`adaptive_correction`) and whose trust region shrinks after six

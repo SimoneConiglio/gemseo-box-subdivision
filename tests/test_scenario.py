@@ -129,7 +129,11 @@ def test_the_constraint_formulation_declares_its_constraint() -> None:
 def test_the_normalized_formulation_needs_neither() -> None:
     """The normalized formulation must need no adapter and no box constraint."""
     scenario = create_box_subdivision_scenario(
-        [Rastrigin()], "f", design_space(), n_subdivisions=4
+        [Rastrigin()],
+        "f",
+        design_space(),
+        n_subdivisions=4,
+        settings=BoxSubdivisionSettings(),
     )
     adapter = scenario.formulation.sub_problem_scenario_adapter
     assert type(adapter).__name__ == "MDOScenarioAdapterBenders"
@@ -706,7 +710,11 @@ def test_the_multi_resolution_encoding_takes_the_adapter_too() -> None:
 def test_the_default_adapter_is_unchanged() -> None:
     """Supplying nothing must leave each construction on the policy it had."""
     normalized = create_box_subdivision_scenario(
-        [Rastrigin()], "f", design_space(), n_subdivisions=2
+        [Rastrigin()],
+        "f",
+        design_space(),
+        n_subdivisions=2,
+        settings=BoxSubdivisionSettings(),
     )
     constrained = create_box_subdivision_scenario(
         [Rastrigin()], "f", design_space(), n_subdivisions=2, formulation="constraint"

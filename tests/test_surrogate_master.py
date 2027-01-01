@@ -102,9 +102,11 @@ def test_the_minimization_finds_the_best_box_not_excluded(weight) -> None:
     assert surrogate.predict(box[None], weight)[0] == pytest.approx(bounds.min())
 
 
-def test_the_surrogate_is_the_default_master() -> None:
-    """A scenario without settings must use the surrogate."""
-    scenario = BoxSubdivisionScenario([Rastrigin()], "f", design_space())
+def test_the_surrogate_is_the_default_of_the_constraint_formulation() -> None:
+    """The constraint formulation, without settings, must use the surrogate."""
+    scenario = BoxSubdivisionScenario(
+        [Rastrigin()], "f", design_space(), formulation="constraint"
+    )
     assert isinstance(scenario.box_settings, SurrogateBoxSubdivisionSettings)
 
 
@@ -238,7 +240,7 @@ def test_the_best_design_needs_a_run() -> None:
         scenario.get_best_design()
 
 
-def constrained_scenario(settings=None) -> BoxSubdivisionScenario:  # noqa: ANN001
+def constrained_scenario(settings=None, **options) -> BoxSubdivisionScenario:  # noqa: ANN001
     """Return a scenario some boxes of which have no feasible design."""
     space = DesignSpace()
     space.add_variable("x", lower_bound=0.0, upper_bound=1.0, value=0.9)
@@ -248,16 +250,23 @@ def constrained_scenario(settings=None) -> BoxSubdivisionScenario:  # noqa: ANN0
         space,
         n_subdivisions=4,
         settings=settings,
+        **options,
     )
     scenario.formulation.add_constraint("g", constraint_type="ineq", main_level=True)
     return scenario
 
 
-def test_infeasible_boxes_are_left_to_the_outer_approximation() -> None:
-    """The default master must be the outer approximation with such a constraint."""
-    scenario = constrained_scenario()
+@pytest.mark.parametrize(
+    ("formulation", "correction"), [("normalized", "fitted"), ("constraint", "hamming")]
+)
+def test_infeasible_boxes_are_left_to_the_outer_approximation(
+    formulation, correction
+) -> None:
+    """The default master must be an outer approximation with such a constraint."""
+    scenario = constrained_scenario(formulation=formulation)
     scenario.execute()
     assert isinstance(scenario.box_settings, BoxSubdivisionSettings)
+    assert scenario.box_settings.adaptive_correction == correction
     assert scenario.get_best_design()["x"][0] == pytest.approx(0.5, abs=1e-3)
 
 

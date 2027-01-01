@@ -23,8 +23,7 @@ minimum in $189$ runs of $240$ in ten dimensions and $152$ in twenty, against
 $60$ and $19$ for a random box of the trust region, and is significantly worse
 than this random choice on no function. The classic outer approximation is
 better than it on none, whether its cuts are corrected by least squares, by
-selective equalities or by the Hamming distance. This is why the surrogate is
-the default master. See the [comparison of the
+selective equalities or by the Hamming distance. See the [comparison of the
 masters](benchmark.md#comparison-of-the-masters).
 
 **What do the fitted cuts bring?** They give the outer approximation
@@ -34,7 +33,9 @@ $24$ % for a multistart. The gain is on separable objectives, all solved, and on
 slightly coupled ones, where a search one variable at a time does as well. In
 rotated variables they solve $20$ % of the runs only, and on problems without this
 structure no advantage is shown over a multistart or a random choice of the boxes.
-See [Fitted cuts](benchmark.md#fitted-cuts).
+They are the default master, being better than the surrogate on average and on the
+first two families, without a loss shown on the two others. See [Fitted
+cuts](benchmark.md#fitted-cuts).
 
 **On which problems is the global minimum reached more often?** With the
 surrogate, on functions with many regularly distributed minima. Established

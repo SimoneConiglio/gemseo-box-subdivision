@@ -30,12 +30,13 @@ One entry point covers every shape of run:
     )
     scenario.execute()
 
-The settings select the master. By default, it minimizes a surrogate of the values
-of the boxes, :class:`.SurrogateBoxSubdivisionSettings`, and only the density of
-the subdivision has to be chosen. :class:`.SweptBoxSubdivisionSettings` and
-:class:`.BoxSubdivisionSettings` select the outer approximation, the second one
-with a convexity margin in the units of the objective, or with cuts fitted to every
-value and gradient computed, ``adaptive_correction="fitted"``, which need no margin.
+The settings select the master. By default, it is an outer approximation with cuts
+fitted to every value and gradient computed, :class:`.BoxSubdivisionSettings` with
+``adaptive_correction="fitted"``, and only the density of the subdivision has to be
+chosen. :class:`.SurrogateBoxSubdivisionSettings` minimizes a surrogate of the
+values of the boxes. :class:`.SweptBoxSubdivisionSettings` and the other corrections
+of :class:`.BoxSubdivisionSettings` select the classic outer approximation, the second
+one with a convexity margin in the units of the objective.
 """
 
 from __future__ import annotations

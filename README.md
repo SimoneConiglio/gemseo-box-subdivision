@@ -78,10 +78,11 @@ from gemseo_box_subdivision import (
     SweptBoxSubdivisionSettings,
 )
 
-# A Gaussian process over the values of the boxes, the default.
-SurrogateBoxSubdivisionSettings()
-# The outer approximation with cuts fitted to every value and gradient computed.
+# The outer approximation with cuts fitted to every value and gradient computed,
+# the default.
 BoxSubdivisionSettings(adaptive_correction="fitted")
+# A Gaussian process over the values of the boxes.
+SurrogateBoxSubdivisionSettings()
 # The classic outer approximation, with a swept or a given convexity margin.
 SweptBoxSubdivisionSettings()
 BoxSubdivisionSettings(convexity_margin=80.0)
@@ -95,8 +96,8 @@ BoxSubdivisionSettings(convexity_margin=80.0)
   descents between the boxes. They suit an objective close to a sum of functions
   of one variable.
 - The **classic outer approximation** uses the post-optimal sensitivity of each
-  box. It is needed with several levels, and is used by default where boxes may
-  have no feasible design.
+  box. It is needed, and used by default, with several levels and with
+  weights.
 
 See [Selection of the
 master](https://simoneconiglio.github.io/gemseo-box-subdivision/algorithm/usage.html#selection-of-the-master)
@@ -116,9 +117,9 @@ in percent:
 
 | method | separable | slight coupling | rotated | other | mean |
 |--------|-----------|-----------------|---------|-------|------|
-| fitted cuts | 100 | 76 | 20 | 60 | 64 |
+| fitted cuts, the default | 100 | 76 | 20 | 60 | 64 |
 | search one variable at a time | 96 | 78 | 1 | 60 | 59 |
-| surrogate, the default | 68 | 58 | 13 | 64 | 50 |
+| surrogate | 68 | 58 | 13 | 64 | 50 |
 | DIRMIN | 31 | 38 | 6 | 55 | 33 |
 | multistart | 9 | 18 | 5 | 64 | 24 |
 | IPOP-CMA-ES | 8 | 13 | 9 | 13 | 10 |
@@ -133,7 +134,7 @@ per variable, $2500$ evaluations and twenty seeds, i.e. $240$ runs per dimension
 
 | master | optima, 10 variables | optima, 20 variables |
 |--------|----------------------|----------------------|
-| surrogate, the default | 189 | 152 |
+| surrogate | 189 | 152 |
 | RBFOpt | 150 | 107 |
 | random box of the trust region | 60 | 19 |
 | classic outer approximation | 44 | 6 |

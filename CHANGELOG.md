@@ -33,9 +33,8 @@ Two masters are added, and the default one changes.
 - The outer approximation with **fitted cuts**,
   `BoxSubdivisionSettings(adaptive_correction="fitted")`: the coefficients of the
   cuts come from models fitted to every value and gradient computed in the
-  sub-problems, instead of the post-optimal sensitivities.
-- The **surrogate** of the values of the boxes, `SurrogateBoxSubdivisionSettings`,
-  which is the new default.
+  sub-problems, instead of the post-optimal sensitivities. It is the new default.
+- The **surrogate** of the values of the boxes, `SurrogateBoxSubdivisionSettings`.
 
 The outer approximation of version 1.1.0 remains available. With its default
 correction, it was not better than a random choice of the boxes within the trust
@@ -69,10 +68,11 @@ them.
 
 ### Changed
 
-- The surrogate is the master of a `BoxSubdivisionScenario` given no settings. The
-  outer approximation is used with `BoxSubdivisionSettings` or
-  `SweptBoxSubdivisionSettings`, and by default with several levels, with weights
-  or with a constraint declared with `main_level=True`.
+- The outer approximation with fitted cuts is the master of a
+  `BoxSubdivisionScenario` given no settings. By default, the classic outer
+  approximation is used with several levels or with weights, and the surrogate with
+  the constraint formulation, unless a constraint is declared with
+  `main_level=True`.
 - The documentation presents the three masters, how to select each of them and when
   to choose which, and gives the results of the surrogate and of the outer
   approximation of version 1.x separately.

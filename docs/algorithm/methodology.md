@@ -176,7 +176,7 @@ thirteen following boxes are solved before the stopping criterion is met.
 
 ## Surrogate of the values of the boxes
 
-The default master learns the values $u(\alpha^{(i)})$ of the boxes solved with a
+This master learns the values $u(\alpha^{(i)})$ of the boxes solved with a
 Gaussian process. A box is described by the vector $z \in [-1, 1]^n$ of its scaled
 interval indices, which retains the order of the intervals, contrary to the
 one-hot encoding. The covariance is the sum of a linear trend, a quadratic trend,

@@ -108,8 +108,9 @@ def read_solved_boxes(problem, objective_name: str = "") -> list[SolvedBox]:  # 
 
     if not solved and any(name in values for values in problem.database.values()):
         msg = (
-            "The sensitivities of the boxes were not computed; with the surrogate "
-            "master, set compute_sensitivities=True."
+            "The sensitivities of the boxes were not computed: use "
+            "SurrogateBoxSubdivisionSettings(compute_sensitivities=True) or the "
+            "classic outer approximation, BoxSubdivisionSettings()."
         )
         raise ValueError(msg)
 

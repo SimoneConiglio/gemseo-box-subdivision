@@ -179,11 +179,12 @@ class BoxSubdivisionScenario(MDOScenario):
                 outer approximation with a given convexity, or with the fitted
                 cuts where ``adaptive_correction`` is ``"fitted"``, or
                 :class:`.SweptBoxSubdivisionSettings` for the outer approximation
-                with a swept convexity. If ``None``, use the defaults of
-                :class:`.SurrogateBoxSubdivisionSettings`, or those of
-                :class:`.BoxSubdivisionSettings` where the surrogate does not
-                apply: with several levels, with weights, or with a constraint
-                declared with ``main_level=True``.
+                with a swept convexity. If ``None``, use the fitted cuts where they
+                apply; the defaults of :class:`.BoxSubdivisionSettings`, the
+                classic outer approximation, with several levels or with weights;
+                and those of :class:`.SurrogateBoxSubdivisionSettings` with the
+                constraint formulation, unless a constraint is declared with
+                ``main_level=True``, which needs the classic outer approximation.
             scenario_adapter_cls: The adapter running the sub-problem of a box,
                 which is where its **starting point** is decided. If ``None``,
                 start each sub-problem at the center of its box, which is the
@@ -202,13 +203,15 @@ class BoxSubdivisionScenario(MDOScenario):
         """  # noqa: D205, D212
         self.__has_default_settings = settings is None
         if settings is None:
-            # The surrogate needs ordered intervals, and has no trust region for
-            # the weights to measure.
-            settings = (
-                BoxSubdivisionSettings()
-                if levels > 1 or weights
-                else SurrogateBoxSubdivisionSettings()
-            )
+            if levels > 1 or weights:
+                # The two other masters need ordered intervals, and have no trust
+                # region for the weights to measure.
+                settings = BoxSubdivisionSettings()
+            elif formulation == "constraint":
+                # The fitted cuts use the position in the box.
+                settings = SurrogateBoxSubdivisionSettings()
+            else:
+                settings = BoxSubdivisionSettings(adaptive_correction=FITTED)
         elif levels > 1 and isinstance(settings, SurrogateBoxSubdivisionSettings):
             msg = (
                 "The surrogate master does not support the multi-resolution "

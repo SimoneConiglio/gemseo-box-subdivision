@@ -346,3 +346,34 @@ def test_surrogate_refuses_the_fitted_cuts() -> None:
     """The fitted cuts belong to the outer approximation, not to the surrogate."""
     with pytest.raises(ValueError, match="adaptive_correction"):
         SurrogateBoxSubdivisionSettings(adaptive_correction="fitted")
+
+
+def test_default_master() -> None:
+    """A scenario without settings uses the fitted cuts, where they apply."""
+    arguments = [AnalyticDiscipline({"f": RASTRIGIN})], "f", _space()
+    corrections = [
+        BoxSubdivisionScenario(
+            *arguments, n_subdivisions=3, **options
+        ).box_settings.adaptive_correction
+        for options in ({}, {"levels": 2}, {"weights": {"x": array([1.0, 2.0, 4.0])}})
+    ]
+    assert corrections == ["fitted", "hamming", "hamming"]
+
+
+@pytest.mark.parametrize("types", [("ineq", "ineq"), ("eq",)])
+def test_default_master_with_constraints(types) -> None:  # noqa: ANN001
+    """The fitted cuts take several constraints of the boxes, or an equality."""
+    names = [f"g{i}" for i in range(len(types))]
+    scenario = BoxSubdivisionScenario(
+        [AnalyticDiscipline({"f": "x + y", **dict.fromkeys(names, "1 - x")})],
+        "f",
+        _space(),
+        n_subdivisions=3,
+    )
+    for name, type_ in zip(names, types, strict=True):
+        scenario.formulation.add_constraint(
+            name, constraint_type=type_, main_level=True
+        )
+    scenario.execute()
+    assert scenario.box_settings.adaptive_correction == "fitted"
+    assert scenario.get_best_design()["x"][0] == pytest.approx(1.0, abs=1e-3)
