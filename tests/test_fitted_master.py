@@ -223,9 +223,20 @@ def test_restored(unconstrained) -> None:  # noqa: ANN001, ARG001
     assert name == "OuterApproximationOptimizer._solve_milp"
 
 
-@pytest.mark.parametrize("settings", [{"levels": 2}, {"formulation": "constraint"}])
+def test_unsupported_mechanism() -> None:
+    """The pure convexification, which probes one box at a time, is refused."""
+    with pytest.raises(ValueError, match="fitted cuts require the 'adaptive'"):
+        BoxSubdivisionSettings(
+            adaptive_correction="fitted", mechanism="convexification"
+        )
+
+
+@pytest.mark.parametrize(
+    "settings",
+    [{"levels": 2}, {"formulation": "constraint"}, {"weights": {"x": array([1.0])}}],
+)
 def test_unsupported(settings) -> None:  # noqa: ANN001
-    """The encodings without positions in a box are refused."""
+    """The encodings without positions in a box and the weights are refused."""
     with pytest.raises(ValueError, match="fitted cuts"):
         BoxSubdivisionScenario(
             [AnalyticDiscipline({"f": RASTRIGIN})],

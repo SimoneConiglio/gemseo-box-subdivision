@@ -12,9 +12,8 @@
 This chapter reports the numerical experiments. The [comparison of the
 masters](#comparison-of-the-masters) comes first and supports the default of the
 package, the surrogate of the values of the boxes. The [fitted
-cuts](#fitted-cuts), added later, are not part of it: a comparison on new
-problems is in preparation, and only the trends of the preliminary ones are
-given. The [results of the classic outer
+cuts](#fitted-cuts), added later, are not part of it: they are compared on other
+problems. The [results of the classic outer
 approximation](#results-of-the-outer-approximation) follow: they are obtained
 with version 1.0.0, whose adaptive repair corrects the cuts passing above a
 visited box (`adaptive_correction`) and whose trust region shrinks after six
@@ -164,36 +163,74 @@ With a single run per setting, no advantage of a master can be claimed.
 ## Fitted cuts
 
 The outer approximation with [fitted cuts](methodology.md#fitted-cuts) was
-developed after the comparison above. It was compared, with $2500$ evaluations
-in about ten and twenty variables, with the other masters of this page and with
-methods without boxes. These comparisons are preliminary: their figures are not
-reported here, and a comparison on new problems is in preparation.
+developed after the comparison above. It was compared on new problems, none of
+which was used to develop it, by a protocol written before the runs. The
+problems, the claims, the runs and the analysis are in
+`benchmarks/integrated/PROTOCOL3.md` on the branch `feat/integrated-cuts` of the
+repository.
 
-<!-- RESULTS 2.0.0 - to be completed: protocol, problems and table of the new
-comparison. -->
+**Problems.** There are 32 of them, in 10 and 20 variables (9, 18 or 19 for two of
+them), with five seeds, i.e. $320$ runs per method, in four families:
 
-Their trends are the following:
+- *separable*: eight sums of functions of one variable, with shifted variables;
+- *slight coupling*: the same functions, in variables turned by at most five
+  degrees or with a coupling between neighbours carrying 3 % of the variance;
+- *rotated*: the same functions in fully rotated variables;
+- *other*: an atomic cluster, the positions of sensors, coupled rotors, the fit
+  of a sum of sines, a small network, an antenna array and two vibrating beams.
 
-- **Separable objectives.** On sums of functions of one variable with many
-  minima, the fitted cuts reach the optimum in more runs, and with fewer
-  evaluations, than the surrogate, the other masters and the general methods
-  compared: a Gaussian process, a multistart, DIRMIN and IPOP-CMA-ES. A search
-  one variable at a time, which uses the same structure, does as well.
-- **Coupled variables.** The advantage decreases as soon as the variables are
-  coupled, and disappears when the coupling is strong, for instance when the
-  variables of the same functions are rotated. No difference is then shown
-  between the masters, including a random choice of the boxes.
-- **Beams.** On the design of vibrating beams in twenty variables, where the
-  amplitude at a given frequency is minimized, a multistart of the local solver
-  did better. The models of the cuts predicted the values of the boxes poorly on
-  the runs examined.
+**Methods.** Each run has $2500$ evaluations, one for a value and one for a
+gradient. The fitted cuts use ten intervals per variable and the same settings on
+all the problems. Two settings of the local solver were run for most of the other
+methods, and the better one is reported. A run is solved when it is within
+$10^{-4}\max(1, |f^*|)$ of the optimum, or within 1 % of the amplitude for the beams.
+The area is the one under the data profile, in percent.
 
-<!-- RESULTS 2.0.0 - to be completed: trends above, to be confirmed or
-corrected. -->
+| method | separable | slight coupling | rotated | other | mean |
+|---|---|---|---|---|---|
+| fitted cuts | 83 / 100 | 55 / 76 | 9 / 20 | 45 / 60 | 48 / 64 |
+| search one variable at a time | 81 / 96 | 59 / 78 | 0 / 1 | 39 / 60 | 45 / 59 |
+| surrogate | 31 / 68 | 25 / 58 | 6 / 13 | 44 / 64 | 26 / 50 |
+| DIRMIN | 20 / 31 | 27 / 38 | 0 / 6 | 43 / 55 | 23 / 33 |
+| multistart | 5 / 9 | 10 / 18 | 4 / 5 | 45 / 64 | 16 / 24 |
+| IPOP-CMA-ES | 5 / 8 | 8 / 13 | 4 / 9 | 4 / 13 | 5 / 10 |
 
-The settings of the fitted cuts were selected on development problems, a part of
-which are separable, which favours this form of cut. No method was the best on
-all the problems.
+*Area / runs solved, in percent, by family.*
+
+The differences of area are, with their 95 % intervals over the problems:
+
+| fitted cuts minus | separable | slight coupling | rotated | other | mean |
+|---|---|---|---|---|---|
+| one variable at a time | +2 [−5, +10] | −3 [−10, +1] | +9 [+2, +17] | +5 [−9, +19] | +3 [−2, +8] |
+| surrogate | +53 [+44, +61] | +30 [+20, +40] | +3 [+1, +6] | +1 [−3, +5] | +22 [+18, +26] |
+| DIRMIN | +63 [+49, +76] | +28 [+7, +50] | +9 [+1, +18] | +2 [−18, +20] | +26 [+16, +35] |
+| multistart | +78 [+72, +84] | +45 [+25, +65] | +5 [−1, +13] | −1 [−8, +7] | +32 [+25, +39] |
+| IPOP-CMA-ES | +79 [+72, +85] | +48 [+28, +66] | +5 [+0, +11] | +40 [+22, +57] | +43 [+35, +50] |
+
+- **Separable objectives.** The fitted cuts solve every run, and are better than
+  every method except the search one variable at a time, which uses the same
+  structure and is simpler.
+- **Slight coupling.** They remain better than the others, but the claim that
+  they are then better than the search one variable at a time was not confirmed.
+- **Rotated variables.** They solve one run in five only.
+- **Other problems.** No difference is shown with the surrogate, the multistart
+  or DIRMIN.
+
+Of the four claims written before the runs, only the one on separable objectives
+was confirmed entirely. In particular, the fitted cuts are not shown to be better on
+average than the search one variable at a time.
+
+**Other choices of the boxes.** With everything else equal, the boxes were also
+chosen by eight other methods: the values of the boxes by a Gaussian process, the
+classic cuts, a random box, a random box near the best one, RBFOpt, NOMAD, SMAC and
+CMA-ES with margin. The fitted cuts are better than each of them on the first two
+families and on average, by 19 points of area for the closest, the Gaussian process.
+On the last two families no difference is shown with any of them, the random box
+included. The fitted cuts receive every value and gradient, the other methods one
+value per box: what is compared is this use of the gradients as well as the master.
+
+On vibrating beams in twenty variables, in an earlier comparison, a multistart did
+better: the models of the cuts predicted the values of the boxes poorly.
 
 ## Results of the outer approximation
 

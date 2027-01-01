@@ -72,26 +72,23 @@ The masters use different information and support different problems:
 
 *Comparison of the masters.*
 
-The [preliminary comparisons](benchmark.md#fitted-cuts) and the [comparison of
+The [comparison of the fitted cuts](benchmark.md#fitted-cuts) and the [comparison of
 the masters](benchmark.md#comparison-of-the-masters) suggest the following
 choice:
 
 - The **fitted cuts** suit an objective close to a sum of functions of one
-  variable, each with several minima. Their model has this form. Where the
-  objective is exactly such a sum, a search one variable at a time does as well
-  and is simpler.
+  variable, each with several minima. Their model has this form. There, they are
+  better than the other masters, but a search one variable at a time does as
+  well and is simpler.
 - The **surrogate** is the default. It is suited to sub-problems solved loosely,
   and its model includes interactions between the variables.
 - The **classic outer approximation** is needed with several levels or with
   weights, and computes the sensitivities that a hierarchy uses. Where boxes may
   have no feasible design, the choice is between it and the fitted cuts.
-- Where the variables are strongly coupled, the preliminary comparisons show no
-  difference between the masters, nor with a random choice of the boxes. A
+- Where the variables are strongly coupled, the comparison shows little difference
+  between the masters, and with a random choice of the boxes. A
   multistart of a local solver is then to be tried first, and is a useful
   reference in any case.
-
-<!-- RESULTS 2.0.0 - to be completed: revise this choice with the new
-comparison. -->
 
 None of these masters is the best on every problem.
 
@@ -179,8 +176,8 @@ constraints of the problem.
 |---------|---------|--------------------------|
 | `max_iter` | $80$ | iterations of the master, the first one solving the initial boxes |
 | `n_parallel_points` | $4$ | boxes selected per iteration, each from another model or correction; fewer than four leave some of them unused |
-| `sub_problem_max_iter` | $40$ | iterations of a sub-problem within its box; the preliminary comparisons used $6$, which leaves more evaluations for other boxes |
-| `stall_before_stop` | $20$ | iterations without improvement before the run stops; the preliminary comparisons used a large value and a budget of evaluations |
+| `sub_problem_max_iter` | $40$ | iterations of a sub-problem within its box; the comparisons used $6$, which leaves more evaluations for other boxes |
+| `stall_before_stop` | $20$ | iterations without improvement before the run stops; the comparisons used a large value and a budget of evaluations |
 | `sub_problem_algo_name`, `sub_problem_algo_settings` | `"SLSQP"`, `{}` | solver of the sub-problems and of the descents |
 
 *Settings used by the fitted cuts.*
@@ -190,9 +187,8 @@ The convexity margin and its sweep, `stall_before_shrink`, `tolerance` and the
 settings of the trust region have no effect with the fitted cuts, and setting
 them raises no error. The other restrictions are:
 
-- `mechanism` must keep its default, `"adaptive"`: with `"convexification"`, the
-  master selects one box per iteration, from the best model only;
-- `weights` must not be given: the run may then stop after the initial boxes;
+- `mechanism` must keep its default, `"adaptive"`: `"convexification"` is refused;
+- `weights` are refused;
 - the sub-problems must be solved in one process, the default;
 - the settings are to be given to the scenario, not to `execute`, which would
   replace the ones translated for this master.

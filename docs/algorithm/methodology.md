@@ -322,8 +322,8 @@ improvements.
 
 - The model is a sum of functions of one variable. It describes a separable
   objective well. The more the variables are coupled, the less it predicts, and
-  the selection of the boxes then brings little. See the [preliminary
-  comparisons](benchmark.md#fitted-cuts).
+  the selection of the boxes then brings little. See the
+  [comparison](benchmark.md#fitted-cuts).
 - No cut is a lower bound of the objective, so that the master provides no
   optimality gap and the method carries no guarantee of a global optimum. A run
   stops on its number of iterations, on a number of iterations without

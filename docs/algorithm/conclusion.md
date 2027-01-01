@@ -28,14 +28,13 @@ the default master. See the [comparison of the
 masters](benchmark.md#comparison-of-the-masters).
 
 **What do the fitted cuts bring?** They give the outer approximation
-coefficients fitted to every value and gradient computed. In preliminary
-comparisons, they are very effective on separable objectives, where a search one
-variable at a time does as well. Their advantage disappears when the variables
-are strongly coupled, and a multistart did better on beams in twenty variables.
+coefficients fitted to every value and gradient computed. On 32 new problems they
+solve $64$ % of the runs, against $50$ % for the surrogate, $33$ % for DIRMIN and
+$24$ % for a multistart. The gain is on separable objectives, all solved, and on
+slightly coupled ones, where a search one variable at a time does as well. In
+rotated variables they solve $20$ % of the runs only, and on problems without this
+structure no advantage is shown over a multistart or a random choice of the boxes.
 See [Fitted cuts](benchmark.md#fitted-cuts).
-
-<!-- RESULTS 2.0.0 - to be completed: conclusion of the new comparison, and the
-default master if it changes. -->
 
 **On which problems is the global minimum reached more often?** With the
 surrogate, on functions with many regularly distributed minima. Established

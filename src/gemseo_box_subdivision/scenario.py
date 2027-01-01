@@ -279,6 +279,10 @@ class BoxSubdivisionScenario(MDOScenario):
                 msg = "The fitted cuts support the normalized formulation only."
                 raise ValueError(msg)
 
+            if weights:
+                msg = "The fitted cuts do not support weights."
+                raise ValueError(msg)
+
             settings_of_formulation["scenario_adapter_cls"] = (
                 create_recording_adapter_class(
                     scenario_adapter_cls or MDOScenarioAdapterBenders,

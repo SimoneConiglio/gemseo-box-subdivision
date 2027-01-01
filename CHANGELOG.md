@@ -26,7 +26,7 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## 2.0.0 (2026-12-28)
+## 2.0.0 (2027-01-01)
 
 Two masters are added, and the default one changes.
 
@@ -53,7 +53,7 @@ them.
   with the constraints of the sub-problems. The convexity margin and the trust
   region are not used. It supports the constraints declared with
   `main_level=True`, but neither several levels, nor the constraint formulation,
-  nor weights.
+  nor weights, nor the mechanism `"convexification"`, which are refused.
 - `SurrogateBoxSubdivisionSettings`: the master minimizes a Gaussian process
   fitted to the values of the boxes over their interval indices. It needs neither
   a convexity margin nor a trust region, and uses no random number.

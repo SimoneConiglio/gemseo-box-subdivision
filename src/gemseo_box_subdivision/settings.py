@@ -194,7 +194,8 @@ class BaseBoxSubdivisionSettings(ABC):
     the convexity margin and its sweep, :attr:`.stall_before_shrink`,
     :attr:`.tolerance` and every ``trust_region`` setting: setting them has no
     effect and raises no error. The sensitivities of the boxes are not computed. It
-    supports neither several levels, nor the constraint formulation, nor weights.
+    supports neither another mechanism, nor several levels, nor the constraint
+    formulation, nor weights, which are refused.
     """
 
     stall_before_shrink: int = 6
@@ -305,6 +306,13 @@ class BaseBoxSubdivisionSettings(ABC):
             msg = (
                 "The adaptive correction must be 'selection', 'hamming' or 'fitted'; "
                 f"got {self.adaptive_correction!r}."
+            )
+            raise ValueError(msg)
+
+        if self.adaptive_correction == FITTED and self.mechanism != "adaptive":
+            msg = (
+                "The fitted cuts require the 'adaptive' mechanism; "
+                f"got {self.mechanism!r}."
             )
             raise ValueError(msg)
 

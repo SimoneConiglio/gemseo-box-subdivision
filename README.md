@@ -108,14 +108,25 @@ master, selects the formulation and sets the trust region.
 
 ## Results
 
-No master is the best on every problem. The fitted cuts are not in the table
-below: a comparison on new problems is in preparation. In preliminary ones, they
-are very effective on separable objectives, where a search one variable at a
-time does as well; their advantage disappears when the variables are strongly
-coupled, and a multistart did better on beams in twenty variables. See [Fitted
-cuts](https://simoneconiglio.github.io/gemseo-box-subdivision/algorithm/benchmark.html#fitted-cuts).
+No master is the best on every problem.
 
-<!-- RESULTS 2.0.0 - to be completed: figures of the new comparison. -->
+The fitted cuts were compared on 32 new problems in about ten and twenty variables,
+with $2500$ evaluations, five seeds and claims written before the runs. Runs solved,
+in percent:
+
+| method | separable | slight coupling | rotated | other | mean |
+|--------|-----------|-----------------|---------|-------|------|
+| fitted cuts | 100 | 76 | 20 | 60 | 64 |
+| search one variable at a time | 96 | 78 | 1 | 60 | 59 |
+| surrogate, the default | 68 | 58 | 13 | 64 | 50 |
+| DIRMIN | 31 | 38 | 6 | 55 | 33 |
+| multistart | 9 | 18 | 5 | 64 | 24 |
+| IPOP-CMA-ES | 8 | 13 | 9 | 13 | 10 |
+
+On average they are better than every other method but the search one variable at
+a time, over which no advantage is shown. On the last family, without separable
+structure, no advantage is shown over a multistart either. See [Fitted
+cuts](https://simoneconiglio.github.io/gemseo-box-subdivision/algorithm/benchmark.html#fitted-cuts).
 
 Masters compared on twelve analytic functions, with the same boxes, ten intervals
 per variable, $2500$ evaluations and twenty seeds, i.e. $240$ runs per dimension:
