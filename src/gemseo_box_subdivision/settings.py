@@ -259,11 +259,14 @@ class BaseBoxSubdivisionSettings(ABC):
     max_iter: int = 80
     """The number of iterations of the master, not of the sub-problems."""
 
-    sub_problem_max_iter: int = 40
+    sub_problem_max_iter: int | None = None
     """The number of iterations of each sub-problem.
 
-    It does not limit the descents of the fitted cuts, which leave their box and
-    may take many more iterations.
+    If ``None``, 6 with the fitted cuts, which then compare more boxes for the same
+    number of evaluations, and 40 with the other corrections.
+
+    It does not limit the descents of the fitted cuts, which leave their box and may
+    take many more iterations.
     """
 
     tolerance: float = 1e-4
@@ -315,6 +318,9 @@ class BaseBoxSubdivisionSettings(ABC):
                 f"got {self.mechanism!r}."
             )
             raise ValueError(msg)
+
+        if self.sub_problem_max_iter is None:
+            self.sub_problem_max_iter = 6 if self.adaptive_correction == FITTED else 40
 
         for name in (
             "trust_region_radius",

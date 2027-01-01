@@ -73,6 +73,9 @@ them.
   approximation is used with several levels or with weights, and the surrogate with
   the constraint formulation, unless a constraint is declared with
   `main_level=True`.
+- `sub_problem_max_iter` is 6 by default with the fitted cuts, which was better than
+  40 on the 32 problems of the comparison. It remains 40 with the other
+  corrections.
 - The documentation presents the three masters, how to select each of them and when
   to choose which, and gives the results of the surrogate and of the outer
   approximation of version 1.x separately.

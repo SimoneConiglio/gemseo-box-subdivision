@@ -164,7 +164,7 @@ scenario = BoxSubdivisionScenario(
     design_space,
     n_subdivisions=9,
     settings=BoxSubdivisionSettings(
-        adaptive_correction="fitted", max_iter=10, sub_problem_max_iter=6
+        adaptive_correction="fitted", max_iter=10
     ),
 )
 scenario.execute()
@@ -182,7 +182,7 @@ constraints of the problem.
 |---------|---------|--------------------------|
 | `max_iter` | $80$ | iterations of the master, the first one solving the initial boxes |
 | `n_parallel_points` | $4$ | boxes selected per iteration, each from another model or correction; fewer than four leave some of them unused |
-| `sub_problem_max_iter` | $40$ | iterations of a sub-problem within its box; the comparisons used $6$, which leaves more evaluations for other boxes |
+| `sub_problem_max_iter` | $6$ | iterations of a sub-problem within its box, fewer than with the other cuts, which leaves more evaluations for other boxes |
 | `stall_before_stop` | $20$ | iterations without improvement before the run stops; the comparisons used a large value and a budget of evaluations |
 | `sub_problem_algo_name`, `sub_problem_algo_settings` | `"SLSQP"`, `{}` | solver of the sub-problems and of the descents |
 
@@ -397,7 +397,7 @@ Fourteen settings are common to both classes:
 | `trust_region_schedule` | `"fixed"` | Euclidean metric only: `fixed` radius schedule, or `diameter`, starting at the diameter of the subdivision |
 | `n_parallel_points` | $4$ | number of trust-region radii probed per iteration; with the swept class also the number of rungs. The pure convexification probes a single point unless a sweep is used |
 | `max_iter` | $80$ | iterations of the master, not of the sub-problems |
-| `sub_problem_max_iter` | $40$ | iterations of each sub-problem |
+| `sub_problem_max_iter` | $40$ | iterations of each sub-problem; $6$ with the fitted cuts |
 | `tolerance` | $10^{-4}$ | tolerance on the upper bound of the master |
 | `sub_problem_algo_name` | `"SLSQP"` | algorithm solving each sub-problem |
 | `sub_problem_algo_settings` | `{}` | other settings of this algorithm; takes precedence over `sub_problem_max_iter` |

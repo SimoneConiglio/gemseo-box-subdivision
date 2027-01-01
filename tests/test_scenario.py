@@ -416,6 +416,19 @@ def test_the_sub_problem_settings_carry_the_iterations() -> None:
 
 
 @pytest.mark.parametrize(
+    ("correction", "expected"), [("fitted", 6), ("selection", 40), ("hamming", 40)]
+)
+def test_the_default_sub_problem_iterations(correction, expected) -> None:
+    """The fitted cuts must spend fewer iterations in a box by default."""
+    settings = BoxSubdivisionSettings(adaptive_correction=correction)
+    assert settings.sub_problem_max_iter == expected
+    settings = BoxSubdivisionSettings(
+        adaptive_correction=correction, sub_problem_max_iter=9
+    )
+    assert settings.to_sub_problem_settings() == {"max_iter": 9}
+
+
+@pytest.mark.parametrize(
     ("settings", "name"),
     [
         ({"sub_problem_algo_settings": {"max_iter": 3}}, "sub_problem_algo_settings"),
