@@ -16,7 +16,7 @@ from contextlib import suppress
 
 import numpy as np
 from scipy.linalg import cho_factor, cho_solve, cho_solve_banded, cholesky_banded, solveh_banded
-from scipy.optimize import Bounds, LinearConstraint, linprog, milp, minimize
+from scipy.optimize import Bounds, LinearConstraint, linprog, milp, minimize, minimize_scalar
 from scipy.sparse import csr_matrix, bmat
 
 from benchmarks import surrogate_master as sm
@@ -814,6 +814,37 @@ class Search:
                 if q is not None:
                     s.add(s.cuts.region(q)[0], list(b))
 
+    def coordinate(s, x, m=20):
+        """``coordinate.search`` along the directions, each line cut by the domain.
+
+        The samples are as far apart as ``m`` of them along a side of the domain.
+        """
+        p, n, rng = s.p, s.n, s.rng
+        step, idle, f = (p.hi - p.lo) / m, 0, p.f(x)
+        while True:
+            before = f
+            for j in rng.permutation(n):
+                d = p.W[j]
+                with np.errstate(divide="ignore", invalid="ignore"):
+                    a, b = (p.lo - x) / d, (p.hi - x) / d
+                free = abs(d) > 1e-12
+                low, up = np.minimum(a, b)[free].max(), np.maximum(a, b)[free].min()
+                line = lambda t: p.f(np.clip(x + t * d, p.lo, p.hi))
+                count = max(2, int(round((up - low) / step)))
+                T = low + (up - low) * (np.arange(count) + rng.uniform()) / count
+                t = T[int(np.argmin([line(q) for q in T]))]
+                h = (up - low) / count
+                r = minimize_scalar(line, bounds=(max(low, t - h), min(up, t + h)), method="bounded", options={"maxiter": 10})
+                if r.fun < f:
+                    x, f = np.clip(x + r.x * d, p.lo, p.hi), r.fun
+            b = s.descend(p.V(x))
+            if b[0] < f:
+                f, x = b[0], np.clip(p.X(b[1]), p.lo, p.hi)
+            idle = 0 if f < before - 1e-9 * max(1, abs(before)) else idle + 1
+            if idle == 2:
+                x, idle = rng.uniform(p.lo, p.hi, n), 0
+                f = p.f(x)
+
     def other(s, pilot):
         """Another pilot: one value per region, and the same descents (``pilots.Boxes``)."""
         k, gp = 0, sm.Surrogate("gp", s.n, s.cuts.M)
@@ -886,6 +917,8 @@ def run(pilot, p, seed, edges, probe=False, ends=(), **options):
     s = Search(p, edges, seed=seed, **options)
     with suppress(Stop):
         x = p.lo + (p.hi - p.lo) * np.random.default_rng(seed).uniform(size=p.n)
+        if pilot == "coordinate":
+            s.coordinate(x)
         if probe:
             s.probe()
         good = s.planned and (s.cuts.skill >= 0.5).any()
