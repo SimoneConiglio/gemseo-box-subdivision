@@ -48,7 +48,7 @@ at random points cost 94 to 134 calls for a negative answer.
 - If the coupling is above 1e-3 and not below half of that along the axes, the original algorithm
   (the stored `fitted`) runs along the axes with the calls left. Otherwise nothing changes.
 
-It is tried once, on the 160 used runs (rotated sums, sums along the axes except A 6, peaks and
+It is tried once, on the 150 used runs (rotated sums, sums along the axes except A 6, peaks and
 clusters, beams). It is kept if the area loses less than 1 point on the rotated sums and on the
 sums along the axes, and gains at least 2 points on the beams, peaks and clusters together.
 Otherwise the method is tested as it is. No other threshold is tried.
