@@ -1,8 +1,8 @@
 # Test of the oriented cuts on new problems, by families
 
-**Status: a proposal. Nothing has been run.** Neither the problems of section 4 nor the change of
-section 3 exist yet. The protocol binds once the author agrees; until then it may be edited, and
-afterwards it is only amended, with a date (section 9).
+**Status: agreed by the author on 2027-01-01, as written**, before any code or run of these
+problems. The proposals of section 9 stand: margin of 5 points, the change of section 3 tried,
+`gpseq` on 5 instances, no problem added. Changes since then are in section 10.
 
 ## 1. Claims
 
@@ -207,4 +207,17 @@ times of `coating` and `array` are not known.
 
 ## 10. Amendments
 
-None.
+2027-01-01, before any method was run on the problems of section 4:
+
+- Files: `families.py` (problems), `check_families.py` (checks), `run_test3.py` (runs).
+- "The original algorithm" is the pilot `fitted` of `pilots.py`, whose stored results are in section 2;
+  the branch named in section 5 is that of the package, which these runs do not use.
+- `coordinate` in section 2 had 20 samples per side, whatever its name `coordinate:seq:10` says.
+- If the change of section 3 finds no structure, the rivals of H2 run along the axes too, with the
+  calls left: they get the same directions as the method.
+- An instance of `morse` changes the seed of the methods only: there is nothing to draw.
+- The box of the variables is the interval of the function in every direction, as in `unseen.py`. Where a
+  function goes down out of its interval, its extension is curved to stop halfway above its minimum.
+- Checks of section 4 passed by every problem: gradients within 1e-8 of finite differences, optima
+  attained and nothing lower found. The energies of `morse`, -9.044930 and -19.327420, are those of Doye
+  and Wales (arXiv:cond-mat/9709201, structures 5A and 8B), and are reached by local searches.

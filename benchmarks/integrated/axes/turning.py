@@ -59,13 +59,15 @@ def curvature(p, x, V):
     return (M + M.T) / 2
 
 
-def hessians(p, seed, most=5):
+def hessians(p, seed, most=5, early=False):
     """The directions which diagonalize Hessians, taken until the last one confirms the others.
 
     The axes are kept if the Hessians are diagonal there, or if four Hessians do not halve the
     coupling of the last one. Directions of the same curvature in all of them, such as two
     straight parts of profiles, are told apart by differences along these directions only.
     Returns the directions, the number of Hessians and the coupling left, on the last one.
+    With ``early`` the directions are None if those of the first Hessian leave more than half of
+    the coupling of the second one (section 3 of ``PROTOCOL3.md``).
     """
     n, rng, H = p.n, np.random.default_rng(seed + 10**6), []
     I, inside = np.eye(n), lambda: rng.uniform(p.lo + 2e-5 * (p.hi - p.lo), p.hi - 2e-5 * (p.hi - p.lo), n)
@@ -79,6 +81,9 @@ def hessians(p, seed, most=5):
         if off(I, H) < 1e-6:
             return I, k, 0.0
         if len(H) < 3:
+            a = off(np.linalg.eigh(H[0])[1].T, H[1:])
+            if early and a > 1e-3 and a >= 0.5 * b:
+                return None, k, b
             continue
         W = jd(H[:-1])
         groups = mixed(np.array([np.diag(W @ h @ W.T) / np.linalg.norm(h) for h in H[:-1]]))
