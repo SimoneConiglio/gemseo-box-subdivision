@@ -69,3 +69,25 @@ variables, which is therefore not its optimum.
 
 Six iterations per sub-problem against forty: area 48.0 against 34.4, +13.6 [+9.5, +18.0], and 64 %
 against 57 % of the runs solved. Six becomes the default of the package for the fitted cuts.
+
+## Outcome of section 1
+
+Runs in `families_origin.jsonl.gz`: 1600, none failed. Area over the four families, 95 %:
+
+| claim | difference | interval | outcome |
+|---|---|---|---|
+| 1. `fitted-boxes` - `classic` | +9.0 | [+4.0, +13.7] | kept |
+| 2. `fitted` - `fitted-boxes` | +22.7 | [+18.4, +26.6] | kept |
+| 3. `fitted` - `fitted-values` | +7.6 | [+5.5, +9.6] | kept |
+| 4. `fitted` - `fitted-centre` | +2.5 | [+0.7, +4.7] | kept |
+| 5. `fitted` - `gpseq-start` | +17.4 | [+14.4, +20.5] | kept |
+| 5. `fitted` - `uniform-start` | +31.0 | [+25.3, +37.0] | kept |
+
+`fitted-boxes` minus `gpseq`: -3.7 [-7.8, +0.1]. With one value per box, no advantage is shown over the
+surrogate. The differences come from the separable and slightly coupled families. On the rotated and
+other families, the complete cuts are not better than `fitted-boxes` (-0.9 and -2.8, the latter with an
+interval below zero), `gpseq-start` or `uniform-start`. The second difference contains the information,
+the splines that it allows and the predicted start, which are separated only in part by claims 3 and 4.
+
+Three runs of `fitted-centre` and `fitted-boxes` also go below the reference of `frequencies` in 20
+variables; they count as solved.
