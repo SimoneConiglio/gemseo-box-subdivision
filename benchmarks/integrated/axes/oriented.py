@@ -792,8 +792,7 @@ class Search:
         if not batch:
             if not s.finish:
                 raise Stop
-            z = s.unsolved()
-            s.box(z)
+            s.explore()
             return
         for h in SMOOTHERS:
             if h not in Ts:
@@ -806,11 +805,25 @@ class Search:
         s.go = s.p.best < best - 1e-6 * abs(best)
         s.won[1] += s.p.best < best - 1e-9 * abs(best)
 
-    def unsolved(s):
-        while True:
+    def unsolved(s, draws=20000):
+        """A region not solved yet, drawn at random, or None if the draws find none."""
+        for _ in range(draws):
             z = s.cuts.region(s.sample(1))[0] if s.p.turned else s.rng.integers(0, s.cuts.m)
             if not any((z == q).all() for q in s.Z):
                 return z
+        return None
+
+    def explore(s):
+        """Solve a new region or, if all are solved, descend from a random point of the domain.
+
+        Both spend calls, so that a run ends even when the planes leave few regions.
+        """
+        z = s.unsolved()
+        if z is not None:
+            s.box(z)
+            return
+        b = s.descend(s.sample(1)[0])
+        s.add(s.cuts.region(b[1])[0], list(b))
 
     def profile(s):
         """No region nor cut: descents from the least point of the profiles, fitted again each time."""
@@ -867,7 +880,7 @@ class Search:
                     Z, f = np.array(s.Z), np.array(s.F)
                     gp.fit(Z, f, k % 4 == 0)
                     z = gp_master(s, gp, float(k % 4), {q.tobytes() for q in Z}, list(Z[np.argsort(f, kind="stable")[:3]]))
-                s.box(s.unsolved() if z is None else z)
+                s.explore() if z is None else s.box(z)
                 k += 1
             s.won[1] += s.p.best < reference - 1e-9 * abs(reference)
             if s.p.best >= reference - 1e-6 * abs(reference):

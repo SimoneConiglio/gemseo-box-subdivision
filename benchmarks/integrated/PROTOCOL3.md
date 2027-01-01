@@ -249,3 +249,20 @@ which is not in the test (number 11), to see that they run; no score was read.
   reached before the loop, since the history is lost. The verdict stays that of these runs. The runs that
   did not end are made again with a stop in this loop after the verdict, and given apart.
 - `test3.jsonl.gz` is a copy of the unfinished runs, saved in case the machine is lost.
+
+2027-01-01, 18:10 CET, at the author's request, still before any score is read. This replaces the
+amendment of 15:50:
+
+- **The loop without end is fixed.** When the planes leave few regions, all of them end up solved. After
+  20 000 draws without a new region (the number already used by the design), `Search.explore` now makes a
+  descent from a random point of the domain, so that every step spends calls. Nothing changes while a
+  region is left. The same loop was in `Search.other`, which the test does not use.
+- Checks, on the calls used and the times only: the 11 runs which did not end now end in less than
+  60 s; three runs which ended before give the same history, value by value.
+- The test was stopped and started again with the fixed code. **All** the runs of `oriented-full` are made
+  again, so that they come from one code; the runs of the other methods, which do not reach this
+  loop, are kept. Three runs stopped by hand were removed from the file and are made again.
+- The verdict is that of the fixed method. What the verdict would be with the 11 runs counted as not
+  solved is given apart. The runs before the fix are in `test3_before_fix.jsonl.gz`.
+- It was known, when fixing, which runs did not end (`sextic` 4, `sines_skewed` 1, coupled sums 6), not
+  what any method scored.
