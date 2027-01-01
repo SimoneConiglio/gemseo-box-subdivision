@@ -324,3 +324,13 @@ Limits:
 - The multistarts stopped before their budget without solving their problem in 9 runs of 1000.
 - 670 of the 12 525 masters of the method were stopped by their limit of time.
 - The second defect is fixed, and the runs of the methods it may change are made again, to be given apart.
+
+2027-01-01, 23:00 CET, the second defect fixed, given apart (`test3_fixed.jsonl.gz`, `test3_analysis_fixed.txt`):
+
+- All the runs of `oriented-full`, `profile-full` and `exact` were made again. None failed. The history is
+  the same in 475 of 500, 500 of 500 and 193 of 200 runs. One of those which differ is the run which
+  crashed. In the 31 others a master was stopped by its limit of time, which depends on the load of the
+  machine, so that the fix is not shown to be the cause.
+- The three verdicts are the same, and no area of the claims moves by more than 0.5 point: H2 is -4.2
+  [-24.1, +13.0] against `coordinate-10-full` and -0.2 [-7.1, +6.4] against `profile-full`.
+- The defect does not explain the losses of the method.
