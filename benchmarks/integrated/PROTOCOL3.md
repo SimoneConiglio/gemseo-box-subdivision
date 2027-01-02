@@ -422,3 +422,8 @@ Mean area and solved: 81.6 and 98 % on class A (the method 76.3, 94 %; `profile`
 **`onlyif` is adopted**, 2027-01-02 CET, with the agreement of the author: where the profiles predict, the method of this
 branch solves the region of the profiles alone; the former batch of four stays elsewhere. The verdicts of section 11 are
 those of the method before sections 12 and 13. An improvement is to be shown on new problems.
+
+Check of the adoption, on seed 9501: 35 of 38 histories are those of `onlyif`, none failed. The three others
+(`wells_skewed` 10 and 20, `chirp_skewed` 20) had masters stopped by their limit of time. Two of them were made
+again twice: `wells_skewed` 10 gave the best value of `onlyif` both times, and `chirp_skewed` 20 differed
+from one run to the other with the same code.
