@@ -9,11 +9,11 @@
 
 # The algorithm
 
-The box-subdivision outer approximation is a bi-level method for multimodal
-nonlinear problems. A Cartesian subdivision of the design space defines a finite
-set of boxes; a mixed-integer master problem selects a box, and a local nonlinear
-solver solves the original problem within it. Exploration and local optimization
-are thus carried out at two distinct levels.
+Box subdivision is a bi-level method for multimodal nonlinear problems. A
+Cartesian subdivision of the design space defines a finite set of boxes; a
+mixed-integer master problem selects a box, and a local nonlinear solver solves
+the original problem within it. Exploration and local optimization are thus
+carried out at two distinct levels.
 
 ::::{grid} 1 2 2 2
 :gutter: 3
@@ -22,8 +22,9 @@ are thus carried out at two distinct levels.
 :link: methodology
 :link-type: doc
 
-Motivation, bi-level formulation, the two formulations of the sub-problem,
-convexification, trust region and hierarchies.
+Motivation, bi-level formulation, the surrogate, the fitted cuts and the classic
+outer approximation, the two formulations of the sub-problem, convexification,
+trust region and hierarchies.
 :::
 
 :::{grid-item-card} Implementation
@@ -38,17 +39,17 @@ errors that produce no warning.
 :link: usage
 :link-type: doc
 
-Construction of a GEMSEO scenario with either formulation, main settings, and
-refinement of a box.
+Construction of a GEMSEO scenario, selection and choice of the master, main
+settings, and refinement of a box.
 :::
 
 :::{grid-item-card} Results
 :link: benchmark
 :link-type: doc
 
-Comparison with the enumeration of the boxes and with baselines, effect of the
-subdivision density and of the convexity settings, extensions, and an
-application to topology optimization.
+Comparison of the masters and with global optimization methods, effect of the
+subdivision density and of the convexity settings, extensions, and an application
+to topology optimization.
 :::
 
 :::{grid-item-card} Conclusion

@@ -26,29 +26,69 @@ The format is based on
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 2.0.0 (2027-01-01)
+
+Two masters are added, and the default one changes.
+
+- The outer approximation with **fitted cuts**,
+  `BoxSubdivisionSettings(adaptive_correction="fitted")`: the coefficients of the
+  cuts come from models fitted to every value and gradient computed in the
+  sub-problems, instead of the post-optimal sensitivities. It is the new default.
+- The **surrogate** of the values of the boxes, `SurrogateBoxSubdivisionSettings`.
+
+The outer approximation of version 1.1.0 remains available. With its default
+correction, it was not better than a random choice of the boxes within the trust
+region on any of twelve functions in ten and twenty dimensions, so that it is no
+longer the default. A scenario given no settings therefore does not return the
+results of version 1.1.0; `settings=BoxSubdivisionSettings()` selects the previous
+default. See "Selection of the master" in the usage page for the choice between
+them.
 
 ### Added
 
+- `adaptive_correction="fitted"`: the slopes of the cuts of the outer approximation
+  come from models fitted to every value and gradient computed in the
+  sub-problems, and descents without the bounds of a box refine the best results,
+  with the constraints of the sub-problems. The convexity margin and the trust
+  region are not used. It supports the constraints declared with
+  `main_level=True`, but neither several levels, nor the constraint formulation,
+  nor weights, nor the mechanism `"convexification"`, which are refused.
 - `SurrogateBoxSubdivisionSettings`: the master minimizes a Gaussian process
   fitted to the values of the boxes over their interval indices. It needs neither
   a convexity margin nor a trust region, and uses no random number.
 - `BoxSubdivisionScenario.get_best_design`, the best design in the variables of
   the original problem, to start a final local optimization.
+- The comparison of the masters with solvers of the literature, of the numbers of
+  intervals and of the corrections of the cuts: protocols, runs and reports in
+  `benchmarks/shards/masters`, `benchmarks/shards/surrogate` and
+  `benchmarks/shards/shifted`, and `benchmarks/shards/masters/paper_tables.py`,
+  which writes the tables of the paper.
 - `docs/video_short.py`, a square video of the method in under three minutes,
   with captions, for social networks.
 
 ### Changed
 
-- The surrogate is the master of a `BoxSubdivisionScenario` given no settings. The
-  outer approximation is used with `BoxSubdivisionSettings` or
-  `SweptBoxSubdivisionSettings`, and by default with several levels, with weights
-  or with a constraint declared with `main_level=True`.
+- The outer approximation with fitted cuts is the master of a
+  `BoxSubdivisionScenario` given no settings. By default, the classic outer
+  approximation is used with several levels or with weights, and the surrogate with
+  the constraint formulation, unless a constraint is declared with
+  `main_level=True`.
+- `sub_problem_max_iter` is 6 by default with the fitted cuts, which was better than
+  40 on the 32 problems of the comparison. It remains 40 with the other
+  corrections.
+- The documentation presents the three masters, how to select each of them and when
+  to choose which, and gives the results of the surrogate and of the outer
+  approximation of version 1.x separately.
 - `read_solved_boxes` raises an error where the sensitivities of the boxes were
   not computed, instead of returning no box.
 
 ### Fixed
 
+- The runs of the outer approximation no longer stop where the last boxes solved
+  have close values, a criterion of the driver meant for continuous optimization.
+  A run with unchanged settings may therefore solve more boxes than with version
+  1.1.0; `master_algo_settings={"stop_crit_n_x": 3}` restores the criterion. The
+  published results of version 1.x were obtained with it.
 - With several levels, `BoxSubdivisionScenario` starts from the box of the
   initial design, as with the flat encoding. It started from the box at the
   center of the design space whatever the initial design, so that the runs of

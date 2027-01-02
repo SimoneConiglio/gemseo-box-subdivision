@@ -129,7 +129,11 @@ def test_the_constraint_formulation_declares_its_constraint() -> None:
 def test_the_normalized_formulation_needs_neither() -> None:
     """The normalized formulation must need no adapter and no box constraint."""
     scenario = create_box_subdivision_scenario(
-        [Rastrigin()], "f", design_space(), n_subdivisions=4
+        [Rastrigin()],
+        "f",
+        design_space(),
+        n_subdivisions=4,
+        settings=BoxSubdivisionSettings(),
     )
     adapter = scenario.formulation.sub_problem_scenario_adapter
     assert type(adapter).__name__ == "MDOScenarioAdapterBenders"
@@ -409,6 +413,19 @@ def test_the_sub_problem_settings_carry_the_iterations() -> None:
     settings = BoxSubdivisionSettings(sub_problem_max_iter=7)
     assert settings.to_sub_problem_settings() == {"max_iter": 7}
     assert settings.create_sub_problem_settings_model().max_iter == 7
+
+
+@pytest.mark.parametrize(
+    ("correction", "expected"), [("fitted", 6), ("selection", 40), ("hamming", 40)]
+)
+def test_the_default_sub_problem_iterations(correction, expected) -> None:
+    """The fitted cuts must spend fewer iterations in a box by default."""
+    settings = BoxSubdivisionSettings(adaptive_correction=correction)
+    assert settings.sub_problem_max_iter == expected
+    settings = BoxSubdivisionSettings(
+        adaptive_correction=correction, sub_problem_max_iter=9
+    )
+    assert settings.to_sub_problem_settings() == {"max_iter": 9}
 
 
 @pytest.mark.parametrize(
@@ -706,7 +723,11 @@ def test_the_multi_resolution_encoding_takes_the_adapter_too() -> None:
 def test_the_default_adapter_is_unchanged() -> None:
     """Supplying nothing must leave each construction on the policy it had."""
     normalized = create_box_subdivision_scenario(
-        [Rastrigin()], "f", design_space(), n_subdivisions=2
+        [Rastrigin()],
+        "f",
+        design_space(),
+        n_subdivisions=2,
+        settings=BoxSubdivisionSettings(),
     )
     constrained = create_box_subdivision_scenario(
         [Rastrigin()], "f", design_space(), n_subdivisions=2, formulation="constraint"

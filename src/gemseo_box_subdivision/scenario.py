@@ -42,6 +42,9 @@ from gemseo_bilevel_outer_approximation.disciplines.scenario_adapters.mdo_scenar
 from numpy import atleast_1d
 
 from gemseo_box_subdivision import _secant_fix
+from gemseo_box_subdivision._box_memory import BoxMemory
+from gemseo_box_subdivision._box_memory import create_recording_adapter_class
+from gemseo_box_subdivision._fitted_master import fitted_master
 from gemseo_box_subdivision._master_fixes import master_fixes
 from gemseo_box_subdivision.constraints import guard_renamed_constraints
 from gemseo_box_subdivision.design_spaces import create_box_design_space
@@ -58,6 +61,7 @@ from gemseo_box_subdivision.disciplines.multi_resolution_mapping import (
 from gemseo_box_subdivision.disciplines.scenario_adapters.box_start import (
     create_box_start_adapter_class,
 )
+from gemseo_box_subdivision.settings import FITTED
 from gemseo_box_subdivision.settings import BaseBoxSubdivisionSettings
 from gemseo_box_subdivision.settings import BoxSubdivisionSettings
 from gemseo_box_subdivision.settings import SurrogateBoxSubdivisionSettings
@@ -172,13 +176,15 @@ class BoxSubdivisionScenario(MDOScenario):
             settings: The settings of the run, which select the master:
                 :class:`.SurrogateBoxSubdivisionSettings` for the surrogate of the
                 values of the boxes, :class:`.BoxSubdivisionSettings` for the
-                outer approximation with a given convexity, or
+                outer approximation with a given convexity, or with the fitted
+                cuts where ``adaptive_correction`` is ``"fitted"``, or
                 :class:`.SweptBoxSubdivisionSettings` for the outer approximation
-                with a swept convexity. If ``None``, use the defaults of
-                :class:`.SurrogateBoxSubdivisionSettings`, or those of
-                :class:`.BoxSubdivisionSettings` where the surrogate does not
-                apply: with several levels, with weights, or with a constraint
-                declared with ``main_level=True``.
+                with a swept convexity. If ``None``, use the fitted cuts where they
+                apply; the defaults of :class:`.BoxSubdivisionSettings`, the
+                classic outer approximation, with several levels or with weights;
+                and those of :class:`.SurrogateBoxSubdivisionSettings` with the
+                constraint formulation, unless a constraint is declared with
+                ``main_level=True``, which needs the classic outer approximation.
             scenario_adapter_cls: The adapter running the sub-problem of a box,
                 which is where its **starting point** is decided. If ``None``,
                 start each sub-problem at the center of its box, which is the
@@ -197,13 +203,15 @@ class BoxSubdivisionScenario(MDOScenario):
         """  # noqa: D205, D212
         self.__has_default_settings = settings is None
         if settings is None:
-            # The surrogate needs ordered intervals, and has no trust region for
-            # the weights to measure.
-            settings = (
-                BoxSubdivisionSettings()
-                if levels > 1 or weights
-                else SurrogateBoxSubdivisionSettings()
-            )
+            if levels > 1 or weights:
+                # The two other masters need ordered intervals, and have no trust
+                # region for the weights to measure.
+                settings = BoxSubdivisionSettings()
+            elif formulation == "constraint":
+                # The fitted cuts use the position in the box.
+                settings = SurrogateBoxSubdivisionSettings()
+            else:
+                settings = BoxSubdivisionSettings(adaptive_correction=FITTED)
         elif levels > 1 and isinstance(settings, SurrogateBoxSubdivisionSettings):
             msg = (
                 "The surrogate master does not support the multi-resolution "
@@ -227,6 +235,10 @@ class BoxSubdivisionScenario(MDOScenario):
 
         names = _subdivided_names(design_space, n_subdivisions, variable_names)
         if levels > 1:
+            if self.__is_fitted:
+                msg = "The fitted cuts do not support the multi-resolution encoding."
+                raise ValueError(msg)
+
             if formulation == "constraint":
                 msg = (
                     "The multi-resolution encoding supports the normalized "
@@ -264,6 +276,22 @@ class BoxSubdivisionScenario(MDOScenario):
         }
         if scenario_adapter_cls is not None:
             settings_of_formulation["scenario_adapter_cls"] = scenario_adapter_cls
+
+        if self.__is_fitted:
+            if formulation != "normalized":
+                msg = "The fitted cuts support the normalized formulation only."
+                raise ValueError(msg)
+
+            if weights:
+                msg = "The fitted cuts do not support weights."
+                raise ValueError(msg)
+
+            settings_of_formulation["scenario_adapter_cls"] = (
+                create_recording_adapter_class(
+                    scenario_adapter_cls or MDOScenarioAdapterBenders,
+                    BoxMemory(self.subdivision),
+                )
+            )
 
         if formulation == "normalized":
             # The mapping is chained *before* the objective, so the sub-problem
@@ -371,6 +399,11 @@ class BoxSubdivisionScenario(MDOScenario):
                 else {"scenario_adapter_cls": scenario_adapter_cls}
             ),
         )
+
+    @property
+    def __is_fitted(self) -> bool:
+        """Whether the cuts of the master are fitted to the sub-problems."""
+        return self.box_settings.adaptive_correction == FITTED
 
     def __check_the_surrogate_applies(self) -> None:
         """Leave a problem with infeasible boxes to the outer approximation.
@@ -499,11 +532,11 @@ class BoxSubdivisionScenario(MDOScenario):
             raise ValueError(msg)
 
         self.__check_the_surrogate_applies()
-        with (
-            master_fixes(),
-            _secant_fix.correction(self.box_settings.adaptive_correction),
-            self.box_settings.drive_the_master(),
-        ):
+        if self.__is_fitted:
+            context = fitted_master(self.formulation.sub_problem_scenario_adapter)
+        else:
+            context = _secant_fix.correction(self.box_settings.adaptive_correction)
+        with master_fixes(), context, self.box_settings.drive_the_master():
             if algo_settings_model is None and not algo_settings:
                 radius = None
                 if isinstance(self.subdivision, MultiResolution):

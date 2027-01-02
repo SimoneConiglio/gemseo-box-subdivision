@@ -81,6 +81,9 @@ only suits an objective of the scale of the benchmark. It has to be set to the
 order of the variation of the objective over the design space.
 """
 
+FITTED = "fitted"
+"""The adaptive correction replacing the slopes of the cuts by fitted ones."""
+
 MASTER_ALGO_NAME: str = "BILEVEL_MASTER_OUTER_APPROXIMATION"
 """The default algorithm solving the master problem.
 
@@ -181,6 +184,18 @@ class BaseBoxSubdivisionSettings(ABC):
     designs, the most violated first, and ``"hamming"`` lowers the cut at
     $\alpha_k$ by a multiple of the number of binaries of $\alpha_k$ a design
     changes; see :mod:`gemseo_box_subdivision._secant_fix`.
+
+    ``"fitted"`` selects another master rather than another repair. The
+    coefficients of the cuts come from models fitted to every value and gradient
+    computed in the sub-problems, and descents without the bounds of a box are run
+    where an iteration improves nothing; see
+    :mod:`gemseo_box_subdivision._fitted_master`. It requires the default
+    :attr:`.mechanism`, whose four probes it uses, and a single process. It ignores
+    the convexity margin and its sweep, :attr:`.stall_before_shrink`,
+    :attr:`.tolerance` and every ``trust_region`` setting: setting them has no
+    effect and raises no error. The sensitivities of the boxes are not computed. It
+    supports neither another mechanism, nor several levels, nor the constraint
+    formulation, nor weights, which are refused.
     """
 
     stall_before_shrink: int = 6
@@ -232,6 +247,9 @@ class BaseBoxSubdivisionSettings(ABC):
     n_parallel_points: int = N_PARALLEL_POINTS
     """The number of trust-region radii the master probes per iteration.
 
+    With the fitted cuts, which have no trust region, the number of boxes selected
+    per iteration, each from another model or another correction of the cuts.
+
     The **pure convexification probes a single point** whatever this says, which
     is the configuration its constant was measured at; only the adaptive repair
     and a sweep spread the probes, a sweep because a probe per rung is what makes
@@ -241,8 +259,15 @@ class BaseBoxSubdivisionSettings(ABC):
     max_iter: int = 80
     """The number of iterations of the master, not of the sub-problems."""
 
-    sub_problem_max_iter: int = 40
-    """The number of iterations of each sub-problem."""
+    sub_problem_max_iter: int | None = None
+    """The number of iterations of each sub-problem.
+
+    If ``None``, 6 with the fitted cuts, which then compare more boxes for the same
+    number of evaluations, and 40 with the other corrections.
+
+    It does not limit the descents of the fitted cuts, which leave their box and may
+    take many more iterations.
+    """
 
     tolerance: float = 1e-4
     """The tolerance on the upper bound of the master."""
@@ -280,12 +305,22 @@ class BaseBoxSubdivisionSettings(ABC):
             )
             raise ValueError(msg)
 
-        if self.adaptive_correction not in {"selection", "hamming"}:
+        if self.adaptive_correction not in {"selection", "hamming", FITTED}:
             msg = (
-                "The adaptive correction must be 'selection' or 'hamming'; "
+                "The adaptive correction must be 'selection', 'hamming' or 'fitted'; "
                 f"got {self.adaptive_correction!r}."
             )
             raise ValueError(msg)
+
+        if self.adaptive_correction == FITTED and self.mechanism != "adaptive":
+            msg = (
+                "The fitted cuts require the 'adaptive' mechanism; "
+                f"got {self.mechanism!r}."
+            )
+            raise ValueError(msg)
+
+        if self.sub_problem_max_iter is None:
+            self.sub_problem_max_iter = 6 if self.adaptive_correction == FITTED else 40
 
         for name in (
             "trust_region_radius",
@@ -439,7 +474,20 @@ class BaseBoxSubdivisionSettings(ABC):
             ),
             "step_decreasing_activation": self.stall_before_shrink,
             "upper_bound_stall": self.stall_before_stop,
+            # The driver would stop where the last boxes have close values,
+            # which says nothing of the boxes left.
+            "stop_crit_n_x": NO_TOLERANCE_WINDOW,
         }
+
+        if self.adaptive_correction == FITTED:
+            # The models need no sensitivity, and the memory of a sub-problem run
+            # in another process would be lost.
+            # HiGHS solves these programs several times faster than CBC.
+            settings.update({
+                "gradient_free": True,
+                "number_of_processes": 1,
+                "scipy": True,
+            })
 
         value = self.convexity_value
         if value is not None:
@@ -540,7 +588,12 @@ class BoxSubdivisionSettings(BaseBoxSubdivisionSettings):
     ``trust_region_radius``
         the number of components a candidate box may change. Keep it small.
 
-    Not choosing either is what :class:`.SweptBoxSubdivisionSettings` is for.
+    Not choosing either is what :class:`.SweptBoxSubdivisionSettings` is for. The
+    fitted cuts, ``BoxSubdivisionSettings(adaptive_correction="fitted")``, use
+    neither of them; note that instantiating ``BoxSubdivisionSettings()`` without
+    ``adaptive_correction="fitted"`` selects the classic outer approximation
+    (``"hamming"``), whereas omitting ``settings`` in
+    :class:`.BoxSubdivisionScenario` selects the fitted cuts by default.
 
     **The mechanism belongs to the outer approximation, not to every master.**
     :attr:`.mechanism`, the two convexity values, the trust region and the
