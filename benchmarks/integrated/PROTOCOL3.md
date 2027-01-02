@@ -371,3 +371,7 @@ five others. Five sweeps at a temperature of almost zero at the end bring all of
   `profile`, which gains as much. Against `coordinate-10` it is at +6.3 [-3.8, +15.7]; `profile` is at +8.7
   [+1.0, +17.9], on problems already used and after looking at them.
 - Class B does not move clearly: -1.2 [-3.4, +1.1].
+
+**The five cold sweeps are adopted**, 2027-01-02 CET, with the agreement of the author: the method of this branch
+is from now on the "after" of the table. The verdicts of section 11 are those of the method without them. An
+improvement is to be shown on new problems.

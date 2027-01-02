@@ -9,10 +9,10 @@ def variant(a=None,b=None):
     t=textwrap.dedent(src)
     if a: assert a in t; t=t.replace(a,b)
     ns=dict(vars(oriented)); exec(t,ns); return ns['anneal']
-A="np.geomspace(1, 0.01, sweeps)"
-V={"as is":variant(),
+A="np.r_[np.geomspace(1, 0.01, sweeps), np.full(5, 1e-9)]"  # the method since section 12 of PROTOCOL3.md
+V={"before":variant(A,"np.geomspace(1, 0.01, sweeps)"),
    "end T/100":variant(A,"np.geomspace(1, 1e-4, sweeps)"),
-   "+5 greedy":variant(A,"np.r_[np.geomspace(1, 0.01, sweeps), np.full(5, 1e-9)]")}
+   "+5 cold":variant()}
 n=20
 for p in sys.argv[1:]:
     res={k:[] for k in V}; Ts=[]

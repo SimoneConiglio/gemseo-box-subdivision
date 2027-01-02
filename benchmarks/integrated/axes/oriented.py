@@ -637,7 +637,9 @@ class Search:
         """The region of the domain, not solved yet, and the point of least sum of functions P.
 
         Along a direction the sum has one variable and the domain is a segment, so that Gibbs'
-        sampling is exact; the temperature decreases from the spread of a function to 1 % of it.
+        sampling is exact; the temperature decreases from the spread of a function to 1 % of it. The high
+        values near the corners of the domain inflate the spread, so that five cold sweeps end it:
+        without them the point can be far above the least one (PROTOCOL3.md, section 12).
         """
         p, c, n, rng, t0 = s.p, s.cuts, s.n, s.rng, time.time()
         step = max(1, c.G // 480)
@@ -648,7 +650,7 @@ class Search:
         x = rng.uniform(p.lo, p.hi, (chains, n))
         V, D, scale = p.V(x), p.W * p.width[:, None], np.median(E.std(1)) + 1e-300
         rows, pool = np.arange(chains), {}
-        for T in scale * np.geomspace(1, 0.01, sweeps):
+        for T in scale * np.r_[np.geomspace(1, 0.01, sweeps), np.full(5, 1e-9)]:
             for j in rng.permutation(n):
                 with np.errstate(divide="ignore", invalid="ignore"):
                     a, b = (p.lo - x) / D[j], (p.hi - x) / D[j]
