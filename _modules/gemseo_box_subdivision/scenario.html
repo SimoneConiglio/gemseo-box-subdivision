@@ -39,7 +39,7 @@
   <link rel=preload as=script href="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../../_static/documentation_options.js?v=73367000"></script>
+    <script src="../../_static/documentation_options.js?v=03921921"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -448,6 +448,9 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">atleast_1d</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">gemseo_box_subdivision</span><span class="w"> </span><span class="kn">import</span> <span class="n">_secant_fix</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gemseo_box_subdivision._box_memory</span><span class="w"> </span><span class="kn">import</span> <span class="n">BoxMemory</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gemseo_box_subdivision._box_memory</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_recording_adapter_class</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gemseo_box_subdivision._fitted_master</span><span class="w"> </span><span class="kn">import</span> <span class="n">fitted_master</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gemseo_box_subdivision._master_fixes</span><span class="w"> </span><span class="kn">import</span> <span class="n">master_fixes</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gemseo_box_subdivision.constraints</span><span class="w"> </span><span class="kn">import</span> <span class="n">guard_renamed_constraints</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gemseo_box_subdivision.design_spaces</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_box_design_space</span>
@@ -464,6 +467,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">gemseo_box_subdivision.disciplines.scenario_adapters.box_start</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">create_box_start_adapter_class</span><span class="p">,</span>
 <span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gemseo_box_subdivision.settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">FITTED</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gemseo_box_subdivision.settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseBoxSubdivisionSettings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gemseo_box_subdivision.settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">BoxSubdivisionSettings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gemseo_box_subdivision.settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">SurrogateBoxSubdivisionSettings</span>
@@ -580,13 +584,15 @@
 <span class="sd">            settings: The settings of the run, which select the master:</span>
 <span class="sd">                :class:`.SurrogateBoxSubdivisionSettings` for the surrogate of the</span>
 <span class="sd">                values of the boxes, :class:`.BoxSubdivisionSettings` for the</span>
-<span class="sd">                outer approximation with a given convexity, or</span>
+<span class="sd">                outer approximation with a given convexity, or with the fitted</span>
+<span class="sd">                cuts where ``adaptive_correction`` is ``"fitted"``, or</span>
 <span class="sd">                :class:`.SweptBoxSubdivisionSettings` for the outer approximation</span>
-<span class="sd">                with a swept convexity. If ``None``, use the defaults of</span>
-<span class="sd">                :class:`.SurrogateBoxSubdivisionSettings`, or those of</span>
-<span class="sd">                :class:`.BoxSubdivisionSettings` where the surrogate does not</span>
-<span class="sd">                apply: with several levels, with weights, or with a constraint</span>
-<span class="sd">                declared with ``main_level=True``.</span>
+<span class="sd">                with a swept convexity. If ``None``, use the fitted cuts where they</span>
+<span class="sd">                apply; the defaults of :class:`.BoxSubdivisionSettings`, the</span>
+<span class="sd">                classic outer approximation, with several levels or with weights;</span>
+<span class="sd">                and those of :class:`.SurrogateBoxSubdivisionSettings` with the</span>
+<span class="sd">                constraint formulation, unless a constraint is declared with</span>
+<span class="sd">                ``main_level=True``, which needs the classic outer approximation.</span>
 <span class="sd">            scenario_adapter_cls: The adapter running the sub-problem of a box,</span>
 <span class="sd">                which is where its **starting point** is decided. If ``None``,</span>
 <span class="sd">                start each sub-problem at the center of its box, which is the</span>
@@ -605,13 +611,15 @@
 <span class="sd">        """</span>  <span class="c1"># noqa: D205, D212</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">__has_default_settings</span> <span class="o">=</span> <span class="n">settings</span> <span class="ow">is</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="n">settings</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="c1"># The surrogate needs ordered intervals, and has no trust region for</span>
-            <span class="c1"># the weights to measure.</span>
-            <span class="n">settings</span> <span class="o">=</span> <span class="p">(</span>
-                <span class="n">BoxSubdivisionSettings</span><span class="p">()</span>
-                <span class="k">if</span> <span class="n">levels</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">weights</span>
-                <span class="k">else</span> <span class="n">SurrogateBoxSubdivisionSettings</span><span class="p">()</span>
-            <span class="p">)</span>
+            <span class="k">if</span> <span class="n">levels</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">weights</span><span class="p">:</span>
+                <span class="c1"># The two other masters need ordered intervals, and have no trust</span>
+                <span class="c1"># region for the weights to measure.</span>
+                <span class="n">settings</span> <span class="o">=</span> <span class="n">BoxSubdivisionSettings</span><span class="p">()</span>
+            <span class="k">elif</span> <span class="n">formulation</span> <span class="o">==</span> <span class="s2">"constraint"</span><span class="p">:</span>
+                <span class="c1"># The fitted cuts use the position in the box.</span>
+                <span class="n">settings</span> <span class="o">=</span> <span class="n">SurrogateBoxSubdivisionSettings</span><span class="p">()</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">settings</span> <span class="o">=</span> <span class="n">BoxSubdivisionSettings</span><span class="p">(</span><span class="n">adaptive_correction</span><span class="o">=</span><span class="n">FITTED</span><span class="p">)</span>
         <span class="k">elif</span> <span class="n">levels</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">settings</span><span class="p">,</span> <span class="n">SurrogateBoxSubdivisionSettings</span><span class="p">):</span>
             <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
                 <span class="s2">"The surrogate master does not support the multi-resolution "</span>
@@ -635,6 +643,10 @@
 
         <span class="n">names</span> <span class="o">=</span> <span class="n">_subdivided_names</span><span class="p">(</span><span class="n">design_space</span><span class="p">,</span> <span class="n">n_subdivisions</span><span class="p">,</span> <span class="n">variable_names</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">levels</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__is_fitted</span><span class="p">:</span>
+                <span class="n">msg</span> <span class="o">=</span> <span class="s2">"The fitted cuts do not support the multi-resolution encoding."</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
             <span class="k">if</span> <span class="n">formulation</span> <span class="o">==</span> <span class="s2">"constraint"</span><span class="p">:</span>
                 <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
                     <span class="s2">"The multi-resolution encoding supports the normalized "</span>
@@ -672,6 +684,22 @@
         <span class="p">}</span>
         <span class="k">if</span> <span class="n">scenario_adapter_cls</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">settings_of_formulation</span><span class="p">[</span><span class="s2">"scenario_adapter_cls"</span><span class="p">]</span> <span class="o">=</span> <span class="n">scenario_adapter_cls</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__is_fitted</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">formulation</span> <span class="o">!=</span> <span class="s2">"normalized"</span><span class="p">:</span>
+                <span class="n">msg</span> <span class="o">=</span> <span class="s2">"The fitted cuts support the normalized formulation only."</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">weights</span><span class="p">:</span>
+                <span class="n">msg</span> <span class="o">=</span> <span class="s2">"The fitted cuts do not support weights."</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+            <span class="n">settings_of_formulation</span><span class="p">[</span><span class="s2">"scenario_adapter_cls"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="n">create_recording_adapter_class</span><span class="p">(</span>
+                    <span class="n">scenario_adapter_cls</span> <span class="ow">or</span> <span class="n">MDOScenarioAdapterBenders</span><span class="p">,</span>
+                    <span class="n">BoxMemory</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">subdivision</span><span class="p">),</span>
+                <span class="p">)</span>
+            <span class="p">)</span>
 
         <span class="k">if</span> <span class="n">formulation</span> <span class="o">==</span> <span class="s2">"normalized"</span><span class="p">:</span>
             <span class="c1"># The mapping is chained *before* the objective, so the sub-problem</span>
@@ -779,6 +807,11 @@
                 <span class="k">else</span> <span class="p">{</span><span class="s2">"scenario_adapter_cls"</span><span class="p">:</span> <span class="n">scenario_adapter_cls</span><span class="p">}</span>
             <span class="p">),</span>
         <span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">__is_fitted</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Whether the cuts of the master are fitted to the sub-problems."""</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">box_settings</span><span class="o">.</span><span class="n">adaptive_correction</span> <span class="o">==</span> <span class="n">FITTED</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__check_the_surrogate_applies</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Leave a problem with infeasible boxes to the outer approximation.</span>
@@ -913,11 +946,11 @@
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">__check_the_surrogate_applies</span><span class="p">()</span>
-        <span class="k">with</span> <span class="p">(</span>
-            <span class="n">master_fixes</span><span class="p">(),</span>
-            <span class="n">_secant_fix</span><span class="o">.</span><span class="n">correction</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">box_settings</span><span class="o">.</span><span class="n">adaptive_correction</span><span class="p">),</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">box_settings</span><span class="o">.</span><span class="n">drive_the_master</span><span class="p">(),</span>
-        <span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">__is_fitted</span><span class="p">:</span>
+            <span class="n">context</span> <span class="o">=</span> <span class="n">fitted_master</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">formulation</span><span class="o">.</span><span class="n">sub_problem_scenario_adapter</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">context</span> <span class="o">=</span> <span class="n">_secant_fix</span><span class="o">.</span><span class="n">correction</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">box_settings</span><span class="o">.</span><span class="n">adaptive_correction</span><span class="p">)</span>
+        <span class="k">with</span> <span class="n">master_fixes</span><span class="p">(),</span> <span class="n">context</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">box_settings</span><span class="o">.</span><span class="n">drive_the_master</span><span class="p">():</span>
             <span class="k">if</span> <span class="n">algo_settings_model</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">algo_settings</span><span class="p">:</span>
                 <span class="n">radius</span> <span class="o">=</span> <span class="kc">None</span>
                 <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">subdivision</span><span class="p">,</span> <span class="n">MultiResolution</span><span class="p">):</span>

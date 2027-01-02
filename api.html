@@ -40,7 +40,7 @@
   <link rel=preload as=script href="_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="_static/documentation_options.js?v=73367000"></script>
+    <script src="_static/documentation_options.js?v=03921921"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -465,6 +465,30 @@ namespace, from which they should be imported.</p>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="_autosummary/gemseo_box_subdivision.convexity_sweep.html#module-gemseo_box_subdivision.convexity_sweep" title="gemseo_box_subdivision.convexity_sweep"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gemseo_box_subdivision.convexity_sweep</span></code></a></p></td>
 <td><p>Asking the master to sweep the convexity, rather than calibrating a value.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The settings given to the scenario select the master, see
+<a class="reference internal" href="algorithm/usage.html#selection-of-the-master"><span class="std std-ref">Selection of the master</span></a>:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>master</p></th>
+<th class="head"><p>settings</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>surrogate of the values of the boxes, the default</p></td>
+<td><p><a class="reference internal" href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings" title="gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings"><code class="xref py py-class docutils literal notranslate"><span class="pre">SurrogateBoxSubdivisionSettings</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>outer approximation with fitted cuts</p></td>
+<td><p><a class="reference internal" href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.BoxSubdivisionSettings" title="gemseo_box_subdivision.settings.BoxSubdivisionSettings"><code class="xref py py-class docutils literal notranslate"><span class="pre">BoxSubdivisionSettings</span></code></a>, with <a class="reference internal" href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings.adaptive_correction" title="gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings.adaptive_correction"><code class="xref py py-attr docutils literal notranslate"><span class="pre">adaptive_correction</span></code></a> set to <code class="docutils literal notranslate"><span class="pre">&quot;fitted&quot;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>classic outer approximation, given margin</p></td>
+<td><p><a class="reference internal" href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.BoxSubdivisionSettings" title="gemseo_box_subdivision.settings.BoxSubdivisionSettings"><code class="xref py py-class docutils literal notranslate"><span class="pre">BoxSubdivisionSettings</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>classic outer approximation, swept margin</p></td>
+<td><p><a class="reference internal" href="_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings" title="gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings"><code class="xref py py-class docutils literal notranslate"><span class="pre">SweptBoxSubdivisionSettings</span></code></a></p></td>
 </tr>
 </tbody>
 </table>

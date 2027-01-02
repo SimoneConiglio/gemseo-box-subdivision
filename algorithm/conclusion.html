@@ -40,7 +40,7 @@
   <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../_static/documentation_options.js?v=73367000"></script>
+    <script src="../_static/documentation_options.js?v=03921921"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -452,14 +452,45 @@
 -->
 <section class="tex2jax_ignore mathjax_ignore" id="conclusion">
 <h1>Conclusion<a class="headerlink" href="#conclusion" title="Link to this heading">#</a></h1>
-<p>The box-subdivision outer approximation separates the exploration of the design
-space from local optimization. A Cartesian subdivision turns the choice of a
-region into a categorical variable; a mixed-integer master selects a box from
-the cuts of the boxes already solved, and a local solver solves the problem
-within the selected box.</p>
+<p>Box subdivision separates the exploration of the design space from local
+optimization. A Cartesian subdivision turns the choice of a region into a
+categorical variable; a mixed-integer master selects a box from the results of
+the boxes already solved, and a local solver solves the problem within the
+selected box.</p>
 <section id="summary-of-the-results">
 <h2>Summary of the results<a class="headerlink" href="#summary-of-the-results" title="Link to this heading">#</a></h2>
-<p>The <a class="reference internal" href="benchmark.html#results-of-the-paper"><span class="std std-ref">results of the paper</span></a> answer three
+<p><strong>Which master selects the best boxes?</strong> With ten intervals per variable and
+twelve functions, the surrogate of the values of the boxes reaches the global
+minimum in <span class="math notranslate nohighlight">\(189\)</span> runs of <span class="math notranslate nohighlight">\(240\)</span> in ten dimensions and <span class="math notranslate nohighlight">\(152\)</span> in twenty, against
+<span class="math notranslate nohighlight">\(60\)</span> and <span class="math notranslate nohighlight">\(19\)</span> for a random box of the trust region, and is significantly worse
+than this random choice on no function. The classic outer approximation is
+better than it on none, whether its cuts are corrected by least squares, by
+selective equalities or by the Hamming distance. See the <a class="reference internal" href="benchmark.html#comparison-of-the-masters"><span class="std std-ref">comparison of the
+masters</span></a>.</p>
+<p><strong>What do the fitted cuts bring?</strong> They give the outer approximation
+coefficients fitted to every value and gradient computed. On 32 new problems they
+solve <span class="math notranslate nohighlight">\(64\)</span> % of the runs, against <span class="math notranslate nohighlight">\(50\)</span> % for the surrogate, <span class="math notranslate nohighlight">\(33\)</span> % for DIRMIN and
+<span class="math notranslate nohighlight">\(24\)</span> % for a multistart. The gain is on separable objectives, all solved, and on
+slightly coupled ones, where a search one variable at a time does as well. In
+rotated variables they solve <span class="math notranslate nohighlight">\(20\)</span> % of the runs only, and on problems without this
+structure no advantage is shown over a multistart or a random choice of the boxes.
+They are the default master, being better than the surrogate on average and on the
+first two families, without a loss shown on the two others. See <a class="reference internal" href="benchmark.html#fitted-cuts"><span class="std std-ref">Fitted
+cuts</span></a>.</p>
+<p><strong>On which problems is the global minimum reached more often?</strong> With the
+surrogate, on functions with many regularly distributed minima. Established
+methods are preferable when a global trend can be followed or when many local
+searches suffice. The results depend strongly on the number of intervals, for
+which no rule is available.</p>
+<p><strong>What is gained on the short cantilever?</strong> The surrogate obtains the lowest
+compliance, <span class="math notranslate nohighlight">\(81.43\)</span>, but random boxes give <span class="math notranslate nohighlight">\(81.97\)</span> and <span class="math notranslate nohighlight">\(82.36\)</span>: with a single run
+per setting, no advantage can be claimed.</p>
+</section>
+<section id="results-of-the-outer-approximation">
+<h2>Results of the outer approximation<a class="headerlink" href="#results-of-the-outer-approximation" title="Link to this heading">#</a></h2>
+<p>These results concern the classic outer approximation, without the fitted cuts.
+The <a class="reference internal" href="benchmark.html#results-of-the-outer-approximation"><span class="std std-ref">results of the outer
+approximation</span></a> answer three
 questions.</p>
 <p><strong>Does the master problem select better boxes?</strong> It contributes when the boxes
 are many with respect to the sub-problems allowed by the budget. In two
@@ -596,7 +627,18 @@ required to conclude.</p></li>
 </section>
 <section id="further-work">
 <h2>Further work<a class="headerlink" href="#further-work" title="Link to this heading">#</a></h2>
-<p>Five directions follow from the results.</p>
+<p>Eight directions follow from the results.</p>
+<p><strong>Coupled variables in the fitted cuts.</strong> A cut is linear in the one-hot vector
+and so represents a sum of functions of one variable. Representing interactions
+requires products of binaries, which enlarge the master, or a change of
+variables, which the boxes do not follow.</p>
+<p><strong>Boxes without feasible design.</strong> The surrogate assumes a value for every box. A
+model of the constraint violation in the master would extend it to problems in
+which some boxes contain no feasible design.</p>
+<p><strong>Use of the sensitivities, and larger dimensions.</strong> The surrogate does not use
+the post-optimal sensitivities, which could be added to its data at the price of
+a larger covariance matrix. Less frequent updates of its hyperparameters and
+incremental predictions would reduce its cost.</p>
 <p><strong>Subdivision guided by the constraints.</strong> Counting basins along axial scans
 proposes the density and indicates which variables to subdivide, but it is based
 on the objective only. For an objective such as the mass under a non-convex
@@ -611,14 +653,14 @@ variables, so that axial scans across an oblique boundary may overcount it or
 miss it; and a singular optimum lies in a degenerate part of the feasible set of
 zero volume, which no sampling of feasibility reaches.</p>
 <p><strong>Convexity without calibration.</strong> The margin and the constant are absolute
-quantities in the units of the objective. The sweep removes them, and reaches the
-optimum from as many starting points as the calibrated margin, within two, on
-the unscaled functions of the paper. Three points remain: the headroom of the
-unbounded form was chosen on the
-two problems of annex C and requires validation on other problems; the pure
-convexification has not been swept, only the adaptive repair; and the sweep is
-driven from this package because the released master does not implement it, a
-workaround to be removed when <code class="docutils literal notranslate"><span class="pre">MASTER_SWEEPS_CONVEXITY</span></code> indicates that it does.</p>
+quantities in the units of the objective. The sweep removes them, and reaches
+the optimum from as many starting points as the calibrated margin, within two,
+on the unscaled functions. Three points remain: the headroom of the unbounded
+form was chosen on the two problems of annex C and requires validation on other
+problems; the pure convexification has not been swept, only the adaptive repair;
+and the sweep is driven from this package because the released master does not
+implement it, a workaround to be removed when <code class="docutils literal notranslate"><span class="pre">MASTER_SWEEPS_CONVEXITY</span></code>
+indicates that it does.</p>
 <p><strong>A master that keeps its cuts when the boxes change.</strong> The hierarchies restart a
 master at each node, which explains their poor performance. A master over a
 growing set of leaves, adding binaries when a box is split and keeping all cuts,
@@ -686,6 +728,7 @@ overhead negligible is needed to decide between the two approaches.</p>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#summary-of-the-results">Summary of the results</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#results-of-the-outer-approximation">Results of the outer approximation</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#findings-of-the-earlier-studies">Findings of the earlier studies</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#further-work">Further work</a></li>
 </ul>

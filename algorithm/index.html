@@ -40,7 +40,7 @@
   <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../_static/documentation_options.js?v=73367000"></script>
+    <script src="../_static/documentation_options.js?v=03921921"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -447,11 +447,11 @@
 -->
 <section class="tex2jax_ignore mathjax_ignore" id="the-algorithm">
 <h1>The algorithm<a class="headerlink" href="#the-algorithm" title="Link to this heading">#</a></h1>
-<p>The box-subdivision outer approximation is a bi-level method for multimodal
-nonlinear problems. A Cartesian subdivision of the design space defines a finite
-set of boxes; a mixed-integer master problem selects a box, and a local nonlinear
-solver solves the original problem within it. Exploration and local optimization
-are thus carried out at two distinct levels.</p>
+<p>Box subdivision is a bi-level method for multimodal nonlinear problems. A
+Cartesian subdivision of the design space defines a finite set of boxes; a
+mixed-integer master problem selects a box, and a local nonlinear solver solves
+the original problem within it. Exploration and local optimization are thus
+carried out at two distinct levels.</p>
 <div class="sd-container-fluid sd-sphinx-override sd-mb-4 docutils">
 <div class="sd-row sd-row-cols-1 sd-row-cols-xs-1 sd-row-cols-sm-2 sd-row-cols-md-2 sd-row-cols-lg-2 sd-g-3 sd-g-xs-3 sd-g-sm-3 sd-g-md-3 sd-g-lg-3 docutils">
 <div class="sd-col sd-d-flex-row docutils">
@@ -459,8 +459,9 @@ are thus carried out at two distinct levels.</p>
 <div class="sd-card-body docutils">
 <div class="sd-card-title sd-font-weight-bold docutils">
 Methodology</div>
-<p class="sd-card-text">Motivation, bi-level formulation, the two formulations of the sub-problem,
-convexification, trust region and hierarchies.</p>
+<p class="sd-card-text">Motivation, bi-level formulation, the surrogate, the fitted cuts and the classic
+outer approximation, the two formulations of the sub-problem, convexification,
+trust region and hierarchies.</p>
 </div>
 <a class="sd-stretched-link sd-hide-link-text reference internal" href="methodology.html"><span class="doc">Methodology</span></a></div>
 </div>
@@ -479,8 +480,8 @@ errors that produce no warning.</p>
 <div class="sd-card-body docutils">
 <div class="sd-card-title sd-font-weight-bold docutils">
 Usage</div>
-<p class="sd-card-text">Construction of a GEMSEO scenario with either formulation, main settings, and
-refinement of a box.</p>
+<p class="sd-card-text">Construction of a GEMSEO scenario, selection and choice of the master, main
+settings, and refinement of a box.</p>
 </div>
 <a class="sd-stretched-link sd-hide-link-text reference internal" href="usage.html"><span class="doc">Usage in GEMSEO scenarios</span></a></div>
 </div>
@@ -489,9 +490,9 @@ refinement of a box.</p>
 <div class="sd-card-body docutils">
 <div class="sd-card-title sd-font-weight-bold docutils">
 Results</div>
-<p class="sd-card-text">Comparison with the enumeration of the boxes and with baselines, effect of the
-subdivision density and of the convexity settings, extensions, and an
-application to topology optimization.</p>
+<p class="sd-card-text">Comparison of the masters and with global optimization methods, effect of the
+subdivision density and of the convexity settings, extensions, and an application
+to topology optimization.</p>
 </div>
 <a class="sd-stretched-link sd-hide-link-text reference internal" href="benchmark.html"><span class="doc">Results</span></a></div>
 </div>

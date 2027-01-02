@@ -56,7 +56,8 @@ translates them. It enforces four invariants:
 {py:class}`~gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings`
 selects the surrogate master, which keeps the loop of the outer-approximation
 master and replaces its initial design and its mixed-integer problem for the
-duration of the run.
+duration of the run. With `adaptive_correction="fitted"`, the scenario replaces
+the same two parts by those of the [fitted cuts](#fitted-cuts).
 {py:class}`~gemseo_box_subdivision.settings.BoxSubdivisionSettings` and
 {py:class}`~gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings` are the
 two settings classes of the outer approximation. The three share
@@ -297,6 +298,28 @@ accounting: `Level` is a counter that spends a share of the budget of a run and
 raises an exception when this share is exhausted, so that a hierarchy and a flat
 run are compared at equal cost.
 
+## Fitted cuts
+
+The [fitted cuts](methodology.md#fitted-cuts) are implemented by three private
+modules, which the setting `adaptive_correction="fitted"` activates for the
+duration of a run:
+
+- `_box_memory` derives the adapter of the sub-problems, whichever one the
+  scenario is given, to keep every value and gradient of the objective in the
+  coordinates of the unit cube. It also runs the descents: in the normalized
+  formulation, a descent is the sub-problem of a box whose variables are allowed
+  to leave $[0, 1]$, up to the bounds of the design space, so that it keeps the
+  constraints, the solver and the outputs of the sub-problem;
+- `_fitted_coefficients` fits the model of the values of the boxes;
+- `_fitted_master` fits the splines, writes the cuts, compares the models and
+  replaces the initial design and the mixed-integer problem of the master. These
+  problems are solved by HiGHS through SciPy.
+
+The result of a descent replaces that of the box it ends in, in the database and
+in the history of the master, so that `get_best_design` returns it. The
+sensitivities are not computed, and the sub-problems are solved in the process
+of the master, which holds the memory.
+
 ## Corrections of the master
 
 The scenario solves the master within
@@ -342,6 +365,11 @@ calls `_master_fixes.install` once.
   descending shape produces nested and narrowing regions, the frontier does not,
   the cut model is defined at unsolved boxes, and a level returning no solved box
   ends the search.
+- The fitted cuts are tested on their parts and on whole runs: the splines
+  recover a separable function, the values and gradients kept are those of the
+  objective, a descent leaves its box and restores the bounds of the
+  sub-problems, the boxes and the descents satisfy the constraints, scaling the
+  cuts keeps the order of the boxes, and the master is restored after the run.
 - The degeneracy at the boundary boxes is covered by a regression test that
   checks both the incorrect behaviour without margin and the correct behaviour
   with it.

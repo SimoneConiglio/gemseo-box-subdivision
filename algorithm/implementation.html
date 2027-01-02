@@ -40,7 +40,7 @@
   <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../_static/documentation_options.js?v=73367000"></script>
+    <script src="../_static/documentation_options.js?v=03921921"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -496,7 +496,8 @@ settings are built, not during the run.</p></li>
 <p><a class="reference internal" href="../_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings" title="gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings"><code class="xref py py-class docutils literal notranslate"><span class="pre">SurrogateBoxSubdivisionSettings</span></code></a>
 selects the surrogate master, which keeps the loop of the outer-approximation
 master and replaces its initial design and its mixed-integer problem for the
-duration of the run.
+duration of the run. With <code class="docutils literal notranslate"><span class="pre">adaptive_correction=&quot;fitted&quot;</span></code>, the scenario replaces
+the same two parts by those of the <a class="reference internal" href="#fitted-cuts">fitted cuts</a>.
 <a class="reference internal" href="../_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.BoxSubdivisionSettings" title="gemseo_box_subdivision.settings.BoxSubdivisionSettings"><code class="xref py py-class docutils literal notranslate"><span class="pre">BoxSubdivisionSettings</span></code></a> and
 <a class="reference internal" href="../_autosummary/gemseo_box_subdivision.settings.html#gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings" title="gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings"><code class="xref py py-class docutils literal notranslate"><span class="pre">SweptBoxSubdivisionSettings</span></code></a> are the
 two settings classes of the outer approximation. The three share
@@ -726,6 +727,28 @@ raises an exception when this share is exhausted, so that a hierarchy and a flat
 run are compared at equal cost.</p>
 </section>
 </section>
+<section id="fitted-cuts">
+<h2>Fitted cuts<a class="headerlink" href="#fitted-cuts" title="Link to this heading">#</a></h2>
+<p>The <a class="reference internal" href="methodology.html#fitted-cuts"><span class="std std-ref">fitted cuts</span></a> are implemented by three private
+modules, which the setting <code class="docutils literal notranslate"><span class="pre">adaptive_correction=&quot;fitted&quot;</span></code> activates for the
+duration of a run:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">_box_memory</span></code> derives the adapter of the sub-problems, whichever one the
+scenario is given, to keep every value and gradient of the objective in the
+coordinates of the unit cube. It also runs the descents: in the normalized
+formulation, a descent is the sub-problem of a box whose variables are allowed
+to leave <span class="math notranslate nohighlight">\([0, 1]\)</span>, up to the bounds of the design space, so that it keeps the
+constraints, the solver and the outputs of the sub-problem;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">_fitted_coefficients</span></code> fits the model of the values of the boxes;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">_fitted_master</span></code> fits the splines, writes the cuts, compares the models and
+replaces the initial design and the mixed-integer problem of the master. These
+problems are solved by HiGHS through SciPy.</p></li>
+</ul>
+<p>The result of a descent replaces that of the box it ends in, in the database and
+in the history of the master, so that <code class="docutils literal notranslate"><span class="pre">get_best_design</span></code> returns it. The
+sensitivities are not computed, and the sub-problems are solved in the process
+of the master, which holds the memory.</p>
+</section>
 <section id="corrections-of-the-master">
 <h2>Corrections of the master<a class="headerlink" href="#corrections-of-the-master" title="Link to this heading">#</a></h2>
 <p>The scenario solves the master within
@@ -772,6 +795,11 @@ width.</p></li>
 descending shape produces nested and narrowing regions, the frontier does not,
 the cut model is defined at unsolved boxes, and a level returning no solved box
 ends the search.</p></li>
+<li><p>The fitted cuts are tested on their parts and on whole runs: the splines
+recover a separable function, the values and gradients kept are those of the
+objective, a descent leaves its box and restores the bounds of the
+sub-problems, the boxes and the descents satisfy the constraints, scaling the
+cuts keeps the order of the boxes, and the master is restored after the run.</p></li>
 <li><p>The degeneracy at the boundary boxes is covered by a regression test that
 checks both the incorrect behaviour without margin and the correct behaviour
 with it.</p></li>
@@ -851,6 +879,7 @@ change in the published results.</p></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hierarchies">Hierarchies</a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fitted-cuts">Fitted cuts</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#corrections-of-the-master">Corrections of the master</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#verification">Verification</a></li>
 </ul>

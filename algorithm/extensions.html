@@ -40,7 +40,7 @@
   <link rel=preload as=script href="../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../_static/documentation_options.js?v=73367000"></script>
+    <script src="../_static/documentation_options.js?v=03921921"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -733,6 +733,12 @@ not significant, and the cost is governed by the number of binaries.</p>
 </section>
 <section id="multi-resolution-encoding">
 <h2>Multi-resolution encoding<a class="headerlink" href="#multi-resolution-encoding" title="Link to this heading">#</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The runs with several levels reported below were made before version 2.0.0,
+which corrects their first box: they started from the box at the centre of the
+design space instead of that of the starting point. They were not computed again.</p>
+</div>
 <p>The multi-resolution encoding, with one categorical variable per level and the
 box index given by its base-<span class="math notranslate nohighlight">\(m\)</span> digits, reduces the number of binaries required
 for a given resolution. Table D.2 gives the median distance to the optimum and,

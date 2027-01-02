@@ -24,6 +24,16 @@ namespace, from which they should be imported.
    gemseo_box_subdivision.convexity_sweep
 ```
 
+The settings given to the scenario select the master, see
+[Selection of the master](algorithm/usage.md#selection-of-the-master):
+
+| master | settings |
+|--------|----------|
+| surrogate of the values of the boxes, the default | {py:class}`~gemseo_box_subdivision.settings.SurrogateBoxSubdivisionSettings` |
+| outer approximation with fitted cuts | {py:class}`~gemseo_box_subdivision.settings.BoxSubdivisionSettings`, with {py:attr}`~gemseo_box_subdivision.settings.BaseBoxSubdivisionSettings.adaptive_correction` set to `"fitted"` |
+| classic outer approximation, given margin | {py:class}`~gemseo_box_subdivision.settings.BoxSubdivisionSettings` |
+| classic outer approximation, swept margin | {py:class}`~gemseo_box_subdivision.settings.SweptBoxSubdivisionSettings` |
+
 ## Subdivisions
 
 ```{eval-rst}

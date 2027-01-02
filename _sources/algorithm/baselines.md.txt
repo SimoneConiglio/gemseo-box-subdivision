@@ -243,8 +243,9 @@ source, and this variant is therefore not implemented.
 
 ## Baselines added for the paper
 
-The [results of the paper](benchmark.md#results-of-the-paper) add four baselines,
-run by the same module from the same starting points:
+The [results of the outer
+approximation](benchmark.md#results-of-the-outer-approximation) add four
+baselines, run by the same module from the same starting points:
 
 - the multistart of GEMSEO with $10$ starting points instead of $50$, which
   gives each SLSQP run five times more evaluations;

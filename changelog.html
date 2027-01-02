@@ -40,7 +40,7 @@
   <link rel=preload as=script href="_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="_static/documentation_options.js?v=73367000"></script>
+    <script src="_static/documentation_options.js?v=03921921"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -438,16 +438,43 @@ Changelog titles are:
 <a class="reference external" href="https://keepachangelog.com/en/1.0.0">Keep a Changelog</a>
 and this project adheres to
 <a class="reference external" href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
-<section id="unreleased">
-<h2>Unreleased<a class="headerlink" href="#unreleased" title="Link to this heading">#</a></h2>
+<section id="id1">
+<span id="200-2027-01-01"></span><h2>2.0.0 (2027-01-01)<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<p>Two masters are added, and the default one changes.</p>
+<ul class="simple">
+<li><p>The outer approximation with <strong>fitted cuts</strong>,
+<code class="docutils literal notranslate"><span class="pre">BoxSubdivisionSettings(adaptive_correction=&quot;fitted&quot;)</span></code>: the coefficients of the
+cuts come from models fitted to every value and gradient computed in the
+sub-problems, instead of the post-optimal sensitivities. It is the new default.</p></li>
+<li><p>The <strong>surrogate</strong> of the values of the boxes, <code class="docutils literal notranslate"><span class="pre">SurrogateBoxSubdivisionSettings</span></code>.</p></li>
+</ul>
+<p>The outer approximation of version 1.1.0 remains available. With its default
+correction, it was not better than a random choice of the boxes within the trust
+region on any of twelve functions in ten and twenty dimensions, so that it is no
+longer the default. A scenario given no settings therefore does not return the
+results of version 1.1.0; <code class="docutils literal notranslate"><span class="pre">settings=BoxSubdivisionSettings()</span></code> selects the previous
+default. See “Selection of the master” in the usage page for the choice between
+them.</p>
 <section id="added">
 <h3>Added<a class="headerlink" href="#added" title="Link to this heading">#</a></h3>
 <ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">adaptive_correction=&quot;fitted&quot;</span></code>: the slopes of the cuts of the outer approximation
+come from models fitted to every value and gradient computed in the
+sub-problems, and descents without the bounds of a box refine the best results,
+with the constraints of the sub-problems. The convexity margin and the trust
+region are not used. It supports the constraints declared with
+<code class="docutils literal notranslate"><span class="pre">main_level=True</span></code>, but neither several levels, nor the constraint formulation,
+nor weights, nor the mechanism <code class="docutils literal notranslate"><span class="pre">&quot;convexification&quot;</span></code>, which are refused.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">SurrogateBoxSubdivisionSettings</span></code>: the master minimizes a Gaussian process
 fitted to the values of the boxes over their interval indices. It needs neither
 a convexity margin nor a trust region, and uses no random number.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">BoxSubdivisionScenario.get_best_design</span></code>, the best design in the variables of
 the original problem, to start a final local optimization.</p></li>
+<li><p>The comparison of the masters with solvers of the literature, of the numbers of
+intervals and of the corrections of the cuts: protocols, runs and reports in
+<code class="docutils literal notranslate"><span class="pre">benchmarks/shards/masters</span></code>, <code class="docutils literal notranslate"><span class="pre">benchmarks/shards/surrogate</span></code> and
+<code class="docutils literal notranslate"><span class="pre">benchmarks/shards/shifted</span></code>, and <code class="docutils literal notranslate"><span class="pre">benchmarks/shards/masters/paper_tables.py</span></code>,
+which writes the tables of the paper.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">docs/video_short.py</span></code>, a square video of the method in under three minutes,
 with captions, for social networks.</p></li>
 </ul>
@@ -455,10 +482,17 @@ with captions, for social networks.</p></li>
 <section id="changed">
 <h3>Changed<a class="headerlink" href="#changed" title="Link to this heading">#</a></h3>
 <ul class="simple">
-<li><p>The surrogate is the master of a <code class="docutils literal notranslate"><span class="pre">BoxSubdivisionScenario</span></code> given no settings. The
-outer approximation is used with <code class="docutils literal notranslate"><span class="pre">BoxSubdivisionSettings</span></code> or
-<code class="docutils literal notranslate"><span class="pre">SweptBoxSubdivisionSettings</span></code>, and by default with several levels, with weights
-or with a constraint declared with <code class="docutils literal notranslate"><span class="pre">main_level=True</span></code>.</p></li>
+<li><p>The outer approximation with fitted cuts is the master of a
+<code class="docutils literal notranslate"><span class="pre">BoxSubdivisionScenario</span></code> given no settings. By default, the classic outer
+approximation is used with several levels or with weights, and the surrogate with
+the constraint formulation, unless a constraint is declared with
+<code class="docutils literal notranslate"><span class="pre">main_level=True</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sub_problem_max_iter</span></code> is 6 by default with the fitted cuts, which was better than
+40 on the 32 problems of the comparison. It remains 40 with the other
+corrections.</p></li>
+<li><p>The documentation presents the three masters, how to select each of them and when
+to choose which, and gives the results of the surrogate and of the outer
+approximation of version 1.x separately.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">read_solved_boxes</span></code> raises an error where the sensitivities of the boxes were
 not computed, instead of returning no box.</p></li>
 </ul>
@@ -466,6 +500,11 @@ not computed, instead of returning no box.</p></li>
 <section id="fixed">
 <h3>Fixed<a class="headerlink" href="#fixed" title="Link to this heading">#</a></h3>
 <ul class="simple">
+<li><p>The runs of the outer approximation no longer stop where the last boxes solved
+have close values, a criterion of the driver meant for continuous optimization.
+A run with unchanged settings may therefore solve more boxes than with version
+1.1.0; <code class="docutils literal notranslate"><span class="pre">master_algo_settings={&quot;stop_crit_n_x&quot;:</span> <span class="pre">3}</span></code> restores the criterion. The
+published results of version 1.x were obtained with it.</p></li>
 <li><p>With several levels, <code class="docutils literal notranslate"><span class="pre">BoxSubdivisionScenario</span></code> starts from the box of the
 initial design, as with the flat encoding. It started from the box at the
 center of the design space whatever the initial design, so that the runs of
@@ -485,14 +524,14 @@ instead of one after the other.</p></li>
 </ul>
 </section>
 </section>
-<section id="id1">
-<span id="110-2026-12-21"></span><h2>1.1.0 (2026-12-21)<a class="headerlink" href="#id1" title="Link to this heading">#</a></h2>
+<section id="id2">
+<span id="110-2026-12-21"></span><h2>1.1.0 (2026-12-21)<a class="headerlink" href="#id2" title="Link to this heading">#</a></h2>
 <p>Three additional baselines from the literature review—DIRMIN, TuRBO-1 and
 gradient-enhanced EGO (SMT GEKPLS-EGO)—have been implemented, benchmarked
 across the twenty paired starting points on the ten analytic problems, and
 analysed against the published targets of <code class="docutils literal notranslate"><span class="pre">round4.json</span></code>.</p>
-<section id="id2">
-<span id="added-1"></span><h3>Added<a class="headerlink" href="#id2" title="Link to this heading">#</a></h3>
+<section id="id3">
+<span id="added-1"></span><h3>Added<a class="headerlink" href="#id3" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">benchmarks/additional_baselines.py</span></code> and runners <code class="docutils literal notranslate"><span class="pre">dirmin</span></code>, <code class="docutils literal notranslate"><span class="pre">dirmin_paired</span></code>,
 <code class="docutils literal notranslate"><span class="pre">turbo</span></code> and <code class="docutils literal notranslate"><span class="pre">gekpls</span></code> in <code class="docutils literal notranslate"><span class="pre">benchmarks/baselines.py</span></code>:</p>
@@ -535,16 +574,16 @@ with its history; <code class="docutils literal notranslate"><span class="pre">d
 </ul>
 </section>
 </section>
-<section id="id3">
-<span id="100-2026-12-18"></span><h2>1.0.0 (2026-12-18)<a class="headerlink" href="#id3" title="Link to this heading">#</a></h2>
+<section id="id4">
+<span id="100-2026-12-18"></span><h2>1.0.0 (2026-12-18)<a class="headerlink" href="#id4" title="Link to this heading">#</a></h2>
 <p>The cuts of the adaptive repair no longer pass above a visited box: they are
 corrected by the least multiple of their box that satisfies every condition,
 and the trust region of the master waits six iterations without improvement
 before shrinking. Every result of the paper was obtained again with these
 corrections, on ten problems in up to twenty dimensions and on the short
 cantilever, and the documentation, the video and the talk report them.</p>
-<section id="id4">
-<span id="added-2"></span><h3>Added<a class="headerlink" href="#id4" title="Link to this heading">#</a></h3>
+<section id="id5">
+<span id="added-2"></span><h3>Added<a class="headerlink" href="#id5" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>The material of a talk in <code class="docutils literal notranslate"><span class="pre">talk/</span></code>: a 14-slide deck, the method on a single
 slide as HTML and PowerPoint, and the narrated video; <code class="docutils literal notranslate"><span class="pre">docs/video.py</span></code>, the
@@ -600,8 +639,8 @@ shifted so that their minimizer lies neither near a face nor near the centre
 of its box (<code class="docutils literal notranslate"><span class="pre">*_shifted</span></code>). Summaries in <code class="docutils literal notranslate"><span class="pre">docs/_static/round3.json</span></code>.</p></li>
 </ul>
 </section>
-<section id="id5">
-<span id="changed-1"></span><h3>Changed<a class="headerlink" href="#id5" title="Link to this heading">#</a></h3>
+<section id="id6">
+<span id="changed-1"></span><h3>Changed<a class="headerlink" href="#id6" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>The trust region of the master shrinks after six iterations without
 improvement instead of three, and the run stops after twenty instead of ten.</p></li>
@@ -630,8 +669,8 @@ annexes give the current values of the tables rerun for the paper.</p></li>
 <li><p>The package is declared stable.</p></li>
 </ul>
 </section>
-<section id="id6">
-<span id="fixed-1"></span><h3>Fixed<a class="headerlink" href="#id6" title="Link to this heading">#</a></h3>
+<section id="id7">
+<span id="fixed-1"></span><h3>Fixed<a class="headerlink" href="#id7" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>The initial design of the master keeps its distinct boxes where the
 mixed-integer problem replacing a repeated box has no solution, instead of
@@ -652,15 +691,15 @@ normalization of the line endings no longer corrupts them.</p></li>
 </ul>
 </section>
 </section>
-<section id="id7">
-<span id="040-2026-12-08"></span><h2>0.4.0 (2026-12-08)<a class="headerlink" href="#id7" title="Link to this heading">#</a></h2>
+<section id="id8">
+<span id="040-2026-12-08"></span><h2>0.4.0 (2026-12-08)<a class="headerlink" href="#id8" title="Link to this heading">#</a></h2>
 <p>The master of the swept construction can be solved by HiGHS with a time or node
 limit, its probes laid out in a triangular design, and its trust region measured
 by the Euclidean distance between box centres rather than by the Hamming one.
 The benchmarks gain the runs, the statistics and the scripts behind the paper,
 which <code class="docutils literal notranslate"><span class="pre">REPLICATION.md</span></code> explains how to reproduce.</p>
-<section id="id8">
-<span id="added-3"></span><h3>Added<a class="headerlink" href="#id8" title="Link to this heading">#</a></h3>
+<section id="id9">
+<span id="added-3"></span><h3>Added<a class="headerlink" href="#id9" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>The settings <code class="docutils literal notranslate"><span class="pre">master_milp_solver</span></code>, <code class="docutils literal notranslate"><span class="pre">master_time_limit</span></code> and <code class="docutils literal notranslate"><span class="pre">master_node_limit</span></code>
 of <code class="docutils literal notranslate"><span class="pre">SweptBoxSubdivisionSettings</span></code>: the mixed-integer problems of the master can
@@ -783,8 +822,8 @@ reproduce every table and figure of the paper.</p></li>
 distribution.</p></li>
 </ul>
 </section>
-<section id="id9">
-<span id="fixed-2"></span><h3>Fixed<a class="headerlink" href="#id9" title="Link to this heading">#</a></h3>
+<section id="id10">
+<span id="fixed-2"></span><h3>Fixed<a class="headerlink" href="#id10" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>The solves of HiGHS through SciPy drop the coefficients of a cut negligible
 beside the largest of its row, on which HiGHS could stall, receive the time
@@ -802,10 +841,10 @@ when the installed master lacks merge request 139 of
 </ul>
 </section>
 </section>
-<section id="id10">
-<span id="030-2026-10-03"></span><h2>0.3.0 (2026-10-03)<a class="headerlink" href="#id10" title="Link to this heading">#</a></h2>
 <section id="id11">
-<span id="added-4"></span><h3>Added<a class="headerlink" href="#id11" title="Link to this heading">#</a></h3>
+<span id="030-2026-10-03"></span><h2>0.3.0 (2026-10-03)<a class="headerlink" href="#id11" title="Link to this heading">#</a></h2>
+<section id="id12">
+<span id="added-4"></span><h3>Added<a class="headerlink" href="#id12" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">benchmarks/basin_spacing.py</span></code>, which <strong>proposes the number of subdivisions
 per variable</strong> instead of requiring it declared. The density was the one
@@ -898,8 +937,8 @@ GEKPLS. The results page reports MMA, the multistart and the box
 subdivision with nine probes.</p></li>
 </ul>
 </section>
-<section id="id12">
-<span id="changed-2"></span><h3>Changed<a class="headerlink" href="#id12" title="Link to this heading">#</a></h3>
+<section id="id13">
+<span id="changed-2"></span><h3>Changed<a class="headerlink" href="#id13" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>The results page profiles the variants <strong>before</strong> comparing with the
 baselines, and the comparison keeps only the best variant of each dimension:
@@ -908,8 +947,8 @@ table and figure are rebuilt from the runs of the profiles, five starting
 points instead of three.</p></li>
 </ul>
 </section>
-<section id="id13">
-<span id="fixed-3"></span><h3>Fixed<a class="headerlink" href="#id13" title="Link to this heading">#</a></h3>
+<section id="id14">
+<span id="fixed-3"></span><h3>Fixed<a class="headerlink" href="#id14" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>The constraint formulation no longer fails when only some of the variables
 are subdivided: the adapter starting a sub-problem inside its box sets the
@@ -1014,8 +1053,8 @@ gets a feed-forward evaluation and no warning.</p></li>
 </ul>
 </section>
 </section>
-<section id="id14">
-<span id="020-2026-09-19"></span><h2>0.2.0 (2026-09-19)<a class="headerlink" href="#id14" title="Link to this heading">#</a></h2>
+<section id="id15">
+<span id="020-2026-09-19"></span><h2>0.2.0 (2026-09-19)<a class="headerlink" href="#id15" title="Link to this heading">#</a></h2>
 <p>The settings, in two entry points: the general construction, which names the
 master and the solver running inside a box, and the swept one, which asks the
 master to sweep the convexity rather than asking its user for a margin in the
@@ -1028,8 +1067,8 @@ calibrated one on every problem of the benchmark, and reaches it from more
 starting points on two of them. The numbers this release reports are therefore
 the ones a user gets without first tuning the method to the problem they are
 about to solve.</p>
-<section id="id15">
-<span id="added-5"></span><h3>Added<a class="headerlink" href="#id15" title="Link to this heading">#</a></h3>
+<section id="id16">
+<span id="added-5"></span><h3>Added<a class="headerlink" href="#id16" title="Link to this heading">#</a></h3>
 <ul>
 <li><p>The algorithm of each of the two levels is a setting, with its own settings:
 <code class="docutils literal notranslate"><span class="pre">BoxSubdivisionSettings.master_algo_name</span></code> and <code class="docutils literal notranslate"><span class="pre">master_algo_settings</span></code> for the
@@ -1080,8 +1119,8 @@ sweep.</p>
 </li>
 </ul>
 </section>
-<section id="id16">
-<span id="changed-3"></span><h3>Changed<a class="headerlink" href="#id16" title="Link to this heading">#</a></h3>
+<section id="id17">
+<span id="changed-3"></span><h3>Changed<a class="headerlink" href="#id17" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p><strong>Every setting is given by name.</strong> The three settings classes are keyword-only,
 since which one holds which setting follows what applies to what rather than an
@@ -1139,8 +1178,8 @@ published. See <code class="docutils literal notranslate"><span class="pre">CONT
 old name still works, and warns; given both, <code class="docutils literal notranslate"><span class="pre">master_algo_settings</span></code> wins.</p></li>
 </ul>
 </section>
-<section id="id17">
-<span id="fixed-4"></span><h3>Fixed<a class="headerlink" href="#id17" title="Link to this heading">#</a></h3>
+<section id="id18">
+<span id="fixed-4"></span><h3>Fixed<a class="headerlink" href="#id18" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>A variable of size <span class="math notranslate nohighlight">\(s\)</span> subdivided into <span class="math notranslate nohighlight">\(m\)</span> was always <span class="math notranslate nohighlight">\(s\)</span> independent choices
 of one subdivision out of <span class="math notranslate nohighlight">\(m\)</span>, one one-hot group per component, and it still
@@ -1153,15 +1192,15 @@ the same master.</p></li>
 </ul>
 </section>
 </section>
-<section id="id18">
-<span id="010-2026-09-15"></span><h2>0.1.0 (2026-09-15)<a class="headerlink" href="#id18" title="Link to this heading">#</a></h2>
+<section id="id19">
+<span id="010-2026-09-15"></span><h2>0.1.0 (2026-09-15)<a class="headerlink" href="#id19" title="Link to this heading">#</a></h2>
 <p>First public release.</p>
 <p>The method, its four constructions and the benchmark that measures them. The
 results are measurements on the problems reported, not a claim of generalization:
 the settings were tuned on those very problems, and the convexity margin is in
 the units of the objective, so it does not transfer between them unchanged.</p>
-<section id="id19">
-<span id="added-6"></span><h3>Added<a class="headerlink" href="#id19" title="Link to this heading">#</a></h3>
+<section id="id20">
+<span id="added-6"></span><h3>Added<a class="headerlink" href="#id20" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>EGO, the Bayesian optimization of <code class="docutils literal notranslate"><span class="pre">egobox</span></code>, is a fifth baseline, and with it a
 comparison at one budget of five hundred evaluations that every method can
@@ -1230,8 +1269,8 @@ formulation solving the sub-problem in the normalized variables of the box.</p><
 formulations, and the convexification tuned for each of them.</p></li>
 </ul>
 </section>
-<section id="id20">
-<span id="changed-4"></span><h3>Changed<a class="headerlink" href="#id20" title="Link to this heading">#</a></h3>
+<section id="id21">
+<span id="changed-4"></span><h3>Changed<a class="headerlink" href="#id21" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>The multi-resolution encoding, one categorical variable per level, is part of
 the package rather than of the benchmarks: <code class="docutils literal notranslate"><span class="pre">MultiResolution</span></code> and
@@ -1285,8 +1324,8 @@ GitHub Pages by a dedicated workflow.</p></li>
 navigation, a page outline and cards on the landing pages.</p></li>
 </ul>
 </section>
-<section id="id21">
-<span id="fixed-5"></span><h3>Fixed<a class="headerlink" href="#id21" title="Link to this heading">#</a></h3>
+<section id="id22">
+<span id="fixed-5"></span><h3>Fixed<a class="headerlink" href="#id22" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>The trust region of the master measures a distance. The design spaces of this
 package now weigh every subdivision alike, so that the distance between two
@@ -1370,46 +1409,46 @@ CDNs, or a local build, left unreachable.</p></li>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unreleased">Unreleased</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">2.0.0 (2027-01-01)</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#added">Added</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#changed">Changed</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fixed">Fixed</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id1">1.1.0 (2026-12-21)</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">Added</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id2">1.1.0 (2026-12-21)</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">Added</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#removed">Removed</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id3">1.0.0 (2026-12-18)</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">Added</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">Changed</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">Fixed</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id4">1.0.0 (2026-12-18)</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id5">Added</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id6">Changed</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">Fixed</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id7">0.4.0 (2026-12-08)</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">Added</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">Fixed</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id8">0.4.0 (2026-12-08)</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id9">Added</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">Fixed</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id10">0.3.0 (2026-10-03)</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">Added</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">Changed</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id13">Fixed</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id11">0.3.0 (2026-10-03)</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id12">Added</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id13">Changed</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id14">Fixed</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#documentation">Documentation</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id14">0.2.0 (2026-09-19)</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id15">Added</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id16">Changed</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id15">0.2.0 (2026-09-19)</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id16">Added</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id17">Changed</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#deprecated">Deprecated</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id17">Fixed</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id18">Fixed</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id18">0.1.0 (2026-09-15)</a><ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id19">Added</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id20">Changed</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id21">Fixed</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#id19">0.1.0 (2026-09-15)</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id20">Added</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id21">Changed</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#id22">Fixed</a></li>
 </ul>
 </li>
 </ul>

@@ -39,7 +39,7 @@
   <link rel=preload as=script href="../../_static/scripts/bootstrap.js?digest=366ec14ee10bffa6bf17">
 <link rel=preload as=script href="../../_static/scripts/pydata-sphinx-theme.js?digest=366ec14ee10bffa6bf17">
 
-    <script src="../../_static/documentation_options.js?v=73367000"></script>
+    <script src="../../_static/documentation_options.js?v=03921921"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -487,6 +487,9 @@
 <span class="sd">order of the variation of the objective over the design space.</span>
 <span class="sd">"""</span>
 
+<span class="n">FITTED</span> <span class="o">=</span> <span class="s2">"fitted"</span>
+<span class="sd">"""The adaptive correction replacing the slopes of the cuts by fitted ones."""</span>
+
 <span class="n">MASTER_ALGO_NAME</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"BILEVEL_MASTER_OUTER_APPROXIMATION"</span>
 <span class="sd">"""The default algorithm solving the master problem.</span>
 
@@ -589,6 +592,18 @@
 <span class="sd">    designs, the most violated first, and ``"hamming"`` lowers the cut at</span>
 <span class="sd">    $\alpha_k$ by a multiple of the number of binaries of $\alpha_k$ a design</span>
 <span class="sd">    changes; see :mod:`gemseo_box_subdivision._secant_fix`.</span>
+
+<span class="sd">    ``"fitted"`` selects another master rather than another repair. The</span>
+<span class="sd">    coefficients of the cuts come from models fitted to every value and gradient</span>
+<span class="sd">    computed in the sub-problems, and descents without the bounds of a box are run</span>
+<span class="sd">    where an iteration improves nothing; see</span>
+<span class="sd">    :mod:`gemseo_box_subdivision._fitted_master`. It requires the default</span>
+<span class="sd">    :attr:`.mechanism`, whose four probes it uses, and a single process. It ignores</span>
+<span class="sd">    the convexity margin and its sweep, :attr:`.stall_before_shrink`,</span>
+<span class="sd">    :attr:`.tolerance` and every ``trust_region`` setting: setting them has no</span>
+<span class="sd">    effect and raises no error. The sensitivities of the boxes are not computed. It</span>
+<span class="sd">    supports neither another mechanism, nor several levels, nor the constraint</span>
+<span class="sd">    formulation, nor weights, which are refused.</span>
 <span class="sd">    """</span>
 
     <span class="n">stall_before_shrink</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">6</span>
@@ -640,6 +655,9 @@
     <span class="n">n_parallel_points</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">N_PARALLEL_POINTS</span>
 <span class="w">    </span><span class="sd">"""The number of trust-region radii the master probes per iteration.</span>
 
+<span class="sd">    With the fitted cuts, which have no trust region, the number of boxes selected</span>
+<span class="sd">    per iteration, each from another model or another correction of the cuts.</span>
+
 <span class="sd">    The **pure convexification probes a single point** whatever this says, which</span>
 <span class="sd">    is the configuration its constant was measured at; only the adaptive repair</span>
 <span class="sd">    and a sweep spread the probes, a sweep because a probe per rung is what makes</span>
@@ -649,8 +667,15 @@
     <span class="n">max_iter</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">80</span>
 <span class="w">    </span><span class="sd">"""The number of iterations of the master, not of the sub-problems."""</span>
 
-    <span class="n">sub_problem_max_iter</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">40</span>
-<span class="w">    </span><span class="sd">"""The number of iterations of each sub-problem."""</span>
+    <span class="n">sub_problem_max_iter</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="w">    </span><span class="sd">"""The number of iterations of each sub-problem.</span>
+
+<span class="sd">    If ``None``, 6 with the fitted cuts, which then compare more boxes for the same</span>
+<span class="sd">    number of evaluations, and 40 with the other corrections.</span>
+
+<span class="sd">    It does not limit the descents of the fitted cuts, which leave their box and may</span>
+<span class="sd">    take many more iterations.</span>
+<span class="sd">    """</span>
 
     <span class="n">tolerance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-4</span>
 <span class="w">    </span><span class="sd">"""The tolerance on the upper bound of the master."""</span>
@@ -688,12 +713,22 @@
             <span class="p">)</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
 
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">adaptive_correction</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"selection"</span><span class="p">,</span> <span class="s2">"hamming"</span><span class="p">}:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">adaptive_correction</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"selection"</span><span class="p">,</span> <span class="s2">"hamming"</span><span class="p">,</span> <span class="n">FITTED</span><span class="p">}:</span>
             <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
-                <span class="s2">"The adaptive correction must be 'selection' or 'hamming'; "</span>
+                <span class="s2">"The adaptive correction must be 'selection', 'hamming' or 'fitted'; "</span>
                 <span class="sa">f</span><span class="s2">"got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">adaptive_correction</span><span class="si">!r}</span><span class="s2">."</span>
             <span class="p">)</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">adaptive_correction</span> <span class="o">==</span> <span class="n">FITTED</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">mechanism</span> <span class="o">!=</span> <span class="s2">"adaptive"</span><span class="p">:</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
+                <span class="s2">"The fitted cuts require the 'adaptive' mechanism; "</span>
+                <span class="sa">f</span><span class="s2">"got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">mechanism</span><span class="si">!r}</span><span class="s2">."</span>
+            <span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">sub_problem_max_iter</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">sub_problem_max_iter</span> <span class="o">=</span> <span class="mi">6</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">adaptive_correction</span> <span class="o">==</span> <span class="n">FITTED</span> <span class="k">else</span> <span class="mi">40</span>
 
         <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span>
             <span class="s2">"trust_region_radius"</span><span class="p">,</span>
@@ -850,7 +885,20 @@
             <span class="p">),</span>
             <span class="s2">"step_decreasing_activation"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">stall_before_shrink</span><span class="p">,</span>
             <span class="s2">"upper_bound_stall"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">stall_before_stop</span><span class="p">,</span>
+            <span class="c1"># The driver would stop where the last boxes have close values,</span>
+            <span class="c1"># which says nothing of the boxes left.</span>
+            <span class="s2">"stop_crit_n_x"</span><span class="p">:</span> <span class="n">NO_TOLERANCE_WINDOW</span><span class="p">,</span>
         <span class="p">}</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">adaptive_correction</span> <span class="o">==</span> <span class="n">FITTED</span><span class="p">:</span>
+            <span class="c1"># The models need no sensitivity, and the memory of a sub-problem run</span>
+            <span class="c1"># in another process would be lost.</span>
+            <span class="c1"># HiGHS solves these programs several times faster than CBC.</span>
+            <span class="n">settings</span><span class="o">.</span><span class="n">update</span><span class="p">({</span>
+                <span class="s2">"gradient_free"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+                <span class="s2">"number_of_processes"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+                <span class="s2">"scipy"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+            <span class="p">})</span>
 
         <span class="n">value</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">convexity_value</span>
         <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -969,7 +1017,12 @@
 <span class="sd">    ``trust_region_radius``</span>
 <span class="sd">        the number of components a candidate box may change. Keep it small.</span>
 
-<span class="sd">    Not choosing either is what :class:`.SweptBoxSubdivisionSettings` is for.</span>
+<span class="sd">    Not choosing either is what :class:`.SweptBoxSubdivisionSettings` is for. The</span>
+<span class="sd">    fitted cuts, ``BoxSubdivisionSettings(adaptive_correction="fitted")``, use</span>
+<span class="sd">    neither of them; note that instantiating ``BoxSubdivisionSettings()`` without</span>
+<span class="sd">    ``adaptive_correction="fitted"`` selects the classic outer approximation</span>
+<span class="sd">    (``"hamming"``), whereas omitting ``settings`` in</span>
+<span class="sd">    :class:`.BoxSubdivisionScenario` selects the fitted cuts by default.</span>
 
 <span class="sd">    **The mechanism belongs to the outer approximation, not to every master.**</span>
 <span class="sd">    :attr:`.mechanism`, the two convexity values, the trust region and the</span>
