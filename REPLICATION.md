@@ -155,12 +155,12 @@ box subdivision, the same for some ten thousand designs, then reaches other
 boxes and ends at $C = 82.37$ instead of $82.07$. In the environment of the
 script, the designs of the run of the paper are reproduced to the last digit.
 
-## 4. Running the experiments
+## 4. Running the historical experiments (version 1.1.0)
 
-All the commands are run from the root of this repository, in the environment
-of the section. The analytic runs use every processor, one thread per run. The
-cantilever runs are sequential, one process per method, four for the tunneling
-method.
+All the commands below apply to the historical version 1.1.0 studies (Section 2)
+and are run from the root of this repository, in the environment of Section 3.
+The analytic runs use every processor, one thread per run. The cantilever runs
+are sequential, one process per method, four for the tunneling method.
 
 ### Analytic problems
 
@@ -193,14 +193,15 @@ not versioned; deleting it reruns everything from scratch. The `dimensions`
 step is by far the longest, the 100-variable runs being stopped at their own
 time and memory limits.
 
-The results of the paper were obtained with the defaults of the package: the
-correction of the cuts by a multiple of their box (`adaptive_correction =
-"hamming"`), the trust region shrinking after six iterations without
-improvement (`stall_before_shrink = 6`) and the run stopping after twenty
-(`stall_before_stop = 20`). In one hundred dimensions, the master problem is
-solved by HiGHS with at most 1000 nodes and ten minutes per solve
-(`benchmarks.variants.MASTER_TIME_LIMIT`); a solve stopped at the time limit is
-logged with a warning. The steps were run in four parts on separate machines
+These historical version 1.1.0 analytic runs were obtained with the version
+1.1.0 defaults (`adaptive_correction = "hamming"`, `stall_before_shrink = 6`,
+`stall_before_stop = 20`); for the version 2.0.0 fitted-cuts study of the
+current paper (where `BoxSubdivisionScenario` defaults to
+`adaptive_correction = "fitted"` without a trust region), see Section 1. In one
+hundred dimensions, the master problem is solved by HiGHS with at most 1000
+nodes and ten minutes per solve (`benchmarks.variants.MASTER_TIME_LIMIT`); a
+solve stopped at the time limit is logged with a warning. The steps were run in
+four parts on separate machines
 with `reproduce/run_part.sh`; the per-run files of these parts, which are not
 versioned on the branch of the paper, are kept on the branches `runs/r7-a` to
 `runs/r7-d`, the runs in twenty dimensions of the scaled problems being
