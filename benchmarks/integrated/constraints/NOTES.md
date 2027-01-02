@@ -62,6 +62,11 @@ three changes of interval from the best box, where the master searches.
 - Measures: rank correlation of the prediction with the computed violation of the box; balanced
   share of boxes correctly predicted feasible or not. Also the rank correlation of each g_i at the
   solution of the box, for the splines.
+- Added after a trial on four runs, before the others: the area under the ROC curve of the feasible
+  boxes, free of any threshold; and the violation model repaired. Its function caps the values
+  from their median, so that where more than half of the boxes are feasible all violations become
+  zero and its cut is a positive constant. `uncapped` removes the cap. The criterion is unchanged,
+  and a constant prediction has a rank correlation of 0.
 - **Stop criterion**: if, averaged over the problems `a`, the splines are not better on both
   measures, stop and report.
 
