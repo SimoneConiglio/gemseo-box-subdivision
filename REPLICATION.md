@@ -25,12 +25,13 @@ git clone https://github.com/SimoneConiglio/gemseo-box-subdivision-paper.git pap
 
 ## 1. Main study (version 2.0.0, fitted cuts)
 
-The benchmark suite, preregistered protocols (`PROTOCOL2.md`, `PROTOCOL3.md`,
-`PROTOCOL4.md`, `DOMES.md`, `NOTES.md`), drivers, and compressed raw run
-archives (`*.jsonl.gz`) of the 32-problem comparison, ablation, interval/budget
-sensitivity, and 52-bar dome trials live under `benchmarks/integrated/` on the
-companion branch `feat/integrated-cuts` (commit `706dfab`, archived with the
-2.0.0 release).
+The problems, the drivers, the protocols written before the runs and the raw runs
+(`*.jsonl.gz`) are in `benchmarks/integrated/` on the branch
+`feat/integrated-cuts` (commit `706dfab`). They are not in the 2.0.0 release. The
+protocols are `PROTOCOL3.md` for the comparison on the 32 problems, `PROTOCOL4.md`
+for the ablation study, the numbers of intervals and the iterations,
+`PROTOCOL.md` and `PROTOCOL2.md` for the earlier tests (Section 6.8), and
+`DOMES.md` for the domes. `NOTES.md` reports the development.
 
 | Results | Location |
 |---------|----------|
@@ -38,25 +39,37 @@ companion branch `feat/integrated-cuts` (commit `706dfab`, archived with the
 | Development ablations and package-vs-script comparison | `benchmarks/integrated/{ablation,ablation2,package,scaled_master}.jsonl.gz` |
 | 52-bar dome constrained trials | `benchmarks/integrated/{domes_development,domes_test}.jsonl.gz`, `benchmarks/integrated/DOMES.md` |
 | Earlier 12-function comparison (Appendix G) | `benchmarks/shards/{masters,surrogate,shifted}/` |
-| Short cantilever topology optimization (Section 5.6) | `benchmarks/shards/ggp-cantilever-mna/` |
+| Short cantilever topology optimization (Section 6.7) | `benchmarks/shards/ggp-cantilever-mna/` |
 
 ### Regenerating tables and figures from the recorded runs
 
-From the root of the manuscript repository (`paper/`), given a checkout `<code>`
-of this repository at `feat/integrated-cuts` (`706dfab`) and an environment with
-`numpy`, `scipy`, `matplotlib`, and `gemseo-box-subdivision` 2.0.0:
+The scripts are in the manuscript repository. From its root (`paper/`), with
+`<study>` a checkout of this repository at `706dfab` and `<package>` a checkout of
+version 2.0.0, in an environment with the package and `matplotlib`:
 
 ```bash
-python scripts/families.py <code>/benchmarks/integrated   # Tables 1--5, Fig. 4--5, data/families.json
-python scripts/fitted_cut.py <code>                       # Fig. 2 (fitted-cut illustration)
-python scripts/spline_cost.py <code>                      # Table 6, data/spline_cost.json
+python scripts/families.py <study>/benchmarks/integrated
+python scripts/fitted_cut.py <study>/benchmarks/integrated <package>/src
+OPENBLAS_NUM_THREADS=1 python scripts/spline_cost.py <package>/src
 ```
 
-For the earlier 12-function comparison (Appendix G):
+| Script | Results |
+|--------|---------|
+| `families.py` | Tables 1, 2, 4, 5, 6 and 9, Figures 4 and 5, `data/families.json` |
+| `fitted_cut.py` | Figure 3 |
+| `spline_cost.py` | Table 7, `data/spline_cost.json`; the times depend on the machine |
+
+The table of the earlier comparison on twelve functions (Table 12, Appendix G) is
+written from the root of this repository:
 
 ```bash
-python benchmarks/shards/masters/paper_tables.py paper/tables
+PYTHONPATH=src:. python benchmarks/shards/masters/paper_tables.py paper/tables
 ```
+
+Its numbers are those of the paper, where three methods have another name:
+"outer approximation" is "OA, sensitivity cuts", "random, trust region" is "random
+box near the best" and "random" is "random box". The command also writes tables
+which the paper no longer includes.
 
 ## 2. Historical studies (version 1.1.0, analytic and GGP cantilever)
 
