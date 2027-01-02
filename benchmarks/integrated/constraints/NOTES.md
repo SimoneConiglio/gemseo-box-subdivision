@@ -111,3 +111,18 @@ uncapped violation model with its mean constant.
   for 45 % and 7 %.
 - The constant exact at the best box changes nothing: the constant of the fit is kept.
   Local fits are as good as global ones, better on the truss: both are tried in the tuning.
+
+## Tuning, before the comparison
+
+`styb` and `rast` in 10 variables, seeds 7001 and 7002, 12 runs each (`tuning.jsonl`). These six
+problems are therefore tuning problems in the comparison too.
+
+| Points per interval, fit of the constraints | Solved | Area | Time |
+| --- | --- | --- | --- |
+| 6, global | 75.0 % | 57.7 | 102 s |
+| 6, local (length 0.15) | 91.7 % | 65.6 | 100 s |
+| 10, global | 75.0 % | 60.5 | 148 s |
+
+Retained: 6 points and the local fit, `points,con=0.15`. The differences are of one or two runs.
+A mixed-integer problem is stopped at a relative gap of 1 % or after 2 s, which happens for more
+than half of them with 5 constraints: these runs depend on the speed of the machine.

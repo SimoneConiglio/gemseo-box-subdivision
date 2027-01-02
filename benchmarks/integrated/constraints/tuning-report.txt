@@ -1,0 +1,40 @@
+all best inf
+  points            12 runs solved  75.0% area  57.7 median -3.19303 gap 0.000% time 102 s spent 100% none 0
+  points,cells=10   12 runs solved  75.0% area  60.5 median -3.19303 gap 0.000% time 148 s spent 100% none 0
+  points,con=0.15   12 runs solved  91.7% area  65.6 median -3.22934 gap 0.000% time 100 s spent 100% none 0
+all a best inf
+  points             4 runs solved 100.0% area  70.9 median -3.45807 gap 0.000% time 194 s spent 100% none 0
+  points,cells=10    4 runs solved 100.0% area  79.8 median -3.45807 gap 0.000% time 297 s spent 100% none 0
+  points,con=0.15    4 runs solved 100.0% area  79.4 median -3.45807 gap 0.000% time 188 s spent 100% none 0
+all b best inf
+  points             4 runs solved  75.0% area  56.1 median -3.50576 gap 0.000% time 157 s spent 100% none 0
+  points,cells=10    4 runs solved  75.0% area  54.8 median -3.50576 gap 0.000% time 250 s spent 100% none 0
+  points,con=0.15    4 runs solved 100.0% area  70.7 median -3.51675 gap 0.000% time 176 s spent 100% none 0
+all c best inf
+  points             4 runs solved  50.0% area  46.2 median -3.19303 gap 2.080% time 94 s spent 100% none 0
+  points,cells=10    4 runs solved  50.0% area  46.8 median -3.19303 gap 3.164% time 134 s spent 100% none 0
+  points,con=0.15    4 runs solved  75.0% area  46.6 median -3.22934 gap 0.000% time 99 s spent 100% none 0
+rast_a_10 best -4.205770
+  points             2 runs solved 100.0% area  46.7 median -4.20577 gap 0.000% time 348 s spent 100% none 0
+  points,cells=10    2 runs solved 100.0% area  64.7 median -4.20577 gap 0.000% time 504 s spent 100% none 0
+  points,con=0.15    2 runs solved 100.0% area  63.8 median -4.20577 gap 0.000% time 351 s spent 100% none 0
+rast_b_10 best -4.323142
+  points             2 runs solved  50.0% area  25.6 median -4.31215 gap 0.254% time 263 s spent 100% none 0
+  points,cells=10    2 runs solved  50.0% area  23.1 median -4.31215 gap 0.254% time 409 s spent 100% none 0
+  points,con=0.15    2 runs solved 100.0% area  55.8 median -4.32314 gap 0.000% time 291 s spent 100% none 0
+rast_c_10 best -3.949317
+  points             2 runs solved   0.0% area   0.0 median -3.70591 gap 6.163% time 177 s spent 100% none 0
+  points,cells=10    2 runs solved   0.0% area   0.0 median -3.66307 gap 7.248% time 256 s spent 100% none 0
+  points,con=0.15    2 runs solved  50.0% area   0.7 median -3.82435 gap 3.164% time 197 s spent 100% none 0
+styb_a_10 best -2.710362
+  points             2 runs solved 100.0% area  95.0 median -2.71036 gap 0.000% time 55 s spent 100% none 0
+  points,cells=10    2 runs solved 100.0% area  95.0 median -2.71036 gap 0.000% time 106 s spent 100% none 0
+  points,con=0.15    2 runs solved 100.0% area  95.0 median -2.71036 gap 0.000% time 59 s spent 100% none 0
+styb_b_10 best -2.710362
+  points             2 runs solved 100.0% area  86.6 median -2.71036 gap 0.000% time 71 s spent 100% none 0
+  points,cells=10    2 runs solved 100.0% area  86.6 median -2.71036 gap 0.000% time 102 s spent 100% none 0
+  points,con=0.15    2 runs solved 100.0% area  85.7 median -2.71036 gap 0.000% time 68 s spent 100% none 0
+styb_c_10 best -2.759294
+  points             2 runs solved 100.0% area  92.5 median -2.75929 gap 0.000% time 61 s spent 100% none 0
+  points,cells=10    2 runs solved 100.0% area  93.7 median -2.75929 gap 0.000% time 81 s spent 100% none 0
+  points,con=0.15    2 runs solved 100.0% area  92.5 median -2.75929 gap 0.000% time 61 s spent 100% none 0
