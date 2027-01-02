@@ -9,9 +9,59 @@
 
 # Replication of the results of the paper
 
-This page explains how to reproduce every table and figure of the paper
-*Box-subdivision outer approximation: a bi-level mixed-integer method for
-multimodal design optimization*. Two independent environments are needed:
+This page explains how to reproduce the tables and figures of the paper
+*Box subdivision for multimodal design optimization: outer approximation with
+cuts fitted to values and gradients* (version 2.0.0 of
+`gemseo-box-subdivision`), as well as the historical studies retained from
+version 1.1.0.
+
+The manuscript lives in its own repository (`gemseo-box-subdivision-paper`).
+Clone it into `paper/` (not versioned here) to regenerate its tables and
+figures in place:
+
+```bash
+git clone https://github.com/SimoneConiglio/gemseo-box-subdivision-paper.git paper
+```
+
+## 1. Main study (version 2.0.0, fitted cuts)
+
+The benchmark suite, preregistered protocols (`PROTOCOL2.md`, `PROTOCOL3.md`,
+`PROTOCOL4.md`, `DOMES.md`, `NOTES.md`), drivers, and compressed raw run
+archives (`*.jsonl.gz`) of the 32-problem comparison, ablation, interval/budget
+sensitivity, and 52-bar dome trials live under `benchmarks/integrated/` on the
+companion branch `feat/integrated-cuts` (commit `706dfab`, archived with the
+2.0.0 release).
+
+| Results | Location |
+|---------|----------|
+| 32-problem main test, common-frame pilots, ablations, intervals, and iteration budget | `benchmarks/integrated/{families_main,families_pilots,families_origin,intervals_coarse,intervals_fine,iterations}.jsonl.gz` |
+| Development ablations and package-vs-script comparison | `benchmarks/integrated/{ablation,ablation2,package,scaled_master}.jsonl.gz` |
+| 52-bar dome constrained trials | `benchmarks/integrated/{domes_development,domes_test}.jsonl.gz`, `benchmarks/integrated/DOMES.md` |
+| Earlier 12-function comparison (Appendix G) | `benchmarks/shards/{masters,surrogate,shifted}/` |
+| Short cantilever topology optimization (Section 5.6) | `benchmarks/shards/ggp-cantilever-mna/` |
+
+### Regenerating tables and figures from the recorded runs
+
+From the root of the manuscript repository (`paper/`), given a checkout `<code>`
+of this repository at `feat/integrated-cuts` (`706dfab`) and an environment with
+`numpy`, `scipy`, `matplotlib`, and `gemseo-box-subdivision` 2.0.0:
+
+```bash
+python scripts/families.py <code>/benchmarks/integrated   # Tables 1--5, Fig. 4--5, data/families.json
+python scripts/fitted_cut.py <code>                       # Fig. 2 (fitted-cut illustration)
+python scripts/spline_cost.py <code>                      # Table 6, data/spline_cost.json
+```
+
+For the earlier 12-function comparison (Appendix G):
+
+```bash
+python benchmarks/shards/masters/paper_tables.py paper/tables
+```
+
+## 2. Historical studies (version 1.1.0, analytic and GGP cantilever)
+
+Two independent environments were used for the earlier 12-function analytic
+studies and the short cantilever topology optimization:
 
 - the **analytic environment**, for the analytic test problems (Rastrigin,
   Ackley, Styblinski-Tang, Griewank and the partly multimodal problem) in 2 to
@@ -21,19 +71,6 @@ multimodal design optimization*. Two independent environments are needed:
 
 Every script resumes: each run is appended to a file as soon as it ends, so
 that a job killed, or submitted again, makes only its missing runs.
-
-The manuscript lives in its own repository. The scripts write its tables and
-figures to `paper/`, which is not versioned here; clone the manuscript there to
-regenerate them in place:
-
-```bash
-git clone https://github.com/SimoneConiglio/gemseo-box-subdivision-paper.git paper
-```
-
-## 1. What can be checked without running the experiments
-
-The raw results of the runs are committed, so the tables and the figures can be
-regenerated in a few minutes from them:
 
 | Results | Location |
 |---------|----------|
@@ -50,36 +87,16 @@ source .venv-paper/bin/activate
 reproduce/analytic.sh figures          # LaTeX tables and analytic figures
 ```
 
-writes `paper/tables/{baselines,tests,profiles,small}.tex` and
-`paper/figures/{problems,dimensions,data_profiles,variant_profiles,exploration}.pdf`,
-and leaves the figures of the documentation, in `docs/_static/figures`, as they
-are.
-
 ```bash
 reproduce/install-ggp.sh ../generalized_geometry_projection   # once
 conda activate ggp-paper
 reproduce/cantilever.sh ../generalized_geometry_projection figures
 ```
 
-writes `paper/figures/cantilever_ggp.pdf`, `cantilever_parallel.png` and
-`cantilever_parallel_history.png`, and prints the times to the targets quoted
-in the section on the local solves run at once.
+The protocols `benchmarks/shards/{masters,surrogate}/PROTOCOL.md` give the
+criteria written before the runs, their outcomes and the commands.
 
-The data drawn in the figures of the exploration and of the cantilever designs are
-in `benchmarks/shards/figures/`, so that both are drawn without a run or the GGP
-environment. `benchmarks/figure_style.py` is the style shared by the figures; it
-needs `pdflatex` with the `lmodern` package.
-
-```bash
-python benchmarks/shards/masters/paper_tables.py paper/tables
-```
-
-writes the tables of the comparisons of the masters, of the numbers of intervals
-and of the global optimization methods from the recorded runs. The protocols,
-`benchmarks/shards/{masters,surrogate}/PROTOCOL.md`, give the criteria written
-before the runs, their outcomes and the commands.
-
-## 2. Environments
+## 3. Environments
 
 ### Analytic environment
 
@@ -125,7 +142,7 @@ box subdivision, the same for some ten thousand designs, then reaches other
 boxes and ends at $C = 82.37$ instead of $82.07$. In the environment of the
 script, the designs of the run of the paper are reproduced to the last digit.
 
-## 3. Running the experiments
+## 4. Running the experiments
 
 All the commands are run from the root of this repository, in the environment
 of the section. The analytic runs use every processor, one thread per run. The
@@ -207,7 +224,7 @@ Running a method overwrites its committed result. `git diff
 benchmarks/shards/ggp-cantilever-mna` then compares the new run with the one of
 the paper.
 
-## 4. Submitting to a cluster
+## 5. Submitting to a cluster
 
 The scripts are plain Bash and need no scheduler. With SLURM, for example, one
 job per cantilever method:
@@ -233,7 +250,7 @@ done
 Since every step resumes, a job that reaches its time limit is simply
 submitted again.
 
-## 5. Determinism
+## 6. Determinism
 
 - **Analytic problems.** Each run is fixed by its seed: the twenty seeds of
   `benchmarks.run_statistics.SEEDS` for the analytic problems, and the seeds of

@@ -23,10 +23,11 @@ The coefficients fitted here are those of the linear model of the values of the
 boxes solved, $v(\alpha) = v_0 + w \cdot \alpha$. There are more binaries than boxes,
 so that $w$ is regularized: it is the minimizer of
 
-$$\sum_k (v_0 + w \cdot \alpha_k - f_k)^2 + \lambda \sum_j w_j^\top K^{-1} w_j,$$
+$$\sum_k (v_0 + w \cdot \alpha_k - f_k)^2 + \lambda \sum_j w_j^\top K^+ w_j,$$
 
-with $w_j$ the coefficients of the intervals of the variable $j$ and $K$ a kernel
-over the intervals, which says how alike the coefficients of two intervals are:
+with $w_j$ the coefficients of the intervals of the variable $j$ and $K^+$ the
+Moore--Penrose pseudoinverse of a kernel $K$ over the intervals, which says how alike
+the coefficients of two intervals are:
 a line and a parabola, plus a smooth variation of a given length. The kernel and
 $\lambda$ are those of least leave-one-out error, given in closed form by the
 eigenvalues of the Gram matrix; no value is to be set in the units of the

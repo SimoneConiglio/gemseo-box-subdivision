@@ -589,7 +589,11 @@ class BoxSubdivisionSettings(BaseBoxSubdivisionSettings):
         the number of components a candidate box may change. Keep it small.
 
     Not choosing either is what :class:`.SweptBoxSubdivisionSettings` is for. The
-    fitted cuts, ``adaptive_correction="fitted"``, use neither of them.
+    fitted cuts, ``BoxSubdivisionSettings(adaptive_correction="fitted")``, use
+    neither of them; note that instantiating ``BoxSubdivisionSettings()`` without
+    ``adaptive_correction="fitted"`` selects the classic outer approximation
+    (``"hamming"``), whereas omitting ``settings`` in
+    :class:`.BoxSubdivisionScenario` selects the fitted cuts by default.
 
     **The mechanism belongs to the outer approximation, not to every master.**
     :attr:`.mechanism`, the two convexity values, the trust region and the
