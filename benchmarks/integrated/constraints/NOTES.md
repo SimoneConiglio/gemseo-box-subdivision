@@ -152,3 +152,56 @@ better solution. Two thirds or more of the points go in most cases, yet the time
 only falls from 42.4 s to 39.5 s in all, plus 3.7 s of search: no gain. The relaxation is
 too weak. The time is spent closing the gap, not finding a solution. Not kept. These
 times are processor times, limited to 5 s per master, on a loaded machine.
+
+## Steps 4 and 5: the comparison
+
+17 problems, seeds 8001-8005, 85 runs per method (`runs.jsonl`, `report.txt`). Share solved,
+in percent, within 1e-4 of the best known and feasible to 1e-6.
+
+| Method | All | a | b | c | Structures | Area | Median of results | Median time |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| One model per constraint, HiGHS | 69.4 | 88 | 64 | 52 | 80 | 54.4 | -3.923 | 252 s |
+| One model per constraint, local search (added later) | 72.9 | 100 | 68 | 56 | 60 | 55.7 | -3.923 | 48 s |
+| `oa_elastic` | 43.5 | 36 | 40 | 40 | 80 | 25.2 | -3.901 | 18 s |
+| `oa_main` | 36.5 | 32 | 44 | 40 | 20 | 34.3* | -3.911* | 36 s* |
+| Coordinate search | 18.8 | 28 | 20 | 12 | 10 | 12.0 | -3.795 | 0.4 s |
+| Multistart | 9.4 | 0 | 0 | 0 | 80 | 7.7 | -3.555 | 1 s |
+
+\* Over its 80 finished runs, as in `report.txt`. Its five runs of `truss_10` passed 1500 s (three
+of them twice) and count as not solved in the shares.
+
+**The criterion is met** by the variant planned (HiGHS): more runs solved than `oa_main`,
+`oa_elastic` and `multistart` on `a` and `b`, not fewer on `c` nor on the two structures together.
+On `truss_10` alone it solves 4 runs of 5, `oa_elastic` and multistart all of them. The gap with the
+best other method is 26 points, so seeds 8006-8010 were not run.
+
+**The local search meets its own criterion** (at most 5 points below): 54 runs solved by both, 8 by
+it alone, 5 by HiGHS alone. It does worse on the structures, `dome_4` going from 4 runs of 5 to 2:
+by the first criterion it would fail there. Five seeds do not tell this from chance.
+
+What works
+- Ranking boxes by each constraint, then asking for a point feasible for all: the gain is on `schw_a`,
+  and on `rast` but for `rast_c_10`, where `oa_main` and `oa_elastic` solve no run.
+- It is not the effect of the tuning problems: 70.9 on the eleven others, against 41.8 at best.
+- It is not the effect of inactive constraints: 69.1 where one is active at the best point known,
+  70.0 elsewhere. Six problems have none active: `styb_a_10`, `styb_b_10`, `rast_b_10`, `rast_c_10`,
+  `rast_a_20` and `rast_c_20`.
+
+What does not
+- `schw_c_10` and `rast_c_10`: no run solved. Their constraints are the least additive, and the splines
+  are optimistic there (step 3).
+- `styb`: no gain in the share solved over `oa_main` in 20 variables, all being solved.
+- `truss_10`: multistart solves it in about one second.
+- Time. HiGHS takes 1.15 s per master on average, 24 % of them stopped at 2 s. The local search takes
+  0.28 s: 4 times less in the runs, not the 12 times measured on the recorded masters, whose largest had
+  10 variables. A run is then 5 times shorter in median and 2.7 times in mean, still longer than
+  `oa_elastic`.
+
+Cautions
+- Exploratory: five seeds, no test, six tuning problems, and a variant added after partial results.
+- On several problems the best point known comes from the methods with points themselves.
+- `oa_main` has no time limit on its master, the default of the package. On `truss_10`, seed 8001, its
+  master was still in one call of HiGHS 70 s after 220 analyses. This is not a verdict on its model. It
+  also ends 8 runs before 95 % of the budget.
+- Trials of the local search ran beside part of the comparison. They can have lowered the quality of
+  masters stopped by the clock, so the results of HiGHS depend on the load and on the machine.
