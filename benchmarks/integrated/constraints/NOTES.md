@@ -1,0 +1,83 @@
+# One separable spline model per constraint: exploratory notes
+
+Written before any run. Exploratory: no claim, no confirmation. It changes neither the package nor
+the article, whatever the outcome.
+
+## Idea
+
+The fitted cuts merge the constraints in one violation per box, fitted with one coefficient per
+interval. Here each constraint has its own model, g_i(u) ~ c_i + sum_j psi_ij(u_j), fitted to the
+values and Jacobians the sub-problems already compute, like the objective.
+
+- **Same matrix.** The splines, points and weights are common to all outputs: one factorization,
+  several right-hand sides. Common weights: those of the objective (distance to the centre of the
+  fit, high objective values weighted down), times the same decreasing function applied to the
+  largest excess of a constraint above its own median. The second factor also applies to the
+  gradients. It is close to 1 unless a constraint has extreme values.
+- **Same point.** The minima of phi_j and psi_ij over an interval are at different points. The
+  master chooses points t_jc, a few per interval, which serve the objective and all constraints.
+- **Variant A**, `points`: min eta, eta >= each cut at the points chosen, one point per variable,
+  c_i + sum psi_ij(t_jc) z_jc <= 0. The boxes already solved are excluded when proposed, as now.
+  If no predicted point is feasible, the largest scaled violation is minimized instead.
+  The points chosen start the sub-problem. The model of the values of the boxes (probes 2 and 3)
+  has no points: it keeps its coefficient per interval, plus the shape of the global spline
+  inside the interval. The rest is the code of the package at fccecd3, unchanged.
+- **Variant B**, only if A is clearly too slow.
+
+To be chosen on the tuning problems only, once: the number of points per interval (6 or 10); the
+fit used for the constraints (global or local); the constant c_i (of the fit, or such that the
+model is exact at the best box).
+
+## Problems
+
+Unit cube, objective and constraints scaled to a standard deviation of 1 over it. Objectives of
+`benchmarks/problems.py`: `styb` (Styblinski-Tang, 1 constraint), `schw` (Schwefel, 3) and `rast`
+(shifted Rastrigin, 5). A constraint is a sum over the variables of a line plus a sine, with
+random coefficients; its level is 0.5 standard deviation below its value at the minimizer of the
+objective alone, which is thus infeasible.
+
+- `a` separable; `b` the same plus products of neighbouring variables; `c` the same functions of
+  rotated variables.
+- 10 variables for the three objectives, 20 for `styb` and `rast`: 15 problems.
+- `truss_10`: the 10-bar truss of minimum mass, stress and displacement limits, 10 areas on a
+  logarithmic scale. Nearly unimodal, kept as a structural check.
+- `dome_4`: 16 variables, 5 frequency limits.
+
+Tuning problems: `styb` and `rast` in 10 variables, seeds 7001 and 7002.
+
+## Budget
+
+One per value and one per gradient, the constraints counted with the objective: 250 n. `dome_4`
+keeps its count, one analysis with its gradients, 5000. Starting points: same seeds.
+
+## Step 3, prediction before optimization
+
+Training data: the first 50, 100 and 200 boxes of a run of the current method with the constraints
+in the sub-problems only, which favours neither model. Test boxes, solved apart: 100 at one to
+three changes of interval from the best box, where the master searches.
+
+- Violation model: the function of the package, on the boxes; its prediction is its cut.
+- Splines: the least largest violation reachable by one choice of points in the box (a linear
+  problem).
+- Measures: rank correlation of the prediction with the computed violation of the box; balanced
+  share of boxes correctly predicted feasible or not. Also the rank correlation of each g_i at the
+  solution of the box, for the splines.
+- **Stop criterion**: if, averaged over the problems `a`, the splines are not better on both
+  measures, stop and report.
+
+## Step 4, comparison
+
+`oa_main`, `oa_elastic`, `points`, `multistart` (same constrained SLSQP), `coordinate` (one
+variable at a time on the exact penalty, with the same constrained SLSQP). 5 seeds, 8001 to 8005;
+8006 to 8010 added if `points` is within 5 points of share solved of the best other method.
+Penalty of `oa_elastic` and `coordinate`: 10, as for the domes; it must exceed the sum of the
+multipliers at the best design, to be checked.
+
+- Solved: feasible to 1e-6 and within 1e-4 relative of the best known.
+- Area under the data profile: mean over the runs of the share of the budget left when solved.
+- Median of the best feasible value, and time per run.
+- Best known: the best of all the runs and of a long multistart, and for `a` of a mixed-integer
+  problem on a fine grid, which is nearly exact.
+
+"Works" would mean: more runs solved than `oa_main`, `oa_elastic` and `multistart` on `a` and `b`,
+and not fewer on `c` and on the structures. `coordinate` is reported beside it in all cases.
