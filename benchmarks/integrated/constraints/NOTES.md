@@ -86,3 +86,28 @@ multipliers at the best design, to be checked.
 
 "Works" would mean: more runs solved than `oa_main`, `oa_elastic` and `multistart` on `a` and `b`,
 and not fewer on `c` and on the structures. `coordinate` is reported beside it in all cases.
+
+# Results
+
+## Step 3: the splines predict better, the trial goes on
+
+34 runs, seeds 7001 and 7002, 100 test boxes at each of three sizes (`prediction.jsonl`,
+`prediction-report.txt`). Means over the sizes and runs; global splines; "repaired" is the
+uncapped violation model with its mean constant.
+
+| Problems | Rank correlation: splines, violation, repaired | Balanced share correct: splines, violation, repaired |
+| --- | --- | --- |
+| `a` | 0.71, 0.35, 0.40 | 0.88, 0.50, 0.61 |
+| `b` | 0.56, 0.30, 0.31 | 0.73, 0.50, 0.60 |
+| `c` | 0.39, 0.22, 0.24 | 0.60, 0.50, 0.54 |
+| `truss_10` | 0.64, 0.51, 0.48 | 0.60, 0.52, 0.65 |
+| `dome_4` | 0.20, 0.15, 0.10 | 0.57, 0.49, 0.49 |
+
+- The criterion is met on `a`. The advantage shrinks with the coupling, and is small on the dome,
+  where nothing predicts the constraints: the rank correlation of each of them is 0.1.
+- The violation model of the package calls almost no box feasible (none on `a`, `b` and `c`,
+  where 45 % are): its cut passes above all the boxes, and is constant where most are feasible.
+- The splines are optimistic: on `c` and the dome they call about 75 % of the boxes feasible,
+  for 45 % and 7 %.
+- The constant exact at the best box changes nothing: the constant of the fit is kept.
+  Local fits are as good as global ones, better on the truss: both are tried in the tuning.
