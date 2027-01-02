@@ -1,7 +1,8 @@
 # Test of the regions chosen by the profiles, on new problems
 
-**Status: proposal of 2027-01-02, 19:28 CET. Not agreed yet, no code written, nothing run.** It binds from the
-author's agreement on; section 10 lists what is left to decide. Later changes go in section 11, dated.
+**Status: agreed by the author on 2027-01-02, as written**, before any code or run of these problems. The
+proposals of section 10 stand: H1 against `profile`, H3 against `fitted`, 20 functions in A, no problem
+added. Changes since then are in section 11, dated.
 
 ## 1. Claims
 
@@ -220,4 +221,23 @@ times of the problems of B are not known.
 
 ## 11. Amendments
 
-None.
+2027-01-02, 19:43 CET, before any run of the test:
+
+- Files: `families4.py` (problems), `check_families4.py` (checks), `run_test4.py` (runs), `reference4.py` (long
+  multistarts), `analyse_test4.py` (analysis, tried on invented rows). What section 4 left open is in the first file.
+- Each version of the method is the file `axes/oriented.py` of its commit: nothing else differs between them.
+- `knots`: heights are drawn again when the least point is an end of the interval, where the function has no
+  smooth extension above its minimum.
+- `charges`: an instance changes the seed of the methods only. `sensors`: one without neighbour is tied to the closest anchor.
+- The functions of class C are divided by their standard deviation too, for the same tolerance.
+- In A, a function of one variable has the same formula in every direction except `lorentz`, `knots`, `quartic`, `barriers`
+  and `steps`, whose coefficients are drawn for each direction.
+- Checks of section 4 passed by every problem: gradients within 2e-5 of finite differences, known optima attained and
+  nothing lower found. The energies of `charges` are reached by local searches, 6.474691 and 32.716949.
+- Seen during these checks: local searches often reach the best value on `phase`, `charges`, `laminate` and `stairs`. They are
+  easy, and kept as section 4 says.
+- All the methods were started on an instance which is not in the test (number 11), to see that they run; no
+  score was read.
+- Seen on that instance, on the times and the calls only: where the problem is not solved, the method now explores one region at
+  a time, each for about 8 calls and one annealing of 1 s or more, so that a run can take several minutes. It
+  is slow, not endless. Nothing is changed; the limit of 1800 s of section 8 applies.
