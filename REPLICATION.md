@@ -25,7 +25,9 @@ git clone https://github.com/SimoneConiglio/gemseo-box-subdivision-paper.git pap
 
 ## 1. Main study (version 2.0.0, fitted cuts)
 
-The problems, the drivers, the protocols written before the runs and the raw runs
+The problems, the drivers (including `run_test2.py`, `pilots.py`, and
+`dome_trial.py`, together with the standalone surrogate driver in
+`benchmarks/release/`), the protocols written before the runs and the raw runs
 (`*.jsonl.gz`) are in `benchmarks/integrated/` on the branch
 `feat/integrated-cuts` (commit `706dfab`). They are not in the 2.0.0 release. The
 protocols are `PROTOCOL3.md` for the comparison on the 32 problems, `PROTOCOL4.md`
