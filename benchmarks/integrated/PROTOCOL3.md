@@ -334,3 +334,40 @@ Limits:
 - The three verdicts are the same, and no area of the claims moves by more than 0.5 point: H2 is -4.2
   [-24.1, +13.0] against `coordinate-10-full` and -0.2 [-7.1, +6.4] against `profile-full`.
 - The defect does not explain the losses of the method.
+
+## 12. Why the method loses on `growing`, `damped` and `chirp`, 2027-01-02, 16:51 CET
+
+Exploratory: made after the verdicts, on the problems of the test, so that it changes no verdict and proves
+no improvement. The method of this branch is unchanged.
+
+**Main cause: the search for the least point of the profiles stops too hot.** In the lost runs replayed
+(`growing` 20 variables, seeds 9501 and 9503; `damped` 20, seed 9501), the learnt profiles are
+lower at the optimum than at the point `Search.anneal` returns: by 75.4 on `growing` 9501, where the
+true difference is 75.0. The last temperature is 1 % of the deviation of the profiles over their whole range, which the
+high values near the corners of the domain inflate. With the true functions given instead of the profiles
+(`axes/annealing_check.py`, 20 variables, mean of 3 instances), the excess over the optimum is 112.6 on
+`growing`, 6.9 on `damped`, 6.3 on `ramp`, 3.3 on `sextic`, 1.7 on `chirp`, at most 0.3 on the
+five others. Five sweeps at a temperature of almost zero at the end bring all of them to 0.03 or less, for no call.
+
+**Check on whole runs.** Classes A and B made again with this one change, for the method, `profile` and `exact`
+(`test3_cold.jsonl.gz`, `test3_analysis_cold.txt`; "before" is the runs with the second defect fixed):
+
+| area / solved | method before | method after | `profile` after | `coordinate-10` |
+| --- | --- | --- | --- | --- |
+| `growing` | 34.1 / 50 | 69.7 / 100 | 69.3 / 100 | 67.4 / 90 |
+| `damped` | 14.7 / 30 | 72.9 / 85 | 74.7 / 95 | 70.9 / 100 |
+| `chirp` | 32.6 / 80 | 36.5 / 85 | 53.8 / 100 | 56.0 / 90 |
+| `sextic` | 71.8 / 95 | 70.8 / 90 | 71.5 / 90 | 79.6 / 100 |
+| class A | 65.8 / 82 | 76.3 / 94 | 78.7 / 96 | 70.0 / 96 |
+| class B | 28.3 / 39 | 27.0 / 39 | 27.9 / 41 | 24.0 / 36 |
+
+- It explains `growing` and `damped`. Class A gains +10.5 [+0.2, +27.0] in area, nearly all from these two.
+- **It does not explain `chirp`**, nor `sextic`. In the one run of `chirp` replayed (20 variables, seed
+  9502) the profiles themselves are wrong: lower at the point chosen than at the optimum. `profile`, with
+  the same profiles and annealing, has 53.8 there: what the method adds to it costs more than it brings. That run
+  spends most of its calls in descents of about 100 calls from regions chosen by the other cuts; that
+  this is the cause is likely, not shown.
+- **The cuts still bring nothing that is seen**: after the change the method is at -2.4 [-7.3, +0.6] from
+  `profile`, which gains as much. Against `coordinate-10` it is at +6.3 [-3.8, +15.7]; `profile` is at +8.7
+  [+1.0, +17.9], on problems already used and after looking at them.
+- Class B does not move clearly: -1.2 [-3.4, +1.1].
