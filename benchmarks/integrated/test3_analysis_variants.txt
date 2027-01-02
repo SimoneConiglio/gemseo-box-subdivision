@@ -1,0 +1,190 @@
+# exploratory, after the verdict. cold oriented, cold profile: with the 5 cold sweeps of section 12; onlyif: section 13
+area / % solved: | cold oriented | onlyif | cold profile | coordinate-10-full | fitted | multistart:raw
+sines         10   93.1/100   93.8/100   91.6/100   88.6/100   18.5/ 50   22.3/ 40
+sines         20   91.6/100   92.6/100   88.8/100   65.1/100    0.0/  0    0.0/  0
+growing       10   74.7/100   76.7/100   75.5/100   86.6/100    0.0/  0    6.7/ 10
+growing       20   64.7/100   66.6/100   63.2/100   48.2/ 80    0.0/  0    0.0/  0
+damped        10   73.3/ 80   82.2/ 90   74.7/100   85.3/100    0.0/  0    0.0/  0
+damped        20   72.5/ 90   79.6/100   74.6/ 90   56.5/100    0.0/  0    0.0/  0
+bump          10   86.9/100   89.9/100   92.4/100   85.6/100    0.0/  0    0.0/  0
+bump          20   87.7/100   88.8/100   88.2/100   60.2/100    0.0/  0    0.0/  0
+chirp         10   52.9/100   63.4/100   56.2/100   79.4/100    0.0/  0    0.0/  0
+chirp         20   20.0/ 70   52.9/100   51.5/100   32.7/ 80    0.0/  0    0.0/  0
+wells         10   90.4/100   90.4/100   90.6/100   63.5/100    1.8/ 20   24.5/ 40
+wells         20   76.1/ 90   89.0/100   86.1/100   45.2/ 80    0.0/  0    0.0/  0
+ramp          10   81.1/ 90   87.0/100   78.1/ 90   83.3/100   28.0/ 60   12.0/ 20
+ramp          20   60.1/ 80   71.7/100   59.5/ 70   37.3/ 80    0.0/  0    0.0/  0
+slow          10   94.3/100   95.5/100   95.5/100   89.5/100   58.9/ 70   72.7/ 90
+slow          20   79.1/100   82.9/ 90   75.7/ 90   72.9/100   36.9/ 50   28.7/ 50
+cubes         10   94.6/100   95.8/100   95.7/100   88.2/100   85.9/100   92.7/100
+cubes         20   91.1/100   93.8/100   92.2/100   72.7/100   51.3/ 70   69.8/ 90
+sextic        10   87.1/100   84.5/100   86.7/100   86.1/100   38.8/ 50   80.5/ 90
+sextic        20   54.5/ 80   54.1/ 70   56.3/ 80   73.2/100   49.8/ 70   28.6/ 40
+class A           76.3/ 94   81.6/ 98   78.7/ 96   70.0/ 96   18.5/ 27   21.9/ 28
+A onlyif - cold oriented: area +5.3 [+1.5, +10.8] solved +3.5 [-1.5, +9.0] won 9 lost 1
+A onlyif - cold profile: area +2.9 [+0.5, +5.6] solved +1.5 [-1.5, +7.5] won 8 lost 2
+A onlyif - coordinate-10-full: area +11.6 [+2.9, +20.6] solved +1.5 [-5.0, +7.5] won 9 lost 1
+A onlyif - fitted: area +63.1 [+45.2, +79.3] solved +70.5 [+46.0, +92.0] won 10 lost 0
+A onlyif - multistart:raw: area +59.6 [+39.0, +77.6] solved +69.0 [+41.5, +92.5] won 10 lost 0
+sines_skewed  10    6.1/ 20    7.7/ 20    1.3/ 10    2.2/ 10    3.8/ 20    0.4/ 10
+sines_skewed  20    0.0/  0    0.0/  0    0.0/  0    0.0/  0    0.0/  0    0.0/  0
+chirp_skewed  10    0.0/  0    0.0/  0    0.0/  0    0.0/  0    0.0/  0    0.0/  0
+chirp_skewed  20    0.0/  0    0.0/  0    0.0/  0    0.0/  0    0.0/  0    0.0/  0
+wells_skewed  10    0.0/  0    0.0/  0   10.0/ 30    0.0/  0    0.0/  0    8.2/ 10
+wells_skewed  20    0.0/  0    0.0/  0    0.0/  0    0.0/  0    0.0/  0    0.0/  0
+bowls         10   33.3/ 40   33.3/ 40   49.5/ 70   11.4/ 30   34.9/ 40   50.1/ 60
+bowls         20   25.3/ 40   25.7/ 40   25.9/ 40    8.0/ 20   39.8/ 50   44.2/ 60
+network       10   88.1/100   91.3/100   92.8/100   84.9/100   88.2/100   96.1/100
+network       20   71.5/100   64.1/100   69.0/100   48.0/ 80   69.3/ 90   86.9/100
+morse          9   85.4/100   86.4/100   85.6/100   86.7/100   87.6/100   91.5/100
+morse         18   70.1/100   66.2/ 90   70.8/100   46.4/ 80   67.7/ 90   71.8/100
+coating       10    7.6/ 10   15.0/ 30    0.0/  0    4.6/ 10    3.2/ 10   10.3/ 20
+coating       20    7.9/ 20    8.1/ 20    0.0/  0    0.0/  0   11.5/ 20    9.6/ 20
+array         10   49.4/ 70   49.4/ 70   37.9/ 70   25.3/ 30   41.6/ 60   46.0/ 60
+array         20   37.6/ 80   39.6/ 80   35.6/ 60   14.1/ 20   25.2/ 40   15.2/ 20
+tones         10    4.2/ 10   20.6/ 50   20.5/ 50   57.6/ 90    0.0/  0    5.3/ 10
+tones         20    0.1/ 20    0.0/  0    3.4/ 10   42.9/ 70    5.7/ 10    2.0/ 10
+class B           27.0/ 39   28.2/ 41   27.9/ 41   24.0/ 36   26.6/ 35   29.9/ 38
+B onlyif - cold oriented: area +1.2 [-0.7, +3.8] solved +1.7 [-1.7, +5.6] won 5 lost 2
+B onlyif - cold profile: area +0.3 [-4.0, +5.2] solved +0.0 [-8.3, +10.0] won 3 lost 5
+B onlyif - coordinate-10-full: area +4.2 [-12.0, +15.4] solved +5.6 [-16.7, +24.4] won 6 lost 1
+B onlyif - fitted: area +1.6 [-2.4, +5.6] solved +6.1 [-0.6, +14.4] won 4 lost 3
+B onlyif - multistart:raw: area -1.7 [-9.2, +5.3] solved +3.3 [-7.2, +15.0] won 4 lost 4
+class B same history as the method: 65
+
+# variants, chirp, 20 variables: area, solved
+('chirp', 20, 'always') 10 [37.6 90. ]
+('chirp', 20, 'always+full') 10 [35.9 90. ]
+('chirp', 20, 'always+nopromise') 10 [ 43. 100.]
+('chirp', 20, 'base') 10 [20. 70.]
+('chirp', 20, 'full') 10 [25.2 70. ]
+('chirp', 20, 'nopromise') 10 [19.9 60. ]
+('chirp', 20, 'only') 10 [ 52.9 100. ]
+('chirp', 20, 'only+full') 10 [36.2 70. ]
+('chirp', 20, 'profile') 10 [ 51.5 100. ]
+
+# descents by origin of the region: medians of calls, start, end above the optimum
+always chirp box:cv 101 calls 911 each 9.0 start 31.0 end 29.1 improved 0.0
+always chirp box:first 10 calls 84 each 8.0 start 10.5 end 9.6 improved 1.0
+always chirp box:shaped 52 calls 414 each 8.0 start 1.0 end 0.9 improved 0.4
+always chirp box:smooth 17 calls 147 each 8.0 start 12.1 end 11.7 improved 0.06
+always chirp full:released-cv 30 calls 3535 each 115.0 start 28.2 end 8.7 improved 0.0
+always chirp full:released-first 7 calls 808 each 114.0 start 10.4 end 1.5 improved 0.57
+always chirp full:released-shaped 22 calls 1450 each 91.5 start 0.7 end 0.7 improved 0.41
+always chirp full:released-smooth 3 calls 374 each 126.0 start 26.6 end 4.5 improved 0.0
+always+full chirp box:cv 74 calls 667 each 9.0 start 29.8 end 28.9 improved 0.0
+always+full chirp box:first 10 calls 84 each 8.0 start 10.5 end 9.6 improved 1.0
+always+full chirp box:smooth 14 calls 110 each 8.0 start 9.6 end 13.5 improved 0.0
+always+full chirp full:released-cv 23 calls 2943 each 122.0 start 27.6 end 7.9 improved 0.0
+always+full chirp full:released-first 1 calls 116 each 116.0 start 11.6 end 0.8 improved 0.0
+always+full chirp full:released-smooth 6 calls 640 each 108.5 start 8.8 end 1.6 improved 0.33
+always+full chirp full:shaped 41 calls 3598 each 102.0 start 1.9 end 0.9 improved 0.41
+always+nopromise chirp box:cv 97 calls 892 each 9.0 start 30.1 end 29.4 improved 0.0
+always+nopromise chirp box:first 10 calls 84 each 8.0 start 10.5 end 9.6 improved 1.0
+always+nopromise chirp box:shaped 52 calls 416 each 8.0 start 1.1 end 0.9 improved 0.4
+always+nopromise chirp box:smooth 20 calls 177 each 9.0 start 15.5 end 18.4 improved 0.05
+always+nopromise chirp full:released-cv 29 calls 3435 each 115.0 start 27.6 end 10.2 improved 0.0
+always+nopromise chirp full:released-first 4 calls 436 each 110.0 start 3.3 end 2.1 improved 1.0
+always+nopromise chirp full:released-shaped 13 calls 430 each 11.0 start 0.0 end 0.5 improved 0.31
+always+nopromise chirp full:released-smooth 4 calls 510 each 127.0 start 28.5 end 4.4 improved 0.0
+base chirp box:cv 200 calls 1815 each 9.0 start 30.8 end 29.3 improved 0.0
+base chirp box:first 10 calls 84 each 8.0 start 10.5 end 9.6 improved 1.0
+base chirp box:shaped 38 calls 298 each 8.0 start 0.1 end 0.1 improved 0.29
+base chirp box:smooth 75 calls 618 each 8.0 start 7.8 end 10.5 improved 0.11
+base chirp full:released-? 1 calls 115 each 115.0 start 13.1 end 2.3 improved 0.0
+base chirp full:released-cv 49 calls 6254 each 126.0 start 26.8 end 7.3 improved 0.0
+base chirp full:released-first 5 calls 560 each 113.0 start 3.3 end 1.6 improved 0.8
+base chirp full:released-shaped 15 calls 1219 each 104.0 start 2.3 end 1.0 improved 0.67
+base chirp full:released-smooth 16 calls 1157 each 103.5 start 3.8 end 1.0 improved 0.25
+full chirp box:cv 181 calls 1646 each 9.0 start 30.0 end 30.1 improved 0.0
+full chirp box:first 10 calls 84 each 8.0 start 10.5 end 9.6 improved 1.0
+full chirp box:smooth 73 calls 605 each 8.0 start 2.0 end 1.9 improved 0.11
+full chirp full:released-cv 34 calls 4386 each 119.5 start 26.7 end 8.0 improved 0.0
+full chirp full:released-first 5 calls 578 each 113.0 start 10.4 end 1.6 improved 0.4
+full chirp full:released-smooth 20 calls 1689 each 106.0 start 9.5 end 1.7 improved 0.25
+full chirp full:shaped 22 calls 1830 each 95.5 start 1.5 end 0.8 improved 0.64
+nopromise chirp box:cv 229 calls 2105 each 9.0 start 30.7 end 28.5 improved 0.0
+nopromise chirp box:first 10 calls 84 each 8.0 start 10.5 end 9.6 improved 1.0
+nopromise chirp box:shaped 40 calls 318 each 8.0 start 0.2 end 0.1 improved 0.3
+nopromise chirp box:smooth 82 calls 695 each 8.0 start 12.5 end 13.0 improved 0.16
+nopromise chirp full:released-? 2 calls 84 each 42.0 start 0.1 end 0.1 improved 1.0
+nopromise chirp full:released-cv 55 calls 6929 each 121.0 start 27.0 end 7.5 improved 0.04
+nopromise chirp full:released-first 4 calls 436 each 110.0 start 3.3 end 2.1 improved 1.0
+nopromise chirp full:released-shaped 7 calls 509 each 87.0 start 0.8 end 1.1 improved 0.71
+nopromise chirp full:released-smooth 13 calls 984 each 96.0 start 6.5 end 1.9 improved 0.31
+only chirp box:first 10 calls 84 each 8.0 start 10.5 end 9.6 improved 1.0
+only chirp box:shaped 102 calls 815 each 8.0 start 0.6 end 0.6 improved 0.28
+only chirp full:released-first 8 calls 922 each 114.0 start 9.2 end 1.5 improved 0.62
+only chirp full:released-shaped 31 calls 2077 each 74.0 start 0.5 end 0.7 improved 0.58
+only+full chirp box:first 10 calls 84 each 8.0 start 10.5 end 9.6 improved 1.0
+only+full chirp full:released-first 3 calls 358 each 124.0 start 16.1 end 1.6 improved 0.33
+only+full chirp full:shaped 95 calls 7637 each 84.0 start 0.6 end 0.6 improved 0.23
+profile chirp full:first 50 calls 4251 each 102.0 start 1.7 end 0.8 improved 0.54
+base bump box:cv 9 calls 77 each 9.0 start 16.5 end 15.9 improved 0.0
+base bump box:first 3 calls 24 each 8.0 start 0.1 end 0.1 improved 1.0
+base bump box:shaped 3 calls 24 each 8.0 start 1.2 end 1.1 improved 0.0
+base bump full:released-first 3 calls 149 each 49.0 start 0.1 end nan improved 0.0
+base chirp box:cv 26 calls 226 each 9.0 start 29.6 end 28.7 improved 0.0
+base chirp box:first 3 calls 24 each 8.0 start 3.4 end 3.3 improved 1.0
+base chirp box:shaped 4 calls 33 each 8.0 start 7.1 end 5.8 improved 0.25
+base chirp box:smooth 10 calls 80 each 8.0 start 4.1 end 4.3 improved 0.2
+base chirp full:released-cv 11 calls 1343 each 105.0 start 27.1 end 12.9 improved 0.0
+base chirp full:released-first 3 calls 334 each 113.0 start 3.3 end 1.5 improved 1.0
+base chirp full:released-shaped 3 calls 232 each 104.0 start 3.6 end 0.9 improved 0.33
+base chirp full:released-smooth 4 calls 230 each 54.5 start 4.3 end 2.0 improved 0.0
+base cubes box:cv 24 calls 217 each 9.0 start 18.9 end 12.9 improved 0.0
+base cubes box:first 3 calls 24 each 8.0 start 2.0 end 2.0 improved 1.0
+base cubes box:shaped 10 calls 80 each 8.0 start 0.0 end 0.0 improved 0.6
+base cubes box:smooth 3 calls 24 each 9.0 start 13.8 end 19.3 improved 0.0
+base cubes full:released-? 2 calls 14 each 7.0 start 0.0 end nan improved 0.0
+base damped box:cv 94 calls 893 each 10.0 start 430.1 end 12.2 improved 0.0
+base damped box:first 3 calls 25 each 8.0 start 0.1 end 0.0 improved 1.0
+base damped box:shaped 27 calls 218 each 8.0 start 0.6 end 0.5 improved 0.07
+base damped box:smooth 23 calls 214 each 9.0 start 260.3 end 13.5 improved 0.0
+base damped full:released-? 2 calls 220 each 110.0 start 23.1 end 3.0 improved 0.0
+base damped full:released-cv 4 calls 442 each 109.5 start 10.6 end 3.2 improved 0.0
+base damped full:released-first 2 calls 58 each 29.0 start 0.0 end nan improved 0.0
+base damped full:released-shaped 4 calls 223 each 56.0 start 0.3 end 0.3 improved 0.5
+base damped full:released-smooth 2 calls 241 each 120.5 start 10.5 end 3.1 improved 0.0
+base growing box:cv 18 calls 170 each 9.0 start 565.3 end 228.0 improved 0.0
+base growing box:first 3 calls 28 each 9.0 start 448.6 end 130.1 improved 0.67
+base growing box:shaped 3 calls 24 each 8.0 start 0.5 end 0.2 improved 1.0
+base growing box:smooth 3 calls 30 each 10.0 start 484.2 end 247.9 improved 0.0
+base growing full:released-shaped 3 calls 83 each 26.0 start 0.2 end nan improved 0.0
+base ramp box:cv 200 calls 1846 each 9.0 start 74.6 end 17.8 improved 0.0
+base ramp box:first 3 calls 25 each 8.0 start 5.3 end 5.0 improved 1.0
+base ramp box:shaped 41 calls 329 each 8.0 start 1.2 end 1.2 improved 0.1
+base ramp box:smooth 60 calls 530 each 9.0 start 51.8 end 17.8 improved 0.0
+base ramp full:released-? 1 calls 104 each 104.0 start 16.0 end 4.4 improved 0.0
+base ramp full:released-cv 10 calls 997 each 102.5 start 27.1 end 6.0 improved 0.0
+base ramp full:released-first 2 calls 184 each 92.0 start 5.9 end 2.1 improved 0.5
+base ramp full:released-shaped 8 calls 659 each 90.0 start 1.0 end 0.4 improved 0.5
+base ramp full:released-smooth 6 calls 607 each 101.0 start 22.9 end 3.4 improved 0.0
+base sextic box:cv 57 calls 517 each 9.0 start 284.3 end 96.1 improved 0.0
+base sextic box:first 3 calls 24 each 8.0 start 6.0 end 5.6 improved 1.0
+base sextic box:shaped 9 calls 74 each 8.0 start 1.7 end 1.6 improved 0.11
+base sextic box:smooth 19 calls 174 each 9.0 start 479.8 end 112.1 improved 0.0
+base sextic full:cv 11 calls 1142 each 104.0 start 383.4 end 1.8 improved 0.0
+base sextic full:released-? 2 calls 178 each 89.0 start 4.8 end 1.7 improved 0.0
+base sextic full:released-cv 15 calls 1587 each 105.0 start 112.3 end 0.8 improved 0.07
+base sextic full:released-first 2 calls 205 each 102.5 start 3.8 end 0.5 improved 1.0
+base sextic full:released-shaped 1 calls 90 each 90.0 start 0.2 end 0.2 improved 1.0
+base sextic full:released-smooth 6 calls 652 each 109.0 start 175.5 end 0.7 improved 0.17
+base sextic full:smooth 10 calls 1058 each 104.5 start 450.1 end 1.5 improved 0.0
+base sines box:cv 18 calls 167 each 9.0 start 48.5 end 17.1 improved 0.0
+base sines box:first 3 calls 26 each 9.0 start 2.5 end 1.4 improved 1.0
+base sines box:shaped 6 calls 45 each 8.0 start 1.6 end 1.6 improved 0.33
+base sines box:smooth 5 calls 41 each 8.0 start 0.9 end 0.8 improved 0.6
+base sines full:released-? 2 calls 110 each 55.0 start 1.0 end 0.7 improved 0.5
+base sines full:released-first 1 calls 6 each 6.0 start 0.0 end nan improved 0.0
+base slow box:cv 17 calls 158 each 9.0 start 47.0 end 32.8 improved 0.0
+base slow box:first 3 calls 24 each 8.0 start 6.8 end 6.6 improved 1.0
+base slow box:shaped 4 calls 32 each 8.0 start 0.8 end 0.6 improved 0.75
+base slow box:smooth 3 calls 30 each 10.0 start 47.7 end 44.4 improved 0.0
+base slow full:released-? 2 calls 114 each 57.0 start 0.6 end nan improved 0.0
+base slow full:released-shaped 1 calls 51 each 51.0 start 0.0 end nan improved 0.0
+base wells box:cv 16 calls 152 each 9.0 start 33.8 end 24.0 improved 0.0
+base wells box:first 3 calls 24 each 8.0 start 1.2 end 1.1 improved 1.0
+base wells box:shaped 3 calls 22 each 8.0 start 0.1 end 0.1 improved 0.67
+base wells box:smooth 6 calls 48 each 8.0 start 0.1 end 0.1 improved 0.33
+base wells full:released-smooth 2 calls 27 each 13.5 start 0.0 end nan improved 0.0

@@ -375,3 +375,46 @@ five others. Five sweeps at a temperature of almost zero at the end bring all of
 **The five cold sweeps are adopted**, 2027-01-02 CET, with the agreement of the author: the method of this branch
 is from now on the "after" of the table. The verdicts of section 11 are those of the method without them. An
 improvement is to be shown on new problems.
+
+## 13. Why the method loses on `chirp`, 2027-01-02, 19:04 CET
+
+Exploratory like section 12: problems already used, a change chosen after the losses were seen. No verdict changes, and the
+method of this branch is unchanged. "The method" is the one with the cold sweeps.
+
+**Cause: the regions chosen by the other cuts.** In each batch the profiles choose at most one region, and only if
+their smoothing is the best one so far; the cross-validated cuts choose two, another smoothing one. On `chirp`, 20
+variables, 10 runs (`axes/variants.py`, `test3_variants_chirp.jsonl.gz`):
+
+- the cross-validated cuts take about 8 070 of the 12 120 calls spent after the profiles are learnt;
+- none of their 200 regions, nor of the 49 full descents from them, improves the best point. The median region
+  starts 31 above the optimum, against 0.1 for those of the profiles.
+
+| `chirp`, 20 variables | area | solved |
+| --- | --- | --- |
+| the method | 20.0 | 70 |
+| the region of the profiles in every batch, the other cuts kept | 37.6 | 90 |
+| the region of the profiles alone | 52.9 | 100 |
+| `profile` | 51.5 | 100 |
+
+Stopping the descents that the profiles call promising changes nothing (19.9, 60), nor does a full descent at once from
+the region of the profiles (25.2, 70).
+
+It is not only `chirp`: on the ten functions of class A, 20 variables, 3 seeds, none of 479 regions of the
+cross-validated cuts improves the best point, and 1 of 40 descents from them does (`sextic`).
+
+**Without these cuts, where the profiles predict** (`onlyif`: a batch is the region of the profiles alone when
+they explain half of the squared gradients along some direction; the former batch otherwise):
+
+| area, 98.3 % interval | class A | class B |
+| --- | --- | --- |
+| against the method | +5.3 [+1.5, +10.8], 9 of 10 won | +1.2 [-0.7, +3.8] |
+| against `profile` | +2.9 [+0.5, +5.6], 8 of 10 won | +0.3 [-4.0, +5.2] |
+| against `coordinate-10` | +11.6 [+2.9, +20.6], 9 of 10 won | +4.2 [-12.0, +15.4] |
+| against `multistart:raw` | +59.6 [+39.0, +77.6] | -1.7 [-9.2, +5.3] |
+
+Mean area and solved: 81.6 and 98 % on class A (the method 76.3, 94 %; `profile` 78.7, 96 %), 28.2 and 41 % on class B (27.0, 39 %).
+
+- Nothing is seen to be lost by removing the cuts. `sextic` does not gain; its loss against `coordinate` is not explained.
+- What is left is directions, profiles, regions chosen by annealing on the profiles, and short descents
+  in them. No cut nor mixed-integer master is used on the rotated sums. The small gain on `profile` is that of
+  the regions and short descents; it is not yet established on new problems.
