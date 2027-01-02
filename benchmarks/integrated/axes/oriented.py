@@ -754,7 +754,7 @@ class Search:
         return pick
 
     def step(s):
-        """Release the bounds, or solve a batch of regions chosen by the master."""
+        """Release the bounds, or solve the region of the profiles, or a batch chosen by the master."""
         n, J, c = s.n, np.arange(s.n), s.cuts
         if s.adapt and len(c.XG) >= 1.5 * s.planned:
             s.plan()
@@ -768,7 +768,12 @@ class Search:
         rest = hh[1 + s.turn % 3]
         s.turn += 1
         Ts = {}
-        for h, repair in zip((hh[0], ("cv", 1, 0), ("cv", 2, 0), rest), REPAIR):
+        slots = list(zip((hh[0], ("cv", 1, 0), ("cv", 2, 0), rest), REPAIR))
+        if s.shape and s.planned and (c.skill >= 0.5).any():
+            # where the profiles predict they choose alone: the regions of the other cuts take most of
+            # the calls and do not improve the best point (PROTOCOL3.md, section 13)
+            slots = [(SMOOTHERS[0], 0)]
+        for h, repair in slots:
             if h not in Ts:
                 T, W = c.tables(U[order], h)
                 far = (A[:, None] != A[order][None]).sum(2)

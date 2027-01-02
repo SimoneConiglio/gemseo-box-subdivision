@@ -1,4 +1,6 @@
-"""Variants of the method: v.py <out> <variant,...> <problem,...> <n> <seeds 1-10>, with a trace of the descents."""
+"""Variants of the method: v.py <out> <variant,...> <problem,...> <n> <seeds 1-10>, with a trace of the descents.
+
+It patches the method as it was at commit 8b8edee, before the variant ``onlyif`` was adopted: check that commit out to run it."""
 import sys,json,inspect,textwrap,os
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np

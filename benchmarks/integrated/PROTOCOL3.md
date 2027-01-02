@@ -418,3 +418,7 @@ Mean area and solved: 81.6 and 98 % on class A (the method 76.3, 94 %; `profile`
 - What is left is directions, profiles, regions chosen by annealing on the profiles, and short descents
   in them. No cut nor mixed-integer master is used on the rotated sums. The small gain on `profile` is that of
   the regions and short descents; it is not yet established on new problems.
+
+**`onlyif` is adopted**, 2027-01-02 CET, with the agreement of the author: where the profiles predict, the method of this
+branch solves the region of the profiles alone; the former batch of four stays elsewhere. The verdicts of section 11 are
+those of the method before sections 12 and 13. An improvement is to be shown on new problems.
