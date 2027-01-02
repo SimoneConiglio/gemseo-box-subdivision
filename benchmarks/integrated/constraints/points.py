@@ -53,6 +53,15 @@ TIME_LIMIT = 2.0
 GAP = 1e-2
 """The relative gap at which a mixed-integer problem stops."""
 
+COPIES, SWEEPS, COLD_SWEEPS = 64, 40, 4
+"""The copies annealed, their sweeps over the variables, and the last ones, greedy."""
+
+TEMPERATURES, PENALTIES = (0.3, 0.003), (1.0, 100.0)
+"""The first and last temperatures, and the range of the weights of the violation.
+
+Each copy has its own weight, as the right one depends on the problem.
+"""
+
 
 def _excess(values: np.ndarray, others: np.ndarray) -> np.ndarray:
     """Return the excess of values above the median of others, in three spreads."""
@@ -180,6 +189,7 @@ class PointsMaster(package.FittedMaster):
         self.cells = int(options.get("cells", 6))
         self.length = float(options.get("con", "inf"))
         self.anchor = bool(int(options.get("anchor", 0)))
+        self.choose = search if options.get("solver") == "local" else choose
         self.statistics = {"masters": 0, "relaxed": 0, "stopped": 0, "t_master": 0.0}
 
     def _tabulate(self, cuts: Any, factor: float) -> tuple:
@@ -231,7 +241,7 @@ class PointsMaster(package.FittedMaster):
         begin = perf_counter()
         relaxed = False
         while True:
-            result = choose(table, offsets, limits, constants, excluded, relaxed)
+            result = self.choose(table, offsets, limits, constants, excluded, relaxed)
             self.statistics["masters"] += 1
             self.statistics["stopped"] += result[1]
             if result[0] is None:
@@ -327,6 +337,79 @@ def choose(
         return None, result.status == 1
     selected = kept[result.x[:k] > 0.5]
     return selected - np.arange(n) * size * cells, result.status == 1
+
+
+def search(
+    table: np.ndarray,
+    offsets: np.ndarray,
+    limits: np.ndarray,
+    constants: np.ndarray,
+    excluded: dict,
+    relaxed: bool,
+) -> tuple[np.ndarray | None, bool]:
+    """Return what ``choose`` returns, by annealing instead of HiGHS.
+
+    Copies of the point are moved one variable at a time, all its points being compared
+    at once. Nothing is proven: no feasible point found is read as no feasible point.
+
+    Args:
+        table: The cuts at the points, by cut, variable, interval and point.
+        offsets: The constants of the cuts.
+        limits: The constraints at the points, in the same way.
+        constants: The constants of the constraints.
+        excluded: The one-hot vectors of the boxes excluded.
+        relaxed: Whether to minimize the largest violation instead of the cuts.
+    """
+    _, n, size, cells = table.shape
+    rng = np.random.default_rng(len(excluded))
+    limits, constants = normalize(limits, constants)
+    means = table.mean(axis=(2, 3), keepdims=True)
+    table = table - means
+    offsets = offsets + means.sum(axis=(1, 2, 3))
+    scale = max(abs(table).max(), 1e-12)
+    table, offsets = table / scale, (offsets - offsets.max()) / scale
+    c = len(table)
+    rows = np.concatenate([table, limits]).reshape(c + len(limits), n, -1)
+    shift = np.r_[offsets, constants]
+    boxes = np.array(list(excluded.values())).reshape(-1, n, size).argmax(axis=2)
+    x = rng.integers(size * cells, size=(COPIES, n))
+    variables = np.arange(n)
+    total = shift + rows[:, variables, x].sum(axis=2).T
+    matches = (x[:, None] // cells == boxes).sum(axis=2)
+    temperatures = np.r_[np.geomspace(*TEMPERATURES, SWEEPS), np.zeros(COLD_SWEEPS)]
+
+    weights = np.geomspace(*PENALTIES, COPIES)[:, None]
+    best, least = None, np.inf
+
+    def measure(values: np.ndarray) -> np.ndarray:
+        violation = values[:, c:].max(axis=1)
+        if relaxed:
+            return violation
+        return values[:, :c].max(axis=1) + weights * violation.clip(0)
+
+    for temperature in temperatures:
+        if not temperature:
+            weights = np.full_like(weights, PENALTIES[1])
+        for j in rng.permutation(n):
+            total -= rows[:, j, x[:, j]].T
+            merit = measure(total[:, :, None] + rows[:, j])
+            matches -= x[:, j, None] // cells == boxes[:, j]
+            copy, box = np.nonzero(matches == n - 1)
+            merit.reshape(COPIES, size, cells)[copy, boxes[box, j]] = np.inf
+            if temperature:
+                merit += temperature * np.log(rng.exponential(size=merit.shape))
+            x[:, j] = merit.argmin(axis=1)
+            total += rows[:, j, x[:, j]].T
+            matches += x[:, j, None] // cells == boxes[:, j]
+            violation = total[:, c:].max(axis=1)
+            value = violation if relaxed else total[:, :c].max(axis=1)
+            value = np.where((matches == n).any(axis=1), np.inf, value)
+            if not relaxed:
+                value[violation > 1e-9] = np.inf
+            copy = value.argmin()
+            if value[copy] < least:
+                best, least = x[copy].copy(), value[copy]
+    return best, False
 
 
 def least_violation(

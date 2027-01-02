@@ -126,3 +126,21 @@ problems are therefore tuning problems in the comparison too.
 Retained: 6 points and the local fit, `points,con=0.15`. The differences are of one or two runs.
 A mixed-integer problem is stopped at a relative gap of 1 % or after 2 s, which happens for more
 than half of them with 5 constraints: these runs depend on the speed of the machine.
+
+## A faster master, added during the comparison
+
+Asked for while the comparison was running, with its partial results known: this is a
+variant after the fact, `points,con=0.15,solver=local`. Only the solver of the master
+changes. HiGHS is replaced by an annealing of 64 copies of the point, moved one variable
+at a time, each copy with its own weight of the violation (1 to 100); the best feasible
+point met is returned.
+
+Settings chosen on masters recorded on `rast_a_10`, `rast_c_10` and `schw_b_10`, seed
+7001 (9 per problem): mean loss against HiGHS stopped at 5 s of -0.002, 0.009 and 0.019,
+in units of the largest term of a cut, for 0.12 to 0.17 s per master. Tried and dropped:
+one weight for all the copies (no feasible point, or a loss up to 0.5), and moves of two
+variables (twice to three times the time, for little).
+
+Fixed before its runs: same 17 problems and seeds 8001-8005, after the end of the other
+runs. It does the same work if its share solved is at most 5 points below that of
+`points,con=0.15`. Its time is reported as it is.
