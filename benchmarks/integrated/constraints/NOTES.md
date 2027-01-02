@@ -144,3 +144,11 @@ variables (twice to three times the time, for little).
 Fixed before its runs: same 17 problems and seeds 8001-8005, after the end of the other
 runs. It does the same work if its share solved is at most 5 points below that of
 `points,con=0.15`. Its time is reported as it is.
+
+Making HiGHS itself faster was tried too, on 24 recorded masters (`rast_a_10`,
+`rast_c_10`, `schw_b_10`, `truss_10`): the local search gives a bound, and the points
+whose reduced cost in the linear relaxation exceeds the gap are removed, which loses no
+better solution. Two thirds or more of the points go in most cases, yet the time of HiGHS
+only falls from 42.4 s to 39.5 s in all, plus 3.7 s of search: no gain. The relaxation is
+too weak. The time is spent closing the gap, not finding a solution. Not kept. These
+times are processor times, limited to 5 s per master, on a loaded machine.
